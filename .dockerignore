@@ -22,7 +22,6 @@
 .cache
 .claude
 .claudeignore
-.devcontainer
 .pnpm-store
 .postgres-data
 .vscode

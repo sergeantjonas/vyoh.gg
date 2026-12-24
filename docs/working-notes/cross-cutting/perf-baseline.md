@@ -1,6 +1,6 @@
 # Performance baseline — 2026-05-12
 
-**Status:** Reference — tooling baseline (bundle visualizer, size-limit budgets, Web Vitals overlay) plus measured ceilings to defend in PRs. One open follow-up: re-measure MatchWindowProvider + ChampionsPage memoization fixes in host Chrome — the devcontainer can't run Lighthouse, so this is a not-a-coding task tracked in [open-work.md](../open-work.md).
+**Status:** Reference — tooling baseline (bundle visualizer, size-limit budgets, Web Vitals overlay) plus measured ceilings to defend in PRs. One open follow-up: re-measure MatchWindowProvider + ChampionsPage memoization fixes in Chrome, a not-a-coding task tracked in [open-work.md](../open-work.md).
 
 Investigation started after the main roadmaps (views, match-depth, trends) shipped. Goal: understand how well the app runs, especially on lower-end machines, and produce screenshots `case-study-topics.md` is waiting for.
 
@@ -9,7 +9,7 @@ Investigation started after the main roadmaps (views, match-depth, trends) shipp
 - **Bundle visualizer:** `rollup-plugin-visualizer` added as devDep. Run `ANALYZE=1 pnpm run build` from `apps/web/` to emit `dist/stats.html` (treemap) + `dist/stats.json` (parseable). Gated by `process.env.ANALYZE === "1"` in [apps/web/vite.config.ts](../../../apps/web/vite.config.ts) so normal builds are unaffected.
 - **Bundle budget:** `size-limit` configured in [apps/web/.size-limit.cjs](../../../apps/web/.size-limit.cjs) (not `package.json`). Run `pnpm run size` (full report) or `pnpm run size:cc` (silent, exit-code only — CI-friendly) after a build. Current budgets: **initial JS 272 kB gzip** (~3.1% headroom over 263.71 kB, 2026-10-17), Recharts lazy chunk 85 kB gzip (~20% over 68.26 kB). The check reads `dist/client/`, so the pattern is `pnpm run build && pnpm run size:cc`. The initial-JS entry derives its file list from `dist/client/.vite/manifest.json` at config load and **throws** if the walk looks partial — see the 2026-07-25 and 2026-07-26 sections below for why.
 - **Web Vitals:** wired via [apps/web/src/lib/web-vitals.ts](../../../apps/web/src/lib/web-vitals.ts) + dev-only [PerfOverlay](../../../apps/web/src/components/perf-overlay.tsx) gated by `usePerfFlag()`. Live updates enabled (`reportAllChanges: true` for CLS/INP/LCP). Activation: append `?perf` (or `?perf=1`) once — persists to `localStorage` for the session, survives TanStack Router validateSearch stripping. Clear `vyoh:perf` from localStorage to disable.
-- **Lighthouse:** **not** available inside the devcontainer (no Chrome). Use the PerfOverlay against `vite preview` on a forwarded port for live measurements. Firefox lacks the live CPU-throttling Chrome offers, so deeper throttled measurement requires Chrome/Edge.
+- **Lighthouse:** run it from Chrome against `vite preview`; the readings below predate that and come from the PerfOverlay. Firefox lacks the live CPU-throttling Chrome offers, so deeper throttled measurement requires Chrome/Edge.
 
 ## Initial JS baseline
 
@@ -64,7 +64,7 @@ In order of ROI:
 
 ## Render profile pass — 2026-05-12
 
-**Method.** Static pass only. The devcontainer has no Chrome (per "Tooling in place" above), and Playwright/Puppeteer aren't in the workspace, so React DevTools Profiler could not be driven hands-on. Instead: read the layout/route/context graph end-to-end for Trends, Match Detail, Champions, and the shared `/lol/$accountSlug` tab-cycle path. Looked for context fan-out via inline-object provider values, expensive computations called in JSX, and effect-driven setState churn on tab change. **Before/after commit counts are not measured.** Owner should re-profile on the host machine and revert any fix that doesn't earn its keep.
+**Method.** Static pass only. The container used at the time had no Chrome, and Playwright/Puppeteer aren't in the workspace, so React DevTools Profiler could not be driven hands-on. Instead: read the layout/route/context graph end-to-end for Trends, Match Detail, Champions, and the shared `/lol/$accountSlug` tab-cycle path. Looked for context fan-out via inline-object provider values, expensive computations called in JSX, and effect-driven setState churn on tab change. **Before/after commit counts are not measured.** Owner should re-profile on the host machine and revert any fix that doesn't earn its keep.
 
 **Findings.**
 
@@ -112,7 +112,7 @@ In order of ROI:
 
 INP 8 ms on the morph-heavy interaction (each tab click fires the VT snapshot + Motion layout morph + the staggered chrome reveal) is ~25× under the "good" threshold — the morph adds no main-thread block. No regression vs the pre-morph `/lol/$slug` feel.
 
-**Caveat on source.** These are dev-overlay readings (the in-app `web-vitals` overlay), **not** a Lighthouse or React-Profiler capture — the devcontainer can't run Lighthouse (per "Tooling in place"), so this is the owner's host browser reading the live overlay. The margin is decisive enough that a formal Lighthouse pass isn't gating, but if a README perf-screenshot run happens later, capture `/lol/$slug` under Lighthouse then. The scroll-collapse (M2) side wasn't separately INP-sampled here (scroll rarely logs an INP event); eyeballed smooth on scroll-down/up.
+**Caveat on source.** These are dev-overlay readings (the in-app `web-vitals` overlay), **not** a Lighthouse or React-Profiler capture — the container used at the time couldn't run Lighthouse, so this is the owner's host browser reading the live overlay. The margin is decisive enough that a formal Lighthouse pass isn't gating, but if a README perf-screenshot run happens later, capture `/lol/$slug` under Lighthouse then. The scroll-collapse (M2) side wasn't separately INP-sampled here (scroll rarely logs an INP event); eyeballed smooth on scroll-down/up.
 
 ## Landing surface (`/`) — ambient hero + bento composition, host capture pending 2026-05-31
 
@@ -125,7 +125,7 @@ INP 8 ms on the morph-heavy interaction (each tab click fires the VT snapshot + 
 - Chunk 4: activity-intensity (`apps/web/src/home/use-home-activity-intensity.ts` + shared type + dispatcher prop). Trivial — ~80 LOC, no new deps.
 - Chunk 5: Tailwind utility swap. Zero bundle impact.
 
-**Runtime — not yet captured on host.** The devcontainer can't run Lighthouse (per "Tooling in place" above), so LCP/INP for `/` are still pending a host-Chrome session. The natural cells to fill:
+**Runtime — not yet captured.** LCP/INP for `/` are still pending a Chrome Lighthouse session. The natural cells to fill:
 
 | Metric | Reading | Band |
 |---|---:|---|

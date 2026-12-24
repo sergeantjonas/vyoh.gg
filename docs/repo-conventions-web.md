@@ -378,7 +378,7 @@ When a feature performs well in Blink/Gecko but produces visible chop on WebKit 
 
 ### Layer-count + paint budget per route scenario
 
-The compositor + paint baseline measured by [`tools/perf-probe`](../tools/perf-probe/) (chromium, 1440×900, dev server) defines a budget that any new surface added to the app must respect. The nine currently baselined scenarios are `lol-overview`, `lol-champion-panel`, `steam-library`, `steam-portrait`, `steam-sessions`, `recap`, `lol-recap`, `lol-patches` and `wishlist-upcoming`. Full numbers and the diagnostic trail live in [progressive-paint-audit.md](working-notes/cross-cutting/progressive-paint-audit.md).
+The compositor + paint baseline measured by [`tools/perf-probe`](../tools/perf-probe/) (chromium, 1440×900, dev server) defines a budget that any new surface added to the app must respect. The nine currently baselined scenarios are `lol-overview`, `lol-champion-panel`, `steam-library`, `steam-portrait`, `steam-sessions`, `recap`, `lol-recap`, `lol-patches` and `wishlist-upcoming`. Full numbers and the diagnostic trail live in [progressive-paint-audit.md](working-notes/cross-cutting/progressive-paint-audit.md). The baseline dates from June 2026, on a different machine and Chromium build, so measure `main` first and compare against that.
 
 **Cold-load budget per route (01-load phase):**
 

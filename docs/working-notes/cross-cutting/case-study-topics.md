@@ -107,7 +107,7 @@ Status: **shipped** — [docs/case-studies/frontend-perf.md](../../case-studies/
 
 Open follow-ups (also tracked in [perf-baseline.md](./perf-baseline.md)):
 
-- Lighthouse on a throttled Chrome from the host machine — devcontainer has no Chrome, Firefox lacks live CPU throttling. Unblocks defensible cold-network numbers and the README screenshots this doc was waiting for.
+- Lighthouse on a throttled Chrome — Firefox lacks live CPU throttling. Unblocks defensible cold-network numbers and the README screenshots this doc was waiting for.
 - React render profile of Trends / MatchDetail / Champions — wasted renders still uninstrumented.
 - Recharts → visx consolidation — 77 kB lazy chunk, parked because both libraries coexist by design.
 

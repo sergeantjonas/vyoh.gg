@@ -5,9 +5,13 @@
   "engines": {
     "node": ">=22"
   },
+  "volta": {
+    "node": "22.23.4",
+    "pnpm": "11.1.1"
+  },
   "scripts": {
     "bootstrap": "bash scripts/setup.sh",
-    "dev": "docker compose up -d --wait postgres && concurrently --names web,api --prefix-colors cyan,magenta \"pnpm --filter @vyoh/web dev\" \"pnpm --filter @vyoh/api start:dev\"",
+    "dev": "docker compose up -d --wait postgres && TZ=Europe/Brussels concurrently --names web,api --prefix-colors cyan,magenta \"pnpm --filter @vyoh/web dev\" \"pnpm --filter @vyoh/api start:dev\"",
     "db:up": "docker compose up -d --wait postgres",
     "db:down": "docker compose down",
     "reset": "bash scripts/reset.sh",
@@ -25,7 +29,7 @@
   "devDependencies": {
     "@biomejs/biome": "^1.9.4",
     "concurrently": "^9.2.4",
-    "playwright": "^1.62.0",
+    "playwright": "^1.66.1",
     "typescript": "^6.0.3"
   },
   "pnpm": {

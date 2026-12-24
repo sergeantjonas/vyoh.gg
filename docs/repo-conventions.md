@@ -4,6 +4,17 @@ Portable workflow, environment, and architectural rules for vyoh.gg. Committed s
 
 Code-site-specific facts live as comments at the relevant source location, not here. This file holds only what is too cross-cutting to attach to one file. The reasoning behind most rules here lives in [repo-conventions-why.md](./repo-conventions-why.md), read on demand — check it before arguing a rule has gone stale, and extend it when adding a rule here. [repo-conventions-web.md](./repo-conventions-web.md) keeps its own rationale inline.
 
+## Most often slipped
+
+Check these first when writing or reviewing a diff; each links to the full rule.
+
+- A [cross-package helper](#cross-package-utilities-belong-in-packagessharedsrc) inlined instead of placed in `packages/shared`.
+- A [LoL aggregation](#centralise-domain-invariants-that-must-apply-to-every-aggregation-in-a-feature) not routed through `excludeRemakes()`.
+- A [response type](#api-response-types-live-in-packagesshared-and-the-controller-declares-them) declared in `apps/*` instead of shared, or a JSON-returning handler without an explicit return type.
+- A [viewer-scoped read](#a-response-that-varies-by-viewer-is-scoped-on-both-sides) missing one of its four pieces.
+- A filterable surface that bypasses the [command palette](./repo-conventions-web.md#extend-the-command-palette-when-adding-filterable-surfaces) without a documented reason.
+- A [skeleton](./repo-conventions-web.md#skeleton-loaders-must-mirror-the-layout-they-replace) not updated with its layout.
+
 ## Architecture
 
 Web-surface conventions — server rendering and hydration, the production build, the styling system (surface treatment, tiles, chrome, headers, tooltips), engine gating, and the per-route paint budgets — live in [repo-conventions-web.md](./repo-conventions-web.md), read on demand rather than auto-loaded with this file. Read it before adding or styling any web surface, touching a route `loader`, changing the build, or adding layer-promoting CSS.
@@ -117,36 +128,23 @@ When adding a component with interactive elements (buttons, links, dialogs, tabs
 
 Owner lives near Brussels, Belgium. Use `Europe/Brussels` for any owner-local time bucketing (chronotype hour buckets, daily streak boundaries, "today/yesterday" framing) — not Berlin or UTC.
 
-### Restart Firefox after a devcontainer rebuild
+### `Permission denied (publickey)` means the ssh agent is empty
 
-Blank pages or empty-status rows on `localhost:<port>` after a devcontainer rebuild are stale HTTP/2 streams that the browser is holding from the previous container. Storage clears, extension toggling, and ETP exemptions won't fix it — only a Firefox restart does. Mention this proactively if symptoms match.
-
-### `Permission denied (publickey)` means the host agent is empty
-
-Git over SSH works in the devcontainer because VS Code forwards the host's
-ssh-agent socket — no key ever enters the container, which is why it survives a
-rebuild with nothing to reconfigure. When it stops working, the cause is almost
-always that the **host** agent has no key loaded, not anything container-side.
+When git over SSH stops working, the cause is almost always that the agent has
+no key loaded, not the remote or the repo.
 
 ```sh
 ssh-add -l               # "The agent has no identities" is the tell
 ssh -T git@github.com    # should greet you by username
 ```
 
-The fix is on the host: `ssh-add --apple-use-keychain ~/.ssh/id_ed25519`, plus
-`AddKeysToAgent`/`UseKeychain` under `Host github.com` in the host `~/.ssh/config`
-so it survives a reboot.
+The fix is `ssh-add --apple-use-keychain ~/.ssh/id_ed25519`, plus
+`AddKeysToAgent`/`UseKeychain` under `Host github.com` in `~/.ssh/config` so it
+survives a reboot.
 
-**Do not "fix" this by mounting `~/.ssh` into the container or switching the
-remote to HTTPS.** Both are attractive at the moment of failure and both are
-worse: the first puts private key material somewhere rebuildable, and the second
-trades an agent socket for a stored credential. The forwarded agent is already
-the right design; it just needs a key in it.
-
-`gh` is a separate credential and genuinely does not survive a rebuild —
-`~/.config/gh` is not among the mounts in `.devcontainer/devcontainer.json`, by
-decision, since a `repo`-scoped token in a bind mount is the same risk class as
-the key. Re-run `gh auth login` after a rebuild.
+**Do not "fix" this by switching the remote to HTTPS.** It is attractive at the
+moment of failure and it is worse: it trades an agent key for a stored
+credential.
 
 ## Workflow
 
