@@ -21,9 +21,12 @@ Nothing needs doing on the box afterwards. `up -d` recreates whatever changed an
 **But the deploy does not touch nginx or systemd.** It rsyncs `deploy/` to `/srv/vyoh/deploy/` and stops. `/etc/nginx/` and `/etc/systemd/system/` hold *copies*, not symlinks, so a changed vhost, a changed `vyoh-cache.conf` or a changed unit file lands on the box while the running configuration stays stale — and the deploy reports success either way. Installing is manual and needs `sudo`, which `deploy.sh` deliberately does not have:
 
 ```sh
-sudo cp /srv/vyoh/deploy/nginx/vyoh.gg.conf /etc/nginx/sites-available/
+sudo cp /srv/vyoh/deploy/nginx/vyoh-cache.conf /etc/nginx/conf.d/
+sudo nano /etc/nginx/sites-available/vyoh.gg.conf    # or api.vyoh.gg.conf
 sudo nginx -t && sudo systemctl reload nginx
 ```
+
+Only `vyoh-cache.conf` can be copied. Certbot added the certificate and the redirect to the two installed vhosts, so make the same change in those by hand: copying the repo's version over them drops TLS.
 
 Chunk 4 makes that drift loud rather than automating it away.
 
