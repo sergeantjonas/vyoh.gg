@@ -236,7 +236,7 @@ Trade-off recorded: Option A first is the recommendation because it makes every 
 
 - **Verify SSE refresh-progress shipped.** [`riot-investigation-2026-05-07.md L97–101`](riot-investigation-2026-05-07.md) parks "SSE for refresh button progress" as a follow-up; commit `00d085c feat: live status dashboard with sync controls` likely covers it. ~10-minute check: read the live-status-dashboard implementation, confirm per-account streaming feedback is live, update the riot-investigation note to mark the follow-up shipped (or keep it parked if only partial).
 - **Delete stale `feedback_visx_minimap` reference.** [`vnext-ideas.md L224`](../cross-cutting/vnext-ideas.md) references a memory file that doesn't exist (only `feedback_network_hang_simulation.md` is in `/home/node/.claude/projects/-workspaces-vyoh-gg/memory/`). 30 seconds — strike the sentence "`feedback_visx_minimap` memory should be updated to reflect that visx is now installed and used." from the 2026-05-11 visx decision-log entry.
-- **Host-Chrome perf re-measurement.** [`perf-baseline.md L81`](../cross-cutting/perf-baseline.md) parks a Profiler re-measurement of the MatchWindowProvider + ChampionsPage memoization fixes; the fixes shipped static-only and the validation is pending a host-Chrome session (the devcontainer has no Chrome). Not a coding task — do it the next time you're at the host machine and update the note.
+- **Host-Chrome perf re-measurement.** [`perf-baseline.md L81`](../cross-cutting/perf-baseline.md) parks a Profiler re-measurement of the MatchWindowProvider + ChampionsPage memoization fixes; the fixes shipped static-only and the validation is pending a Chrome session. Not a coding task.
 
 ### Phase 2 — Post-game close-the-loop ✅ shipped 2026-05-13 (PG1–PG3)
 

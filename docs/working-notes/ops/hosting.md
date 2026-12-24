@@ -501,12 +501,11 @@ gives you two variables at once:
 Three things this depends on:
 
 - **Naive timestamps line up.** All 51 `DateTime` columns are naive
-  `timestamp` — zero `@db.Timestamptz` — so their stored value is whatever
-  wall clock the writer had. `compose.prod.yaml` sets `TZ=Europe/Brussels` on
-  api and web, which is what the devcontainer runs, and Postgres is UTC on both
-  sides. Dev and prod therefore read these columns identically and the restore
-  needs no conversion. **If that TZ ever diverges, this stops being safe** and
-  every historical timestamp shifts.
+  `timestamp` — zero `@db.Timestamptz` — and Prisma's pg adapter writes and
+  reads them as UTC whatever the process `TZ` is. Dev and prod therefore read
+  these columns identically and the restore needs no conversion. Only ad-hoc
+  `node-pg` clients shift them, because those parse naive values as
+  process-local.
 - **Migration parity, and the pipeline sharpened this.** The dump carries
   `_prisma_migrations` and replaces prod's, so prod's schema history becomes
   dev's. That used to be soft: `deploy.sh` rsync'd the working tree and built

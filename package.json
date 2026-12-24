@@ -5,9 +5,12 @@
   "engines": {
     "node": ">=22"
   },
+  "volta": {
+    "node": "22.23.4"
+  },
   "scripts": {
     "bootstrap": "bash scripts/setup.sh",
-    "dev": "docker compose up -d --wait postgres && concurrently --names web,api --prefix-colors cyan,magenta \"pnpm --filter @vyoh/web dev\" \"pnpm --filter @vyoh/api start:dev\"",
+    "dev": "docker compose up -d --wait postgres && TZ=Europe/Brussels concurrently --names web,api --prefix-colors cyan,magenta \"pnpm --filter @vyoh/web dev\" \"pnpm --filter @vyoh/api start:dev\"",
     "db:up": "docker compose up -d --wait postgres",
     "db:down": "docker compose down",
     "reset": "bash scripts/reset.sh",
