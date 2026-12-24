@@ -47,12 +47,19 @@ overrides:
   # Two moderates (array-limit bypass, isBuffer DoS) patched together in 6.16.0;
   # below CI's `--audit-level=high` gate, but Dependabot fails on them anyway.
   qs@<6.16.0: ^6.16.0
+  # Under express via @nestjs/platform-express — the api's request path. DoS
+  # through trailing bytes after a compressed body. apps/api also declares
+  # body-parser itself, but bumping that alone leaves express on its own 2.3.0
+  # copy. express asks for `^2.2.1`, so this stays inside its range.
+  body-parser@>=2.0.0 <2.4.0: ^2.4.0
   # @nestjs/platform-express pins multer at an exact 2.2.0, so nothing in the
   # tree can lift it on its own. Three DoS advisories (crafted field names, a
   # descriptor leak on aborted uploads, an oversized array index) are all
   # patched in 2.3.0. The api mounts no multipart route, so nothing reaches the
   # parser today; the override keeps that true for whatever adds one.
-  multer@<2.3.0: ^2.3.0
+  # Widened from `<2.3.0`/`^2.3.0` on 2026-12-24: GHSA-q7qp-rjg7-q26m (a pending
+  # async fileFilter outliving the request) landed past that floor.
+  multer@<2.5.0: ^2.5.0
   # The only runtime path of the five: steam-user reaches it through
   # socks-proxy-agent > socks. SSRF via leading-zero octets decoded as decimal,
   # and steam-user is the one place we hand a remote-controlled host to a proxy.
@@ -109,8 +116,24 @@ overrides:
   # mysql2 3.15.3 (auth-plugin downgrade — a MySQL driver this Postgres app never
   # opens). Neither is on a request path; both are on `pnpm audit --prod`'s.
   # Verified with `prisma generate` + an api build after the bump.
+  # mysql2 widened from `<3.22.0`/`^3.22.0` on 2026-12-24: GHSA-f763-mv98-7rv9
+  # (SQL injection under NO_BACKSLASH_ESCAPES) landed past that floor. 3.25.0 is
+  # the first patched release; the `>=3.24.7` that `pnpm audit` prints is derived
+  # from the range, and 3.24.7 was only ever published as canaries.
   deepmerge-ts@<8.0.0: ^8.0.0
-  mysql2@<3.22.0: ^3.22.0
+  mysql2@<=3.24.6: ^3.25.0
+  # Also under the prisma CLI: @prisma/config pins effect at an exact 3.20.0.
+  # ReDoS in the regex Schema.TemplateLiteral compiles. Kept on 3.x, the major
+  # @prisma/config is written against; effect 4 is published.
+  effect@<=3.22.0: ^3.22.1
+  # Reaches `--prod` under the prisma CLI (@prisma/dev > foreground-child), and
+  # the build graph through shadcn and @swc/cli. Three Windows-only command and
+  # argument injections, the last patched in 7.1.1. Every consumer declares
+  # `^7.x`, so this stays off the published 8.0.0.
+  cross-spawn@>=7.0.0 <7.1.1: ^7.1.1
+  # Under recharts (web), which declares `^1.39.3`. Code injection through the
+  # options of `compat/template`, which recharts does not import.
+  es-toolkit@>=1.26.0 <1.53.1: ^1.53.1
 allowBuilds:
   '@biomejs/biome': true
   '@nestjs/core': true
