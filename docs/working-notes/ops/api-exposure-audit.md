@@ -100,6 +100,8 @@ Note also `proxy_read_timeout 1h` with `proxy_buffering off` applied to the *who
 
 **Fixed.** `limit_req_zone`/`limit_conn_zone` now live in [vyoh-cache.conf](../../../deploy/nginx/vyoh-cache.conf) (http context, same reason `proxy_cache_path` does), applied per-location in [api.vyoh.gg.conf](../../../deploy/nginx/api.vyoh.gg.conf): 10 r/s with `burst=30 nodelay` plus `limit_conn 20` on `location /`, and 20 r/s with `burst=100` plus `limit_conn 40` on `/img/`, which one image-heavy document legitimately needs. `limit_conn` — not `limit_req` — is what answers the hour-long read timeout, since it caps how many such connections one address may hold. Status is 429 rather than nginx's 503 default, because it is the client's rate and a crawler backs off correctly on 429.
 
+**Raised with HTTP/2, 2026-12-24.** Over HTTP/2 nginx counts every parallel request as a connection, so the caps became `limit_conn 40` on the api locations and `limit_conn 128` on `/img/`, in a zone of its own. The price: one address can now hold 168 requests in flight instead of 40 in total, and 40 hour-long streams instead of 20. On `/img/` the request limit comes first, so about 100 uncached transcodes can run at once for one address, against 40 before. The request rates did not change.
+
 Verified behaviourally against the real config, not just parsed: nginx 1.27 running the actual files with `--network host` in front of the dev api.
 
 ```
@@ -495,7 +497,7 @@ Recorded because knowing where *not* to spend remediation effort is half the val
 - **Container resource limits.** `compose.prod.yaml` sets no `cpus`/`memory` on any service, so an api container driven by F-9/F-11 can OOM a host it shares with Postgres.
 - **`server_tokens off`**, HSTS via `certbot --hsts` (the documented invocation omits it), and a catch-all `default_server` returning 444 — cheap, and none are currently set.
 
-A calibrated rate-limit configuration for F-4 was produced and is carried in the remediation queue rather than inlined here: `limit_req_zone` at 10 r/s (burst 30, `nodelay`) for `location /`, 20 r/s (burst 100) for `/img/` since one page legitimately fans out 30–60 image requests, plus `limit_conn` of 20/40 — which is also what bounds the hour-long connection budget that the SSE-driven `proxy_read_timeout 1h` hands to every route.
+A calibrated rate-limit configuration for F-4 was produced and is carried in the remediation queue rather than inlined here: `limit_req_zone` at 10 r/s (burst 30, `nodelay`) for `location /`, 20 r/s (burst 100) for `/img/` since one page legitimately fans out 30–60 image requests, plus `limit_conn` of 20/40 (since raised, see F-4) — which is also what bounds the hour-long connection budget that the SSE-driven `proxy_read_timeout 1h` hands to every route.
 
 ### Added after the audit — `POST /rum`, the first intentional anonymous write (2026-10-01)
 

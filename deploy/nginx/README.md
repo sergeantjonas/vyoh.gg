@@ -22,6 +22,8 @@ directive and cannot live inside a `server` block.
 
 ## Install
 
+`http2 on;` needs nginx 1.25.1 or later; an older one refuses the file.
+
 These files reach the box in `deploy.sh`'s rsync, so on a box that has never
 been deployed to they are not there yet. Send them up first, from the repo root
 on the laptop:

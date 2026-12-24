@@ -757,13 +757,14 @@ until something above it says otherwise. A fresh box with the firewall toggled
 The policy this box runs, attached **below** both netcup defaults so ICMP still
 matches first:
 
-| # | Action | Direction | Protocol | Dst port |
-|---|---|---|---|---|
-| 1 | ACCEPT | INCOMING | TCP | 22 |
-| 2 | ACCEPT | INCOMING | TCP | 80 |
-| 3 | ACCEPT | INCOMING | TCP | 443 |
-| 4 | DROP | INCOMING | TCP | `*` |
-| 5 | DROP | INCOMING | UDP | `*` |
+| # | Action | Direction | Protocol | Src port | Dst port |
+|---|---|---|---|---|---|
+| 1 | ACCEPT | INCOMING | TCP | `*` | 22 |
+| 2 | ACCEPT | INCOMING | TCP | `*` | 80 |
+| 3 | ACCEPT | INCOMING | TCP | `*` | 443 |
+| 4 | DROP | INCOMING | TCP | `*` | `*` |
+| 5 | ACCEPT | INCOMING | UDP | 123 | `*` |
+| 6 | DROP | INCOMING | UDP | `*` | `*` |
 
 Four things that encodes:
 
@@ -781,10 +782,17 @@ Four things that encodes:
   attached but was never saved leaves the box open, and the tell is a fast
   `Connection refused` on a closed port where a live DROP gives a timeout.
 
-**It is stateful**, verified 2026-09-17: with rules 4 and 5 live, an outbound
-HTTPS request from the box still answers 200, so return traffic is not caught by
-the blanket incoming drop. That was the one finding that could have forced ufw
-and an `established,related` rule instead.
+**It is stateful for TCP only.** Verified 2026-09-17: with the TCP drop live, an
+outbound HTTPS request from the box still answers 200, so return traffic is not
+caught by it. That was the one finding that could have forced ufw and an
+`established,related` rule instead.
+
+**UDP is stateless**, as the policy editor itself warns: a reply needs an ACCEPT
+rule of its own, matched on its source port. Rule 5 is there for time servers.
+Without it no NTP reply arrived, and by 2026-12-24 the clock was 26 seconds
+behind, with nothing reporting it. `timedatectl show -p NTPSynchronized` is the
+check. DNS works without a rule because the box asks netcup's own resolvers;
+public ones such as 1.1.1.1 get no reply through over UDP.
 
 #### IPv6
 
