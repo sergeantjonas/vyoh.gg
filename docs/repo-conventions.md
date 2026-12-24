@@ -4,6 +4,17 @@ Portable workflow, environment, and architectural rules for vyoh.gg. Committed s
 
 Code-site-specific facts live as comments at the relevant source location, not here. This file holds only what is too cross-cutting to attach to one file. The reasoning behind most rules here lives in [repo-conventions-why.md](./repo-conventions-why.md), read on demand — check it before arguing a rule has gone stale, and extend it when adding a rule here. [repo-conventions-web.md](./repo-conventions-web.md) keeps its own rationale inline.
 
+## Most often slipped
+
+Check these first when writing or reviewing a diff; each links to the full rule.
+
+- A [cross-package helper](#cross-package-utilities-belong-in-packagessharedsrc) inlined instead of placed in `packages/shared`.
+- A [LoL aggregation](#centralise-domain-invariants-that-must-apply-to-every-aggregation-in-a-feature) not routed through `excludeRemakes()`.
+- A [response type](#api-response-types-live-in-packagesshared-and-the-controller-declares-them) declared in `apps/*` instead of shared, or a JSON-returning handler without an explicit return type.
+- A [viewer-scoped read](#a-response-that-varies-by-viewer-is-scoped-on-both-sides) missing one of its four pieces.
+- A filterable surface that bypasses the [command palette](./repo-conventions-web.md#extend-the-command-palette-when-adding-filterable-surfaces) without a documented reason.
+- A [skeleton](./repo-conventions-web.md#skeleton-loaders-must-mirror-the-layout-they-replace) not updated with its layout.
+
 ## Architecture
 
 Web-surface conventions — server rendering and hydration, the production build, the styling system (surface treatment, tiles, chrome, headers, tooltips), engine gating, and the per-route paint budgets — live in [repo-conventions-web.md](./repo-conventions-web.md), read on demand rather than auto-loaded with this file. Read it before adding or styling any web surface, touching a route `loader`, changing the build, or adding layer-promoting CSS.
