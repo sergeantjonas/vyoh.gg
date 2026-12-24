@@ -54,6 +54,13 @@ What moved, in order:
 
 Two age exceptions, recorded rather than worked around: `zod` 4.6.7 (5 days) and `exsolve` 1.1.3 (13 days) arrive only under TanStack's build plugins (router-generator, start-plugin-core), and pnpm's `minimumReleaseAge` cannot hold them back here — it aborts on registry metadata with no publish times. Both checked by hand: no install scripts, zod published by GitHub Actions with SLSA provenance, exsolve by the unjs maintainer. Also for the next re-derivation: the `seroval` and `seroval-plugins` overrides are now inert, since router-core 1.171.34 asks for `^1.6.7` itself, and their comment's "the router-core in the tree asks for `^1.5.4`" no longer holds.
 
+**2026-12-24 re-derivation.** The audit job went red on every open PR: 7 high and 2 critical, across seven packages.
+- **Direct bumps:** `vite` 8.1.6 → 8.1.7 (GHSA-p4f5-76q4-ffq7, critical RCE through a network-exposed dev server; the built site does not run it) and `body-parser` 2.3.0 → 2.4.0 (GHSA-27r3-jxmh-p828, a crash through trailing bytes after a compressed body). The second is on the api's request path, and bumping the manifest leaves express on its own 2.3.0 copy, so it also gets an override.
+- **Widened:** `multer` to `<2.5.0` and `mysql2` to `<=3.24.6`, both past the floor the block had set.
+- **New:** `effect` (pinned exactly by `@prisma/config`), `cross-spawn` (Windows-only injections, under the prisma CLI) and `es-toolkit` (under recharts, which never imports the affected `template`).
+
+The lockfile is held back from a fresh resolve on purpose, to keep the two-week publish age: `mysql2` 3.26.5, `sql-escaper` 1.10.3 and `es-toolkit` 1.53.2. `vite` is held at the smallest patched release, because the caret alone resolves 8.4.x and takes rolldown several minors up with it. Twelve moderates and three lows stay open in the `--prod` tree, below CI's gate: `qs`, `fast-uri`, `ip-address`, `seroval`, `satori`, `terser`, `protobufjs`, `semver` and the accepted `file-type@16`.
+
 **Not ours to fix:** `find-my-way` and `valibot` arrive through `@prisma/dev` (the local Prisma dev server) and `@hono/node-server` through the `shadcn` CLI. Overridden rather than waiting on upstream, but they'll resolve naturally on a Prisma/shadcn bump.
 
 ## Deferred
