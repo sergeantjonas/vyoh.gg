@@ -61,6 +61,13 @@ Two age exceptions, recorded rather than worked around: `zod` 4.6.7 (5 days) and
 
 The lockfile is held back from a fresh resolve on purpose, to keep the two-week publish age: `mysql2` 3.26.5, `sql-escaper` 1.10.3 and `es-toolkit` 1.53.2. `vite` is held at the smallest patched release, because the caret alone resolves 8.4.x and takes rolldown several minors up with it. Twelve moderates and three lows stay open in the `--prod` tree, below CI's gate: `qs`, `fast-uri`, `ip-address`, `seroval`, `satori`, `terser`, `protobufjs`, `semver` and the accepted `file-type@16`.
 
+**2026-12-25 re-derivation.** Dependabot stood at 77 open, 3 of them critical. All 77 were compared with the packages inside the two live containers: no critical or high one is in a package the running apps can load.
+- **Widened:** `fast-uri`, `ip-address`, `protobufjs`, `qs` and `seroval` with `seroval-plugins`, each past the floor the block had set. `seroval` is held on 1.6.x with `~`, because 1.9 is out and it writes data into every page. Its comment now says what router-core 1.171.34 asks for.
+- **New:** `semver` (6.x and 7.x) and `terser`, which clear the last moderates in the `--prod` tree besides the two below, and `piscina` and `@xhmikosr/decompress`, both critical, under `@swc/cli`. That is a development tool, but the api image prunes `@swc/*` and not what it brought in, so both sit in the image unused.
+- **Direct bump:** `concurrently` 9.2.4 → 9.2.5, which pins the patched `shell-quote` itself (the third critical).
+
+`ip-address` is held at 10.7.7 for the two-week publish age. Two moderates stay open in the `--prod` tree: `satori`, whose fix goes from 0.29 to 0.33 of what draws the share images and needs a look at the pictures, and the accepted `file-type@16`. The other open reports are on development tools. The client bundle did not grow (263.72 → 263.54 kB).
+
 **Not ours to fix:** `find-my-way` and `valibot` arrive through `@prisma/dev` (the local Prisma dev server) and `@hono/node-server` through the `shadcn` CLI. Overridden rather than waiting on upstream, but they'll resolve naturally on a Prisma/shadcn bump.
 
 ## Deferred

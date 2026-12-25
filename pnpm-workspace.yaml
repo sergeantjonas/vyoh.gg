@@ -6,7 +6,12 @@ packages:
 # track the advisory's own vulnerable range, so a widened advisory shows up as a
 # fresh `pnpm audit` finding rather than being silently masked by a stale floor.
 overrides:
-  protobufjs@<=7.6.4: ^7.6.5
+  # Under steam-user (api), which decodes what Steam sends with it. Unbounded
+  # recursion in `Any.fromObject`, and malformed input decoded across field
+  # boundaries. steam-appticket, also under steam-user, declares `^6.8.8` and
+  # has run on 7.x since this override exists.
+  # Widened from `<=7.6.4`/`^7.6.5` on 2026-12-25.
+  protobufjs@<=7.6.5: ^7.6.6
   # The advisory range is `<5.0.9`, which by semver also covers the legacy 1.x
   # and 2.x lines that minimatch pulls under @nestjs/cli. 5.0.8 ships a dual
   # ESM+CJS build, so the CJS `require()` in minimatch 3.x/9.x still resolves;
@@ -42,11 +47,14 @@ overrides:
   # `<3.1.7` on 2026-09-29: GHSA-qw65-cvwx-89v3 (authority injection through an
   # unvalidated port) and GHSA-58mr-gqgx-xq4g (host confusion on an unclosed
   # bracket, 3.1.6 alone) both landed on that floor, and 3.1.7 fixes both.
-  fast-uri@<3.1.7: ^3.1.7
+  # Widened to `<3.1.9` on 2026-12-25: two scheme and two host/path confusions.
+  fast-uri@<3.1.9: ^3.1.9
   # Under express (body-parser) via @nestjs/platform-express — a request path.
   # Two moderates (array-limit bypass, isBuffer DoS) patched together in 6.16.0;
   # below CI's `--audit-level=high` gate, but Dependabot fails on them anyway.
-  qs@<6.16.0: ^6.16.0
+  # Widened from `<6.16.0`/`^6.16.0` on 2026-12-25: an uncaught TypeError in
+  # `stringify` with `arrayFormat: 'comma'`.
+  qs@<6.16.1: ^6.16.1
   # Under express via @nestjs/platform-express — the api's request path. DoS
   # through trailing bytes after a compressed body. apps/api also declares
   # body-parser itself, but bumping that alone leaves express on its own 2.3.0
@@ -68,7 +76,9 @@ overrides:
   # an input-proportional parse diagnostic) landed past that floor, all patched
   # by 10.7.1. Below CI's gate, but `isInSubnet()` is exactly what a proxy
   # allowlist calls.
-  ip-address@<=10.7.0: ^10.7.1
+  # Widened from `<=10.7.0`/`^10.7.1` on 2026-12-25: quadratic time on a zone
+  # identifier, ahead of the length limit.
+  ip-address@<=10.7.3: ^10.7.4
   # Under express via @nestjs/platform-express — the api's request path. IP
   # spoofing through an IPv4-mapped IPv6 trust subnet; matters the moment
   # `trust proxy` names a subnet behind nginx. express asks for `~2.0.7`, so
@@ -77,11 +87,14 @@ overrides:
   # TanStack router-core serialises loader data across the SSR boundary with
   # seroval, so `fromJSON()` runs on every hydration. Critical thenable
   # assimilation plus a TypedArray-length memory exhaustion, both fixed by
-  # 1.6.3. seroval-plugins is not itself flagged but ships in lockstep, and the
-  # router-core in the tree asks for both at `^1.5.4`; newer router-core asks
-  # for `^1.6.7`, so lifting both matches what upstream already runs.
-  seroval@<=1.6.2: ^1.6.3
-  seroval-plugins@<1.6.3: ^1.6.3
+  # 1.6.3. seroval-plugins is not itself flagged but ships in lockstep, and
+  # router-core asks for both at `^1.6.7`, so `~1.6.11` stays inside its range.
+  # Widened from `<=1.6.2`/`^1.6.3` on 2026-12-25: script injection through the
+  # source of a RegExp and code injection through a typed array's constructor.
+  # `~` and not `^`, because 1.9 is out: a minor of what writes data into every
+  # page is a change to test on its own.
+  seroval@<1.6.11: ~1.6.11
+  seroval-plugins@<1.6.11: ~1.6.11
   # Under postcss and css-tree (web build and the anchor-positioning polyfill)
   # and magicast under the prisma CLI. Event-loop DoS on indexed source-map
   # section offsets; every consumer declares `^1.x`.
@@ -134,6 +147,21 @@ overrides:
   # Under recharts (web), which declares `^1.39.3`. Code injection through the
   # options of `compat/template`, which recharts does not import.
   es-toolkit@>=1.26.0 <1.53.1: ^1.53.1
+  # ReDoS in range parsing, two lines of the same package. 7.x is on the api's
+  # runtime path, where sharp loads it. 6.x is what @babel/core asks for.
+  # Both stay inside what their consumers declare.
+  semver@>=7.0.0 <7.8.6: ^7.8.6
+  semver@>=6.0.0 <6.3.2: ^6.3.2
+  # Under the webpack of @nestjs/cli, and an optional peer of vite, which does
+  # not minify with it here. An input source map could leak its source into the
+  # output.
+  terser@>=5.0.0 <5.51.3: ^5.51.3
+  # Both come with @swc/cli, a development tool that never runs on the server.
+  # The api image prunes that one but not what it brought in, so they sit in it.
+  # Option injection that runs code, and path traversal through a chain of
+  # symlinks.
+  piscina@<4.9.4: ^4.9.4
+  "@xhmikosr/decompress@>=11.0.0 <11.1.4": ^11.1.4
 allowBuilds:
   '@biomejs/biome': true
   '@nestjs/core': true
