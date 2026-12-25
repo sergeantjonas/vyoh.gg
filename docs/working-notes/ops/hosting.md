@@ -762,11 +762,19 @@ matches first:
 | 1 | ACCEPT | INCOMING | TCP | `*` | 22 |
 | 2 | ACCEPT | INCOMING | TCP | `*` | 80 |
 | 3 | ACCEPT | INCOMING | TCP | `*` | 443 |
-| 4 | DROP | INCOMING | TCP | `*` | `*` |
-| 5 | ACCEPT | INCOMING | UDP | 123 | `*` |
-| 6 | DROP | INCOMING | UDP | `*` | `*` |
+| 4 | ACCEPT | INCOMING | TCP | `*` | 53 |
+| 5 | DROP | INCOMING | TCP | `*` | `*` |
+| 6 | ACCEPT | INCOMING | UDP | 123 | `*` |
+| 7 | ACCEPT | INCOMING | UDP | `*` | 53 |
+| 8 | DROP | INCOMING | UDP | `*` | `*` |
 
-Four things that encodes:
+Rules 4 and 7 are for the wildcard certificate of the projects under
+`*.vyoh.gg`, added on 2026-12-25. Let's Encrypt checks it through DNS, and
+certbot answers that check itself, on port 53. Nothing else listens there, and
+certbot only does for a few seconds during a renewal. This site has its own
+certificate and does not need them. The `infra` repo has the rest.
+
+Four more things that encodes:
 
 - **The protocol dropdown has no ANY** — TCP, UDP, ICMP, ICMPv6 only — so
   default-deny costs two rules rather than one. Other IP protocols (GRE, ESP,
@@ -788,7 +796,7 @@ caught by it. That was the one finding that could have forced ufw and an
 `established,related` rule instead.
 
 **UDP is stateless**, as the policy editor itself warns: a reply needs an ACCEPT
-rule of its own, matched on its source port. Rule 5 is there for time servers.
+rule of its own, matched on its source port. Rule 6 is there for time servers.
 Without it no NTP reply arrived, and by 2026-12-24 the clock was 26 seconds
 behind, with nothing reporting it. `timedatectl show -p NTPSynchronized` is the
 check. DNS works without a rule because the box asks netcup's own resolvers;
