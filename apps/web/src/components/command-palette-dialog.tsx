@@ -87,8 +87,8 @@ type Props = {
   onOpenChange: (open: boolean) => void;
 };
 
-// Module-scope platform check mirrors the `nav.tsx` shortcut-label pattern
-// so the chord hint reads `⌘↵` on macOS, `Ctrl ↵` elsewhere.
+// `⌘↵` on macOS, `Ctrl ↵` elsewhere. Module scope is safe here and not in the
+// nav: this dialog loads on first open, so the server never renders it.
 const isMac = typeof navigator !== "undefined" && /Mac/i.test(navigator.platform);
 const chordHint = isMac ? "⌘↵" : "Ctrl ↵";
 

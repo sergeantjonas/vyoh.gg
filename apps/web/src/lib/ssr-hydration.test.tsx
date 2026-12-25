@@ -10,6 +10,8 @@ import {
   SeriousQueuesProvider,
   useSeriousQueues,
 } from "@/lol/_shared/serious-queues/serious-queues";
+import { act } from "react";
+import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -105,6 +107,32 @@ describe("server rendering does not read the browser", () => {
     );
     expect(html).toContain("--account-header-h-fallback:128px");
   });
+
+  it.each([
+    ["MacIntel", "⌘K"],
+    ["Win32", "Ctrl K"],
+  ])(
+    "serves one shortcut hint and corrects it after hydration on %s",
+    async (platform, hint) => {
+      // Re-imported with the platform already set, so reading it at module load
+      // fails too. Node on macOS also calls itself a Mac, so a server run on a
+      // laptop agrees with its browser and never shows this one.
+      vi.spyOn(window.navigator, "platform", "get").mockReturnValue(platform);
+      vi.resetModules();
+      const { ShortcutLabel } = await import("@/components/shortcut-label");
+      const container = document.createElement("div");
+      container.innerHTML = renderToString(<ShortcutLabel />);
+      expect(container.textContent).toBe("Ctrl K");
+
+      const onRecoverableError = vi.fn();
+      const root = await act(async () =>
+        hydrateRoot(container, <ShortcutLabel />, { onRecoverableError })
+      );
+      expect(container.textContent).toBe(hint);
+      expect(onRecoverableError).not.toHaveBeenCalled();
+      act(() => root.unmount());
+    }
+  );
 
   it("renders a CountUp at its final value on the server", async () => {
     // The champion hero's numbers reach a crawler through this. Test mode
