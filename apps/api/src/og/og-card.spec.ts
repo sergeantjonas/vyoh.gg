@@ -240,6 +240,28 @@ describe("renderHomeCard", () => {
     expect(buf).toBeInstanceOf(Buffer);
     expect(buf.subarray(0, 4).toString("hex")).toBe("89504e47");
   });
+
+  // Lays the card out with the real satori: the mock accepts any tree, so it
+  // cannot tell when the column outgrows the canvas.
+  it("keeps the tagline clear of the bottom edge", async () => {
+    const tagline = "A personal cross-stream gaming dashboard";
+    await renderHomeCard({ tagline });
+    const [card, options] = vi.mocked(satori).mock.calls[0] ?? [];
+    const real = await vi.importActual<typeof import("satori")>("satori");
+    const { fonts } = await vi.importActual<typeof import("./og-fonts")>("./og-fonts");
+
+    let taglineBottom: number | undefined;
+    await real.default(card as never, {
+      ...(options as { width: number; height: number }),
+      fonts: [...fonts],
+      onNodeDetected: (node) => {
+        if (node.textContent === tagline) taglineBottom = node.top + node.height;
+      },
+    });
+
+    expect(taglineBottom).toBeGreaterThan(0);
+    expect(taglineBottom).toBeLessThanOrEqual(630 - 40);
+  });
 });
 
 describe("renderSteamGameCard", () => {
