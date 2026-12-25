@@ -551,16 +551,21 @@ body {
   }
 }
 
-/* Firefox-specific entrance — applied alongside `.orb-entrance` via the     */
-/* `isFirefox()` engine gate. Only `animation-name` is overridden; duration, */
-/* easing, delay, fill-mode all cascade from the base `.orb-entrance` rule.  */
+/* Firefox-specific entrance. The gate is here and not in the component: the */
+/* server render does not know the engine, so a class for it would arrive    */
+/* only after hydration, and Firefox would play the full throw first and     */
+/* this one after it.                                                        */
+/* Only Gecko accepts `-moz-appearance`. Only `animation-name` is overridden; */
+/* duration, easing, delay, fill-mode all cascade from the base rule.        */
 /* The throw distance is roughly half (30vw vs 60vw), and the starting       */
 /* scale is smaller (0.12 vs 0.2) so size perception still reads as          */
 /* "distant" even though the position translate is shorter. The compositor   */
 /* cost — bounding-box tile coverage scaling with the translate reach — is   */
 /* what produced the visible stutter on big windows in Firefox specifically. */
-.orb-entrance-firefox {
-  animation-name: orb-entrance-firefox;
+@supports (-moz-appearance: none) {
+  .orb-entrance {
+    animation-name: orb-entrance-firefox;
+  }
 }
 
 /* Pointer-proximity magnetic pull. Activates when entrance finishes and    */

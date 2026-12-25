@@ -1,6 +1,7 @@
 import { render } from "@testing-library/react";
 import { MotionConfig } from "motion/react";
-import { describe, expect, it } from "vitest";
+import { renderToString } from "react-dom/server";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { OrbMark } from "./orb-mark";
 
 function renderOrb(props: { className?: string } = {}) {
@@ -11,7 +12,24 @@ function renderOrb(props: { className?: string } = {}) {
   );
 }
 
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
 describe("OrbMark", () => {
+  it("serves Firefox the same entrance class as every other engine", async () => {
+    // The stylesheet picks the entrance. A class chosen here would arrive after
+    // hydration, and Firefox would play one entrance and then the other.
+    vi.spyOn(window.navigator, "userAgent", "get").mockReturnValue(
+      "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:162.0) Gecko/20100101 Firefox/162.0"
+    );
+    vi.resetModules();
+    const { OrbMark: Fresh } = await import("./orb-mark");
+    const html = renderToString(<Fresh />);
+    expect(html).toContain("orb-entrance");
+    expect(html).not.toContain("orb-entrance-firefox");
+  });
+
   it("renders the orb svg with its aria-hidden mark image", () => {
     const { container } = renderOrb();
     const img = container.querySelector("img");
