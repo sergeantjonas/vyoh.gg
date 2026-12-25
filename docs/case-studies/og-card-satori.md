@@ -37,7 +37,7 @@ build JSX-like tree of <div>s ───┘
 Three primitives in sequence:
 
 1. **Fetch the champion splash and encode as a data URL.** Satori needs the image inline — it doesn't fetch network resources during layout. The splash arrives as a JPEG buffer, gets base64-encoded into a `data:image/jpeg;base64,…` URL, and is referenced by the `<img>` in the tree.
-2. **Build the tree and pass it to `satori`.** The tree is a JSX-like object structure with `type`, `props`, and `children`. A tiny `e(type, props, ...children)` helper avoids a JSX/runtime dependency in a file that has no other reason to use JSX. Satori applies flexbox layout via Yoga, shapes text with ufo, and outputs SVG.
+2. **Build the tree and pass it to `satori`.** The tree is a JSX-like object structure with `type`, `props`, and `children`. A tiny `e(type, props, ...children)` helper avoids a JSX/runtime dependency in a file that has no other reason to use JSX. Satori applies flexbox layout via Taffy, shapes text with HarfBuzz, and outputs SVG.
 3. **Rasterize the SVG with resvg.** `new Resvg(svg).render().asPng()` returns a PNG buffer. resvg's Rust bindings are deterministic across platforms — important for an image that needs to look identical when re-rendered on different deploy machines.
 
 The full `renderMatchCard` lives at [apps/api/src/og/og-card.ts](../../apps/api/src/og/og-card.ts).
@@ -124,7 +124,7 @@ The lesson generalizes: any time `__dirname`-relative file loads are involved in
 
 Three points where Satori + resvg is structurally better than Puppeteer / Playwright for this job:
 
-- **No Chromium binary.** A typical Puppeteer Docker image is 300+ MB. The `satori` + `@resvg/resvg-js` dependencies are a few MB total. Deploy size matters for cold-start latency and image-pull cost.
+- **No Chromium binary.** A typical Puppeteer Docker image is 300+ MB. The `satori` + `@resvg/resvg-js` dependencies are under 40 MB, about half of it source maps. Deploy size matters for cold-start latency and image-pull cost.
 - **Deterministic across platforms.** resvg's Rust renderer produces byte-identical output on different machines for the same SVG input. Chromium's renderer drifts subtly across versions and OS font-stack quirks — a CI machine on Linux can produce a different PNG than a deploy machine on Linux ARM. Determinism matters for cache invalidation: if the PNG bytes change on every redeploy, the cache is useless.
 - **No worker pool.** Each request runs the pipeline synchronously inside the request lifecycle (~100 ms typical, depending on splash fetch). Puppeteer needs a pool of pre-warmed browser contexts to keep latency reasonable, which adds a "warm a browser on boot" startup tax.
 

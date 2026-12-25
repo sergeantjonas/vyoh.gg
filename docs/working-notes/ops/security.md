@@ -66,7 +66,9 @@ The lockfile is held back from a fresh resolve on purpose, to keep the two-week 
 - **New:** `semver` (6.x and 7.x) and `terser`, which clear the last moderates in the `--prod` tree besides the two below, and `piscina` and `@xhmikosr/decompress`, both critical, under `@swc/cli`. That is a development tool, but the api image prunes `@swc/*` and not what it brought in, so both sit in the image unused.
 - **Direct bump:** `concurrently` 9.2.4 → 9.2.5, which pins the patched `shell-quote` itself (the third critical).
 
-`ip-address` is held at 10.7.7 for the two-week publish age. Two moderates stay open in the `--prod` tree: `satori`, whose fix goes from 0.29 to 0.33 of what draws the share images and needs a look at the pictures, and the accepted `file-type@16`. The other open reports are on development tools. The client bundle did not grow (263.72 → 263.54 kB).
+`ip-address` is held at 10.7.7 for the two-week publish age. One moderate stays open in the `--prod` tree, the accepted `file-type@16`. The other open reports are on development tools. The client bundle did not grow (263.72 → 263.54 kB).
+
+`satori` went from 0.29.0 to 0.64.3 on its own, after comparing all six share cards on both versions. The first patched release, 0.33.5, leaves out one letter-spacing in every word gap of the uppercase labels, which 0.49.1 fixed. The package is 21.6 MB larger, mostly source maps and a second and third build that the api does not load. CI cannot see a change in the pictures, because no test looks at a rendered card: a next bump needs the same comparison.
 
 **Not ours to fix:** `find-my-way` and `valibot` arrive through `@prisma/dev` (the local Prisma dev server) and `@hono/node-server` through the `shadcn` CLI. Overridden rather than waiting on upstream, but they'll resolve naturally on a Prisma/shadcn bump.
 
