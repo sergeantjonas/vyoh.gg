@@ -147,6 +147,7 @@ Hero art via Steam image proxy (SGDB-fallback chain already wired). Stats from t
 - `renderHomeCard()`. Centered editorial composition: the actual OrbMark glyph (copied from `apps/web/public/vyoh-orb-mark.svg` into `apps/api/src/og/assets/`) wrapped in a soft radial halo, large wordmark, owner-curated tagline. The orb SVG is a PNG-in-SVG wrapper; `og-assets.ts` extracts the inner base64 PNG once at module load and embeds it as a Satori `<img>` data URL.
 - Web-side OrbGlyph uses CSS masks to retint with `--theme-color`. Satori has no mask-source equivalent, so the OG renders the orb with its native 3D shading — the loss of theme-color tinting is acceptable for a static home surface (no per-route accent to convey).
 - Build wiring: `apps/api/nest-cli.json` extends `assets` to include `og/assets/*.svg` alongside `og/fonts/*.ttf` so the SVG ships into `dist/` next to the compiled JS.
+- The halo spills out of the orb's box (2026-12-25). With a box as large as the halo, the column was taller than the 630 px canvas and the tagline never showed on the live card.
 - `GET /og/home.png`. No upstream calls — fully self-contained; rendered per request (decision #2) for endpoint-shape uniformity.
 - `apps/web/index.html` adds `<meta property="og:image">` + Twitter image referencing the home endpoint; `<meta name="twitter:card">` lifted from `summary` to `summary_large_image`.
 

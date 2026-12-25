@@ -696,28 +696,32 @@ export async function renderHomeCard(data: HomeCardData): Promise<Buffer> {
         backgroundColor: "#0a0a0a",
         color: "#f4f4f5",
         fontFamily: "Geist",
-        gap: 56,
+        gap: 24,
       },
     },
     // Radial halo behind the orb — same intent as the web component's
     // animated theme-color aura, just static at OG dimensions. The blur
     // hides the gradient stop transitions so the halo reads as a soft glow,
     // not a flat ring.
+    //
+    // The box is the orb's size and the halo spills out of it. A box as large
+    // as the halo makes the column taller than the canvas, which leaves the
+    // tagline on the bottom edge or past it.
     e(
       "div",
       {
         style: {
           display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          width: 480,
-          height: 480,
+          width: 320,
+          height: 320,
           position: "relative",
         },
       },
       e("div", {
         style: {
           position: "absolute",
+          top: -80,
+          left: -80,
           width: 480,
           height: 480,
           borderRadius: 240,
