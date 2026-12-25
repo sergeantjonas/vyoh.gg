@@ -74,6 +74,7 @@ The rule is about *when* a value is read, not whether it is browser-only:
 |---|---|---|
 | A media query | `useState(() => matchMedia(q).matches)` | `useSyncExternalStore(subscribe, getSnapshot, () => false)` — [use-media-query.ts](../apps/web/src/lib/use-media-query.ts) |
 | localStorage / a persisted pref | lazy `useState` initialiser | seed the default, adopt the stored value in an effect — [serious-queues.tsx](../apps/web/src/lol/_shared/serious-queues/serious-queues.tsx) |
+| The visitor's platform | a module constant from `navigator.platform` | `useHydratedSync()` — [shortcut-label.tsx](../apps/web/src/components/shortcut-label.tsx). A server on a Mac also reports `MacIntel`, so a local run hides this one |
 | A portal, or anything needing the DOM | `typeof document === "undefined"` | `useHydrated()` — [use-hydrated.ts](../apps/web/src/lib/use-hydrated.ts) |
 | A virtualizer's scroll element | let it measure `null` and emit nothing | state `initialRect` — `SSR_VIEWPORT_HEIGHT` in [scroll-container.ts](../apps/web/src/lib/scroll-container.ts) |
 
@@ -85,7 +86,7 @@ Rendering in place is only sound while **nothing between the element and the doc
 
 A browser-only API in a render path is the same bug with a different symptom. `DOMParser` in the about block's `useMemo` was unreachable on the server only while the description was never in its cache; the day the loader primed it, the render threw, React switched the whole route subtree to client rendering, and the document served the pending spinner under a 200 — no mismatch and no console error, so only a character count noticed. Anything that parses or measures in render has to work without a DOM, or move behind `useHydrated()`.
 
-**How to apply:** grep for `typeof window`/`typeof document` before adding one, and ask whether the enclosing function runs during render. In an event handler or an effect it is fine — those never run on the server. In a render body, a lazy `useState` initialiser, or a `useMemo`, it is this bug.
+**How to apply:** grep for `typeof window`/`typeof document`/`typeof navigator` before adding one, and ask whether the enclosing function runs during render. In an event handler or an effect it is fine — those never run on the server. In a render body, a lazy `useState` initialiser, a `useMemo`, or a module constant that a render reads, it is this bug. A style that depends on the engine belongs in the stylesheet, behind `@supports`: React does not repair a class that differs, and reports nothing in production.
 
 Two things do **not** catch it, which is why it lasted: a passing test suite (happy-dom has a `window`, so both "sides" agree there) and a smoke test in a fresh browser (the localStorage-backed ones only diverge once a preference has actually been stored). The check that does catch it is a real browser against a real server render, watching the console — [ssr-hydration.test.tsx](../apps/web/src/lib/ssr-hydration.test.tsx) pins the contract per-hook by asserting what `renderToString` emits while `matchMedia` and `localStorage` say otherwise.
 
@@ -370,7 +371,7 @@ When a feature performs well in Blink/Gecko but produces visible chop on WebKit 
 **How to apply:**
 - Before reaching for `isWebKit()`, exhaust standard perf moves: reduce composite layer count, drop `filter:` properties, defer mount, virtualise lists, simplify component chrome. Many issues *do* yield to CSS-level fixes; gate only when they don't.
 - Validate with Safari Web Inspector → Timelines → Frames before and after each change. If Composite or "Other" stays high after the standard moves and the user-felt cost persists, the cost likely lives in an engine path you can't reach — gate.
-- The gate goes in `getNavigationType` (route-level) or at the component opt-in (feature-level), not as a global engine downgrade. Other surfaces on the same engine may handle the feature fine; LoL VT works on Safari while Steam VT doesn't.
+- The gate goes in `getNavigationType` (route-level) or at the component opt-in (feature-level), not as a global engine downgrade. A style gate on server-rendered markup goes in the stylesheet, behind `@supports`, as for the orb's entrance in [motion.css](../apps/web/src/styles/motion.css). Other surfaces on the same engine may handle the feature fine; LoL VT works on Safari while Steam VT doesn't.
 - When you gate, ship a substitute that runs purely on the compositor: `transform`-only CSS animations, no `opacity`, no `filter:`, no `backdrop-filter`. The substitute should preserve the visual intent (motion, continuity) without paying the engine cost.
 - Detection is by `navigator.vendor === "Apple Computer, Inc."` (cached at module load). This catches iOS Chrome / Firefox too, which both wrap WKWebView and share the same cost.
 

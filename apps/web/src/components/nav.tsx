@@ -4,6 +4,7 @@ import { AudioToggle } from "@/components/audio-toggle";
 import { LeagueOfLegendsIcon, SteamIcon } from "@/components/brand-icons";
 import { useCommandPalette } from "@/components/command-palette-context";
 import { OrbGlyph } from "@/components/orb-glyph";
+import { ShortcutLabel } from "@/components/shortcut-label";
 import {
   NavigationMenu,
   NavigationMenuContent,
@@ -47,12 +48,6 @@ import {
   useRef,
   useState,
 } from "react";
-
-// Guarded because this evaluates at module load, and the module is imported by
-// __root.tsx — so under SSR it runs in Node, where `navigator.platform` is
-// absent. Mirrors the form already used in command-palette-dialog.tsx.
-const isMac = typeof navigator !== "undefined" && /Mac/i.test(navigator.platform);
-const shortcutLabel = isMac ? "⌘K" : "Ctrl K";
 
 function isItemActive(pathname: string, to: string) {
   if (to === "/") return pathname === "/";
@@ -263,7 +258,7 @@ export function Nav() {
                 onClick={() => setOpen(true)}
                 className="cursor-pointer rounded border bg-muted/50 px-1.5 py-0.5 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
               >
-                <span className="hidden sm:inline">{shortcutLabel}</span>
+                <ShortcutLabel />
                 <Search className="size-4 sm:hidden" aria-hidden />
               </button>
             </TooltipPrimitive.Trigger>
