@@ -48,6 +48,14 @@ describe("DisclaimersCard", () => {
     expect(scrollIntoView).toHaveBeenCalledTimes(2);
   });
 
+  it("does not pull the page back when it re-renders", () => {
+    window.location.hash = "#disclaimers";
+    const { rerender } = render(<DisclaimersCard />);
+    rerender(<DisclaimersCard />);
+    expect(scrollIntoView).toHaveBeenCalledTimes(1);
+    expect(disconnect).not.toHaveBeenCalled();
+  });
+
   it.each(["wheel", "touchstart", "pointerdown", "keydown"])(
     "lets go as soon as the visitor takes over with %s",
     (type) => {
