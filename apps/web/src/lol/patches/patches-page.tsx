@@ -12,6 +12,7 @@ import { itemIconUrl, runeIconUrl } from "@/lol/_shared/assets/champion-icon";
 import { ChampionSquareIcon } from "@/lol/_shared/assets/champion-square-icon";
 import { ItemIcon } from "@/lol/_shared/assets/item-icon";
 import { useSplashChampion } from "@/lol/_shared/assets/splash-backdrop";
+import { DisclaimersLink } from "@/lol/_shared/disclaimers-link";
 import {
   useChampionAliasFromName,
   useChampionName,
@@ -325,6 +326,7 @@ export function PatchesPage({
           staggerIndex={5}
         />
       ) : null}
+      <DisclaimersLink className="mt-6" />
     </div>
   );
 }

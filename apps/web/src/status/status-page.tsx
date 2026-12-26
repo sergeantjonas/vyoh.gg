@@ -24,6 +24,7 @@ const TICK_TIME_FMT = new Intl.DateTimeFormat("en-GB", {
   timeZone: OWNER_TIME_ZONE,
 });
 import { Lock, Pause, Play, RefreshCw } from "lucide-react";
+import { DisclaimersCard } from "./disclaimers-card";
 import { FieldVitalsCard } from "./field-vitals-card";
 import {
   Badge,
@@ -53,11 +54,14 @@ export function StatusPage() {
   }
   if (error || !data) {
     return (
-      <StatusUnavailable
-        reason={error?.message}
-        retrying={isFetching}
-        onRetry={() => void refetch()}
-      />
+      <div className="flex flex-col gap-8">
+        <StatusUnavailable
+          reason={error?.message}
+          retrying={isFetching}
+          onRetry={() => void refetch()}
+        />
+        <DisclaimersCard />
+      </div>
     );
   }
 
@@ -144,6 +148,8 @@ export function StatusPage() {
       <FieldVitalsCard />
 
       {data.sync.history.length > 1 && <TickHistory ticks={data.sync.history.slice(1)} />}
+
+      <DisclaimersCard />
     </div>
   );
 }

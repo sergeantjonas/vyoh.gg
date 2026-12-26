@@ -11,6 +11,7 @@ import { RefreshAccountButton } from "@/lol/_shared/account/refresh-account-butt
 import { useAccountFromSlug } from "@/lol/_shared/account/use-account-from-slug";
 import { useSplashChampion } from "@/lol/_shared/assets/splash-backdrop";
 import { profileIconUrl } from "@/lol/_shared/assets/summoner-icon";
+import { DisclaimersLink } from "@/lol/_shared/disclaimers-link";
 import { useDDragonVersion } from "@/lol/_shared/patch/use-ddragon-version";
 import { SeriousQueuesProvider } from "@/lol/_shared/serious-queues/serious-queues";
 import { SeriousQueuesSettings } from "@/lol/_shared/serious-queues/serious-queues-settings";
@@ -340,6 +341,7 @@ function AccountLayout() {
               live={lolLive}
             >
               <Outlet />
+              <DisclaimersLink className="mt-4" />
             </SectionShell>
           </MatchWindowProvider>
         </SeriousQueuesProvider>
