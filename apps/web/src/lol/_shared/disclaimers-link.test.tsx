@@ -23,4 +23,12 @@ describe("DisclaimersLink", () => {
     const axe = configureAxe({ rules: { "color-contrast": { enabled: false } } });
     expect((await axe(container)).violations).toEqual([]);
   });
+
+  it("keeps the page's own spacing next to its base style across re-renders", () => {
+    const { rerender } = render(<DisclaimersLink className="mt-6" />);
+    rerender(<DisclaimersLink className="mt-6" />);
+    const { classList } = screen.getByRole("link", { name: "Disclaimers" });
+    expect(classList.contains("mt-6")).toBe(true);
+    expect(classList.contains("text-xs")).toBe(true);
+  });
 });
