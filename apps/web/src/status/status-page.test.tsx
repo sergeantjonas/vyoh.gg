@@ -376,6 +376,16 @@ describe("StatusPage", () => {
     expect(screen.getByText(/18 \/ 20/)).toBeTruthy();
   });
 
+  it("carries the Riot notice, also when the snapshot fails", () => {
+    mockStatus({ data: makeSnapshot() });
+    const { unmount } = renderWithTooltip(<StatusPage />);
+    expect(screen.getByText(/isn't endorsed by Riot Games/)).toBeTruthy();
+    unmount();
+    mockStatus({ error: new Error("network down") });
+    renderWithTooltip(<StatusPage />);
+    expect(screen.getByText(/isn't endorsed by Riot Games/)).toBeTruthy();
+  });
+
   it("shows the 'paused' badge when sync is disabled", () => {
     mockStatus({
       data: makeSnapshot({

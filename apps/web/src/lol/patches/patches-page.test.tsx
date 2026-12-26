@@ -15,6 +15,7 @@ import type {
   PatchChangesResponse,
   PatchListEntry,
 } from "@vyoh/shared";
+import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PatchesPage } from "./patches-page";
 
@@ -22,6 +23,9 @@ const navigateMock = vi.fn();
 
 vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => navigateMock,
+  Link: ({ to, hash, children }: { to: string; hash: string; children: ReactNode }) => (
+    <a href={`${to}#${hash}`}>{children}</a>
+  ),
 }));
 
 vi.mock("@/lol/_shared/account/use-account-from-slug", () => ({
@@ -166,6 +170,9 @@ describe("PatchesPage", () => {
     expect(screen.getByText(/Champion changes/)).toBeTruthy();
     expect(screen.getByText("Ahri")).toBeTruthy();
     expect(screen.getByText(/1 champion changed/)).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Disclaimers" }).getAttribute("href")).toBe(
+      "/status#disclaimers"
+    );
   });
 
   it("anchors view-transition-name on the patch header and per-champion rows so cross-version morphs pair", () => {
