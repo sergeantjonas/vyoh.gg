@@ -63,7 +63,7 @@
   "devDependencies": {
     "@rolldown/plugin-babel": "0.2.3",
     "@sentry/vite-plugin": "5.4.0",
-    "@size-limit/file": "13.0.1",
+    "@size-limit/file": "14.3.0",
     "@tailwindcss/vite": "4.3.3",
     "@testing-library/react": "16.3.2",
     "@testing-library/user-event": "14.6.1",
@@ -81,7 +81,7 @@
     "lightningcss": "1.33.0",
     "rollup-plugin-visualizer": "7.0.1",
     "shadcn": "4.14.1",
-    "size-limit": "13.0.1",
+    "size-limit": "14.3.0",
     "tailwindcss": "4.3.3",
     "vite": "8.1.7",
     "vitest": "5.1.2"
