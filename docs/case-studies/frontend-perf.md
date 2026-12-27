@@ -198,12 +198,8 @@ bundle-size:
   runs-on: ubuntu-latest
   steps:
     - uses: actions/checkout@v5
-    - uses: actions/setup-node@v5
-      with:
-        node-version-file: .nvmrc
-        package-manager-cache: false
-    - run: corepack enable
-    - run: pnpm install --frozen-lockfile
+    - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+    - run: pnpm install --frozen-lockfile # brings Node too
     - run: pnpm --filter @vyoh/web build
     - run: pnpm --filter @vyoh/web size
 ```

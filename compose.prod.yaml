@@ -9,9 +9,9 @@
 # fails loudly instead of quietly becoming an on-box build the 8 GB box cannot
 # afford. The `build:` blocks stay for two reasons: `docker compose build` is
 # still how the container-divergence probes in docs/repo-conventions-web.md run
-# locally, and it is the escape hatch if GHCR is unreachable — from a full
-# checkout, which deploy.sh no longer ships to the box, so using it there means
-# putting the tree back first.
+# locally, with NODE_VERSION set, and it is the escape hatch if GHCR is
+# unreachable — from a full checkout, which deploy.sh no longer ships to the
+# box, so using it there means putting the tree back first.
 # See docs/working-notes/ops/image-pipeline.md.
 #
 # `compose.yaml` (unprefixed) stays the dev file and only runs Postgres; this
@@ -84,6 +84,9 @@ services:
     build:
       context: .
       dockerfile: apps/api/Dockerfile
+      # Only read by a local build, which has to pass it. Empty is fine on the box.
+      args:
+        NODE_VERSION: ${NODE_VERSION:-}
     environment:
       NODE_ENV: production
       # Containers are UTC by default, and this app's dates are owner-local by
@@ -147,6 +150,7 @@ services:
       # read by a local `docker compose build`, and compose still interpolates
       # them at config load, so VITE_API_URL stays a required box `.env` line.
       args:
+        NODE_VERSION: ${NODE_VERSION:-}
         # Build-time, and baked into the bundle and the markup: this is the
         # origin a browser resolves, so it is the public api hostname even
         # though the container talks to the api over the compose network.

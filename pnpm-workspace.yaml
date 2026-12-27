@@ -189,3 +189,6 @@ allowBuilds:
   prisma: true
   protobufjs: true
   sharp: true
+# Node itself comes with an install too, so a script installs first when Node or
+# a library changed since the last one.
+verifyDepsBeforeRun: install
