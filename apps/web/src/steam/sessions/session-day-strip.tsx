@@ -1,4 +1,5 @@
 import { type ChartDataColumn, ChartDataTable } from "@/components/chart-data-table";
+import { fixedDateFormat } from "@/lib/fixed-date-format";
 import { TOOLTIP_CONTENT_COMPACT } from "@/lib/tooltip";
 import * as TooltipPrimitive from "@radix-ui/react-tooltip";
 import {
@@ -25,11 +26,7 @@ import { useMemo } from "react";
 // with a taller sibling, so the slack has to land somewhere; a fixed-height
 // chart would just move the hole under itself.
 
-const DAY_LABEL = new Intl.DateTimeFormat("en-GB", {
-  day: "numeric",
-  month: "short",
-  timeZone: "UTC",
-});
+const DAY_LABEL = fixedDateFormat("d MMM", "UTC");
 
 /** Below this the bars are noise rather than a rhythm, and the strip is not drawn. */
 const MIN_ACTIVE_DAYS = 2;

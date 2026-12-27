@@ -5,6 +5,7 @@ import {
   sectionContainerVariants,
   sectionReducedContainerVariants,
 } from "@/components/ui/section-variants";
+import { fixedDateFormat } from "@/lib/fixed-date-format";
 import { ChampionSquareIcon } from "@/lol/_shared/assets/champion-square-icon";
 import { useChampionName } from "@/lol/champions/use-champions";
 import {
@@ -50,11 +51,7 @@ function pickSignature(matches: MatchSummary[]): MatchSummary | null {
   return best;
 }
 
-const DATE_FMT = new Intl.DateTimeFormat("en-GB", {
-  month: "short",
-  day: "numeric",
-  timeZone: OWNER_TIME_ZONE,
-});
+const DATE_FMT = fixedDateFormat("d MMM", OWNER_TIME_ZONE);
 
 function formatDate(iso: string): string {
   try {

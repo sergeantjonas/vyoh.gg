@@ -1,5 +1,6 @@
 import { CvSection } from "@/_shared/cv-section";
 import { SectionTitle } from "@/components/ui/section-title";
+import { fixedDateFormat } from "@/lib/fixed-date-format";
 import { ChampionSquareIcon } from "@/lol/_shared/assets/champion-square-icon";
 import { useChampionName } from "@/lol/champions/use-champions";
 import { Link } from "@tanstack/react-router";
@@ -19,13 +20,7 @@ const row: Variants = {
 
 // The date is a Brussels calendar day with no time, so it is formatted in UTC:
 // any zone west of UTC would move it back across midnight and print the day before.
-const DATE_FMT = new Intl.DateTimeFormat("en-GB", {
-  weekday: "short",
-  day: "numeric",
-  month: "short",
-  year: "numeric",
-  timeZone: "UTC",
-});
+const DATE_FMT = fixedDateFormat("EEE, d MMM y", "UTC");
 
 export function formatOnThisDayDate(date: string): string {
   return DATE_FMT.format(new Date(`${date}T00:00:00Z`));

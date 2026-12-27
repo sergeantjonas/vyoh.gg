@@ -1,3 +1,4 @@
+import { fixedDateFormat } from "@/lib/fixed-date-format";
 import { TOOLTIP_CONTENT_COMPACT } from "@/lib/tooltip";
 import * as TooltipPrimitive from "@radix-ui/react-tooltip";
 import { OWNER_TIME_ZONE } from "@vyoh/shared";
@@ -9,12 +10,7 @@ const COMPACT_POINTS = new Intl.NumberFormat("en-US", {
   maximumSignificantDigits: 3,
 });
 const EXACT_POINTS = new Intl.NumberFormat("en-GB");
-const LAST_PLAYED = new Intl.DateTimeFormat("en-GB", {
-  day: "numeric",
-  month: "short",
-  year: "numeric",
-  timeZone: OWNER_TIME_ZONE,
-});
+const LAST_PLAYED = fixedDateFormat("d MMM y", OWNER_TIME_ZONE);
 
 // Riot's mastery is a lifetime counter, the one number on the champion page
 // that reaches back past the match history tracked here. The server render and

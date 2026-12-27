@@ -1,4 +1,5 @@
 import { SectionTitle } from "@/components/ui/section-title";
+import { fixedDateFormat } from "@/lib/fixed-date-format";
 import { TOOLTIP_CONTENT_COMPACT } from "@/lib/tooltip";
 import { cn } from "@/lib/utils";
 import { useAccountFromSlug } from "@/lol/_shared/account/use-account-from-slug";
@@ -11,11 +12,7 @@ import CalendarHeatmap from "react-calendar-heatmap";
 
 type Value = CalendarHeatmap.ReactCalendarHeatmapValue<string>;
 
-const OLDEST_DAY_FMT = new Intl.DateTimeFormat("en-GB", {
-  month: "short",
-  day: "numeric",
-  timeZone: OWNER_TIME_ZONE,
-});
+const OLDEST_DAY_FMT = fixedDateFormat("d MMM", OWNER_TIME_ZONE);
 
 const COLOR_EMPTY = "fill-muted/30";
 const COLOR_LEVEL_1 = "fill-emerald-500/40";

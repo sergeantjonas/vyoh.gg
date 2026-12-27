@@ -1,3 +1,4 @@
+import { fixedDateFormat } from "@/lib/fixed-date-format";
 import { FactCard } from "@/steam/_shared/fact-card";
 import { FactCardData } from "@/steam/_shared/fact-card-data";
 import { steamAchievementIconUrl } from "@/steam/_shared/steam-image";
@@ -8,12 +9,7 @@ import { useSteamSessions } from "./use-sessions";
 const TITLE = "Off camera";
 const ROWS_SHOWN = 6;
 
-const DAY = new Intl.DateTimeFormat("en-GB", {
-  timeZone: OWNER_TIME_ZONE,
-  weekday: "short",
-  day: "numeric",
-  month: "short",
-});
+const DAY = fixedDateFormat("EEE d MMM", OWNER_TIME_ZONE);
 
 /** `YYYY-MM-DD` as an owner-local day, formatted without a timezone shift. */
 function dayLabel(day: string): string {
