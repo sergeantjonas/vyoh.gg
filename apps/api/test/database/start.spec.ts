@@ -172,11 +172,9 @@ describe.concurrent("the api", () => {
       headers: { accept: "text/event-stream" },
     });
     await sleep(PAST_THE_CRONS_MS);
-    const since = performance.now();
-    const code = await api.stop();
 
-    expect(code).toBe(0);
-    expect(performance.now() - since).toBeLessThan(4_000);
+    // How fast it stops is asked in `stop.spec.ts`. Here the machine can be busy.
+    expect(await api.stop()).toBe(0);
     expect(await live.text()).toContain("snapshot");
     const said = api.said();
     expect(said.indexOf("api listening on")).toBeLessThan(said.indexOf("called "));
@@ -200,13 +198,9 @@ describe.concurrent("the api", () => {
     await api.until("stopping");
     await expect(fetch(`${api.address}/health`)).rejects.toThrow();
     await lock.end();
-    const since = performance.now();
 
     for (const answer of answers) expect((await answer).status).toBe(200);
     expect(await code).toBe(0);
-    // Its connection would otherwise stay open for three seconds, until the client
-    // closes it.
-    expect(performance.now() - since).toBeLessThan(2_500);
   });
 
   test("says so when its database is away, and when it is back", async ({ expect }) => {

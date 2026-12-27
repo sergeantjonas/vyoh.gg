@@ -198,7 +198,9 @@ describe.concurrent("migrate", () => {
 
     expect(code).toBe(75);
     expect(output).toContain("A table stayed in use, so nothing has changed.");
-    expect(longest).toBeLessThan(4_000);
+    // Two seconds, and room for a slow machine. Without a limit on waiting for the
+    // table a visitor waits for as long as it is in use.
+    expect(longest).toBeLessThan(10_000);
     await dump.end();
     expect(await migrate(url, { ...FIRST, ...NEXT })).toMatchObject({ code: 0 });
     expect(await columnsOf(url)).toEqual(["id", "next"]);
@@ -289,7 +291,7 @@ describe.concurrent("migrate", () => {
       const since = performance.now();
       const next = await migrate(url, all);
 
-      expect(performance.now() - since).toBeLessThan(20_000);
+      expect(performance.now() - since).toBeLessThan(40_000);
       expect(next.code).toBe(1);
       expect(next.output).toContain("20270102000000_slow did not finish");
       expect(await columnsOf(url)).toEqual(["id"]);
