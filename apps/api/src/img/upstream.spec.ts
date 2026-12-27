@@ -1,5 +1,6 @@
 import sharp from "sharp";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { IMAGE_WORK_SLOTS, runImageWork } from "./image-work";
 import {
   UpstreamError,
   fetchUpstream,
@@ -185,6 +186,25 @@ describe("transcodeToWebp", () => {
       .png()
       .toBuffer();
   }
+
+  it("waits for an image work slot", async () => {
+    const release: Array<() => void> = [];
+    const held = Array.from({ length: IMAGE_WORK_SLOTS }, () =>
+      runImageWork(() => new Promise<void>((resolve) => release.push(resolve)))
+    );
+    let converted = false;
+    const conversion = transcodeToWebp(await makeRedPng()).then(() => {
+      converted = true;
+    });
+    // Converting a 4×4 image takes about a millisecond.
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    const convertedWithoutSlot = converted;
+
+    for (const free of release) free();
+    await Promise.all([...held, conversion]);
+    expect(convertedWithoutSlot).toBe(false);
+    expect(converted).toBe(true);
+  });
 
   it("returns a WebP buffer for the default params (no resize, default quality)", async () => {
     const input = await makeRedPng();

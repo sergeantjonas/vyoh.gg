@@ -1,6 +1,6 @@
 # Post-launch operations
 
-**Status:** Active — opened 2026-09-17, the day vyoh.gg went live, from what the launch itself exposed. Four chunks, each independently landable, **chunks 1, 3 and 4 shipped the same evening**, plus a routine-operations reference that did not exist before. **The image proxy's cache poisoning, measured 2026-09-18, was fixed 2026-09-25** — see § Image-proxy failures. **The api reached its memory limit on 2026-12-27; the fix is in the image and takes effect with the next deploy** — see § The api reached its memory limit, which also leaves one problem open: DNS lookups that wait behind image conversions and time out. The launch runbook in [hosting.md](hosting.md#launch-runbook--added-2026-08-20) is deliberately a one-time document; **this is the one that applies every day after it**. Read this before touching `scripts/deploy.sh`.
+**Status:** Active — opened 2026-09-17, the day vyoh.gg went live, from what the launch itself exposed. Four chunks, each independently landable, **chunks 1, 3 and 4 shipped the same evening**, plus a routine-operations reference that did not exist before. **The image proxy's cache poisoning, measured 2026-09-18, was fixed 2026-09-25** — see § Image-proxy failures. **The api reached its memory limit on 2026-12-27; the fix is in the image and takes effect with the next deploy** — see § The api reached its memory limit. The fix for image requests that timed out ships with the same deploy — see § Image requests timed out behind image conversions. The launch runbook in [hosting.md](hosting.md#launch-runbook--added-2026-08-20) is deliberately a one-time document; **this is the one that applies every day after it**. Read this before touching `scripts/deploy.sh`.
 
 The runbook covered getting to production and covered it well. What no document covered was what happens on the two hundred days after — deploying a change, rolling one back, and noticing that something has quietly stopped working. Each chunk below traces to something that actually happened on 2026-09-17 rather than to a general sense that operations deserve attention.
 
@@ -172,7 +172,24 @@ Peaks are the process's own memory (RssAnon). All of it was measured on arm64, w
 
 **A cap on image bodies held in memory was tried and dropped.** It took another 200-300 MB off the peak, but a body left unread on its socket ties up the connection: later fetches then reused closed connections or timed out opening new ones, and up to 43 of 512 images failed. Do not add one without solving that first.
 
-**Found on the way, open: DNS lookups wait behind image conversions.** Both run on the same four libuv threads. When the enrichment job overlaps a burst, new upstream connections can wait past the 5 s fetch timeout and answer 502: 317 of 7290 requests before the fix, 306 after, 1 with DNS out of the path.
+## Image requests timed out behind image conversions — FIX READY 2026-12-27
+
+Found while measuring the memory fix above. DNS lookups and image work share Node's libuv threadpool, four threads by default. A burst fills it, and a fetch that needs a new connection then waits for its lookup behind the conversions until the 5 s budget runs out and the image answers 502. With the upstream addressed by IP the failures all but vanished (1 of 7290, against 306 with the lookup), which is what pinned the cause.
+
+**Fix: image work gets at most four slots, and the pool has eight threads** (`UV_THREADPOOL_SIZE` in the api Dockerfile), so image work no longer fills it. sharp, resvg and face detection all go through `src/img/image-work.ts`, and visitors' images go ahead of the enrichment job.
+
+| Same load, before → after | 502s | p50 ms | p95 ms | Slowest ms | First burst ms | Peak MB |
+|---|---|---|---|---|---|---|
+| Enrichment job running | 97 of 4860 → 0 of 9720 | 2821 → 2967 | 4524 → 4044 | 9789 → 4972 | 9933 → 7392 | 802 → 858 |
+| No enrichment job | 14 of 7290 → 0 of 7290 | 2963 → 2981 | 3954 → 3940 | 4412 → 4358 | 6772 → 6811 | 784 → 824 |
+
+Medians over 6 to 12 runs of 810 requests each, same local setup as above. The cost, with the enrichment job running: p50 up about 5%, peak memory up 56 MB, and the job itself took 70.0 s instead of 65.7 (one run).
+
+Three things to keep:
+
+- **New native image work must go through `image-work.ts`.** The larger pool alone made it worse: with enrichment outside the slots, a burst took 39 s instead of 9.
+- **The slots hand over directly rather than through Bottleneck**, whose timers between jobs cost about 8% on a burst.
+- **Caching DNS answers also removed the 502s**, but left the slowest requests at 9 s, and an expired or first lookup would still have had to queue.
 
 ## Not in scope
 

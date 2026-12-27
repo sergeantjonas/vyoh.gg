@@ -2,6 +2,7 @@ import { resolve } from "node:path";
 import { Injectable, Logger } from "@nestjs/common";
 import * as ort from "onnxruntime-node";
 import sharp from "sharp";
+import { runBackgroundImageWork } from "../../img/image-work";
 
 // Ultraface-RFB-320 — vendored at `apps/api/models/ultraface-rfb-320.onnx`.
 // ~1.2 MB ONNX model trained on WIDER FACE, designed for mobile/server
@@ -135,8 +136,9 @@ export class FaceDetectionService {
     let zeroDeg: DetectedFace | null = null;
     let best: DetectedFace | null = null;
     for (const rotation of ROTATIONS) {
-      const tensor = await preprocess(bytes, rotation);
-      const result = await session.run({ input: tensor });
+      const result = await runBackgroundImageWork(async () =>
+        session.run({ input: await preprocess(bytes, rotation) })
+      );
       const scoresTensor = result.scores;
       const boxesTensor = result.boxes;
       if (!scoresTensor || !boxesTensor) continue;
