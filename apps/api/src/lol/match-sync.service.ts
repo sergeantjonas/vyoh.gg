@@ -9,6 +9,7 @@ import type {
 import type { OnListening } from "../background/background-work.service";
 import { IdentityService } from "../identity/identity.service";
 import { RiotError } from "../riot/riot.error";
+import { reportCronFailure } from "../sync-jobs/report-cron-failure";
 import { LolService } from "./lol.service";
 import { MatchEventsService } from "./match-events.service";
 
@@ -47,7 +48,7 @@ export class MatchSyncService implements OnListening {
     // so a fresh DB would otherwise show empty until the first 5-minute cron
     // tick. With the Promise.race fetch timeout in RiotService, individual
     // hung fetches can no longer wedge the boot process.
-    void this.syncAll().catch((err) => {
+    void this.tick().catch((err) => {
       this.logger.warn(`initial sync failed: ${err}`);
     });
   }
@@ -79,13 +80,17 @@ export class MatchSyncService implements OnListening {
     if (this.running) {
       return { triggered: false, reason: "already running", status: this.getStatus() };
     }
-    void this.syncAll().catch((err) => {
+    void this.tick().catch((err) => {
       this.logger.warn(`manual sync failed: ${err}`);
     });
     return { triggered: true, status: this.getStatus() };
   }
 
   @Cron(CronExpression.EVERY_5_MINUTES, { name: "match-sync" })
+  async tick(): Promise<void> {
+    await reportCronFailure("match-sync", () => this.syncAll());
+  }
+
   async syncAll(): Promise<void> {
     if (!this.enabled) return;
     if (this.running) {
