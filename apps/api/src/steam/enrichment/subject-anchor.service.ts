@@ -2,6 +2,7 @@ import { Injectable, Logger } from "@nestjs/common";
 import { Vibrant } from "node-vibrant/node";
 import sharp from "sharp";
 import smartcrop from "smartcrop-sharp";
+import { runBackgroundImageWork } from "../../img/image-work";
 import { UpstreamError, fetchUpstreamChain } from "../../img/upstream";
 import { PrismaService } from "../../prisma/prisma.service";
 import { FaceDetectionService } from "./face-detection.service";
@@ -168,11 +169,13 @@ export async function smartcropAnchorFromBytes(bytes: Buffer): Promise<SubjectAn
   // can fail to find any qualifying crop on a Steam hero and silently return
   // the full image (center 50/50). Lowering to 0.5 lets it consider crops
   // down to half the target size, restoring useful saliency behavior.
-  const result = await smartcrop.crop(bytes, {
-    width: TARGET_WIDTH,
-    height: TARGET_HEIGHT,
-    minScale: 0.5,
-  });
+  const result = await runBackgroundImageWork(() =>
+    smartcrop.crop(bytes, {
+      width: TARGET_WIDTH,
+      height: TARGET_HEIGHT,
+      minScale: 0.5,
+    })
+  );
   const top = result.topCrop;
   const cx = top.x + top.width / 2;
   const topPct = (top.y / srcH) * 100;

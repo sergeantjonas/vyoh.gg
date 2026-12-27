@@ -1,6 +1,7 @@
 import { Readable } from "node:stream";
 import type { ReadableStream as WebReadableStream } from "node:stream/web";
 import sharp from "sharp";
+import { runImageWork } from "./image-work";
 
 // sharp picks 1 by itself on glibc's allocator, but one thread per core once it
 // sees the jemalloc the container preloads (see the Dockerfile). Conversions
@@ -149,10 +150,14 @@ export interface TranscodeParams {
   sharpen?: { sigma: number };
 }
 
-export async function transcodeToWebp(
+export function transcodeToWebp(
   input: Buffer,
   params: TranscodeParams = {}
 ): Promise<Buffer> {
+  return runImageWork(() => convertToWebp(input, params));
+}
+
+async function convertToWebp(input: Buffer, params: TranscodeParams): Promise<Buffer> {
   const {
     width,
     height,

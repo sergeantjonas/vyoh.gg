@@ -1,5 +1,6 @@
 import { renderAsync } from "@resvg/resvg-js";
 import satori from "satori";
+import { runImageWork } from "../img/image-work";
 import { ORB_MARK_DATA_URL } from "./og-assets";
 import { fonts } from "./og-fonts";
 
@@ -191,7 +192,7 @@ async function svgToPng(card: Element): Promise<Buffer> {
   // measured at ~70 ms for the parameterless home card, which is also the one
   // an anonymous caller can request in a loop with no upstream cost of their
   // own. The async form runs on the libuv threadpool instead.
-  const rendered = await renderAsync(svg);
+  const rendered = await runImageWork(() => renderAsync(svg));
   return rendered.asPng();
 }
 
@@ -961,7 +962,7 @@ export async function renderRecapChapterCard(
   // embed it as PNG. Embedding the raw SVG string as a data URL would lean on
   // satori's nested-SVG image handling; PNG keeps the contract to what every
   // other card already exercises (bitmap in, bitmap out).
-  const ridgePng = (await renderAsync(data.ridgeSvg)).asPng();
+  const ridgePng = (await runImageWork(() => renderAsync(data.ridgeSvg))).asPng();
   const ridgeDataUrl = `data:image/png;base64,${Buffer.from(ridgePng).toString("base64")}`;
 
   const card = e(

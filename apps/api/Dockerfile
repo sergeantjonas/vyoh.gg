@@ -154,6 +154,11 @@ ENV LD_PRELOAD=libjemalloc.so.2 \
     MALLOC_CONF=background_thread:true,narenas:4,dirty_decay_ms:1000,muzzy_decay_ms:0
 RUN MALLOC_CONF="abort_conf:true,${MALLOC_CONF}" grep -q jemalloc /proc/self/maps
 
+# Node's default pool is 4 threads, and image work may fill four (see
+# `src/img/image-work.ts`). The rest stay free for DNS lookups, which otherwise
+# queue behind conversions until the upstream fetch times out.
+ENV UV_THREADPOOL_SIZE=8
+
 ENV NODE_ENV=production
 WORKDIR /app
 
