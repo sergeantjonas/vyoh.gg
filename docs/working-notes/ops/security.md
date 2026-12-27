@@ -26,7 +26,7 @@ The drift was not caused by the overrides failing. They were all in effect; the 
 
 What moved, in order:
 
-1. **Caret refresh** (`pnpm update -r`) — cleared 34 of the 41 on its own, including *both* criticals (`shell-quote`, `@xhmikosr/decompress`) transitively. Worth doing first every time: it costs nothing and it re-scopes the actual problem.
+1. **Caret refresh** (`pnpm update -r`) — cleared 34 of the 41 on its own, including *both* criticals (`shell-quote`, `@xhmikosr/decompress`) transitively. Worth doing first every time: it costs nothing and it re-scopes the actual problem. *(Since 2026-12-27 every version is exact, so this command moves nothing: see that entry.)*
 2. **sharp 0.34 → 0.35** — cleared the one high on a genuine runtime path. Audited the 0.35 breaking changes (`failOnError`, `paletteBitDepth`, `jp2k`, `sharpen` options) against our call sites; only `.sharpen({ sigma })` is used and it survives.
 3. **Override re-derivation** — added `adm-zip`, `find-my-way`, `valibot`; widened `protobufjs`, `ws`, `brace-expansion`, `@hono/node-server`.
 
@@ -69,6 +69,8 @@ The lockfile is held back from a fresh resolve on purpose, to keep the two-week 
 `ip-address` is held at 10.7.7 for the two-week publish age. One moderate stays open in the `--prod` tree, the accepted `file-type@16`. The other open reports are on development tools. The client bundle did not grow (263.72 → 263.54 kB).
 
 `satori` went from 0.29.0 to 0.64.3 on its own, after comparing all six share cards on both versions. The first patched release, 0.33.5, leaves out one letter-spacing in every word gap of the uppercase labels, which 0.49.1 fixed. The package is 21.6 MB larger, mostly source maps and a second and third build that the api does not load. CI cannot see a change in the pictures, because no test looks at a rendered card: a next bump needs the same comparison.
+
+**2026-12-27, exact versions and a shorter wait.** Every `package.json` names one version instead of a range, the one the lockfile already had, and `savePrefix` keeps it so. A version may come in once it is 3 days old, and a security fix at once, as in the owner's other repos. That replaces the two-week publish age above, which was a habit and never a setting. pnpm itself refuses what is younger than a day.
 
 **Not ours to fix:** `find-my-way` and `valibot` arrive through `@prisma/dev` (the local Prisma dev server) and `@hono/node-server` through the `shadcn` CLI. Overridden rather than waiting on upstream, but they'll resolve naturally on a Prisma/shadcn bump.
 
