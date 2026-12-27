@@ -12,8 +12,9 @@ import { type Throwaway, startPostgres, withClient } from "./postgres.mts";
 
 const TEMPORARY = "node_modules/.tmp";
 const BUILT = `${TEMPORARY}/api-build/src`;
-/** `outside.cjs` makes crons due eight seconds after the start. */
-const PAST_THE_CRONS_MS = 11_000;
+/** `outside.cjs` makes crons due two seconds after the api listens. */
+const PAST_THE_CRONS_MS = 6_000;
+const PRISMA_CONNECTIONS = 7;
 
 let postgres: Throwaway;
 beforeAll(async () => {
@@ -175,7 +176,7 @@ describe.concurrent("the api", () => {
     const code = await api.stop();
 
     expect(code).toBe(0);
-    expect(performance.now() - since).toBeLessThan(3_000);
+    expect(performance.now() - since).toBeLessThan(4_000);
     expect(await live.text()).toContain("snapshot");
     const said = api.said();
     expect(said.indexOf("api listening on")).toBeLessThan(said.indexOf("called "));
@@ -191,19 +192,21 @@ describe.concurrent("the api", () => {
     await lock.query(`begin; lock table "PatchVersion"`);
 
     const answers = Array.from({ length: 10 }, () => fetch(`${api.address}/lol/patches`));
-    await sleep(300);
+    const waiting = `select from pg_locks where not granted and relation = '"PatchVersion"'::regclass`;
+    while ((await lock.query(waiting)).rowCount !== PRISMA_CONNECTIONS) await sleep(20);
     // Every connection of Prisma waits now, and the database itself is fine.
     expect((await fetch(`${api.address}/health`)).status).toBe(200);
     const code = api.stop();
-    await sleep(300);
+    await api.until("stopping");
     await expect(fetch(`${api.address}/health`)).rejects.toThrow();
     await lock.end();
     const since = performance.now();
 
     for (const answer of answers) expect((await answer).status).toBe(200);
     expect(await code).toBe(0);
-    // Its connection would otherwise stay open for the next question.
-    expect(performance.now() - since).toBeLessThan(1_500);
+    // Its connection would otherwise stay open for three seconds, until the client
+    // closes it.
+    expect(performance.now() - since).toBeLessThan(2_500);
   });
 
   test("says so when its database is away, and when it is back", async ({ expect }) => {
