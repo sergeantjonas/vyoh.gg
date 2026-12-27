@@ -1,3 +1,4 @@
+import { useHydratedValue } from "@/lib/use-hydrated";
 import { useState } from "react";
 
 const STORAGE_KEY = "vyoh:perf";
@@ -12,5 +13,5 @@ export function usePerfFlag(): boolean {
     }
     return window.localStorage.getItem(STORAGE_KEY) === "1";
   });
-  return enabled;
+  return useHydratedValue(enabled, false);
 }

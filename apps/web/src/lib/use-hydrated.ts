@@ -38,3 +38,15 @@ const HYDRATING = () => false;
 export function useHydratedSync(): boolean {
   return useSyncExternalStore(NEVER_CHANGES, HYDRATED, HYDRATING);
 }
+
+// For a value the browser has on its first render and the server cannot know: a
+// stored preference, a flag in the URL. The tree hydrates with `served` and
+// renders again only when `value` is not the same reference, so `served` has to
+// be a stable one.
+export function useHydratedValue<T>(value: T, served: T): T {
+  return useSyncExternalStore(
+    NEVER_CHANGES,
+    () => value,
+    () => served
+  );
+}

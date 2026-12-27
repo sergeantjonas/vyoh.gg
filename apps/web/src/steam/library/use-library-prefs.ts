@@ -1,3 +1,4 @@
+import { useHydratedValue } from "@/lib/use-hydrated";
 import { useCallback, useEffect, useState } from "react";
 
 export type LibraryLayout = "rows" | "tiles";
@@ -86,5 +87,5 @@ export function useLibraryPrefs(): [
     []
   );
 
-  return [prefs, update];
+  return [useHydratedValue(prefs, DEFAULTS), update];
 }
