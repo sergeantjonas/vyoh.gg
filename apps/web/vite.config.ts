@@ -66,17 +66,22 @@ function devFlattenCssNesting(): Plugin {
 // `victory-vendor` under recharts with the newest. After every patch of d3 the
 // page would hold it twice, 15 kB with gzip in the recharts chunk. So recharts
 // gets the d3 of visx, which is inside the range that it asks for.
+//
+// Only in what goes to the browser. On the server recharts stays outside the
+// bundle, and draws nothing there because every chart waits for its size.
+const SHARED_D3 = /^d3-(array|interpolate|scale|shape|time)$/;
+
 function shareD3(): Plugin {
   let visx: string | undefined;
   return {
     name: "vyoh:share-d3",
     enforce: "pre",
     async resolveId(source, importer) {
-      if (!source.startsWith("d3-") || !importer?.includes("/victory-vendor/"))
-        return null;
+      if (!SHARED_D3.test(source) || !importer?.includes("/victory-vendor/")) return null;
       if (visx === undefined) {
         const scale = await this.resolve("@visx/scale");
         visx = (await this.resolve("@visx/vendor/d3-scale", scale?.id))?.id;
+        if (visx === undefined) this.error("the d3 of @visx/vendor was not found");
       }
       return this.resolve(source, visx, { skipSelf: true });
     },

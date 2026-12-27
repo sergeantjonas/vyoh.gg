@@ -1,6 +1,6 @@
 # Security baseline
 
-**Status:** Active — baseline shipped 2026-05-14. **An endpoint-exposure audit on 2026-08-03 ([api-exposure-audit.md](api-exposure-audit.md)) revised the "rate limiting out of scope" call below into a launch gate**, and CodeQL's stated trigger ("when the project grows an auth surface") fired when owner-auth shipped on 2026-08-13; the evaluation is sequenced **post-launch** in [pre-launch-sweep.md](pre-launch-sweep.md), not before. Baseline shipped 2026-05-14 (`pnpm audit` in CI, Dependabot alerts + malware alerts + security updates, secret scanning + push protection). Dependency refresh + override re-derivation swept 2026-07-25, taking `pnpm audit` from 41 advisories to 1 (see below). CodeQL SAST deferred as a freelance-signal layer; revisit after launch. Tracked under "Adjacent maintenance" in [open-work.md](../open-work.md).
+**Status:** Active — baseline shipped 2026-05-14. **An endpoint-exposure audit on 2026-08-03 ([api-exposure-audit.md](api-exposure-audit.md)) revised the "rate limiting out of scope" call below into a launch gate**, and CodeQL's stated trigger ("when the project grows an auth surface") fired when owner-auth shipped on 2026-08-13; the evaluation is sequenced **post-launch** in [pre-launch-sweep.md](pre-launch-sweep.md), not before. Baseline shipped 2026-05-14 (`pnpm audit` in CI, Dependabot alerts + malware alerts + security updates, secret scanning + push protection). Dependency refresh + override re-derivation swept 2026-07-25, taking `pnpm audit` from 41 advisories to 1 (see below). CodeQL SAST deferred as a freelance-signal layer; revisit after launch. **Two overrides are left since 2026-12-27, of 32** (see that entry). Tracked under "Adjacent maintenance" in [open-work.md](../open-work.md).
 
 Captures the supply-chain / credentials layer for this repo and what's deliberately deferred. Right-sized for a solo-dev, no-auth, no-PII, no-payments portfolio project — not a SaaS posture.
 
@@ -74,11 +74,9 @@ The lockfile is held back from a fresh resolve on purpose, to keep the two-week 
 
 **2026-12-27, from 32 overrides to 2.** Most were a floor under a library that a newer lockfile lifts by itself, and they hid that the lockfile was old. It was made from nothing, with Nest 11.2.15, Prisma 7.10.1 and `happy-dom` 21.0.4, which bring their repaired libraries themselves. The full audit goes from 57 reports to 8, and what runs live keeps the one accepted `file-type@16`.
 - **The rule from now on:** an override is only for a library that runs live and has no other fix, and its comment says when it can go. `protobufjs` and `adm-zip` are the two, both under `steam-user`. Everything else comes with an update of the library above it, or with the monthly lockfile of the update bot.
-- **What came back and stays:** `effect` and `mysql2` under the Prisma CLI, which never handles anything from outside.
-- **A lockfile from nothing can put a library in the page twice.** `@visx/vendor` pins exact versions of d3 and recharts takes the newest, which cost 15 kB with gzip in the chart chunk. `shareD3()` in `vite.config.ts` gives both the same one. The first script of every page grew by 4 kB, from 264.0 to 268.0 of the 272 allowed, almost all of it `seroval` 1.9.
-- **`@opentelemetry/api` 1.10** is newer than Sentry's own libraries ask for, so pnpm reports an unmet peer until Sentry follows.
-
-**Not ours to fix:** `find-my-way` and `valibot` arrive through `@prisma/dev` (the local Prisma dev server) and `@hono/node-server` through the `shadcn` CLI. Overridden rather than waiting on upstream, but they'll resolve naturally on a Prisma/shadcn bump.
+- **What came back and stays:** `effect` and `mysql2`, which the Prisma CLI pins exactly. It runs in the api image at every start, for the migrations, and gets nothing from outside.
+- **A lockfile from nothing can put a library in the page twice.** `@visx/vendor` pins exact versions of d3 and recharts takes the newest, which cost 15 kB with gzip in the chart chunk. `shareD3()` in `vite.config.ts` gives both the same one in the browser, and the budget of that chunk went from 85 to 75 kB to keep it so. The first script of every page grew by 4 kB, from 264.0 to 268.0 of the 272 allowed, almost all of it `seroval` 1.9.
+- **pnpm reports an unmet peer** for `@opentelemetry/api` 1.10: Sentry's range allows it, and the other libraries of OpenTelemetry 2.12 ask for less than 1.10. Errors of both servers still reach Sentry (tried with a stand-in), and tracing is off.
 
 ## Deferred
 
