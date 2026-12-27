@@ -50,7 +50,7 @@
     "@nestjs/testing": "11.2.15",
     "@swc/cli": "0.8.1",
     "@swc/core": "1.15.46",
-    "@types/body-parser": "1.19.6",
+    "@types/body-parser": "2.2.0",
     "@types/express": "5.0.6",
     "@types/node": "26.6.12",
     "@types/pg": "8.20.0",
