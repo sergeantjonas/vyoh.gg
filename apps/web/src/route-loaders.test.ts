@@ -2,6 +2,7 @@ import { QueryClient } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { championExtrasQueryOptions } from "@/lol/champions/use-champion-extras";
+import { liveGameQueryOptions } from "@/lol/matches/use-live-match";
 import { patchChangesQueryOptions } from "@/lol/patches/use-patch-changes";
 import { patchListQueryOptions } from "@/lol/patches/use-patch-list";
 import { gameAchievementsQueryOptions } from "@/steam/game/use-game-achievements";
@@ -11,6 +12,7 @@ import { steamUpcomingQueryOptions } from "@/steam/use-upcoming";
 import { steamWishlistQueryOptions } from "@/steam/use-wishlist";
 import { Route as ChampionDetailRoute } from "./routes/lol/$accountSlug/champions/$championKey";
 import { Route as AccountIndexRoute } from "./routes/lol/$accountSlug/index";
+import { Route as LiveRoute } from "./routes/lol/$accountSlug/live";
 import { Route as MatchesRoute } from "./routes/lol/$accountSlug/matches";
 import { Route as MatchDetailRoute } from "./routes/lol/$accountSlug/matches/$matchId";
 import { Route as PatchVersionRoute } from "./routes/lol/patches/$version";
@@ -213,6 +215,13 @@ describe("fatal primes", () => {
     await expect(runLoader(AccountIndexRoute, { accountSlug: "ahri" })).rejects.toThrow();
   });
 
+  it("/lol/$accountSlug/live fails rather than claiming nobody is playing", async () => {
+    // The page reads a failed query as "not in a game".
+    fails = (url) => url.endsWith("/live");
+
+    await expect(runLoader(LiveRoute, { accountSlug: "ahri" })).rejects.toThrow();
+  });
+
   it("/steam/wishlist fails rather than serving an empty page", async () => {
     fails = (url) => url.endsWith("/wishlist");
 
@@ -324,6 +333,17 @@ describe("fatal primes", () => {
 });
 
 describe("dependent primes", () => {
+  it("/lol/$accountSlug/live warms the key the root's presence poll reads", async () => {
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+
+    await runLoader(LiveRoute, { accountSlug: "ahri" }, queryClient);
+
+    const account = { region: "euw1", gameName: "a", tagLine: "b", slug: "ahri" };
+    expect(queryClient.getQueryData(liveGameQueryOptions(account).queryKey)).toEqual({});
+  });
+
   it("/lol/patches warms both queries under the keys the page reads", async () => {
     // The changeset key must come out of the same queryOptions factory the
     // hook uses — a loader that built the key inline would warm an entry the
