@@ -207,11 +207,13 @@ export function LolIdentityHero({
               rather than the dot's animate-ping vocabulary — at avatar scale
               the scale-out ping felt aggressive; a soft opacity breath reads
               "live, but settled". Reduced motion drops the halo; the solid
-              emerald ring stays so the signal still reads. */}
-          {!reduced && inLiveGame && (
+              emerald ring stays so the signal still reads. The stylesheet
+              decides that: the loader primes the live state, so this halo is
+              in the served page. */}
+          {inLiveGame && (
             <span
               aria-hidden
-              className="-inset-1 absolute animate-pulse rounded-full bg-emerald-400/40 blur-md"
+              className="-inset-1 absolute animate-pulse rounded-full bg-emerald-400/40 blur-md motion-reduce:hidden"
             />
           )}
           {profileIconId != null ? (

@@ -198,12 +198,10 @@ describe("LolIdentityHero", () => {
     const avatar = container.querySelector<HTMLImageElement>("[data-live-game]");
     expect(avatar).toBeTruthy();
     expect(avatar?.className).toContain("ring-emerald-400");
-    // Live activity gets a sibling breathing halo behind the avatar.
-    // `useReducedMotion()` reads the OS media query (NOT MotionConfig), so it
-    // returns false under happy-dom and the halo renders in tests.
-    expect(
-      container.querySelector("span.animate-pulse.bg-emerald-400\\/40")
-    ).toBeTruthy();
+    // Live activity gets a sibling breathing halo behind the avatar. It is in the
+    // served page, so only the stylesheet may take it away for reduced motion.
+    const halo = container.querySelector("span.animate-pulse.bg-emerald-400\\/40");
+    expect(halo?.className).toContain("motion-reduce:hidden");
   });
 
   it("falls back to the neutral chrome ring when not in a live game", () => {

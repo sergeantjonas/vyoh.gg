@@ -1,4 +1,4 @@
-import { useReducedMotionConfig } from "motion/react";
+import { usePrefersReducedMotion } from "@/lib/use-prefers-reduced-motion";
 import { useEffect, useRef } from "react";
 
 import type { SteamScreenshotEntry } from "@vyoh/shared";
@@ -75,10 +75,7 @@ export function SteamChapterCloserMedia({
    *  simultaneously. */
   baseDelay?: number;
 }) {
-  // `useReducedMotionConfig` (not `useReducedMotion`) so a parent
-  // `<MotionConfig reducedMotion="always">` in tests / opt-in surfaces
-  // still wins over the OS preference.
-  const prefersReducedMotion = useReducedMotionConfig();
+  const prefersReducedMotion = usePrefersReducedMotion();
   const trailerWebmUrl = microtrailerWebm ? steamMicrotrailerUrl(microtrailerWebm) : null;
   const trailerMp4Url = microtrailerMp4 ? steamMicrotrailerUrl(microtrailerMp4) : null;
   const trailerPosterUrl = microtrailerPoster

@@ -30,6 +30,13 @@ vi.mock("@/lol/matches/use-live-match", () => ({
 vi.mock("@/steam/use-player-state", () => ({
   useSteamPlayerState: () => ({ data: undefined }),
 }));
+vi.mock("@/steam/upcoming/use-wishlist-hero-meta", () => ({
+  useWishlistHeroMeta: () => ({ data: undefined }),
+}));
+vi.mock("@/steam/profile-backdrop", () => ({ useSteamGameBackdrop: () => {} }));
+vi.mock("@/steam/curation/use-game-curation", () => ({
+  useGameCuration: () => ({ hidden: false }),
+}));
 vi.mock("@/steam/use-owned-games", () => ({
   useSteamOwnedGames: () => ({ data: undefined }),
 }));
@@ -52,6 +59,7 @@ afterEach(() => {
   window.localStorage.clear();
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
+  vi.doUnmock("motion/react");
 });
 
 describe("server rendering does not read the browser", () => {
@@ -133,6 +141,118 @@ describe("server rendering does not read the browser", () => {
       act(() => root.unmount());
     }
   );
+
+  it.each([
+    [
+      "landing headline and orb",
+      async () => {
+        const { LandingHeading } = await import("@/home/landing-heading");
+        return <LandingHeading />;
+      },
+    ],
+    [
+      "tilting card",
+      async () => {
+        const { CardTilt } = await import("@/lol/_shared/ui/card-tilt");
+        return (
+          <CardTilt>
+            <a href="/match">Ahri · Win</a>
+          </CardTilt>
+        );
+      },
+    ],
+    [
+      "number that waits for its reveal",
+      async () => {
+        const { CountUp } = await import("@/components/count-up");
+        return <CountUp to={39} start={false} />;
+      },
+    ],
+    [
+      "pinned chapter",
+      async () => {
+        const { ChapterMultiBeat } = await import("@/home/recap/chapter-multi-beat");
+        const { MultiBeat } = await import("@/home/recap/multi-beat");
+        const { VerdictProse } = await import("@/home/recap/verdict-prose");
+        return (
+          <ChapterMultiBeat identity={<span>Ahri</span>}>
+            <MultiBeat index={0} beatCount={1}>
+              <VerdictProse
+                firstWordKinetic
+                clauses={[[{ kind: "number", value: "12 games", raw: 12 }]]}
+              />
+            </MultiBeat>
+          </ChapterMultiBeat>
+        );
+      },
+    ],
+    [
+      "reveal outside a chapter",
+      async () => {
+        const { ChapterReveal } = await import("@/home/recap/chapter-reveal");
+        return <ChapterReveal>12 games</ChapterReveal>;
+      },
+    ],
+    [
+      "next release",
+      async () => {
+        const { ImminentHero } = await import("@/steam/upcoming/imminent-hero");
+        return (
+          <ImminentHero
+            release={{
+              item: {
+                appid: 1,
+                name: "Metro",
+                dateAdded: 0,
+                source: "wishlist",
+                storeUrl: "https://store.steampowered.com/app/1",
+                releaseDate: 1_801_699_200,
+                comingSoon: true,
+              },
+              date: { year: 2027, month: 1, day: 4 },
+              daysUntil: 39,
+              isPast: false,
+            }}
+          />
+        );
+      },
+    ],
+  ])("keeps the served %s for a visitor with reduced motion", async (_name, load) => {
+    // Outside test mode, where a CountUp has a value to disagree about.
+    vi.stubEnv("MODE", "development");
+    // Motion reads the preference once per process, and the server render here
+    // shares it. Answering from `matchMedia` gives it what it has in a real
+    // visit: nothing on the server, the preference while hydrating.
+    vi.doMock("motion/react", async (importOriginal) => ({
+      ...(await importOriginal<typeof import("motion/react")>()),
+      useReducedMotion: () =>
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+    }));
+    vi.resetModules();
+    const container = document.createElement("div");
+    container.innerHTML = renderToString(await load());
+
+    vi.spyOn(window, "matchMedia").mockImplementation(
+      (query) =>
+        ({
+          matches: query.includes("reduced-motion"),
+          addEventListener: () => {},
+          removeEventListener: () => {},
+        }) as unknown as MediaQueryList
+    );
+    const tree = await load();
+    const onRecoverableError = vi.fn();
+    const root = await act(async () =>
+      hydrateRoot(container, tree, { onRecoverableError })
+    );
+    expect(onRecoverableError).not.toHaveBeenCalled();
+    // React does not repair a style that differs, so what the server hid for an
+    // entrance has to be drawn again rather than left there.
+    expect(container.querySelector('[style*="opacity:0"], [style*="opacity: 0"]')).toBe(
+      null
+    );
+    act(() => root.unmount());
+  });
 
   it("renders a CountUp at its final value on the server", async () => {
     // The champion hero's numbers reach a crawler through this. Test mode

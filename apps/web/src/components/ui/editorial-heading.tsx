@@ -1,6 +1,7 @@
-import { type Variants, m, useReducedMotion } from "motion/react";
+import { type Variants, m } from "motion/react";
 import type * as React from "react";
 
+import { usePrefersReducedMotion } from "@/lib/use-prefers-reduced-motion";
 import { cn } from "@/lib/utils";
 
 type EditorialHeadingElement = "h1" | "h2" | "h3" | "h4";
@@ -49,7 +50,7 @@ function EditorialHeading({
   "aria-label": ariaLabel,
   ref,
 }: EditorialHeadingProps) {
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = usePrefersReducedMotion();
   const lines = Array.isArray(children) ? children : [children];
   const MotionTag = m[Tag] as typeof m.h1;
   const lineClassFor = (i: number) => cn("block", lineClassName?.[i]);

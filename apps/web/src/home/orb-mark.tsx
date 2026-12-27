@@ -1,6 +1,5 @@
 import { cn } from "@/lib/utils";
-import { useReducedMotion } from "motion/react";
-import { type CSSProperties, useEffect, useRef, useState } from "react";
+import { type CSSProperties, useRef, useState } from "react";
 
 const ORB_SRC = "/vyoh-orb-mark.svg";
 
@@ -109,18 +108,16 @@ interface OrbMarkProps {
 }
 
 export function OrbMark({ className, entranceDelay = 0 }: OrbMarkProps) {
-  const reducedMotion = useReducedMotion();
   // While the orb is being thrown in, pause every descendant animation so the
   // wrapper has the compositor to itself for the throw (no concurrent halo
   // breathing, hue cycle, sparkle orbits, ember flickers, or wander loops
   // competing for frame budget). The moment `orb-entrance` completes, the
   // pause class drops and all layers spring to life — visually frames the
-  // arrival as "orb summoned, atmosphere wakes up." Under reduced motion the
-  // entrance isn't played, so `entranceDone` starts true to skip the gate.
-  const [entranceDone, setEntranceDone] = useState(reducedMotion === true);
-  useEffect(() => {
-    if (reducedMotion) setEntranceDone(true);
-  }, [reducedMotion]);
+  // arrival as "orb summoned, atmosphere wakes up." Reduced motion is decided
+  // in the stylesheet, which stops the entrance and every layer: the server
+  // render does not know the preference, and a tree that depends on it makes
+  // React discard the served page.
+  const [entranceDone, setEntranceDone] = useState(false);
 
   // Pointer-proximity magnetic pull was previously here — wrapper drifted
   // toward the cursor by up to MAX_PULL px. Disabled alongside the orb
@@ -134,16 +131,11 @@ export function OrbMark({ className, entranceDelay = 0 }: OrbMarkProps) {
     <div
       ref={wrapperRef}
       className={cn(
-        "relative aspect-square select-none",
-        !reducedMotion && "orb-entrance",
-        !reducedMotion && !entranceDone && "orb-children-paused",
+        "relative aspect-square select-none orb-entrance",
+        !entranceDone && "orb-children-paused",
         className
       )}
-      style={
-        reducedMotion
-          ? undefined
-          : ({ "--orb-entrance-delay": `${entranceDelay}s` } as CSSProperties)
-      }
+      style={{ "--orb-entrance-delay": `${entranceDelay}s` } as CSSProperties}
       onAnimationEnd={(e) => {
         // Match both the base and the Firefox-gated keyframe name — the
         // stylesheet swaps the animation there, and without checking both,
@@ -157,7 +149,7 @@ export function OrbMark({ className, entranceDelay = 0 }: OrbMarkProps) {
         }
       }}
     >
-      {!reducedMotion && <div aria-hidden="true" className="orb-entrance-bloom" />}
+      <div aria-hidden="true" className="orb-entrance-bloom" />
       <div aria-hidden="true" className="orb-halo orb-halo-outer" />
       <div aria-hidden="true" className="orb-halo orb-halo-inner" />
       <div aria-hidden="true" className="orb-halo orb-halo-core" />

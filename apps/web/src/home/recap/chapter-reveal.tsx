@@ -1,4 +1,5 @@
-import { type Transition, m, useReducedMotion } from "motion/react";
+import { usePrefersReducedMotion } from "@/lib/use-prefers-reduced-motion";
+import { type Transition, m } from "motion/react";
 import type { ReactNode } from "react";
 
 // Same ease the landing hero uses for its editorial entrance reveal — keeps
@@ -82,7 +83,7 @@ export function ChapterReveal({
   scale,
   blur,
 }: Props) {
-  const reduced = useReducedMotion();
+  const reduced = usePrefersReducedMotion();
 
   if (reduced) {
     return <div className={className}>{children}</div>;

@@ -1,4 +1,5 @@
-import { type Variants, m, useInView, useReducedMotion } from "motion/react";
+import type { SteamWishlistHeroMeta } from "@vyoh/shared";
+import { type Variants, m, useInView } from "motion/react";
 import { useRef } from "react";
 
 import { CountUp } from "@/components/count-up";
@@ -10,6 +11,7 @@ import {
   STROKE_ACCENT,
   STROKE_LABEL,
 } from "@/home/recap/chapter-shadows";
+import { usePrefersReducedMotion } from "@/lib/use-prefers-reduced-motion";
 import { GameRatingBadge } from "@/steam/_shared/game-rating-badge";
 import { PlatformIconRow } from "@/steam/_shared/platform-icon-row";
 import { HiddenNote } from "@/steam/curation/hidden-mark";
@@ -59,11 +61,9 @@ const BEAT_HERO: Variants = {
 const COUNTUP_DELAY = 0.05 + 0.12 * 2 + 0.45;
 
 export function ImminentHero({ release }: { release: DayRelease }) {
-  const { item, daysUntil } = release;
+  const { item } = release;
   const { data: meta } = useWishlistHeroMeta(item.appid);
-  // The most prominent upcoming surface there is, so it is the one that most
-  // needs to say whether a visitor sees the same page.
-  const { hidden } = useGameCuration(item.appid);
+  const reduced = usePrefersReducedMotion();
 
   // Lease the page backdrop to this game's hero art for as long as the hero is
   // mounted. Works before meta loads (the proxy resolves hero art by appid; the
@@ -75,7 +75,33 @@ export function ImminentHero({ release }: { release: DayRelease }) {
     assetTimestamp: meta?.assetTimestamp ?? null,
   });
 
-  const reduced = useReducedMotion() === true;
+  // `initial` is only read on mount, and the preference is only known after
+  // hydration. Without a remount the cascade would still play for a visitor who
+  // asked for none. The key sits here and not on the section, because the in-view
+  // observer has to go with the element it watches.
+  return (
+    <HeroCascade
+      key={reduced ? "still" : "cascade"}
+      release={release}
+      meta={meta}
+      reduced={reduced}
+    />
+  );
+}
+
+function HeroCascade({
+  release,
+  meta,
+  reduced,
+}: {
+  release: DayRelease;
+  meta: SteamWishlistHeroMeta | undefined;
+  reduced: boolean;
+}) {
+  const { item, daysUntil } = release;
+  // The most prominent upcoming surface there is, so it is the one that most
+  // needs to say whether a visitor sees the same page.
+  const { hidden } = useGameCuration(item.appid);
   const ref = useRef<HTMLElement>(null);
   const inView = useInView(ref, { once: true, amount: 0.4 });
   const active = inView || reduced;

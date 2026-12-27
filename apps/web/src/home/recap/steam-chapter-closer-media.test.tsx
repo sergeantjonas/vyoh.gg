@@ -1,8 +1,12 @@
 import { render, screen } from "@testing-library/react";
 import type { SteamScreenshotEntry } from "@vyoh/shared";
-import { MotionConfig } from "motion/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+vi.mock("@/lib/use-prefers-reduced-motion", () => ({
+  usePrefersReducedMotion: vi.fn(() => false),
+}));
+
+import { usePrefersReducedMotion } from "@/lib/use-prefers-reduced-motion";
 import { SteamChapterCloserMedia } from "./steam-chapter-closer-media";
 
 // Microtrailer fixtures match the upstream shape (`appid/depot/.../microtrailer.{webm,mp4}`).
@@ -19,10 +23,6 @@ const screenshots: SteamScreenshotEntry[] = [
   { id: 3, filename: "ss_3.jpg" },
 ] as unknown as SteamScreenshotEntry[];
 
-function withMotion(ui: React.ReactNode, reducedMotion: "always" | "never" = "never") {
-  return <MotionConfig reducedMotion={reducedMotion}>{ui}</MotionConfig>;
-}
-
 beforeEach(() => {
   // happy-dom's HTMLMediaElement doesn't implement play/pause; stub them so
   // the per-flip effect doesn't throw or warn.
@@ -38,22 +38,21 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.restoreAllMocks();
+  vi.mocked(usePrefersReducedMotion).mockReturnValue(false);
 });
 
 describe("SteamChapterCloserMedia (R-10 trailer slot)", () => {
   it("renders a looping microtrailer when one is available and motion is allowed", () => {
     render(
-      withMotion(
-        <SteamChapterCloserMedia
-          appid={2050650}
-          screenshots={screenshots}
-          microtrailerWebm={microtrailerWebm}
-          microtrailerMp4={microtrailerMp4}
-          microtrailerPoster={microtrailerPoster}
-          microtrailerName="Launch trailer"
-          active
-        />
-      )
+      <SteamChapterCloserMedia
+        appid={2050650}
+        screenshots={screenshots}
+        microtrailerWebm={microtrailerWebm}
+        microtrailerMp4={microtrailerMp4}
+        microtrailerPoster={microtrailerPoster}
+        microtrailerName="Launch trailer"
+        active
+      />
     );
     const video = screen.getByLabelText("Launch trailer") as HTMLVideoElement;
     expect(video.tagName).toBe("VIDEO");
@@ -77,48 +76,42 @@ describe("SteamChapterCloserMedia (R-10 trailer slot)", () => {
 
   it("plays the trailer when active flips on and pauses+resets when active flips off", () => {
     const { rerender } = render(
-      withMotion(
-        <SteamChapterCloserMedia
-          appid={2050650}
-          screenshots={screenshots}
-          microtrailerWebm={microtrailerWebm}
-          microtrailerMp4={null}
-          microtrailerPoster={null}
-          microtrailerName={null}
-          active={false}
-        />
-      )
+      <SteamChapterCloserMedia
+        appid={2050650}
+        screenshots={screenshots}
+        microtrailerWebm={microtrailerWebm}
+        microtrailerMp4={null}
+        microtrailerPoster={null}
+        microtrailerName={null}
+        active={false}
+      />
     );
     const video = screen.getByLabelText("") as HTMLVideoElement;
     expect(HTMLMediaElement.prototype.play).not.toHaveBeenCalled();
 
     rerender(
-      withMotion(
-        <SteamChapterCloserMedia
-          appid={2050650}
-          screenshots={screenshots}
-          microtrailerWebm={microtrailerWebm}
-          microtrailerMp4={null}
-          microtrailerPoster={null}
-          microtrailerName={null}
-          active
-        />
-      )
+      <SteamChapterCloserMedia
+        appid={2050650}
+        screenshots={screenshots}
+        microtrailerWebm={microtrailerWebm}
+        microtrailerMp4={null}
+        microtrailerPoster={null}
+        microtrailerName={null}
+        active
+      />
     );
     expect(HTMLMediaElement.prototype.play).toHaveBeenCalledTimes(1);
 
     rerender(
-      withMotion(
-        <SteamChapterCloserMedia
-          appid={2050650}
-          screenshots={screenshots}
-          microtrailerWebm={microtrailerWebm}
-          microtrailerMp4={null}
-          microtrailerPoster={null}
-          microtrailerName={null}
-          active={false}
-        />
-      )
+      <SteamChapterCloserMedia
+        appid={2050650}
+        screenshots={screenshots}
+        microtrailerWebm={microtrailerWebm}
+        microtrailerMp4={null}
+        microtrailerPoster={null}
+        microtrailerName={null}
+        active={false}
+      />
     );
     expect(HTMLMediaElement.prototype.pause).toHaveBeenCalled();
     // After flipping inactive, currentTime is reset so the next entrance
@@ -128,17 +121,15 @@ describe("SteamChapterCloserMedia (R-10 trailer slot)", () => {
 
   it("renders the trailer ABOVE the screenshot strip when both are available — they are complementary, not alternatives", () => {
     render(
-      withMotion(
-        <SteamChapterCloserMedia
-          appid={2050650}
-          screenshots={screenshots}
-          microtrailerWebm={microtrailerWebm}
-          microtrailerMp4={microtrailerMp4}
-          microtrailerPoster={microtrailerPoster}
-          microtrailerName="Launch trailer"
-          active
-        />
-      )
+      <SteamChapterCloserMedia
+        appid={2050650}
+        screenshots={screenshots}
+        microtrailerWebm={microtrailerWebm}
+        microtrailerMp4={microtrailerMp4}
+        microtrailerPoster={microtrailerPoster}
+        microtrailerName="Launch trailer"
+        active
+      />
     );
     // Both render. Verify ordering by comparing their positions in the
     // rendered DOM (trailer first, screenshots second).
@@ -156,17 +147,15 @@ describe("SteamChapterCloserMedia (R-10 trailer slot)", () => {
 
   it("renders only the screenshot strip when no microtrailer exists", () => {
     render(
-      withMotion(
-        <SteamChapterCloserMedia
-          appid={2050650}
-          screenshots={screenshots}
-          microtrailerWebm={null}
-          microtrailerMp4={null}
-          microtrailerPoster={null}
-          microtrailerName={null}
-          active
-        />
-      )
+      <SteamChapterCloserMedia
+        appid={2050650}
+        screenshots={screenshots}
+        microtrailerWebm={null}
+        microtrailerMp4={null}
+        microtrailerPoster={null}
+        microtrailerName={null}
+        active
+      />
     );
     // No <video>, screenshots present.
     expect(screen.queryByRole("video")).toBeNull();
@@ -175,19 +164,17 @@ describe("SteamChapterCloserMedia (R-10 trailer slot)", () => {
   });
 
   it("suppresses the trailer under reduced motion but still renders the screenshot strip", () => {
+    vi.mocked(usePrefersReducedMotion).mockReturnValue(true);
     render(
-      withMotion(
-        <SteamChapterCloserMedia
-          appid={2050650}
-          screenshots={screenshots}
-          microtrailerWebm={microtrailerWebm}
-          microtrailerMp4={microtrailerMp4}
-          microtrailerPoster={microtrailerPoster}
-          microtrailerName="Launch trailer"
-          active
-        />,
-        "always"
-      )
+      <SteamChapterCloserMedia
+        appid={2050650}
+        screenshots={screenshots}
+        microtrailerWebm={microtrailerWebm}
+        microtrailerMp4={microtrailerMp4}
+        microtrailerPoster={microtrailerPoster}
+        microtrailerName="Launch trailer"
+        active
+      />
     );
     // Trailer suppressed; screenshot strip still renders.
     expect(screen.queryByLabelText("Launch trailer")).toBeNull();
@@ -197,17 +184,15 @@ describe("SteamChapterCloserMedia (R-10 trailer slot)", () => {
 
   it("renders the trailer alone when screenshots are empty", () => {
     render(
-      withMotion(
-        <SteamChapterCloserMedia
-          appid={2050650}
-          screenshots={[]}
-          microtrailerWebm={microtrailerWebm}
-          microtrailerMp4={microtrailerMp4}
-          microtrailerPoster={microtrailerPoster}
-          microtrailerName="Launch trailer"
-          active
-        />
-      )
+      <SteamChapterCloserMedia
+        appid={2050650}
+        screenshots={[]}
+        microtrailerWebm={microtrailerWebm}
+        microtrailerMp4={microtrailerMp4}
+        microtrailerPoster={microtrailerPoster}
+        microtrailerName="Launch trailer"
+        active
+      />
     );
     expect(screen.getByLabelText("Launch trailer")).toBeTruthy();
     const imgs = document.querySelectorAll('img[src*="cloudflare.steamstatic.com"]');
@@ -216,17 +201,15 @@ describe("SteamChapterCloserMedia (R-10 trailer slot)", () => {
 
   it("renders nothing when there is no trailer and no screenshots", () => {
     const { container } = render(
-      withMotion(
-        <SteamChapterCloserMedia
-          appid={2050650}
-          screenshots={[]}
-          microtrailerWebm={null}
-          microtrailerMp4={null}
-          microtrailerPoster={null}
-          microtrailerName={null}
-          active
-        />
-      )
+      <SteamChapterCloserMedia
+        appid={2050650}
+        screenshots={[]}
+        microtrailerWebm={null}
+        microtrailerMp4={null}
+        microtrailerPoster={null}
+        microtrailerName={null}
+        active
+      />
     );
     expect(container.firstChild).toBeNull();
   });
@@ -243,17 +226,15 @@ describe("SteamChapterCloserMedia (R-10 trailer slot)", () => {
     });
     try {
       render(
-        withMotion(
-          <SteamChapterCloserMedia
-            appid={2050650}
-            screenshots={screenshots}
-            microtrailerWebm={microtrailerWebm}
-            microtrailerMp4={microtrailerMp4}
-            microtrailerPoster={microtrailerPoster}
-            microtrailerName="Launch trailer"
-            active
-          />
-        )
+        <SteamChapterCloserMedia
+          appid={2050650}
+          screenshots={screenshots}
+          microtrailerWebm={microtrailerWebm}
+          microtrailerMp4={microtrailerMp4}
+          microtrailerPoster={microtrailerPoster}
+          microtrailerName="Launch trailer"
+          active
+        />
       );
       expect(screen.queryByLabelText("Launch trailer")).toBeNull();
       const imgs = document.querySelectorAll('img[src*="cloudflare.steamstatic.com"]');
