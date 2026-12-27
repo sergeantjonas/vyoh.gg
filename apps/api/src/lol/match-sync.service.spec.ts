@@ -1,4 +1,5 @@
 import { Test } from "@nestjs/testing";
+import * as Sentry from "@sentry/nestjs";
 import type { LolAccount } from "@vyoh/shared";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { IdentityService } from "../identity/identity.service";
@@ -6,6 +7,8 @@ import { RiotError } from "../riot/riot.error";
 import { LolService } from "./lol.service";
 import { MatchEventsService } from "./match-events.service";
 import { MatchSyncService } from "./match-sync.service";
+
+vi.mock("@sentry/nestjs", () => ({ captureException: vi.fn() }));
 
 const accountA: LolAccount = {
   slug: "ahri",
@@ -54,6 +57,30 @@ async function makeService(
 }
 
 describe("MatchSyncService.syncAll", () => {
+  it.each([
+    ["on schedule", (service: MatchSyncService) => service.tick().catch(() => {})],
+    ["at start", (service: MatchSyncService) => service.onListening()],
+    ["by hand", (service: MatchSyncService) => service.triggerNow()],
+  ])("reports a run %s that fails outright to Sentry", async (_, start) => {
+    vi.mocked(Sentry.captureException).mockClear();
+    const { service, identity } = await makeService(async () => ({
+      idCount: 0,
+      backfilled: 0,
+    }));
+    const failure = new Error("no roster");
+    identity.getSyncableLolAccounts.mockImplementation(() => {
+      throw failure;
+    });
+
+    start(service);
+
+    await vi.waitFor(() =>
+      expect(Sentry.captureException).toHaveBeenCalledExactlyOnceWith(failure, {
+        tags: { syncJob: "match-sync" },
+      })
+    );
+  });
+
   it("calls LolService.syncAccountMatches for every whitelisted account", async () => {
     const { service, lol } = await makeService(async () => ({
       idCount: 20,

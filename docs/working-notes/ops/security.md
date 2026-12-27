@@ -30,7 +30,7 @@ What moved, in order:
 2. **sharp 0.34 → 0.35** — cleared the one high on a genuine runtime path. Audited the 0.35 breaking changes (`failOnError`, `paletteBitDepth`, `jp2k`, `sharpen` options) against our call sites; only `.sharpen({ sigma })` is used and it survives.
 3. **Override re-derivation** — added `adm-zip`, `find-my-way`, `valibot`; widened `protobufjs`, `ws`, `brace-expansion`, `@hono/node-server`.
 
-**Rejected: concurrently 9 → 10.** Scoped as a fix for the `shell-quote` critical, then measured: concurrently 10.0.3 pins `shell-quote` to an exact `1.8.4` (vulnerable), where 9.2.4 floats to `1.9.0` (patched). The major upgrade *regressed* the posture. Reverted to `^9.2.4`. Don't re-attempt without checking `npm view concurrently@<v> dependencies.shell-quote` first.
+**Rejected: concurrently 9 → 10.** Scoped as a fix for the `shell-quote` critical, then measured: concurrently 10.0.3 pins `shell-quote` to an exact `1.8.4` (vulnerable), where 9.2.4 floats to `1.9.0` (patched). The major upgrade *regressed* the posture. Reverted to `^9.2.4`. Don't re-attempt without checking `npm view concurrently@<v> dependencies.shell-quote` first. *(10.1.0 came in on 2026-12-28: it pins the patched 1.12.0.)*
 
 **Remaining accepted risk (1 moderate):** `file-type@16.5.4`, reached via `node-vibrant > @vibrant/image-node > @jimp/custom > @jimp/core`. The advisory range starts at `>=13.0.0` so it covers this pinned copy, but `file-type@21` is ESM-only and breaks `@jimp/core`'s `require()`. Enrichment-time path on controlled inputs (our own image pipeline, not user uploads) — accepted. The override still lifts every other copy to 21.x. This clears only when `@jimp/core` or `node-vibrant` moves.
 
@@ -82,6 +82,10 @@ The lockfile is held back from a fresh resolve on purpose, to keep the two-week 
 - **What came back and stays:** `effect` and `mysql2`, which the Prisma CLI pins exactly. It runs in the api image at every start, for the migrations, and gets nothing from outside.
 - **A lockfile from nothing can put a library in the page twice.** `@visx/vendor` pins exact versions of d3 and recharts takes the newest, which cost 15 kB with gzip in the chart chunk. `shareD3()` in `vite.config.ts` gives both the same one in the browser, and the budget of that chunk went from 85 to 75 kB to keep it so. The first script of every page grew by 4 kB, from 264.0 to 268.0 of the 272 allowed, almost all of it `seroval` 1.9.
 - **pnpm reports an unmet peer** for `@opentelemetry/api` 1.10: Sentry's range allows it, and the other libraries of OpenTelemetry 2.12 ask for less than 1.10. Errors of both servers still reach Sentry (tried with a stand-in), and tracing is off.
+
+**2026-12-28, the bot's first pull requests.** Nine of the 17 went in at once, each green by itself, and all nine compared with the version before: the same 130 answers and pages, and the same picture for every share card.
+- **`satori` 0.67.1** shapes text with another library. The cards of the home page, a profile, two champions, two matches and both recap chapters are the same to the byte. A next bump still needs this, because no test looks at a card.
+- **`@nestjs/schedule` 12** took Sentry's own reports of a failed job away, see [error-tracking.md](error-tracking.md).
 
 ## Deferred
 
