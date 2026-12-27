@@ -1,3 +1,4 @@
+import { fixedDateFormat } from "@/lib/fixed-date-format";
 import { Link } from "@tanstack/react-router";
 import { OWNER_TIME_ZONE } from "@vyoh/shared";
 import { FactCard } from "./_shared/fact-card";
@@ -7,11 +8,7 @@ import { useSteamWishlist } from "./use-wishlist";
 
 const PREVIEW_LIMIT = 5;
 
-const SHORT_DATE = new Intl.DateTimeFormat("en-GB", {
-  month: "short",
-  year: "numeric",
-  timeZone: OWNER_TIME_ZONE,
-});
+const SHORT_DATE = fixedDateFormat("MMM y", OWNER_TIME_ZONE);
 
 function shortDateAdded(epochSeconds: number): string {
   return SHORT_DATE.format(new Date(epochSeconds * 1_000));

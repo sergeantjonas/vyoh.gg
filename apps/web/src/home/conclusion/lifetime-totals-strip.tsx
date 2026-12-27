@@ -1,12 +1,9 @@
 import { SHADOW_BODY, SHADOW_LABEL } from "@/home/recap/chapter-shadows";
 import { useHomeLifetimeTotals } from "@/home/use-home-lifetime-totals";
+import { fixedDateFormat } from "@/lib/fixed-date-format";
 import { OWNER_TIME_ZONE, formatHoursMinutes } from "@vyoh/shared";
 
-const SINCE_FMT = new Intl.DateTimeFormat("en-GB", {
-  month: "short",
-  year: "numeric",
-  timeZone: OWNER_TIME_ZONE,
-});
+const SINCE_FMT = fixedDateFormat("MMM y", OWNER_TIME_ZONE);
 
 function Chip({ label, value }: { label: string; value: React.ReactNode }) {
   return (

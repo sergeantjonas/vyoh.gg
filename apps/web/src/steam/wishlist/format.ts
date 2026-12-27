@@ -1,15 +1,11 @@
+import { fixedDateFormat } from "@/lib/fixed-date-format";
 import {
   OWNER_TIME_ZONE,
   type SteamWishlistItem,
   classifyReleasePrecision,
 } from "@vyoh/shared";
 
-const DATE_FORMATTER = new Intl.DateTimeFormat("en-GB", {
-  day: "numeric",
-  month: "short",
-  year: "numeric",
-  timeZone: OWNER_TIME_ZONE,
-});
+const DATE_FORMATTER = fixedDateFormat("d MMM y", OWNER_TIME_ZONE);
 
 // Release-date labels format the placeholder timestamp in UTC, matching the
 // precision classifier — a Steam "Aug 3" placeholder must read as Aug 3, never

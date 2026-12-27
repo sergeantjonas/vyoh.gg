@@ -1,4 +1,5 @@
 import { SectionTitle } from "@/components/ui/section-title";
+import { fixedDateFormat } from "@/lib/fixed-date-format";
 import { TOOLTIP_CONTENT_COMPACT } from "@/lib/tooltip";
 import { cn } from "@/lib/utils";
 import { useAccountFromSlug } from "@/lol/_shared/account/use-account-from-slug";
@@ -31,12 +32,7 @@ const TIER_COLOR: Record<string, string> = {
 
 const APEX_TIERS = new Set(["MASTER", "GRANDMASTER", "CHALLENGER"]);
 
-const DATE_FMT = new Intl.DateTimeFormat("en-GB", {
-  month: "short",
-  day: "numeric",
-  year: "numeric",
-  timeZone: OWNER_TIME_ZONE,
-});
+const DATE_FMT = fixedDateFormat("d MMM y", OWNER_TIME_ZONE);
 
 function formatDate(iso: string): string {
   return DATE_FMT.format(new Date(iso));

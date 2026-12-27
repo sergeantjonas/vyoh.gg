@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { ControlHint } from "@/components/ui/control-hint";
+import { fixedDateFormat } from "@/lib/fixed-date-format";
 import { cn } from "@/lib/utils";
 import { STATUS_TABLE_HEAD_CLASS } from "@/status/status-primitives";
 import { type AdminLolAccount, OWNER_TIME_ZONE } from "@vyoh/shared";
@@ -8,12 +9,7 @@ import { useState } from "react";
 import { PurgeAccountDialog } from "./purge-account-dialog";
 import { useDeleteLolAccount, useUpdateLolAccount } from "./use-admin-accounts";
 
-const SINCE_FMT = new Intl.DateTimeFormat("en-GB", {
-  day: "2-digit",
-  month: "short",
-  year: "numeric",
-  timeZone: OWNER_TIME_ZONE,
-});
+const SINCE_FMT = fixedDateFormat("dd MMM y", OWNER_TIME_ZONE);
 
 /**
  * The roster, one row per tracked Riot account.

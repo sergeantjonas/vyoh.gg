@@ -1,4 +1,5 @@
 import { ChapterLabel } from "@/components/ui/chapter-label";
+import { fixedDateFormat } from "@/lib/fixed-date-format";
 import { useCachedMatchesWindow } from "@/lol/matches/use-matches";
 import {
   type LolAccount,
@@ -17,11 +18,7 @@ import { useMemo } from "react";
 // client-only; see the do-not-prime note on useCachedMatchesWindow).
 const ARTWORK_WINDOW_COUNT = 2000;
 
-const RANGE_FMT = new Intl.DateTimeFormat("en-GB", {
-  month: "short",
-  year: "numeric",
-  timeZone: OWNER_TIME_ZONE,
-});
+const RANGE_FMT = fixedDateFormat("MMM y", OWNER_TIME_ZONE);
 
 /**
  * The season thread: the whole match history as one artwork — the cumulative

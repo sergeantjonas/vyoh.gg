@@ -1,3 +1,4 @@
+import { fixedDateFormat } from "@/lib/fixed-date-format";
 import { OWNER_TIME_ZONE, type RankHistoryPoint } from "@vyoh/shared";
 import { normalizeLp } from "@vyoh/shared/lol/rank-history";
 import {
@@ -13,18 +14,9 @@ import {
 // formatters pin the zone and share one locale — an unpinned `Intl` resolves
 // to the host's, which differs between a UTC container and a visitor's
 // browser and makes React throw away the server-rendered tree.
-const AXIS_TICK_FMT = new Intl.DateTimeFormat("en-GB", {
-  month: "short",
-  day: "numeric",
-  timeZone: OWNER_TIME_ZONE,
-});
+const AXIS_TICK_FMT = fixedDateFormat("d MMM", OWNER_TIME_ZONE);
 
-const BUCKET_DAY_FMT = new Intl.DateTimeFormat("en-GB", {
-  weekday: "short",
-  month: "short",
-  day: "numeric",
-  timeZone: OWNER_TIME_ZONE,
-});
+const BUCKET_DAY_FMT = fixedDateFormat("EEE d MMM", OWNER_TIME_ZONE);
 
 const BUCKET_TIME_FMT = new Intl.DateTimeFormat("en-GB", {
   hour: "2-digit",
@@ -33,11 +25,7 @@ const BUCKET_TIME_FMT = new Intl.DateTimeFormat("en-GB", {
 });
 
 /** A single unbucketed point, for the chart tooltip and the data table. */
-export const POINT_FMT = new Intl.DateTimeFormat("en-GB", {
-  dateStyle: "medium",
-  timeStyle: "short",
-  timeZone: OWNER_TIME_ZONE,
-});
+export const POINT_FMT = fixedDateFormat("d MMM y, HH:mm", OWNER_TIME_ZONE);
 
 export interface BucketMeta {
   kind: "session" | "day";

@@ -1,5 +1,6 @@
 import { type ChartDataColumn, ChartDataTable } from "@/components/chart-data-table";
 import { ChartTooltipShell } from "@/components/chart-tooltip";
+import { fixedDateFormat } from "@/lib/fixed-date-format";
 import { useElementWidth } from "@/lib/use-element-width";
 import { FactCard } from "@/steam/_shared/fact-card";
 import { FactCardData } from "@/steam/_shared/fact-card-data";
@@ -56,11 +57,7 @@ const DATE_LABEL = new Intl.DateTimeFormat("en-GB", {
   day: "numeric",
   month: "long",
 });
-const MONTH_LABEL = new Intl.DateTimeFormat("en-GB", {
-  timeZone: OWNER_TIME_ZONE,
-  day: "numeric",
-  month: "short",
-});
+const MONTH_LABEL = fixedDateFormat("d MMM", OWNER_TIME_ZONE);
 const DAY_OF_MONTH = new Intl.DateTimeFormat("en-GB", {
   timeZone: OWNER_TIME_ZONE,
   day: "numeric",

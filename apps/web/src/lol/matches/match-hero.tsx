@@ -1,4 +1,5 @@
 import { PersonalRecord } from "@/components/personal-record";
+import { fixedDateFormat } from "@/lib/fixed-date-format";
 import { useAudio } from "@/lib/use-audio";
 import { cn } from "@/lib/utils";
 import { useViewTransitionsSupported } from "@/lib/view-transition-nav";
@@ -16,11 +17,7 @@ import type { MatchSummary } from "@vyoh/shared";
 import { useReducedMotion } from "motion/react";
 import { useEffect, useLayoutEffect, useRef } from "react";
 
-const PLAYED_AT_FMT = new Intl.DateTimeFormat("en-GB", {
-  dateStyle: "medium",
-  timeStyle: "short",
-  timeZone: OWNER_TIME_ZONE,
-});
+const PLAYED_AT_FMT = fixedDateFormat("d MMM y, HH:mm", OWNER_TIME_ZONE);
 
 function LpBadge({ delta }: { delta: number }) {
   return (

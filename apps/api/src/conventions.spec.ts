@@ -26,14 +26,22 @@ const TIMEZONE_SCAN_ROOTS = ["apps/web/src"];
 const DATE_FIELDS =
   /\b(?:dateStyle|timeStyle|weekday|era|year|month|day|hour|minute|second|dayPeriod|timeZoneName)\s*:/;
 
+interface FormatterCall {
+  line: number;
+  snippet: string;
+  args: string;
+}
+
 /**
  * Every `Intl.DateTimeFormat` / `toLocale*String` call in `text` that renders a
- * date without naming a zone. Scans by matching parens rather than by regex so
- * a nested or multi-line options object is read as one call.
+ * date. Scans by matching parens rather than by regex so a nested or multi-line
+ * options object is read as one call.
  */
-function unpinnedFormatters(text: string): Array<{ line: number; snippet: string }> {
-  const CALL = /\b(?:new Intl\.DateTimeFormat|\.toLocale(?:Date|Time)?String)\s*\(/g;
-  const out: Array<{ line: number; snippet: string }> = [];
+function dateFormatterCalls(text: string): FormatterCall[] {
+  // No `\b` before the dot: `new Date(iso).toLocaleDateString()` has no word
+  // boundary between its `)` and its `.`.
+  const CALL = /(?:\bnew Intl\.DateTimeFormat|\.toLocale(?:Date|Time)?String)\s*\(/g;
+  const out: FormatterCall[] = [];
   for (const m of text.matchAll(CALL)) {
     const open = m.index + m[0].length - 1;
     let depth = 0;
@@ -48,16 +56,34 @@ function unpinnedFormatters(text: string): Array<{ line: number; snippet: string
         }
       }
     }
-    if (/\btimeZone\s*:/.test(args)) continue;
     // `.toLocaleString` only counts when its options say it means a date.
     const ambiguous = m[0].startsWith(".toLocaleString");
     if (ambiguous && !DATE_FIELDS.test(args)) continue;
     out.push({
       line: text.slice(0, m.index).split("\n").length,
       snippet: m[0].slice(0, -1).trim(),
+      args,
     });
   }
   return out;
+}
+
+function unpinnedFormatters(text: string): FormatterCall[] {
+  return dateFormatterCalls(text).filter((c) => !/\btimeZone\s*:/.test(c.args));
+}
+
+/**
+ * The formatters whose words WebKit writes differently from Node, all of them
+ * with an abbreviated month: in `en-GB` ("Sep" for "Sept"), and joined to a time
+ * in any locale ("at" for the comma). Measured 2026-12-27 in Playwright's three
+ * engines; numeric and long months agreed, with a time and without.
+ */
+function engineWordedFormatters(text: string): FormatterCall[] {
+  return dateFormatterCalls(text).filter(
+    ({ args }) =>
+      /\b(?:month\s*:\s*["']short|dateStyle\s*:\s*["']medium)["']/.test(args) &&
+      (/["']en-GB["']/.test(args) || /\b(?:hour|timeStyle)\s*:/.test(args))
+  );
 }
 
 // excludeRemakes() itself is allowed to inline the filter — it *is* the helper.
@@ -924,6 +950,7 @@ export class SteamModule {}
     const flagged = [
       'new Intl.DateTimeFormat("en-GB", { month: "short" })',
       "d.toLocaleDateString()",
+      "new Date(iso).toLocaleDateString()",
       'd.toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })',
     ];
     for (const src of flagged) expect(unpinnedFormatters(src)).toHaveLength(1);
@@ -941,6 +968,36 @@ export class SteamModule {}
       'new Intl.DateTimeFormat("en-GB", { ...base, timeZone: OWNER_TIME_ZONE })',
     ];
     for (const src of spared) expect(unpinnedFormatters(src)).toEqual([]);
+  });
+
+  // repo-conventions-web.md, same section: a pinned zone and locale still leave
+  // the words to the engine's language data, so the server's "3 Sept 2026" met
+  // WebKit's "3 Sep 2026" and React discarded the tree on every load there.
+  it("no date formatter in web whose words depend on the engine", () => {
+    const hits = collect(TIMEZONE_SCAN_ROOTS, (text) =>
+      engineWordedFormatters(text).map((f) => `L${f.line}: ${f.snippet}`)
+    );
+    expect(hits, "Use fixedDateFormat() from @/lib/fixed-date-format").toEqual([]);
+  });
+
+  it("the engine-wording lint spares the shapes every engine writes alike", () => {
+    const flagged = [
+      'new Intl.DateTimeFormat("en-GB", {\n  month: "short",\n  timeZone: "UTC",\n})',
+      'new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short" })',
+      'new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "UTC" })',
+      'd.toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })',
+      'd.toLocaleString("en-US", { month: "short", day: "numeric", hour: "2-digit" })',
+    ];
+    for (const src of flagged) expect(engineWordedFormatters(src)).toHaveLength(1);
+
+    const spared = [
+      'new Intl.DateTimeFormat("en-GB", { month: "long", timeZone: "UTC" })',
+      'new Intl.DateTimeFormat("en-GB", { timeStyle: "short", timeZone: "UTC" })',
+      'new Intl.DateTimeFormat("en-US", { month: "short", timeZone: "UTC" })',
+      'count.toLocaleString("en-GB")',
+      'fixedDateFormat("d MMM y", OWNER_TIME_ZONE)',
+    ];
+    for (const src of spared) expect(engineWordedFormatters(src)).toEqual([]);
   });
 });
 

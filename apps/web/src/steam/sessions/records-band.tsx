@@ -1,3 +1,4 @@
+import { fixedDateFormat } from "@/lib/fixed-date-format";
 import { FactCard } from "@/steam/_shared/fact-card";
 import { FactCardData } from "@/steam/_shared/fact-card-data";
 import {
@@ -9,11 +10,7 @@ import { ChipBand } from "../portrait/chip-band";
 import { clockOf } from "./session-copy";
 import { useSteamSessions } from "./use-sessions";
 
-const DATE = new Intl.DateTimeFormat("en-GB", {
-  timeZone: OWNER_TIME_ZONE,
-  day: "numeric",
-  month: "short",
-});
+const DATE = fixedDateFormat("d MMM", OWNER_TIME_ZONE);
 
 function when(r: SteamSessionRecord): string {
   return `${r.game.name}, ${DATE.format(new Date(r.startedAt))}`;
