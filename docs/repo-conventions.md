@@ -166,10 +166,11 @@ credential.
 
 Enabled 2026-09-17, when the site went live and the 2026-07-26 deferral's
 trigger fired. The ruleset on the default branch requires a pull request at **0
-approvals** — a solo repo cannot approve its own PR — requires three checks
-(`Lint, format, typecheck, and test`, `Production dependency audit`, `Bundle
-size budget`), blocks force-pushes and deletions, and carries an empty bypass
-list so the owner is not silently exempt.
+approvals** — a solo repo cannot approve its own PR — requires the check
+`verify`, blocks force-pushes and deletions, and carries an empty bypass list so
+the owner is not silently exempt. A second one, `main-writers`, lets only the
+owner update `main`, so an App with write access can open a pull request and
+nothing more. GitHub deletes a branch after its merge.
 
 This scopes the cross-project "owner handles pushes personally" rule rather than
 contradicting it. A feature branch is reversible and gated by CI; `main` was
