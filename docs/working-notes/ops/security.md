@@ -11,7 +11,7 @@ Prompted by the Mistral / UiPath / TanStack npm compromise ("Mini Shai-Hulud") r
 - **`pnpm audit --prod --audit-level=high`** as a separate job in [.github/workflows/pipeline.yml](../../../.github/workflows/pipeline.yml). `--prod` skips devDep noise; `--audit-level=high` keeps moderates visible but non-blocking — which is what the one accepted `file-type` moderate relies on. No `pnpm install` step — audit reads the lockfile and queries the registry directly.
 - **Dependabot alerts** — surfaces new GHSAs against existing deps.
 - **Dependabot malware alerts** — supply-chain-specific, catches packages flagged as malware (closest thing to a Shai-Hulud-style early warning).
-- **Dependabot security updates** — auto-opens PRs that patch only the vulnerable package.
+- ~~**Dependabot security updates** — auto-opens PRs that patch only the vulnerable package.~~ Off since 2026-12-27: the update bot opens those (see that entry).
 - **Secret scanning + push protection** — blocks pushes that contain detected credentials (Riot/Steam/DB keys). The Riot key risk is real: leaked keys get scraped and abused within hours.
 
 All four Dependabot/secret-scanning toggles are in repo Settings → Code security. No config files needed.
@@ -70,7 +70,12 @@ The lockfile is held back from a fresh resolve on purpose, to keep the two-week 
 
 `satori` went from 0.29.0 to 0.64.3 on its own, after comparing all six share cards on both versions. The first patched release, 0.33.5, leaves out one letter-spacing in every word gap of the uppercase labels, which 0.49.1 fixed. The package is 21.6 MB larger, mostly source maps and a second and third build that the api does not load. CI cannot see a change in the pictures, because no test looks at a rendered card: a next bump needs the same comparison.
 
-**2026-12-27, exact versions and a shorter wait.** Every `package.json` names one version instead of a range, the one the lockfile already had, and `savePrefix` keeps it so. A version may come in once it is 3 days old, and a security fix at once, as in the owner's other repos. The update bot holds to that once it is on this repo, and by hand it is a habit. That replaces the two-week publish age above, which was a habit and never a setting. pnpm itself refuses what is younger than a day.
+**2026-12-27, exact versions and a shorter wait.** Every `package.json` names one version instead of a range, the one the lockfile already had, and `savePrefix` keeps it so. A version may come in once it is 3 days old, and a security fix at once, as in the owner's other repos. That replaces the two-week publish age above, which was a habit and never a setting. pnpm itself refuses what is younger than a day.
+
+**2026-12-27, the update bot.** The GitHub App `vyoh-updates` opens the pull requests with new versions, for this repo and the owner's other ones. Its settings are in the public repo [`platform`](https://github.com/sergeantjonas/platform/blob/main/docs/updates.md), and there is no file for it here.
+- **When:** small updates together once a week, on Monday. Each large version by itself. A repair for a known problem at once, and a lockfile made from nothing on the first Monday of the month.
+- **What it changes:** `package.json` files and the lockfile, and nothing else. It leaves `overrides` alone. It can write to any branch but `main`: GitHub refused a try with a token that has the same rights.
+- **Merging is by hand,** with `pnpm judge vyoh.gg <number>` in `platform` first. Its answer here is always no until vyoh.gg moves to the platform, because it cannot find out whether deploys are on hold. When that is the only thing it says, it is as good as a yes.
 
 **2026-12-27, from 32 overrides to 2.** Most were a floor under a library that a newer lockfile lifts by itself, and they hid that the lockfile was old. It was made from nothing, with Nest 11.2.15, Prisma 7.10.1 and `happy-dom` 21.0.4, which bring their repaired libraries themselves. The full audit goes from 57 reports to 8, and what runs live keeps the one accepted `file-type@16`.
 - **The rule from now on:** an override is only for a library that runs live and has no other fix, and its comment says when it can go. `protobufjs` and `adm-zip` are the two, both under `steam-user`. Everything else comes with an update of the library above it, or with the monthly lockfile of the update bot.
@@ -85,6 +90,5 @@ The lockfile is held back from a fresh resolve on purpose, to keep the two-week 
 ## Explicitly out of scope
 
 - **Socket.dev** — supply-chain behavioural analysis, complementary to Dependabot. Considered and skipped: Dependabot malware alerts already covers the highest-probability gap, and a third vendor in the PR-review loop is diminishing returns at this scale. Reconsider if Dependabot misses a real incident.
-- **Grouped security updates** — Dependabot UX nicety. Enable later if security PRs start piling up.
 - **CSP** — defensive depth for production SaaS. Not justified at portfolio-site scale.
 - ~~**Rate limiting, runtime hardening**~~ — **revised 2026-08-03: rate limiting is now a launch gate, not out of scope.** This line was written against a threat model that assumed a read-mostly api with nothing expensive behind it. The [API exposure audit](api-exposure-audit.md) measured the actual surface and found the opposite: several public GETs each turn one cheap request into a live upstream call, a permanent database row, or ~70 ms of blocking CPU, and inbound rate limiting is the control that bounds all of them at once. Scoping it out was a reasonable call on the information available at the time; it is not one now. → [api-exposure-audit.md](api-exposure-audit.md)
