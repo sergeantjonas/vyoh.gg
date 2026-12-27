@@ -157,29 +157,29 @@ export default defineConfig({
     // string as the deployed image tag — BUILD_COMMIT is github.sha cut to
     // seven in both places — so an issue names a tag that can be deployed and
     // rolled back, rather than an opaque release id.
-    sentryAuthToken &&
-      sentryOrg &&
-      sentryVitePlugin({
-        org: sentryOrg,
-        project: sentryProject,
-        authToken: sentryAuthToken,
-        release: { name: buildCommit },
-        // Kept rather than deleted after upload: the repo is public, the maps
-        // cost image size but no runtime bytes (a browser fetches one only with
-        // devtools open), and keeping them means traces resolve outside Sentry
-        // too.
-        sourcemaps: { filesToDeleteAfterUpload: [] },
-        telemetry: false,
-        ...(sentryUrl ? { url: sentryUrl } : {}),
-        // The plugin logs upload failures and lets the build succeed. That is a
-        // reasonable default and the wrong one here: the image would ship,
-        // deploy, and serve minified traces while every check reported green —
-        // the failure mode this whole chunk exists to remove. A token was
-        // supplied, so an upload was intended, so a failure is a build failure.
-        errorHandler: (err) => {
-          throw err;
-        },
-      }),
+    sentryAuthToken && sentryOrg
+      ? sentryVitePlugin({
+          org: sentryOrg,
+          project: sentryProject,
+          authToken: sentryAuthToken,
+          release: { name: buildCommit },
+          // Kept rather than deleted after upload: the repo is public, the maps
+          // cost image size but no runtime bytes (a browser fetches one only with
+          // devtools open), and keeping them means traces resolve outside Sentry
+          // too.
+          sourcemaps: { filesToDeleteAfterUpload: [] },
+          telemetry: false,
+          ...(sentryUrl ? { url: sentryUrl } : {}),
+          // The plugin logs upload failures and lets the build succeed. That is a
+          // reasonable default and the wrong one here: the image would ship,
+          // deploy, and serve minified traces while every check reported green —
+          // the failure mode this whole chunk exists to remove. A token was
+          // supplied, so an upload was intended, so a failure is a build failure.
+          errorHandler: (err) => {
+            throw err;
+          },
+        })
+      : undefined,
     enableVisualizer &&
       visualizer({
         filename: "dist/stats.html",
