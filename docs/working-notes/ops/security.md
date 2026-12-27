@@ -87,6 +87,8 @@ The lockfile is held back from a fresh resolve on purpose, to keep the two-week 
 - **`satori` 0.67.1** shapes text with another library. The cards of the home page, a profile, two champions, two matches and both recap chapters are the same to the byte. A next bump still needs this, because no test looks at a card.
 - **`@nestjs/schedule` 12** took Sentry's own reports of a failed job away, see [error-tracking.md](error-tracking.md).
 
+**2026-12-28, the small libraries.** 88 and 90 of the bot, with React 19.3, Vite 8.4 and recharts 3.11. The first script of a page went from 268.0 to 259.3 kB. The chart chunk went from 70.2 to 78.4 kB, all with gzip, so its budget is 83 kB and no longer 75: a second d3 is 14 kB and still fails it.
+
 ## Deferred
 
 - **CodeQL (GitHub's free SAST)** — would surface XSS/injection/unsafe-deserialization patterns in our own code, which `pnpm audit` and Dependabot can't see. Not threat-model-justified for this repo (no auth surface, no PII, low traffic), so deferred. Worth doing as **freelance-profile signal** — "I run SAST on my own code" reads well to security-conscious clients. Cost: an extra CI job (~5–10 min) and a triage burden for findings. Revisit when bandwidth allows or when the project grows an auth surface.

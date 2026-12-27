@@ -109,7 +109,11 @@ module.exports = [
     name: "recharts chunk (lazy)",
     path: "dist/client/assets/CategoricalChart-*.js",
     // Close to what it is, because a second copy of d3 is 14 kB.
-    limit: "75 kB",
+    //
+    // 75 kB → 83 kB on 2026-12-28: recharts 3.11 makes the chunk 78.4 kB, where
+    // 3.10 made it 70.2. Nearly all of it is recharts itself: themes, fills and
+    // more options for text.
+    limit: "83 kB",
     gzip: true,
   },
 ];
