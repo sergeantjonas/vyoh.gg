@@ -9,10 +9,12 @@
     "start:prod": "node dist/src/main.js",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:database": "vitest run --config vitest.database.config.ts",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.scripts.json",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
-    "db:deploy": "prisma migrate deploy",
+    "db:deploy": "node prisma/migrate.mts",
+    "db:check": "node test/database/check-migrations.mts",
     "db:seed": "tsx prisma/seed.ts",
     "postinstall": "prisma generate"
   },

@@ -113,6 +113,40 @@ jobs:
           retention-days: 1
           overwrite: true
 
+  # Apart from `test`, because these start a Postgres in Docker. The check of the
+  # migrations asks whether the version before this change can live with them:
+  # the base branch of a pull request, and what `main` was before a push.
+  database:
+    name: Migrations
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+
+      - run: corepack enable
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Test against a real Postgres
+        run: pnpm --filter @vyoh/api test:database
+
+      # The first parent of a pull request's merge commit is its base branch.
+      # A push can bring several commits, so there GitHub says what was before
+      # it. A pull request has that field too, with its own previous commit.
+      - name: Check the migrations against the previous version
+        env:
+          BEFORE: ${{ github.event_name == 'push' && github.event.before || '' }}
+        run: |
+          before="${BEFORE:-$(git rev-parse HEAD^1)}"
+          git cat-file -e "${before}^{commit}" 2>/dev/null || git fetch --depth=1 origin "$before"
+          pnpm --filter @vyoh/api db:check "$before"
+
   # Runs after a red test job too, so a package that misses a threshold with
   # every test passing still reaches Codecov. A failing test writes no lcov at
   # all (vitest's `reportOnFailure` is off), which the assertion below rejects.
@@ -222,7 +256,7 @@ jobs:
   # step's result test it would run in those cases and pass.
   check:
     name: Lint, format, typecheck, and test
-    needs: [static, test, coverage]
+    needs: [static, test, database, coverage]
     if: always()
     runs-on: ubuntu-latest
     steps:

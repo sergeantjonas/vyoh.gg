@@ -9,7 +9,7 @@ export default defineConfig({
   ],
   oxc: false,
   test: {
-    include: ["src/**/*.{test,spec}.ts"],
+    include: ["src/**/*.{test,spec}.ts", "prisma/**/*.spec.ts"],
     setupFiles: ["test/setup.ts"],
     coverage: {
       provider: "v8",
