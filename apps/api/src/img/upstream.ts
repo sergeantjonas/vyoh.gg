@@ -2,6 +2,12 @@ import { Readable } from "node:stream";
 import type { ReadableStream as WebReadableStream } from "node:stream/web";
 import sharp from "sharp";
 
+// sharp picks 1 by itself on glibc's allocator, but one thread per core once it
+// sees the jemalloc the container preloads (see the Dockerfile). Conversions
+// already run in parallel on the libuv threadpool, and extra threads per image
+// measured no faster, only more of them.
+sharp.concurrency(1);
+
 // Bounded budget so a hung upstream can't tie up a Node worker. The proxy is
 // the only thing in the request path between the browser and the CDN, so a
 // fast 502 lets the caller (and any future Nginx layer with `proxy_cache_use_

@@ -136,8 +136,23 @@ RUN set -eu; \
 FROM node:22-bookworm-slim AS runtime
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends openssl \
+    && apt-get install -y --no-install-recommends openssl libjemalloc2 \
     && rm -rf /var/lib/apt/lists/*
+
+# glibc gives threads their own heap and hands little of it back, so every burst
+# of image conversions left the api larger: about 1 GB retained for 170 MB in
+# use, the best explanation for the 2026-12-27 kill at the 1.5 GB limit.
+# jemalloc is set to return freed pages after about a second. `narenas` is fixed
+# because the default follows the core count, and more arenas is the same
+# problem again.
+#
+# A bare name so the loader finds it on both architectures. A preload that cannot
+# be opened is only a warning, hence the check: without it a renamed library
+# would quietly bring the old behaviour back. `abort_conf` does the same for a
+# mistyped option, at build time only.
+ENV LD_PRELOAD=libjemalloc.so.2 \
+    MALLOC_CONF=background_thread:true,narenas:4,dirty_decay_ms:1000,muzzy_decay_ms:0
+RUN MALLOC_CONF="abort_conf:true,${MALLOC_CONF}" grep -q jemalloc /proc/self/maps
 
 ENV NODE_ENV=production
 WORKDIR /app
