@@ -6,6 +6,7 @@ build/
 .turbo/
 .tanstack/
 coverage/
+.vitest/
 .tsbuildinfo
 *.tsbuildinfo
 

@@ -39,9 +39,8 @@ jobs:
       - name: Build the api
         run: pnpm --filter @vyoh/api build
 
-  # The web suite is most of the test wall-clock (283 s of 292 s on 2026-10-17,
-  # sharing one runner with the api suite), and its cost is per-file
-  # environment and import setup, so it splits across runners near-linearly.
+  # The web suite is most of the test wall-clock: 283 s of 292 s on 2026-10-17,
+  # sharing one runner with the api suite. It splits across runners near-linearly.
   # `fail-fast: false` so one red package does not cancel the others' coverage.
   # The package list replaces `pnpm -r`'s discovery, and the shard count is
   # repeated in `coverage`'s blob assertion; change both together.
@@ -107,7 +106,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: test-${{ matrix.id }}
-          path: ${{ matrix.dir }}/.vitest-reports/
+          path: ${{ matrix.dir }}/.vitest/blob/
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 1
@@ -180,7 +179,7 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           pattern: test-web-*
-          path: apps/web/.vitest-reports
+          path: apps/web/.vitest/blob
           merge-multiple: true
 
       # The merge reports whatever blobs it finds, so a shard that crashed
@@ -189,7 +188,7 @@ jobs:
         shell: bash
         run: |
           shopt -s nullglob
-          blobs=(apps/web/.vitest-reports/blob-*.json)
+          blobs=(apps/web/.vitest/blob/blob-*.json)
           count=${#blobs[@]}
           if [ "$count" -ne 3 ]; then
             echo "::error::expected 3 web shard blobs, found $count"

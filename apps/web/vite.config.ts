@@ -213,11 +213,18 @@ export default defineConfig({
     // Vitest hands out every stylesheet empty, `?raw` included, unless it is
     // named here. A test that asserts a rule needs the text.
     css: { include: /\.css\?raw$/ },
-    // Cap concurrent test workers. Vitest defaults `maxWorkers` to the CPU
-    // count (~8-10 on Apple Silicon); each loads happy-dom + React + most of
-    // src/ → ~300-500MB resident. The peak fan-out exceeded available RAM on
-    // memory-tight hosts and surfaced as intermittent ENOMEM during fork().
-    // 4 workers halves peak memory at ~20-30% wall-clock cost.
+    // A worker makes one happy-dom and gives every file a fresh window and fresh
+    // modules in it, where the default pool starts a new process for each file.
+    // `isolate: false` is faster still with coverage, but then a file that mocks
+    // a module fails whenever an earlier file in its worker has loaded it. That
+    // depends on the order: eight shuffled runs failed in 52 different files.
+    pool: "vmForks",
+    // Much of what a file loaded stays in memory, so a worker is replaced once it
+    // holds more than this after a file.
+    vmMemoryLimit: "1GB",
+    // Vitest defaults `maxWorkers` to the CPU count, and one worker per core ran
+    // out of memory on small hosts (ENOMEM during fork()). With 4 the whole suite
+    // peaks at 4.4 GB.
     maxWorkers: 4,
     coverage: {
       provider: "v8",
