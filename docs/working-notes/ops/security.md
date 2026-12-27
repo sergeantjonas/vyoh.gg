@@ -8,7 +8,7 @@ Captures the supply-chain / credentials layer for this repo and what's deliberat
 
 Prompted by the Mistral / UiPath / TanStack npm compromise ("Mini Shai-Hulud") rumours circulating on Reddit. Audit at the time found zero `router_init.js` IoCs in the dep tree and no flagged TanStack versions — but the absence of *any* security layer in CI was the real gap.
 
-- **`pnpm audit --prod --audit-level=high`** as a separate job in [.github/workflows/ci.yml](../../.github/workflows/ci.yml). `--prod` skips devDep noise; `--audit-level=high` keeps moderates visible but non-blocking — which is what the one accepted `file-type` moderate relies on. No `pnpm install` step — audit reads the lockfile and queries the registry directly.
+- **`pnpm audit --prod --audit-level=high`** as a separate job in [.github/workflows/pipeline.yml](../../../.github/workflows/pipeline.yml). `--prod` skips devDep noise; `--audit-level=high` keeps moderates visible but non-blocking — which is what the one accepted `file-type` moderate relies on. No `pnpm install` step — audit reads the lockfile and queries the registry directly.
 - **Dependabot alerts** — surfaces new GHSAs against existing deps.
 - **Dependabot malware alerts** — supply-chain-specific, catches packages flagged as malware (closest thing to a Shai-Hulud-style early warning).
 - **Dependabot security updates** — auto-opens PRs that patch only the vulnerable package.

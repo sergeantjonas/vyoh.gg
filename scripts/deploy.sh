@@ -8,7 +8,7 @@ set -euo pipefail
 #   VYOH_DEPLOY_HOST=vyoh VYOH_IMAGE_TAG=sha-1a2b3c4 scripts/deploy.sh
 #
 # The box never builds. Both images come from the `images` job in
-# .github/workflows/ci.yml on every green push to `main`, and a deploy is a pull
+# .github/workflows/pipeline.yml on every green push to `main`, and a deploy is a pull
 # of one commit's pair — which is what keeps a `pnpm install` plus a Vite SSR
 # build off a box that is also serving, and makes a rollback a tag rather than a
 # rebuild under incident pressure. See docs/working-notes/ops/image-pipeline.md.
@@ -93,7 +93,7 @@ done
 if [[ $missing -ne 0 ]]; then
   red ""
   red "Nothing on ${host} was touched. A tag is missing when the commit was never"
-  red "pushed, its check job is red, or the images job is still running:"
+  red "pushed, one of its tests is red, or the images job is still running:"
   red "  gh run list --branch main --limit 3"
   exit 1
 fi

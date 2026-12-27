@@ -77,7 +77,7 @@ services:
           memory: 1g
 
   api:
-    # Built and pushed by the `images` job in .github/workflows/ci.yml, tagged
+    # Built and pushed by the `images` job in .github/workflows/pipeline.yml, tagged
     # with the commit it was built from. `main` is the floor so a bare
     # `docker compose pull` on the box gets the newest published pair.
     image: ghcr.io/sergeantjonas/vyoh-api:${VYOH_IMAGE_TAG:-main}

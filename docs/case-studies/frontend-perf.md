@@ -192,7 +192,7 @@ The 181.94 kB bundle is only meaningful if it stays under that ceiling on every 
 CI runs the non-silent version on purpose — when a budget breaches, the action log needs to show *which* budget breached, not just a red ✗:
 
 ```yaml
-# .github/workflows/ci.yml — separate job, runs in parallel with check
+# .github/workflows/pipeline.yml — separate job, runs in parallel with the tests
 bundle-size:
   name: Bundle size budget
   runs-on: ubuntu-latest
@@ -204,7 +204,7 @@ bundle-size:
     - run: pnpm --filter @vyoh/web size
 ```
 
-The job is parallel to the `check` job so a budget breach is attributed clearly in the PR checks UI rather than buried inside a generic "lint, format, typecheck, and test" run. The double `pnpm install` cost is bounded (~30 s) and worth the surface.
+The job is parallel to the tests so a budget breach is attributed clearly in the PR checks UI rather than buried inside one generic run. The double `pnpm install` cost is bounded (~30 s) and worth the surface.
 
 ## Render profile — two structural defects, no speculative memo
 
@@ -289,7 +289,7 @@ Now the sort memo inside `ChampionTable` can keep its sorted output stable acros
 |---|---|
 | Bundle analysis behind `ANALYZE=1` (treemap + raw JSON) | [apps/web/vite.config.ts](../../apps/web/vite.config.ts) |
 | Bundle budgets + `size` / `size:cc` scripts | [apps/web/package.json](../../apps/web/package.json) |
-| CI `bundle-size` job | [.github/workflows/ci.yml](../../.github/workflows/ci.yml) |
+| CI `bundle-size` job | [.github/workflows/pipeline.yml](../../.github/workflows/pipeline.yml) |
 | Lazy `sonner` Toaster + async `toast*` helpers | [apps/web/src/lib/toast.ts](../../apps/web/src/lib/toast.ts), [apps/web/src/main.tsx](../../apps/web/src/main.tsx) |
 | Lazy command palette dialog + slim eager shell | [apps/web/src/components/command-palette.tsx](../../apps/web/src/components/command-palette.tsx), [apps/web/src/components/command-palette-dialog.tsx](../../apps/web/src/components/command-palette-dialog.tsx) |
 | `web-vitals` collection with live reporting | [apps/web/src/lib/web-vitals.ts](../../apps/web/src/lib/web-vitals.ts) |

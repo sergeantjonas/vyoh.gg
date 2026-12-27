@@ -1,4 +1,6 @@
-name: CI
+# The file and its job `verify` have the names that they have in the owner's other
+# repos, because the command that judges an update looks for both.
+name: pipeline
 
 on:
   pull_request:
@@ -229,15 +231,14 @@ jobs:
           flags: api,web,shared
           fail_ci_if_error: false
 
-  # The ruleset on `main` requires this check by name and `images` gates on it,
-  # so it stays the one verdict over the jobs above rather than each of them
-  # becoming a required check. Both guards are load-bearing. Branch protection
+  # The ruleset on `main` requires this check by name, and no other. So it is the
+  # one verdict over every job that a pull request runs, and a job can be renamed
+  # or split without touching the rule. Both guards are load-bearing. A ruleset
   # counts a skipped required check as passing, and without `always()` this job
   # is skipped whenever a dependency fails or the run is cancelled. Without the
   # step's result test it would run in those cases and pass.
-  check:
-    name: Lint, format, typecheck, and test
-    needs: [static, test, database, coverage]
+  verify:
+    needs: [static, test, database, coverage, audit, bundle-size]
     if: always()
     runs-on: ubuntu-latest
     steps:
@@ -272,7 +273,9 @@ jobs:
   images:
     name: Build and push container images
     runs-on: ubuntu-latest
-    needs: [check]
+    # Not `verify`: a new advisory in a library must not keep a repair from getting
+    # an image. A pull request is still held back by it.
+    needs: [static, test, database, coverage]
     # Build on every green push to main; deploying stays a deliberate owner
     # action from a local shell. Cross-workflow `needs` does not exist, which is
     # why this lives here rather than in a file of its own.
