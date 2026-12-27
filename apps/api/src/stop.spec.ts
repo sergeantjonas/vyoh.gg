@@ -29,6 +29,9 @@ beforeEach(async () => {
     if (request.url === "/stream") response.write("data: first\n\n");
     else slow = response;
   });
+  // The client closes an idle connection by itself when the server is about to,
+  // and that would hide a connection that `stop` forgot.
+  server.keepAliveTimeout = 60_000;
   closeWhenStopping(server);
   server.listen(0, "127.0.0.1");
   await once(server, "listening");
@@ -61,7 +64,8 @@ describe("a signal to stop", () => {
     expect(exit).not.toHaveBeenCalled();
     slow?.end("done");
     expect(await (await answer).text()).toBe("done");
-    await vi.waitFor(() => expect(exit).toHaveBeenCalled());
+    // Less than the five seconds after which it closes everything.
+    await vi.waitFor(() => expect(exit).toHaveBeenCalled(), { timeout: 3_000 });
     expect(exit.mock.calls).toEqual([[0]]);
   });
 
