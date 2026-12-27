@@ -28,6 +28,7 @@ import {
   UpstreamError,
   fetchUpstreamChain,
   isMissingAsset,
+  relayBody,
   streamUpstream,
   transcodeToWebp,
   upstreamHost,
@@ -579,7 +580,7 @@ export class ImgController {
       res.setHeader("Accept-Ranges", result.acceptRanges ?? "bytes");
       if (result.contentLength) res.setHeader("Content-Length", result.contentLength);
       if (result.contentRange) res.setHeader("Content-Range", result.contentRange);
-      result.body.pipe(res);
+      await relayBody(url, result.body, res);
     } catch (err) {
       if (err instanceof UpstreamError) {
         this.answerUpstreamFailure(res, err);
@@ -638,7 +639,7 @@ export class ImgController {
       res.setHeader("Accept-Ranges", result.acceptRanges ?? "bytes");
       if (result.contentLength) res.setHeader("Content-Length", result.contentLength);
       if (result.contentRange) res.setHeader("Content-Range", result.contentRange);
-      result.body.pipe(res);
+      await relayBody(url, result.body, res);
     } catch (err) {
       if (err instanceof UpstreamError) {
         this.answerUpstreamFailure(res, err);
@@ -680,7 +681,7 @@ export class ImgController {
       res.status(result.status);
       res.setHeader("Content-Type", contentType);
       if (result.contentLength) res.setHeader("Content-Length", result.contentLength);
-      result.body.pipe(res);
+      await relayBody(url, result.body, res);
     } catch (err) {
       if (err instanceof UpstreamError) {
         this.answerUpstreamFailure(res, err);
@@ -736,6 +737,11 @@ export class ImgController {
   // ahead of its own `proxy_cache_valid` list. One transient blip would then
   // poison the URL in the shared cache and every browser that saw it.
   private answerUpstreamFailure(res: Response, err: UpstreamError): void {
+    // Nobody left to answer: it broke off halfway, or the visitor was gone first.
+    if (res.headersSent || res.destroyed) {
+      if (!isMissingAsset(err)) this.reportUpstreamFailure(err);
+      return;
+    }
     if (isMissingAsset(err)) {
       answerMissing(res);
       return;

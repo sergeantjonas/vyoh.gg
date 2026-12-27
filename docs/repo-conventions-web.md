@@ -140,6 +140,7 @@ A pinned zone and locale still leave the **words** to the engine's own language 
 
 - **A clean console proves nothing without a positive check that the client bundle ran.** Chunk 4b reported "14 routes clean" against a harness that served no `dist/client`, so no JS had evaluated and there was nothing left to throw an error. Assert something only hydration produces — the container probe presses ⌘K and requires the palette to open.
 - **Count failed requests too.** The 404ing stylesheet raised no hydration error and no page error. It was visible only as a `response` with status ≥ 400.
+- **Let the container reach the image servers.** Node 26 passed every test, and gave the same answers as Node 22 on a closed network. The first page with clips in a browser then ended the api: Node's `fetch` had moved to HTTP/2, and a server that closed the shared connection caused an error that nothing listened for (2026-12-27, before it was deployed).
 
 ## Shell fixtures that must survive refactors
 

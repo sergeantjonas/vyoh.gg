@@ -1,3 +1,4 @@
+import { Readable } from "node:stream";
 import { BadRequestException, NotFoundException } from "@nestjs/common";
 import * as Sentry from "@sentry/nestjs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -11,6 +12,7 @@ vi.mock("@sentry/nestjs", () => ({ captureException: vi.fn() }));
 const fetchChainSpy = vi.spyOn(upstream, "fetchUpstreamChain");
 const transcodeSpy = vi.spyOn(upstream, "transcodeToWebp");
 const streamSpy = vi.spyOn(upstream, "streamUpstream");
+const relaySpy = vi.spyOn(upstream, "relayBody").mockResolvedValue(undefined);
 
 interface ResStub {
   status: ReturnType<typeof vi.fn>;
@@ -602,15 +604,7 @@ describe("ImgController.champClass", () => {
 describe("ImgController.steamDescriptionAsset", () => {
   const HASH = "b2d503549e33e6603c86b6bd7babdb38";
 
-  function makeBody() {
-    return { pipe: vi.fn() } as unknown as ReturnType<
-      typeof upstream.streamUpstream
-    > extends Promise<infer R>
-      ? R extends { body: infer B }
-        ? B
-        : never
-      : never;
-  }
+  const makeBody = () => Readable.from(["clip"]);
 
   it("returns 400 for a non-numeric appid", async () => {
     const res = makeRes();
@@ -684,9 +678,7 @@ describe("ImgController.steamDescriptionAsset", () => {
     expect(res._headers["Accept-Ranges"]).toBe("bytes");
     expect(res._headers["Content-Length"]).toBe("12345");
     expect(res._headers["Content-Range"]).toBeUndefined();
-    expect(
-      (body as unknown as { pipe: ReturnType<typeof vi.fn> }).pipe
-    ).toHaveBeenCalledWith(res);
+    expect(relaySpy).toHaveBeenCalledWith(expect.any(String), body, res);
   });
 
   it("forwards the Range header and relays a 206 with Content-Range", async () => {
@@ -745,18 +737,49 @@ describe("ImgController.steamDescriptionAsset", () => {
     );
     expect(res._status).toBe(502);
   });
+
+  it("does not report a missing asset when the visitor has left", async () => {
+    streamSpy.mockRejectedValueOnce(
+      new upstream.UpstreamError("https://up", "HTTP 404", 404)
+    );
+    const res = Object.assign(makeRes(), { destroyed: true });
+    await makeController().steamDescriptionAsset(
+      "1245620",
+      `${HASH}.webm`,
+      undefined,
+      res as never
+    );
+    expect(res.send).not.toHaveBeenCalled();
+    expect(Sentry.captureException).not.toHaveBeenCalled();
+  });
+
+  it("only reports an upstream that breaks off after the headers are out", async () => {
+    streamSpy.mockResolvedValueOnce({
+      status: 200,
+      contentType: "video/webm",
+      contentLength: "12345",
+      contentRange: null,
+      acceptRanges: "bytes",
+      body: makeBody(),
+    });
+    relaySpy.mockRejectedValueOnce(
+      new upstream.UpstreamError("https://up", new TypeError("terminated"))
+    );
+    const res = Object.assign(makeRes(), { headersSent: true });
+    await makeController().steamDescriptionAsset(
+      "1245620",
+      `${HASH}.webm`,
+      undefined,
+      res as never
+    );
+    expect(res.send).not.toHaveBeenCalled();
+    expect(res._headers["Cache-Control"]).toBeUndefined();
+    expect(Sentry.captureException).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe("ImgController.steamMicrotrailer", () => {
-  function makeBody() {
-    return { pipe: vi.fn() } as unknown as ReturnType<
-      typeof upstream.streamUpstream
-    > extends Promise<infer R>
-      ? R extends { body: infer B }
-        ? B
-        : never
-      : never;
-  }
+  const makeBody = () => Readable.from(["clip"]);
 
   it("returns 400 for a non-numeric appid", async () => {
     const res = makeRes();
@@ -843,9 +866,7 @@ describe("ImgController.steamMicrotrailer", () => {
     expect(res._status).toBe(200);
     expect(res._headers["Content-Type"]).toBe("video/webm");
     expect(res._headers["Accept-Ranges"]).toBe("bytes");
-    expect(
-      (body as unknown as { pipe: ReturnType<typeof vi.fn> }).pipe
-    ).toHaveBeenCalledWith(res);
+    expect(relaySpy).toHaveBeenCalledWith(expect.any(String), body, res);
   });
 
   it("streams an .mp4 with video/mp4 and forwards Range / 206", async () => {
@@ -893,15 +914,7 @@ describe("ImgController.steamMicrotrailer", () => {
 });
 
 describe("ImgController.steamMicrotrailerPoster", () => {
-  function makeBody() {
-    return { pipe: vi.fn() } as unknown as ReturnType<
-      typeof upstream.streamUpstream
-    > extends Promise<infer R>
-      ? R extends { body: infer B }
-        ? B
-        : never
-      : never;
-  }
+  const makeBody = () => Readable.from(["clip"]);
 
   it("returns 400 when the movieid contains traversal characters", async () => {
     const res = makeRes();
@@ -957,9 +970,7 @@ describe("ImgController.steamMicrotrailerPoster", () => {
     expect(res._status).toBe(200);
     expect(res._headers["Content-Type"]).toBe("image/jpeg");
     expect(res._headers["Content-Length"]).toBe("5000");
-    expect(
-      (body as unknown as { pipe: ReturnType<typeof vi.fn> }).pipe
-    ).toHaveBeenCalledWith(res);
+    expect(relaySpy).toHaveBeenCalledWith(expect.any(String), body, res);
   });
 
   it("returns 502 when upstream throws an UpstreamError", async () => {

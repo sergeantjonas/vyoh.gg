@@ -1,4 +1,5 @@
-import { Readable } from "node:stream";
+import { Readable, type Writable } from "node:stream";
+import { pipeline } from "node:stream/promises";
 import type { ReadableStream as WebReadableStream } from "node:stream/web";
 import sharp from "sharp";
 import { runImageWork } from "./image-work";
@@ -208,8 +209,7 @@ async function convertToWebp(input: Buffer, params: TranscodeParams): Promise<Bu
 // break HTTP `Range` requests (the `<video>` element relies on 206 for
 // scrubbing + bandwidth probing). Forwards an optional `Range` header to
 // the upstream and surfaces its status/headers so the controller can
-// faithfully relay them. Caller is responsible for piping the returned
-// body to the response.
+// faithfully relay them. The caller hands the body to `relayBody`.
 export interface StreamUpstreamResult {
   status: number;
   contentType: string | null;
@@ -250,6 +250,26 @@ export async function streamUpstream(
     throw new UpstreamError(url, err);
   } finally {
     clearTimeout(timer);
+  }
+}
+
+// Passes a streamed body on to the visitor. `pipeline` and not `.pipe()`, for
+// what happens when one of the two sides goes away:
+// - An upstream that breaks off emits an error, and one that nobody listens for
+//   ends the whole process.
+// - A visitor who leaves would keep the download, and its connection, open.
+export async function relayBody(
+  url: string,
+  body: Readable,
+  res: Writable
+): Promise<void> {
+  try {
+    await pipeline(body, res);
+  } catch (err) {
+    // The visitor left, which is no failure of the upstream. One that stalls ends
+    // here too, once nginx gives up after a minute, and is not reported.
+    if ((err as NodeJS.ErrnoException).code === "ERR_STREAM_PREMATURE_CLOSE") return;
+    throw new UpstreamError(url, err);
   }
 }
 
