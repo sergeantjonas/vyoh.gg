@@ -4,166 +4,23 @@ packages:
   - "tools/*"
 # `pnpm add` writes an exact version, as every package.json here has.
 savePrefix: ""
-# Re-derived 2026-07-25 against the advisory set current at that date. Ranges
-# track the advisory's own vulnerable range, so a widened advisory shows up as a
-# fresh `pnpm audit` finding rather than being silently masked by a stale floor.
+# One only for a library that runs live and has no other fix. Say which advisory it
+# answers, and when it can go. Any other repair comes from the update bot and the
+# monthly lockfile, and the bot leaves this block alone.
+#
+# Both come into the api through steam-user, whose last release is 5.3.0 of
+# December 2025.
 overrides:
-  # Under steam-user (api), which decodes what Steam sends with it. Unbounded
-  # recursion in `Any.fromObject`, and malformed input decoded across field
-  # boundaries. steam-appticket, also under steam-user, declares `^6.8.8` and
-  # has run on 7.x since this override exists.
-  # Widened from `<=7.6.4`/`^7.6.5` on 2026-12-25.
+  # Decodes what Steam sends. Unbounded recursion in `Any.fromObject`, and malformed
+  # input decoded across field boundaries. steam-appticket, under steam-user, asks
+  # for `^6.8.8`, and has run on 7.x since this override exists. It can go once that
+  # one asks for 7.6.6 or later.
   protobufjs@<=7.6.5: ^7.6.6
-  # The advisory range is `<5.0.9`, which by semver also covers the legacy 1.x
-  # and 2.x lines that minimatch pulls under @nestjs/cli. 5.0.8 ships a dual
-  # ESM+CJS build, so the CJS `require()` in minimatch 3.x/9.x still resolves;
-  # verified with a nest build + start. Widened from `<=5.0.7`/`^5.0.8` on
-  # 2026-08-08 — GHSA-rgw5-rvv9-x895 re-broke the same DoS past the floor this
-  # override had pinned, which is the case the range-tracking note above exists
-  # for: the stale floor showed up as a fresh finding instead of hiding.
-  brace-expansion@<5.0.9: ^5.0.9
-  ws@<8.21.0: ^8.21.0
-  # file-type@16 (CJS) is pinned by @jimp/core, reached via node-vibrant in
-  # apps/api and tools/champion-assets; v21 is ESM-only and breaks require().
-  # The advisory range starts at >=13.0.0 and so covers that pinned copy, but
-  # forcing it forward breaks the import. Build-time/enrichment paths on
-  # controlled inputs — risk accepted. The override still lifts every copy that
-  # can move.
-  file-type@>=17.0.0 <21.3.2: ^21.3.2
-  "@hono/node-server@<2.0.5": ^2.0.5
-  # adm-zip is the only one of these on a runtime path (steam-user, and
-  # onnxruntime-node's prebuilt unpack). Crafted-ZIP OOM, so worth forcing.
-  # Widened from `<0.6.0`/`^0.6.0` on 2026-09-16: GHSA-vwc7-r8mq-g2x9 is a
-  # different class — extraction following a symlink at the destination — and
-  # its range swallowed the floor this entry had set. The advisory records no
-  # patched version yet; 0.6.1 is where the guard actually landed.
+  # Unpacks what Steam sends. Memory that runs out on a crafted ZIP, and extraction
+  # that follows a symlink at the destination. onnxruntime-node uses it too, but
+  # only in its install script, which `allowBuilds` declines. It can go once
+  # steam-user asks for 0.6.1 or later.
   adm-zip@<=0.6.0: ^0.6.1
-  # Both reached only through @prisma/dev, i.e. the local Prisma dev server.
-  find-my-way@<=9.6.0: ^9.6.1
-  valibot@<=1.4.1: ^1.4.2
-  # ajv's URI parser, one copy under both prisma and the webpack that
-  # @tanstack/router-plugin drags in. ajv declares `^3.0.1`, so this stays
-  # inside the range it asked for — fast-uri 4.x exists and would not.
-  # Widened from `<3.1.5` on 2026-09-02: four SSRF / host-confusion advisories
-  # landed past the previous floor, all patched in 3.1.6. Widened again to
-  # `<3.1.7` on 2026-09-29: GHSA-qw65-cvwx-89v3 (authority injection through an
-  # unvalidated port) and GHSA-58mr-gqgx-xq4g (host confusion on an unclosed
-  # bracket, 3.1.6 alone) both landed on that floor, and 3.1.7 fixes both.
-  # Widened to `<3.1.9` on 2026-12-25: two scheme and two host/path confusions.
-  fast-uri@<3.1.9: ^3.1.9
-  # Under express (body-parser) via @nestjs/platform-express — a request path.
-  # Two moderates (array-limit bypass, isBuffer DoS) patched together in 6.16.0;
-  # below CI's `--audit-level=high` gate, but Dependabot fails on them anyway.
-  # Widened from `<6.16.0`/`^6.16.0` on 2026-12-25: an uncaught TypeError in
-  # `stringify` with `arrayFormat: 'comma'`.
-  qs@<6.16.1: ^6.16.1
-  # Under express via @nestjs/platform-express — the api's request path. DoS
-  # through trailing bytes after a compressed body. apps/api also declares
-  # body-parser itself, but bumping that alone leaves express on its own 2.3.0
-  # copy. express asks for `^2.2.1`, so this stays inside its range.
-  body-parser@>=2.0.0 <2.4.0: ^2.4.0
-  # @nestjs/platform-express pins multer at an exact 2.2.0, so nothing in the
-  # tree can lift it on its own. Three DoS advisories (crafted field names, a
-  # descriptor leak on aborted uploads, an oversized array index) are all
-  # patched in 2.3.0. The api mounts no multipart route, so nothing reaches the
-  # parser today; the override keeps that true for whatever adds one.
-  # Widened from `<2.3.0`/`^2.3.0` on 2026-12-24: GHSA-q7qp-rjg7-q26m (a pending
-  # async fileFilter outliving the request) landed past that floor.
-  multer@<2.5.0: ^2.5.0
-  # The only runtime path of the five: steam-user reaches it through
-  # socks-proxy-agent > socks. SSRF via leading-zero octets decoded as decimal,
-  # and steam-user is the one place we hand a remote-controlled host to a proxy.
-  # Widened from `<=10.3.0`/`^10.3.1` on 2026-10-07: four moderates (subnet
-  # comparison across address families, link-local and NAT64 classification,
-  # an input-proportional parse diagnostic) landed past that floor, all patched
-  # by 10.7.1. Below CI's gate, but `isInSubnet()` is exactly what a proxy
-  # allowlist calls.
-  # Widened from `<=10.7.0`/`^10.7.1` on 2026-12-25: quadratic time on a zone
-  # identifier, ahead of the length limit.
-  ip-address@<=10.7.3: ^10.7.4
-  # Under express via @nestjs/platform-express — the api's request path. IP
-  # spoofing through an IPv4-mapped IPv6 trust subnet; matters the moment
-  # `trust proxy` names a subnet behind nginx. express asks for `~2.0.7`, so
-  # this stays inside its range.
-  proxy-addr@<2.0.8: ^2.0.8
-  # TanStack router-core serialises loader data across the SSR boundary with
-  # seroval, so `fromJSON()` runs on every hydration. Critical thenable
-  # assimilation plus a TypedArray-length memory exhaustion, both fixed by
-  # 1.6.3. seroval-plugins is not itself flagged but ships in lockstep, and
-  # router-core asks for both at `^1.6.7`, so `~1.6.11` stays inside its range.
-  # Widened from `<=1.6.2`/`^1.6.3` on 2026-12-25: script injection through the
-  # source of a RegExp and code injection through a typed array's constructor.
-  # `~` and not `^`, because 1.9 is out: a minor of what writes data into every
-  # page is a change to test on its own.
-  seroval@<1.6.11: ~1.6.11
-  seroval-plugins@<1.6.11: ~1.6.11
-  # Under postcss and css-tree (web build and the anchor-positioning polyfill)
-  # and magicast under the prisma CLI. Event-loop DoS on indexed source-map
-  # section offsets; every consumer declares `^1.x`.
-  source-map-js@>=1.0.0 <1.2.2: ^1.2.2
-  # Scoped to the 4.x line on purpose. The advisory covers 3.x as well, but
-  # js-yaml 4 dropped `safeLoad`, so a blanket range would break any 3.x
-  # consumer instead of patching it. Reached via xmlbuilder2 under
-  # @tanstack/start-plugin-core. Widened from `<4.3.1`/`^4.3.1` on 2026-09-16:
-  # GHSA re-broke `maxTotalMergeKeys` past that floor, patched in 4.3.2.
-  js-yaml@>=4.0.0 <4.3.2: ^4.3.2
-  # Under postcss, which declares `^3.3.11`. Selective range so the unrelated
-  # nanoid 5.x copy in the tree is left where it is.
-  # Widened from `<3.3.17` on 2026-09-01: GHSA-2v37-7h3g-55p8 (zero-size custom
-  # generators loop forever) landed past the previous floor.
-  nanoid@<3.3.18: ^3.3.18
-  # The three below are build-graph only and invisible to `pnpm audit --prod`,
-  # which is what CI gates on. They are here because Dependabot scans the whole
-  # lockfile and cannot fix a transitive dependency in a pnpm workspace on its
-  # own — it has no manifest entry to edit and does not write this block — so it
-  # reports `security_update_not_possible` and the update run fails. An override
-  # is the only lever, which is why they land here rather than as a lockfile bump.
-  #
-  # undici and hono reach the tree through `shadcn` alone (via @dotenvx/dotenvx
-  # and @modelcontextprotocol/sdk > @hono/node-server respectively). Pinned to
-  # their own major: undici 8 is published and nothing here asks for it.
-  undici@>=7.0.0 <7.29.0: ^7.29.0
-  hono@<4.12.34: ^4.12.34
-  # Two parents, only one of which is shadcn — vite pulls postcss as well.
-  postcss@<=8.5.22: ^8.5.23
-  # Both under the prisma CLI, which pins exact versions: @prisma/config pins
-  # deepmerge-ts 7.1.5 (stack exhaustion on recursive graphs) and prisma pins
-  # mysql2 3.15.3 (auth-plugin downgrade — a MySQL driver this Postgres app never
-  # opens). Neither is on a request path; both are on `pnpm audit --prod`'s.
-  # Verified with `prisma generate` + an api build after the bump.
-  # mysql2 widened from `<3.22.0`/`^3.22.0` on 2026-12-24: GHSA-f763-mv98-7rv9
-  # (SQL injection under NO_BACKSLASH_ESCAPES) landed past that floor. 3.25.0 is
-  # the first patched release; the `>=3.24.7` that `pnpm audit` prints is derived
-  # from the range, and 3.24.7 was only ever published as canaries.
-  deepmerge-ts@<8.0.0: ^8.0.0
-  mysql2@<=3.24.6: ^3.25.0
-  # Also under the prisma CLI: @prisma/config pins effect at an exact 3.20.0.
-  # ReDoS in the regex Schema.TemplateLiteral compiles. Kept on 3.x, the major
-  # @prisma/config is written against; effect 4 is published.
-  effect@<=3.22.0: ^3.22.1
-  # Reaches `--prod` under the prisma CLI (@prisma/dev > foreground-child), and
-  # the build graph through shadcn and @swc/cli. Three Windows-only command and
-  # argument injections, the last patched in 7.1.1. Every consumer declares
-  # `^7.x`, so this stays off the published 8.0.0.
-  cross-spawn@>=7.0.0 <7.1.1: ^7.1.1
-  # Under recharts (web), which declares `^1.39.3`. Code injection through the
-  # options of `compat/template`, which recharts does not import.
-  es-toolkit@>=1.26.0 <1.53.1: ^1.53.1
-  # ReDoS in range parsing, two lines of the same package. 7.x is on the api's
-  # runtime path, where sharp loads it. 6.x is what @babel/core asks for.
-  # Both stay inside what their consumers declare.
-  semver@>=7.0.0 <7.8.6: ^7.8.6
-  semver@>=6.0.0 <6.3.2: ^6.3.2
-  # Under the webpack of @nestjs/cli, and an optional peer of vite, which does
-  # not minify with it here. An input source map could leak its source into the
-  # output.
-  terser@>=5.0.0 <5.51.3: ^5.51.3
-  # Both come with @swc/cli, a development tool that never runs on the server.
-  # The api image prunes that one but not what it brought in, so they sit in it.
-  # Option injection that runs code, and path traversal through a chain of
-  # symlinks.
-  piscina@<4.9.4: ^4.9.4
-  "@xhmikosr/decompress@>=11.0.0 <11.1.4": ^11.1.4
 allowBuilds:
   '@biomejs/biome': true
   '@nestjs/core': true

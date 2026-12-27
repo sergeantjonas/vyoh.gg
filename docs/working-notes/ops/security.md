@@ -72,6 +72,12 @@ The lockfile is held back from a fresh resolve on purpose, to keep the two-week 
 
 **2026-12-27, exact versions and a shorter wait.** Every `package.json` names one version instead of a range, the one the lockfile already had, and `savePrefix` keeps it so. A version may come in once it is 3 days old, and a security fix at once, as in the owner's other repos. The update bot holds to that once it is on this repo, and by hand it is a habit. That replaces the two-week publish age above, which was a habit and never a setting. pnpm itself refuses what is younger than a day.
 
+**2026-12-27, from 32 overrides to 2.** Most were a floor under a library that a newer lockfile lifts by itself, and they hid that the lockfile was old. It was made from nothing, with Nest 11.2.15, Prisma 7.10.1 and `happy-dom` 21.0.4, which bring their repaired libraries themselves. The full audit goes from 57 reports to 8, and what runs live keeps the one accepted `file-type@16`.
+- **The rule from now on:** an override is only for a library that runs live and has no other fix, and its comment says when it can go. `protobufjs` and `adm-zip` are the two, both under `steam-user`. Everything else comes with an update of the library above it, or with the monthly lockfile of the update bot.
+- **What came back and stays:** `effect` and `mysql2` under the Prisma CLI, which never handles anything from outside.
+- **A lockfile from nothing can put a library in the page twice.** `@visx/vendor` pins exact versions of d3 and recharts takes the newest, which cost 15 kB with gzip in the chart chunk. `shareD3()` in `vite.config.ts` gives both the same one. The first script of every page grew by 4 kB, from 264.0 to 268.0 of the 272 allowed, almost all of it `seroval` 1.9.
+- **`@opentelemetry/api` 1.10** is newer than Sentry's own libraries ask for, so pnpm reports an unmet peer until Sentry follows.
+
 **Not ours to fix:** `find-my-way` and `valibot` arrive through `@prisma/dev` (the local Prisma dev server) and `@hono/node-server` through the `shadcn` CLI. Overridden rather than waiting on upstream, but they'll resolve naturally on a Prisma/shadcn bump.
 
 ## Deferred
