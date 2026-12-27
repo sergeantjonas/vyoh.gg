@@ -2,6 +2,8 @@ packages:
   - "apps/*"
   - "packages/*"
   - "tools/*"
+# `pnpm add` writes an exact version, as every package.json here has.
+savePrefix: ""
 # Re-derived 2026-07-25 against the advisory set current at that date. Ranges
 # track the advisory's own vulnerable range, so a widened advisory shows up as a
 # fresh `pnpm audit` finding rather than being silently masked by a stale floor.
