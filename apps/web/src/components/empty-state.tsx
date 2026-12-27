@@ -1,3 +1,4 @@
+import { useHydratedSync } from "@/lib/use-hydrated";
 import { cn } from "@/lib/utils";
 import { m, useReducedMotion } from "motion/react";
 import type { ReactNode } from "react";
@@ -25,9 +26,12 @@ export function EmptyState({
   className?: string;
 }) {
   const reduced = useReducedMotion();
+  // Motion writes `initial` into the server's markup, so an entrance on a cold
+  // load would serve the message at zero opacity until the scripts arrive.
+  const hydrated = useHydratedSync();
   return (
     <m.div
-      initial={reduced ? {} : { opacity: 0, y: 6 }}
+      initial={reduced || !hydrated ? false : { opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, ease: "easeOut" }}
       className={cn(

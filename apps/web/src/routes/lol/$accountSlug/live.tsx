@@ -1,5 +1,6 @@
 import { EmptyLiveGameIllustration, EmptyState } from "@/components/empty-state";
 import { ChartBoundary } from "@/components/error-boundary";
+import { meQueryOptions } from "@/identity/use-me";
 import {
   CHART_AXIS,
   CHART_GRID,
@@ -8,7 +9,9 @@ import {
 } from "@/lib/chart-palette";
 import { routeMeta } from "@/lib/route-meta";
 import { TOOLTIP_CONTENT_COMPACT } from "@/lib/tooltip";
+import { useHydratedSync } from "@/lib/use-hydrated";
 import { cn } from "@/lib/utils";
+import { findAccountBySlug } from "@/lol/_shared/account/find-account-by-slug";
 import { useAccountFromSlug } from "@/lol/_shared/account/use-account-from-slug";
 import { championSquareIconUrl } from "@/lol/_shared/assets/champion-icon";
 import { KeystoneIcon } from "@/lol/_shared/assets/keystone-icon";
@@ -25,7 +28,7 @@ import {
   mapLabel,
   queueLabel,
 } from "@/lol/live/live-helpers";
-import { useLiveGame } from "@/lol/matches/use-live-match";
+import { liveGameQueryOptions, useLiveGame } from "@/lol/matches/use-live-match";
 import * as TooltipPrimitive from "@radix-ui/react-tooltip";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import type { LiveGameParticipant, LiveMatch, LolAccount } from "@vyoh/shared";
@@ -40,6 +43,19 @@ import {
 
 export const Route = createFileRoute("/lol/$accountSlug/live")({
   component: LivePage,
+  // The live state is the page. `PresenceMounts` warms the same key from the
+  // root, so without it here the server renders the skeleton and the browser
+  // hydrates into the answer, and React discards the tree. It answers from
+  // one Postgres lookup and the live poller's memory, about a millisecond.
+  //
+  // Fatal, unlike the profile route's: `LivePage` reads a failed query as "not
+  // in a game", which a swallowed error would state as fact.
+  loader: async ({ context: { queryClient }, params }) => {
+    const me = await queryClient.ensureQueryData(meQueryOptions());
+    const account = findAccountBySlug(me.lol, params.accountSlug);
+    if (!account) return;
+    await queryClient.ensureQueryData(liveGameQueryOptions(account));
+  },
   head: ({ params }) =>
     routeMeta({
       title: `Live · ${params.accountSlug} · vyoh.gg`,
@@ -430,6 +446,9 @@ function LivePage() {
   const { accountSlug } = Route.useParams();
   const account = useAccountFromSlug(accountSlug);
   const { data, isPending } = useLiveGame(account);
+  // A running match shows a clock, which has moved on by the time the page
+  // hydrates, so its content waits for the browser.
+  const hydrated = useHydratedSync();
 
   useEffect(() => {
     if (account) {
@@ -464,7 +483,7 @@ function LivePage() {
         </Link>
       </div>
 
-      {isPending ? (
+      {isPending || (data && !hydrated) ? (
         <div className="flex flex-col gap-4">
           <div className="h-6 w-32 animate-pulse rounded bg-muted" />
           <div className="grid grid-cols-2 gap-3">
