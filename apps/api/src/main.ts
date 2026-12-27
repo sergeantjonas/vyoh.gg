@@ -1,10 +1,13 @@
+// First, so the process listens to a signal while the rest still loads.
+import { closeWhenStopping } from "./stop";
 import "dotenv/config";
-// Must precede every other import: the SDK instruments libraries as they load.
+// Must precede every import below: the SDK instruments libraries as they load.
 import "./instrument";
 import { ValidationPipe } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
 import type { NestExpressApplication } from "@nestjs/platform-express";
 import { AppModule } from "./app.module";
+import { BackgroundWork } from "./background/background-work.service";
 import { requireEnv, resolveCorsOrigin } from "./env";
 import { FallbackExceptionFilter } from "./fallback-exception.filter";
 import { HttpLoggingInterceptor } from "./http-logging.interceptor";
@@ -50,8 +53,10 @@ async function bootstrap() {
     credentials: true,
   });
   const port = Number(process.env.PORT ?? 2010);
+  closeWhenStopping(app.getHttpServer());
   await app.listen(port);
   console.log(`api listening on http://localhost:${port}`);
+  app.get(BackgroundWork).start();
 }
 
 void bootstrap();

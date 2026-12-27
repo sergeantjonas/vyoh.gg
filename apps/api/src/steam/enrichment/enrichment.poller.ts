@@ -1,6 +1,7 @@
-import { Injectable, Logger, type OnModuleInit } from "@nestjs/common";
+import { Injectable, Logger } from "@nestjs/common";
 import { Cron } from "@nestjs/schedule";
 import { NO_CURATION, OWNER_TIME_ZONE } from "@vyoh/shared";
+import type { OnListening } from "../../background/background-work.service";
 import { PrismaService } from "../../prisma/prisma.service";
 import { SyncJobRegistry } from "../../sync-jobs/sync-job-registry.service";
 import { SYNC_JOBS } from "../../sync-jobs/sync-jobs.catalog";
@@ -20,7 +21,7 @@ const JOB = "steam-enrichment";
 // Coverage spans both owned games and the wishlist, so the image proxy can
 // resolve hashed asset paths for not-yet-owned titles. On-add coverage comes
 // from the syncOwnedGames diff hook (see library/owned-games.service.ts); on-boot
-// coverage comes from OnModuleInit, which now runs the same selection as the
+// coverage comes from onListening, which runs the same selection as the
 // tick rather than only picking up incomplete rows.
 const ENRICHMENT_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 
@@ -36,7 +37,7 @@ const COMING_SOON_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 // oldest rows still drain.
 const ENRICHMENT_BATCH_CAP = 25;
 @Injectable()
-export class SteamEnrichmentPoller implements OnModuleInit {
+export class SteamEnrichmentPoller implements OnListening {
   private readonly logger = new Logger(SteamEnrichmentPoller.name);
 
   constructor(
@@ -47,7 +48,7 @@ export class SteamEnrichmentPoller implements OnModuleInit {
     private readonly jobs: SyncJobRegistry
   ) {}
 
-  async onModuleInit(): Promise<void> {
+  async onListening(): Promise<void> {
     const candidates = await this.candidateAppids();
     if (candidates.length === 0) return;
 

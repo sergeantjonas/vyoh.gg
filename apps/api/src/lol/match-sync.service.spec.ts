@@ -303,22 +303,22 @@ describe("MatchSyncService env toggle + lifecycle", () => {
     expect(lol.syncAccountMatches).toHaveBeenCalled();
   });
 
-  it("onApplicationBootstrap returns early when disabled", async () => {
+  it("onListening returns early when disabled", async () => {
     process.env.MATCH_SYNC_ENABLED = "false";
     const { service, lol } = await makeService(async () => ({
       idCount: 0,
       backfilled: 0,
     }));
-    service.onApplicationBootstrap();
+    service.onListening();
     await new Promise((r) => setTimeout(r, 0));
     expect(lol.syncAccountMatches).not.toHaveBeenCalled();
   });
 
-  it("onApplicationBootstrap fires syncAll when enabled and swallows rejections", async () => {
+  it("onListening fires syncAll when enabled and swallows rejections", async () => {
     const { service, lol } = await makeService(async () => {
       throw new Error("riot boom");
     });
-    service.onApplicationBootstrap();
+    service.onListening();
     // Wait a microtask cycle for the fire-and-forget catch to settle.
     await new Promise((r) => setTimeout(r, 0));
     expect(lol.syncAccountMatches).toHaveBeenCalled();

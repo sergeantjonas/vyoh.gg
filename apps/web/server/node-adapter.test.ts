@@ -90,13 +90,28 @@ beforeAll(async () => {
   await writeFile(join(clientDir, "robots.txt"), "User-agent: *\n");
   await writeFile(join(clientDir, ".vite", "manifest.json"), '{"secret":"chunk graph"}');
 
+  vi.stubEnv("BUILD_COMMIT", "abc1234");
   server = createNodeServer({ fetch: ssrHandler, clientDir });
+  vi.unstubAllEnvs();
   await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
   port = (server.address() as AddressInfo).port;
 });
 
 afterAll(async () => {
   await new Promise((done) => server.close(done));
+});
+
+describe("/health", () => {
+  it("says which build answers, without asking the page renderer", async () => {
+    const res = await send("/health");
+    expect(res.status).toBe(200);
+    expect(res.headers["cache-control"]).toBe("no-store");
+    expect(JSON.parse(res.body)).toEqual({
+      status: "ok",
+      commit: "abc1234",
+      deployNumber: null,
+    });
+  });
 });
 
 describe("static files", () => {

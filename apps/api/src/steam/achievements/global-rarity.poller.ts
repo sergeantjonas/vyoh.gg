@@ -1,6 +1,7 @@
-import { Injectable, Logger, type OnModuleInit } from "@nestjs/common";
+import { Injectable, Logger } from "@nestjs/common";
 import { Cron } from "@nestjs/schedule";
 import { OWNER_TIME_ZONE } from "@vyoh/shared";
+import type { OnListening } from "../../background/background-work.service";
 import { PrismaService } from "../../prisma/prisma.service";
 import { SyncJobRegistry } from "../../sync-jobs/sync-job-registry.service";
 import { SYNC_JOBS } from "../../sync-jobs/sync-jobs.catalog";
@@ -42,7 +43,7 @@ export const LAUNCH_WINDOW_MS = 60 * 24 * 60 * 60 * 1000;
 const RARITY_BATCH_CAP = 40;
 
 @Injectable()
-export class SteamGlobalRarityPoller implements OnModuleInit {
+export class SteamGlobalRarityPoller implements OnListening {
   private readonly logger = new Logger(SteamGlobalRarityPoller.name);
 
   constructor(
@@ -51,7 +52,7 @@ export class SteamGlobalRarityPoller implements OnModuleInit {
     private readonly jobs: SyncJobRegistry
   ) {}
 
-  async onModuleInit(): Promise<void> {
+  async onListening(): Promise<void> {
     // Routed through the registry like the tick: the boot pass does the same
     // reconciliation, and it is the pass that actually runs on a machine that
     // is not alive at the cron's wall-clock hour.

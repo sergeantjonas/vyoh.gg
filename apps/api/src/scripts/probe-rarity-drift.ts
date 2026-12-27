@@ -12,10 +12,9 @@
 // downtime shows up here as stale games rather than as a flat market.
 //
 // Constructs `PrismaService` directly instead of booting `AppModule`. That is
-// not a shortcut — an application context runs every `onModuleInit`, which
-// includes the rarity poller's own boot drain, so a read-only probe would race
-// and mutate the very table it is measuring, and would spend the Riot budget
-// on live-game polls nobody asked for.
+// not a shortcut — an application context starts the crons, the rarity poller's
+// among them, so a read-only probe would race and mutate the very table it is
+// measuring, and would spend the Riot budget on syncs nobody asked for.
 //
 // Thresholds are flags because the gate is a judgement call that should be
 // argued from output. Steam reports one decimal, so a ±0.1pp move is a single

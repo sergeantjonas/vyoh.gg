@@ -1,9 +1,4 @@
-import {
-  ForbiddenException,
-  Injectable,
-  Logger,
-  type OnApplicationBootstrap,
-} from "@nestjs/common";
+import { ForbiddenException, Injectable, Logger } from "@nestjs/common";
 import { Cron, CronExpression } from "@nestjs/schedule";
 import type {
   SyncStatus,
@@ -11,6 +6,7 @@ import type {
   SyncTickAccountResult,
   SyncTriggerResult,
 } from "@vyoh/shared";
+import type { OnListening } from "../background/background-work.service";
 import { IdentityService } from "../identity/identity.service";
 import { RiotError } from "../riot/riot.error";
 import { LolService } from "./lol.service";
@@ -25,7 +21,7 @@ function isSyncEnabledFromEnv(): boolean {
 }
 
 @Injectable()
-export class MatchSyncService implements OnApplicationBootstrap {
+export class MatchSyncService implements OnListening {
   private readonly logger = new Logger(MatchSyncService.name);
   private running = false;
   // Initialised from env, mutable at runtime via setEnabled() so operators
@@ -45,7 +41,7 @@ export class MatchSyncService implements OnApplicationBootstrap {
     }
   }
 
-  onApplicationBootstrap(): void {
+  onListening(): void {
     if (!this.enabled) return;
     // Fire-and-forget initial sync. The match list now reads only from the DB,
     // so a fresh DB would otherwise show empty until the first 5-minute cron

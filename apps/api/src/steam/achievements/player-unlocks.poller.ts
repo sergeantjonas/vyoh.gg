@@ -1,6 +1,7 @@
-import { Injectable, Logger, type OnModuleInit } from "@nestjs/common";
+import { Injectable, Logger } from "@nestjs/common";
 import { Cron } from "@nestjs/schedule";
 import { OWNER_TIME_ZONE } from "@vyoh/shared";
+import type { OnListening } from "../../background/background-work.service";
 import { PrismaService } from "../../prisma/prisma.service";
 import { SyncJobRegistry } from "../../sync-jobs/sync-job-registry.service";
 import { SYNC_JOBS } from "../../sync-jobs/sync-jobs.catalog";
@@ -19,7 +20,7 @@ const JOB = "steam-player-unlocks";
 // fetched in the same sync tick (the on-add hook in syncOwnedGames), so the
 // FK on `SteamPlayerUnlock(appid, apiName)` resolves cleanly.
 @Injectable()
-export class SteamPlayerUnlocksPoller implements OnModuleInit {
+export class SteamPlayerUnlocksPoller implements OnListening {
   private readonly logger = new Logger(SteamPlayerUnlocksPoller.name);
   constructor(
     private readonly prisma: PrismaService,
@@ -27,7 +28,7 @@ export class SteamPlayerUnlocksPoller implements OnModuleInit {
     private readonly jobs: SyncJobRegistry
   ) {}
 
-  async onModuleInit(): Promise<void> {
+  async onListening(): Promise<void> {
     // Boot backfill: games with a known achievement schema (count > 0) that
     // haven't had an unlock check yet. First deploy populates the unlock
     // table without waiting for tomorrow's cron — important so the per-game

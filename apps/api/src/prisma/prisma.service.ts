@@ -10,10 +10,12 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
         connectionString: process.env.DATABASE_URL,
         // One pool serves every controller *and* every cron poller, so a
         // handful of slow queries can starve the sync tick as easily as a page
-        // load. `pg` defaults to 10; 20 is sized for a single small VPS where
-        // Postgres shares the box with the api and web tiers, so a much larger
-        // pool would trade api queueing for database contention.
-        max: 20,
+        // load. Seven, and one more for `/health`, because the platform's
+        // Postgres has 17 for everyone, and a check of a new version runs beside
+        // the live one. Under load they were as fast as twenty: the api's own
+        // thread is what runs out first (measured 2026-12-27,
+        // docs/working-notes/ops/start-and-stop.md).
+        max: 7,
         // Nothing here caps how long a query may run: Postgres defaults
         // `statement_timeout` to 0, meaning never. A query that hangs holds its
         // connection until it finishes, and the pool is the shared resource, so

@@ -1,6 +1,7 @@
-import { Injectable, Logger, type OnModuleInit } from "@nestjs/common";
+import { Injectable, Logger } from "@nestjs/common";
 import { Cron } from "@nestjs/schedule";
 import { OWNER_TIME_ZONE } from "@vyoh/shared";
+import type { OnListening } from "../../background/background-work.service";
 import { PrismaService } from "../../prisma/prisma.service";
 import { SyncJobRegistry } from "../../sync-jobs/sync-job-registry.service";
 import { SYNC_JOBS } from "../../sync-jobs/sync-jobs.catalog";
@@ -28,7 +29,7 @@ const SCHEMA_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 const SCHEMA_BATCH_CAP = 40;
 
 @Injectable()
-export class SteamAchievementSchemaPoller implements OnModuleInit {
+export class SteamAchievementSchemaPoller implements OnListening {
   private readonly logger = new Logger(SteamAchievementSchemaPoller.name);
 
   constructor(
@@ -37,7 +38,7 @@ export class SteamAchievementSchemaPoller implements OnModuleInit {
     private readonly jobs: SyncJobRegistry
   ) {}
 
-  async onModuleInit(): Promise<void> {
+  async onListening(): Promise<void> {
     // Routed through the registry like the tick: the boot pass does the same
     // reconciliation, and it is the pass that actually runs on a machine that
     // is not alive at the cron's wall-clock hour.

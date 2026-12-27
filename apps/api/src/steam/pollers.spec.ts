@@ -44,24 +44,24 @@ describe("SteamPlayerUnlocksPoller", () => {
     };
   }
 
-  it("onModuleInit no-ops when no apps need backfill", async () => {
+  it("onListening no-ops when no apps need backfill", async () => {
     const { poller, service } = setup();
-    await poller.onModuleInit();
+    await poller.onListening();
     expect(service.syncUnlocks).not.toHaveBeenCalled();
   });
 
-  it("onModuleInit calls syncUnlocks for boot candidates", async () => {
+  it("onListening calls syncUnlocks for boot candidates", async () => {
     const { poller, service } = setup({ candidates: [{ appid: 42 }] });
-    await poller.onModuleInit();
+    await poller.onListening();
     expect(service.syncUnlocks).toHaveBeenCalledWith([42]);
   });
 
-  it("onModuleInit swallows syncUnlocks errors so boot is non-blocking", async () => {
+  it("onListening swallows syncUnlocks errors so boot is non-blocking", async () => {
     const { poller } = setup({
       candidates: [{ appid: 42 }],
       syncRejects: new Error("steam down"),
     });
-    await expect(poller.onModuleInit()).resolves.toBeUndefined();
+    await expect(poller.onListening()).resolves.toBeUndefined();
   });
 
   it("tick calls syncUnlocks with the full eligible appid set", async () => {
@@ -112,15 +112,15 @@ describe("SteamGlobalRarityPoller", () => {
     };
   }
 
-  it("onModuleInit no-ops when nothing is due", async () => {
+  it("onListening no-ops when nothing is due", async () => {
     const { poller, service } = setup();
-    await poller.onModuleInit();
+    await poller.onListening();
     expect(service.refreshRarity).not.toHaveBeenCalled();
   });
 
-  it("onModuleInit refreshes due appids", async () => {
+  it("onListening refreshes due appids", async () => {
     const { poller, service } = setup({ due: [{ appid: 42 }] });
-    await poller.onModuleInit();
+    await poller.onListening();
     expect(service.refreshRarity).toHaveBeenCalledWith([42]);
   });
 
@@ -135,7 +135,7 @@ describe("SteamGlobalRarityPoller", () => {
   // misses the Sunday fire.
   it("selects stale rows oldest-first, nulls ahead, bounded and schema-gated", async () => {
     const { poller, prisma } = setup({ due: [{ appid: 42 }] });
-    await poller.onModuleInit();
+    await poller.onListening();
     const args = prisma.steamGameAchievementMeta.findMany.mock.calls[0]?.[0];
     expect(args.where.achievementCount).toEqual({ gt: 0 });
     expect(args.where.game).toEqual({ removedAt: null });
@@ -156,7 +156,7 @@ describe("SteamGlobalRarityPoller", () => {
       launchDue: [{ appid: 2001760 }],
       due: [{ appid: 42 }],
     });
-    await poller.onModuleInit();
+    await poller.onListening();
 
     const [launchArgs, settledArgs] =
       prisma.steamGameAchievementMeta.findMany.mock.calls.map((c) => c[0]);
@@ -179,7 +179,7 @@ describe("SteamGlobalRarityPoller", () => {
       launchDue: [{ appid: 2001760 }],
       due: [{ appid: 42 }],
     });
-    await poller.onModuleInit();
+    await poller.onListening();
 
     const [launchArgs, settledArgs] =
       prisma.steamGameAchievementMeta.findMany.mock.calls.map((c) => c[0]);
@@ -195,7 +195,7 @@ describe("SteamGlobalRarityPoller", () => {
       launchDue: [{ appid: 2001760 }],
       due: [{ appid: 42 }, { appid: 99 }],
     });
-    await poller.onModuleInit();
+    await poller.onListening();
     expect(service.refreshRarity).toHaveBeenCalledWith([2001760, 42, 99]);
   });
 
@@ -206,7 +206,7 @@ describe("SteamGlobalRarityPoller", () => {
       launchDue,
       due: [{ appid: 42 }],
     });
-    await poller.onModuleInit();
+    await poller.onListening();
 
     const [launchArgs, settledArgs] =
       prisma.steamGameAchievementMeta.findMany.mock.calls.map((c) => c[0]);
@@ -218,7 +218,7 @@ describe("SteamGlobalRarityPoller", () => {
   // 24-hour cutoff would put every game in the library on a daily poll.
   it("skips the launch query entirely when no title is inside the window", async () => {
     const { poller, prisma } = setup({ launchWindow: [], due: [{ appid: 42 }] });
-    await poller.onModuleInit();
+    await poller.onListening();
 
     expect(prisma.steamGameAchievementMeta.findMany).toHaveBeenCalledTimes(1);
     const args = prisma.steamGameAchievementMeta.findMany.mock.calls[0]?.[0];
@@ -229,7 +229,7 @@ describe("SteamGlobalRarityPoller", () => {
 
   it("asks for launch-window games by release date, not by name or age of check", async () => {
     const { poller, prisma } = setup({ launchWindow: [{ appid: 2001760 }] });
-    await poller.onModuleInit();
+    await poller.onListening();
     const args = prisma.steamGameEnrichment.findMany.mock.calls[0]?.[0];
     const cutoff = args.where.releaseDate.gte as Date;
     expect(Date.now() - cutoff.getTime()).toBeGreaterThanOrEqual(
@@ -237,10 +237,10 @@ describe("SteamGlobalRarityPoller", () => {
     );
   });
 
-  it("onModuleInit swallows errors raised by refreshRarity", async () => {
+  it("onListening swallows errors raised by refreshRarity", async () => {
     const { poller, service } = setup({ due: [{ appid: 42 }] });
     service.refreshRarity.mockRejectedValue(new Error("steam down"));
-    await expect(poller.onModuleInit()).resolves.toBeUndefined();
+    await expect(poller.onListening()).resolves.toBeUndefined();
   });
 
   it("tick swallows errors raised by refreshRarity", async () => {
@@ -291,27 +291,27 @@ describe("SteamAchievementSchemaPoller", () => {
     };
   }
 
-  it("onModuleInit no-ops when nothing is due", async () => {
+  it("onListening no-ops when nothing is due", async () => {
     const { poller, service } = setup();
-    await poller.onModuleInit();
+    await poller.onListening();
     expect(service.refreshSchemas).not.toHaveBeenCalled();
   });
 
-  it("onModuleInit refreshes never-checked appids ahead of stale ones", async () => {
+  it("onListening refreshes never-checked appids ahead of stale ones", async () => {
     const { poller, service } = setup({
       unchecked: [{ appid: 42 }],
       stale: [{ appid: 7 }, { appid: 9 }],
     });
-    await poller.onModuleInit();
+    await poller.onListening();
     expect(service.refreshSchemas).toHaveBeenCalledWith([42, 7, 9]);
   });
 
   // The point of the conversion: boot is the pass that actually runs on a
   // machine that is not up at 05:00, so it has to reach stale rows rather
   // than only rows with no meta at all.
-  it("onModuleInit picks up stale rows, not only never-checked ones", async () => {
+  it("onListening picks up stale rows, not only never-checked ones", async () => {
     const { poller, service } = setup({ stale: [{ appid: 7 }] });
-    await poller.onModuleInit();
+    await poller.onListening();
     expect(service.refreshSchemas).toHaveBeenCalledWith([7]);
   });
 
@@ -342,10 +342,10 @@ describe("SteamAchievementSchemaPoller", () => {
     expect(service.refreshSchemas).toHaveBeenCalledWith(unchecked.map((g) => g.appid));
   });
 
-  it("onModuleInit swallows errors from refreshSchemas", async () => {
+  it("onListening swallows errors from refreshSchemas", async () => {
     const { poller, service } = setup({ unchecked: [{ appid: 42 }] });
     service.refreshSchemas.mockRejectedValue(new Error("steam down"));
-    await expect(poller.onModuleInit()).resolves.toBeUndefined();
+    await expect(poller.onListening()).resolves.toBeUndefined();
   });
 
   it("tick swallows errors from refreshSchemas", async () => {
@@ -395,28 +395,28 @@ describe("SteamTagPoller", () => {
     };
   }
 
-  it("onModuleInit pulls the catalog when the table is empty", async () => {
+  it("onListening pulls the catalog when the table is empty", async () => {
     const { poller, service } = setup({ ageDays: null });
-    await poller.onModuleInit();
+    await poller.onListening();
     expect(service.syncTags).toHaveBeenCalled();
   });
 
-  it("onModuleInit no-ops when the catalog is populated and fresh", async () => {
+  it("onListening no-ops when the catalog is populated and fresh", async () => {
     const { poller, service } = setup({ ageDays: 3 });
-    await poller.onModuleInit();
+    await poller.onListening();
     expect(service.syncTags).not.toHaveBeenCalled();
   });
 
   // The failure this replaced: a populated-but-stale catalog had no path back,
   // because boot returned early on row count and the monthly cron that would
   // have refreshed it is the one that already didn't fire.
-  it("onModuleInit refreshes a populated catalog older than the cron interval", async () => {
+  it("onListening refreshes a populated catalog older than the cron interval", async () => {
     const { poller, service } = setup({ ageDays: 45 });
-    await poller.onModuleInit();
+    await poller.onListening();
     expect(service.syncTags).toHaveBeenCalled();
   });
 
-  it("onModuleInit swallows errors from syncTags", async () => {
+  it("onListening swallows errors from syncTags", async () => {
     const prisma = { steamTag: { findFirst: vi.fn().mockResolvedValue(null) } };
     const service = { syncTags: vi.fn().mockRejectedValue(new Error("steam down")) };
     const poller = new SteamTagPoller(
@@ -424,7 +424,7 @@ describe("SteamTagPoller", () => {
       service as unknown as SteamTagService,
       new SyncJobRegistry()
     );
-    await expect(poller.onModuleInit()).resolves.toBeUndefined();
+    await expect(poller.onListening()).resolves.toBeUndefined();
   });
 
   it("tick calls syncTags and swallows errors", async () => {
@@ -449,16 +449,16 @@ describe("SteamPlayerStatePoller", () => {
     };
   }
 
-  it("onModuleInit calls syncPlayerState", async () => {
+  it("onListening calls syncPlayerState", async () => {
     const { poller, service } = setup();
-    await poller.onModuleInit();
+    await poller.onListening();
     expect(service.syncPlayerState).toHaveBeenCalled();
   });
 
-  it("onModuleInit swallows syncPlayerState errors", async () => {
+  it("onListening swallows syncPlayerState errors", async () => {
     const { poller, service } = setup();
     service.syncPlayerState.mockRejectedValueOnce(new Error("steam down"));
-    await expect(poller.onModuleInit()).resolves.toBeUndefined();
+    await expect(poller.onListening()).resolves.toBeUndefined();
   });
 
   it("tick calls syncPlayerState and swallows errors", async () => {

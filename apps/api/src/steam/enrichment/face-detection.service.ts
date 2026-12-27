@@ -1,10 +1,11 @@
-import { resolve } from "node:path";
+import { join } from "node:path";
 import { Injectable, Logger } from "@nestjs/common";
 import * as ort from "onnxruntime-node";
 import sharp from "sharp";
 import { runBackgroundImageWork } from "../../img/image-work";
 
-// Ultraface-RFB-320 — vendored at `apps/api/models/ultraface-rfb-320.onnx`.
+// Ultraface-RFB-320 — vendored in `models/` beside this file, and copied to
+// `dist` by `nest-cli.json` like the fonts of `src/og`.
 // ~1.2 MB ONNX model trained on WIDER FACE, designed for mobile/server
 // inference. Outputs softmax scores + normalized bboxes for ≤ 4420 anchors.
 //
@@ -14,7 +15,7 @@ import { runBackgroundImageWork } from "../../img/image-work";
 // catch inverted compositions (Stellar Blade's EVE), pick the rotation
 // with the highest single score, and convert that rotation's bbox center
 // back to source-space coordinates.
-const MODEL_RELATIVE_PATH = "models/ultraface-rfb-320.onnx";
+const MODEL_PATH = join(__dirname, "models", "ultraface-rfb-320.onnx");
 const MODEL_INPUT_WIDTH = 320;
 const MODEL_INPUT_HEIGHT = 240;
 
@@ -102,16 +103,12 @@ export class FaceDetectionService {
 
   private getSession(): Promise<ort.InferenceSession> {
     if (this.sessionPromise === null) {
-      // Resolve relative to the package root, not the compiled `dist/`
-      // directory — Nest's SWC build leaves the models directory at the
-      // package level, not co-located with the JS output.
-      const modelPath = resolve(process.cwd(), MODEL_RELATIVE_PATH);
       // `logSeverityLevel: 3` (error) silences Ultraface's per-initializer
       // "appears in graph inputs" warnings on load. Those are a model-export
       // hygiene advisory (could be re-exported with cleaner const-folding);
       // they don't affect inference correctness or any performance metric
       // we care about for a once-at-boot pass.
-      this.sessionPromise = ort.InferenceSession.create(modelPath, {
+      this.sessionPromise = ort.InferenceSession.create(MODEL_PATH, {
         logSeverityLevel: 3,
       });
     }

@@ -69,7 +69,7 @@ async detectBestFace(bytes: Buffer): Promise<DetectedFace | null> {
 }
 ```
 
-The model is `Ultraface-RFB-320` — a 1.2 MB ONNX file vendored at `apps/api/models/ultraface-rfb-320.onnx` and loaded once at process start through `onnxruntime-node`. I considered face-api.js (the obvious choice for "small face detector on Node"); it hard-requires `@tensorflow/tfjs-node`, whose prebuilt binaries don't ship for aarch64 Linux. On Apple Silicon devcontainers it fails to install. `onnxruntime-node` ships prebuilts for x86-64 and aarch64 alike, so it crossed off a real portability gate.
+The model is `Ultraface-RFB-320` — a 1.2 MB ONNX file vendored at `apps/api/src/steam/enrichment/models/ultraface-rfb-320.onnx` and loaded once at process start through `onnxruntime-node`. I considered face-api.js (the obvious choice for "small face detector on Node"); it hard-requires `@tensorflow/tfjs-node`, whose prebuilt binaries don't ship for aarch64 Linux. On Apple Silicon devcontainers it fails to install. `onnxruntime-node` ships prebuilts for x86-64 and aarch64 alike, so it crossed off a real portability gate.
 
 The rotation loop exists because Steam hero art is occasionally composed upside-down or sideways — Stellar Blade is the canonical example, EVE diving head-down with her feet at the top of the frame. A frontal face detector trained on upright photos sees nothing at 0° and a high-confidence face at 180°. Running all four rotations and picking the highest-scoring detection costs about 50 ms per asset and handles every orientation the dataset throws at it.
 
