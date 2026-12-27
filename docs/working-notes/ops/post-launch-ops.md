@@ -1,6 +1,6 @@
 # Post-launch operations
 
-**Status:** Active — opened 2026-09-17, the day vyoh.gg went live, from what the launch itself exposed. Four chunks, each independently landable, **chunks 1, 3 and 4 shipped the same evening**, plus a routine-operations reference that did not exist before. **The image proxy's cache poisoning, measured 2026-09-18, was fixed 2026-09-25** — see § Image-proxy failures. **The api reached its memory limit on 2026-12-27; the fix is in the image and takes effect with the next deploy** — see § The api reached its memory limit. The fix for image requests that timed out ships with the same deploy — see § Image requests timed out behind image conversions. So does the one for migrations that stay half done — see § A migration that failed halfway stayed half done. The launch runbook in [hosting.md](hosting.md#launch-runbook--added-2026-08-20) is deliberately a one-time document; **this is the one that applies every day after it**. Read this before touching `scripts/deploy.sh`.
+**Status:** Active — opened 2026-09-17, the day vyoh.gg went live, from what the launch itself exposed. Four chunks, each independently landable, **chunks 1, 3 and 4 shipped the same evening**, plus a routine-operations reference that did not exist before. **The image proxy's cache poisoning, measured 2026-09-18, was fixed 2026-09-25** — see § Image-proxy failures. **Three faults of the api were fixed on 2026-12-27 and are live since that evening (`09d761e`)**: it reached its memory limit, image requests timed out behind image conversions, and a failed migration stayed half done — see the last three sections before § Not in scope. The launch runbook in [hosting.md](hosting.md#launch-runbook--added-2026-08-20) is deliberately a one-time document; **this is the one that applies every day after it**. Read this before touching `scripts/deploy.sh`.
 
 The runbook covered getting to production and covered it well. What no document covered was what happens on the two hundred days after — deploying a change, rolling one back, and noticing that something has quietly stopped working. Each chunk below traces to something that actually happened on 2026-09-17 rather than to a general sense that operations deserve attention.
 
@@ -171,7 +171,7 @@ sudo grep -rlaE '^HTTP/1\.1 (404|429|5[0-9]{2})' /var/cache/nginx/vyoh-img
 
 Browsers that already hold a poisoned response keep it; only a URL change reaches them.
 
-## The api reached its memory limit — FIX READY 2026-12-27
+## The api reached its memory limit — LIVE 2026-12-27
 
 The kernel killed the api at its 1536 MB limit at 12:29 on 2026-12-27, 41 hours after its last start. Docker restarted it, so visitors saw a short outage. The likely trigger was a Playwright sweep that a Claude session had started against the live api 15 seconds earlier; [repo-conventions.md](../../repo-conventions.md#never-point-a-browser-sweep-or-load-test-at-the-live-api) now rules that out.
 
@@ -190,7 +190,7 @@ Peaks are the process's own memory (RssAnon). All of it was measured on arm64, w
 
 **A cap on image bodies held in memory was tried and dropped.** It took another 200-300 MB off the peak, but a body left unread on its socket ties up the connection: later fetches then reused closed connections or timed out opening new ones, and up to 43 of 512 images failed. Do not add one without solving that first.
 
-## Image requests timed out behind image conversions — FIX READY 2026-12-27
+## Image requests timed out behind image conversions — LIVE 2026-12-27
 
 Found while measuring the memory fix above. DNS lookups and image work share Node's libuv threadpool, four threads by default. A burst fills it, and a fetch that needs a new connection then waits for its lookup behind the conversions until the 5 s budget runs out and the image answers 502. With the upstream addressed by IP the failures all but vanished (1 of 7290, against 306 with the lookup), which is what pinned the cause.
 
@@ -209,7 +209,7 @@ Three things to keep:
 - **The slots hand over directly rather than through Bottleneck**, whose timers between jobs cost about 8% on a burst.
 - **Caching DNS answers also removed the 502s**, but left the slowest requests at 9 s, and an expired or first lookup would still have had to queue.
 
-## A migration that failed halfway stayed half done — FIX READY 2026-12-27
+## A migration that failed halfway stayed half done — LIVE 2026-12-27
 
 `prisma migrate deploy` puts no transaction around a file. When the second of two statements failed, the first one stayed, and Prisma refused every later migration until someone repaired it by hand. It also waited for a table without end. None of the 72 files has a transaction, and it has not gone wrong on the box so far.
 
