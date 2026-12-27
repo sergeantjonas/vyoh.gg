@@ -3,6 +3,7 @@ import { closeWhenStopping } from "./stop";
 import "dotenv/config";
 // Must precede every import below: the SDK instruments libraries as they load.
 import "./instrument";
+import "./upstream-http";
 import { ValidationPipe } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
 import type { NestExpressApplication } from "@nestjs/platform-express";

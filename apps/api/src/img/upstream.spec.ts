@@ -1,3 +1,4 @@
+import { Readable, Writable } from "node:stream";
 import sharp from "sharp";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { IMAGE_WORK_SLOTS, runImageWork } from "./image-work";
@@ -6,6 +7,7 @@ import {
   fetchUpstream,
   fetchUpstreamChain,
   isMissingAsset,
+  relayBody,
   streamUpstream,
   transcodeToWebp,
 } from "./upstream";
@@ -348,6 +350,51 @@ describe("streamUpstream", () => {
     await expect(streamUpstream("https://cdn/empty.webm")).rejects.toBeInstanceOf(
       UpstreamError
     );
+  });
+});
+
+describe("relayBody", () => {
+  const visitor = () => {
+    const got: string[] = [];
+    const res = new Writable({
+      write: (chunk, _encoding, done) => {
+        got.push(String(chunk));
+        done();
+      },
+    });
+    return { got, res };
+  };
+
+  it("passes the whole body on", async () => {
+    const { got, res } = visitor();
+    await relayBody("https://cdn/clip.webm", Readable.from(["one", "two"]), res);
+    expect(got).toEqual(["one", "two"]);
+    expect(res.writableFinished).toBe(true);
+  });
+
+  it("throws an UpstreamError when the upstream breaks off halfway", async () => {
+    const { got, res } = visitor();
+    const body = Readable.from(
+      (async function* () {
+        yield "one";
+        throw new TypeError("terminated");
+      })()
+    );
+    await expect(relayBody("https://cdn/clip.webm", body, res)).rejects.toBeInstanceOf(
+      UpstreamError
+    );
+    expect(got).toEqual(["one"]);
+    expect(res.destroyed).toBe(true);
+  });
+
+  it("lets go of the download when the visitor leaves", async () => {
+    const { res } = visitor();
+    const body = new Readable({ read() {} });
+    const relayed = relayBody("https://cdn/clip.webm", body, res);
+    body.push("one");
+    res.destroy();
+    await expect(relayed).resolves.toBeUndefined();
+    expect(body.destroyed).toBe(true);
   });
 });
 

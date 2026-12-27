@@ -35,7 +35,7 @@ Observed trace:
 ### Phase 3 — wrong hypotheses
 
 - **AbortSignal isn't being honoured.** Manual `AbortController` in place of `AbortSignal.timeout`: same. Signal flips to aborted, `await fetch(...)` never resolves. Known undici behaviour under stalled connections; particularly common under WSL2.
-- **Need to install npm `undici` and call `setGlobalDispatcher`.** Doesn't help. Node bundles its own internal undici copy. `setGlobalDispatcher` from npm undici only affects code that imports `fetch` from `undici` directly — not the built-in `fetch` global. Most online guides predate this split. Removed the dependency.
+- **Need to install npm `undici` and call `setGlobalDispatcher`.** Doesn't help. Node bundles its own internal undici copy. `setGlobalDispatcher` from npm undici only affects code that imports `fetch` from `undici` directly — not the built-in `fetch` global. Most online guides predate this split. Removed the dependency. *(Correction, 2026-12-27: it does since undici 8 and Node 26, which share the setting. `apps/api/src/upstream-http.ts` uses that, and its test guards it.)*
 
 ### Phase 4 — `Promise.race` hard timeout (real fix for in-flight stalls)
 
