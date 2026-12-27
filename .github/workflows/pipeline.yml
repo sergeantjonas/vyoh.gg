@@ -273,8 +273,8 @@ jobs:
   images:
     name: Build and push container images
     runs-on: ubuntu-latest
-    # Not `verify`: a new advisory in a library must not keep a repair from getting
-    # an image. A pull request is still held back by it.
+    # The tests, and not `verify`: a new advisory in a library must not keep a
+    # repair from getting an image. It does hold back a pull request.
     needs: [static, test, database, coverage]
     # Build on every green push to main; deploying stays a deliberate owner
     # action from a local shell. Cross-workflow `needs` does not exist, which is

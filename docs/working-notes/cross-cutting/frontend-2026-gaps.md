@@ -562,8 +562,8 @@ These are strong-adoption signals confirming the build stack is correctly modern
 - **Vite 8.0.10 with Rolldown is fully adopted.** [apps/web/package.json:76](../../../apps/web/package.json#L76) is pinned `^8.0.10`. The `@rolldown/plugin-babel` package ([line 57](../../../apps/web/package.json#L57)) for the React Compiler is the **Rolldown-native** plugin, not the Rollup version — this is the correct choice for Vite 8 and the project picked it without an explicit nudge. KB §1.2 calls Vite 8 + Rolldown the defining 2026 release; vyoh is on it.
 - **TanStack Router auto code splitting is on.** [apps/web/vite.config.ts:29](../../../apps/web/vite.config.ts#L29) sets `autoCodeSplitting: true`. KB §8.1 puts route-level splitting as the top default for any SPA.
 - **Manual code-split annotations exist where they matter.** [apps/web/src/router.tsx:17](../../../apps/web/src/router.tsx#L17) lazy-loads `sonner` (toaster used post-mount). [apps/web/src/components/command-palette.tsx:4](../../../apps/web/src/components/command-palette.tsx#L4) lazy-loads the dialog body so `cmdk` doesn't ship in the initial chunk. [apps/web/src/lol/matches/match-event-timelines.tsx:31](../../../apps/web/src/lol/matches/match-event-timelines.tsx#L31) lazy-loads the map overlay. KB §8.3 rule of thumb (>50KB or behind interaction) is being followed.
-- **Bundle-size budget is enforced in CI.** [.github/workflows/ci.yml:70-87](../../../.github/workflows/ci.yml#L70-L87) runs `size-limit` on every PR with budgets for the main chunk (200 kB gzip) and the recharts chunk (85 kB gzip). This is the single highest-value CI guardrail for a portfolio site and most projects don't have it.
-- **Production audit is gated on `--audit-level=high`** in CI ([.github/workflows/ci.yml:55-68](../../../.github/workflows/ci.yml#L55-L68)). KB doesn't call this out explicitly but it's part of the "honest build" posture.
+- **Bundle-size budget is enforced in CI.** [.github/workflows/pipeline.yml:70-87](../../../.github/workflows/pipeline.yml#L70-L87) runs `size-limit` on every PR with budgets for the main chunk (200 kB gzip) and the recharts chunk (85 kB gzip). This is the single highest-value CI guardrail for a portfolio site and most projects don't have it.
+- **Production audit is gated on `--audit-level=high`** in CI ([.github/workflows/pipeline.yml:55-68](../../../.github/workflows/pipeline.yml#L55-L68)). KB doesn't call this out explicitly but it's part of the "honest build" posture.
 - **The API uses SWC via `nest build --builder swc`** ([apps/api/nest-cli.json:6](../../../apps/api/nest-cli.json#L6)) and `unplugin-swc` for vitest ([apps/api/vitest.config.ts:5-8](../../../apps/api/vitest.config.ts#L5-L8)) — correct choice for Nest decorator metadata. The `oxc: false` line in vitest.config explicitly opts out of vitest 4's default oxc transformer, which is necessary because oxc doesn't yet emit decorator metadata. This is a deliberate, correct choice; do not "fix" it.
 - **The version of Node is set in one place** since 2026-12-27: `devEngines.runtime` in [package.json](../../../package.json). `pnpm install` brings it on a laptop and in CI, and the images take it as a build argument. KB §2.3 notes Node 22+'s `require(esm)` unflag is the inflection point for ESM-only adoption — vyoh is on the right side of that line.
 - **No browserslist file, and that's fine.** Vite 8 defaults to a baseline-aware target derived from `build.target` (default: `'modules'` = native ESM). For a private app served behind owner-controlled clients, the default is correct and a browserslist file would only add maintenance burden. Setting `build.target: 'baseline-widely-available'` explicitly is a one-line quick-win (added to [quick-wins.md](quick-wins.md)) but not a gap.
@@ -643,7 +643,7 @@ The orthogonal lighter path: **Vitest 4.0 `toMatchScreenshot()` in browser mode*
 
 ### Gap 22 — No E2E tier (Playwright). jsdom/happy-dom cannot test scroll restoration, view transitions, route prefetch, or real focus/layout
 
-**Current state:** Zero Playwright presence. No `@playwright/test`, no `playwright.config.ts`, no `tests/` or `e2e/` directory, no E2E job in [.github/workflows/ci.yml](../../../.github/workflows/ci.yml). All tests run in happy-dom or node.
+**Current state:** Zero Playwright presence. No `@playwright/test`, no `playwright.config.ts`, no `tests/` or `e2e/` directory, no E2E job in [.github/workflows/pipeline.yml](../../../.github/workflows/pipeline.yml). All tests run in happy-dom or node.
 
 The architectural patterns in [CLAUDE.md](../../../CLAUDE.md) and [docs/repo-conventions.md](../repo-conventions.md) are explicitly *cross-route* and *real-layout-dependent*:
 
@@ -729,7 +729,7 @@ thresholds: {
 }
 ```
 
-Pair with: a one-line note in the coverage step of [.github/workflows/ci.yml](../../../.github/workflows/ci.yml) calling out that the CI summary now also surfaces branch coverage (it already does — just label it).
+Pair with: a one-line note in the coverage step of [.github/workflows/pipeline.yml](../../../.github/workflows/pipeline.yml) calling out that the CI summary now also surfaces branch coverage (it already does — just label it).
 
 **Effort:** ~20 min including the coverage read + threshold tuning + CI verify.
 
@@ -752,7 +752,7 @@ Pair with: a one-line note in the coverage step of [.github/workflows/ci.yml](..
 
 1. Create `vitest.config.ts` at the workspace root with `test.projects` referencing each workspace's existing config (or inlining the per-workspace `test` blocks).
 2. Update each workspace's `test` script to either remove (use root invocation) or alias to `--project=<name>`.
-3. Update [.github/workflows/ci.yml](../../../.github/workflows/ci.yml) to call `pnpm vitest --coverage` from root instead of `pnpm -r test --coverage`.
+3. Update [.github/workflows/pipeline.yml](../../../.github/workflows/pipeline.yml) to call `pnpm vitest --coverage` from root instead of `pnpm -r test --coverage`.
 
 **Effort:** ~45 min including verify pass. Defer if no concrete browser-mode/Storybook pickup is planned.
 
@@ -803,7 +803,7 @@ These are strong-adoption signals confirming the testing stack is correctly mode
 - **Same-commit test enforcement is already a convention.** [docs/repo-conventions.md § "New interactive surfaces get a test in the same commit"](../repo-conventions.md) + [feedback_test_alongside_code](../../../home/node/.claude/projects/-workspaces-vyoh-gg/memory/feedback_test_alongside_code.md). KB §1's trophy-shape recommendation depends on this; the project enforces it.
 - **API's `oxc: false` in [apps/api/vitest.config.ts:10](../../../apps/api/vitest.config.ts#L10) is deliberate and correct.** Already noted in Round 6 non-gaps — Nest decorator metadata needs SWC, oxc doesn't yet emit it. Carries over to the testing audit as a non-issue.
 - **API's `Logger.overrideLogger(false)` in [apps/api/test/setup.ts:4](../../../apps/api/test/setup.ts#L4)** is the canonical fix for the "NestJS Logger floods test output" gotcha noted in [CLAUDE.md "tokf test filters suite-level results but not per-test framework-logger output"](../../../CLAUDE.md). Already handled.
-- **Codecov integration is present.** [.github/workflows/ci.yml:46-53](../../../.github/workflows/ci.yml#L46-L53) uploads three lcov files with workspace flags. Coverage trend is observable per-PR.
+- **Codecov integration is present.** [.github/workflows/pipeline.yml:46-53](../../../.github/workflows/pipeline.yml#L46-L53) uploads three lcov files with workspace flags. Coverage trend is observable per-PR.
 - **No `vi.fn()`-as-component-mock patterns.** The mock surface is restrained to module-level `vi.mock('@tanstack/react-router', ...)` and `vi.mock('@/identity/use-me', ...)` — exactly the boundary the KB §3 mocking section recommends ("mock at the module boundary, not the component boundary").
 - **`vi.useFakeTimers` usage is bounded.** 15 sites total; not a "every test uses fake timers" smell. The KB §3 fake-timers gotcha (async + fake-timers deadlock) is the kind of thing to watch but no specific finding today.
 - **No mutation testing today is the right default for this project shape.** Stryker pays off on pure-logic packages with rich branching (parsers, formatters, financial calcs) — `@vyoh/shared` has some of this profile (sanitize-rich-html, parse-palette-verb, rank-history) but the cost-vs-signal at this codebase size doesn't justify it yet. Re-evaluate when one of those modules gets a public-npm extraction (per [case-study-topics.md](case-study-topics.md)).

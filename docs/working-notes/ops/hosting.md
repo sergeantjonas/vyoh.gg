@@ -113,7 +113,7 @@ Then TLS. Run it against staging first if the AAAA records from step 1 exist —
 
 **5. First deploy — against an empty database.** `VYOH_DEPLOY_HOST=vyoh scripts/deploy.sh`. It refuses if the tag is not published, ships the ops files, **pulls both images from GHCR** and brings the stack up with `--no-build`, then smoke-checks the loopback endpoints and exits non-zero if they do not answer. The box never builds ([image-pipeline.md](image-pipeline.md)). The api's entrypoint applies all migrations on start, so this is also what creates the schema.
 
-**Precondition: a green `images` job for the commit being deployed.** `deploy.sh` checks it with `docker manifest inspect` before touching the box, so a commit that was never pushed, or whose check job is red, fails locally rather than half-way through. No registry credential is needed — both packages are anonymously pullable, verified 2026-09-16. Rollback is a tag, not a rebuild: `VYOH_IMAGE_TAG=sha-<old> scripts/deploy.sh`. `/srv/vyoh/.image-tag` records what is running.
+**Precondition: a green `images` job for the commit being deployed.** `deploy.sh` checks it with `docker manifest inspect` before touching the box, so a commit that was never pushed, or one of whose tests is red, fails locally rather than half-way through. No registry credential is needed — both packages are anonymously pullable, verified 2026-09-16. Rollback is a tag, not a rebuild: `VYOH_IMAGE_TAG=sha-<old> scripts/deploy.sh`. `/srv/vyoh/.image-tag` records what is running.
 
 On a box that ever ran the pre-2026-09-16 deploy, delete the stale source tree under `/srv/vyoh` once: the narrowed rsync no longer removes it, and a leftover `apps/` reads as the deployed code while the containers are running something else.
 
