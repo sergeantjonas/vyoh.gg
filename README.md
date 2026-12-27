@@ -71,15 +71,18 @@ Other useful scripts:
 pnpm db:up                                 # bring up postgres only (no migrations)
 pnpm db:down                               # stop the postgres container (data preserved)
 pnpm reset                                 # destructive: stop + drop volume (prompts y/N, -y to skip)
-pnpm --filter @vyoh/api db:migrate         # create a new prisma migration
+pnpm --filter @vyoh/api db:migrate --create-only  # write a migration; put BEGIN; and COMMIT; around it
+pnpm --filter @vyoh/api db:deploy          # run the migrations that are waiting
+pnpm --filter @vyoh/api db:check           # can the version on main live with them? (docker)
 pnpm --filter @vyoh/api db:seed            # re-seed
 pnpm check                                 # Biome format + lint (auto-fixes)
 pnpm typecheck                             # tsc --noEmit across all packages
 pnpm -r test                               # vitest in every workspace package
+pnpm --filter @vyoh/api test:database      # tests against a real postgres (docker)
 pnpm --filter @vyoh/web build              # production build with bundle report
 ```
 
-CI runs `pnpm ci:check` (Biome in non-writing CI mode), `pnpm typecheck`, `pnpm -r test --coverage` (uploaded to Codecov), a production `pnpm audit`, and a web-bundle size budget on every PR and every push to `main`.
+CI runs `pnpm ci:check` (Biome in non-writing CI mode), `pnpm typecheck`, `pnpm -r test --coverage` (uploaded to Codecov), the migrations against a real Postgres, a production `pnpm audit`, and a web-bundle size budget on every PR and every push to `main`.
 
 ## Deployment
 

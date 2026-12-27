@@ -40,6 +40,12 @@ A 2026-05-18 audit found 12+ inlined `matches.filter((m) => !m.remake)` sites ac
 
 The halves fail in different directions. A missing scope in the key corrupts the cache for whoever loads second; a missing cookie corrupts it quietly for the owner alone. Neither is a type error, and neither shows up in a render — the page just describes a library that isn't yours.
 
+### A migration is one transaction, and fits the version before it
+
+Tried on 2026-12-27 with Prisma 7.9: of a file with two statements the first one stayed when the second failed, and every later `migrate deploy` stopped with P3009. With a transaction around it nothing stayed, but Prisma still refused until someone ran `migrate resolve`. `prisma/migrate.mts` does that now, and can only do so safely when the file is one transaction.
+
+Of the 24 changes with a migration before the rule, the check would have refused three: `queueId` became required, `queueType` was dropped, and so were two columns with screenshots. Going back past any of those would have broken the api.
+
 ### Use `useChampionName()` for all champion name display
 
 Champion aliases from the Riot API are internal identifiers that diverge from display names for multi-word champions and renamed champions (e.g. `"JarvanIV"` → `"Jarvan IV"`, `"MonkeyKing"` → `"Wukong"`, `"AurelionSol"` → `"Aurelion Sol"`). Rendering the alias produces incorrect UI silently.

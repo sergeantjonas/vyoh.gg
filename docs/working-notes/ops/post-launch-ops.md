@@ -1,6 +1,6 @@
 # Post-launch operations
 
-**Status:** Active — opened 2026-09-17, the day vyoh.gg went live, from what the launch itself exposed. Four chunks, each independently landable, **chunks 1, 3 and 4 shipped the same evening**, plus a routine-operations reference that did not exist before. **The image proxy's cache poisoning, measured 2026-09-18, was fixed 2026-09-25** — see § Image-proxy failures. **The api reached its memory limit on 2026-12-27; the fix is in the image and takes effect with the next deploy** — see § The api reached its memory limit. The fix for image requests that timed out ships with the same deploy — see § Image requests timed out behind image conversions. The launch runbook in [hosting.md](hosting.md#launch-runbook--added-2026-08-20) is deliberately a one-time document; **this is the one that applies every day after it**. Read this before touching `scripts/deploy.sh`.
+**Status:** Active — opened 2026-09-17, the day vyoh.gg went live, from what the launch itself exposed. Four chunks, each independently landable, **chunks 1, 3 and 4 shipped the same evening**, plus a routine-operations reference that did not exist before. **The image proxy's cache poisoning, measured 2026-09-18, was fixed 2026-09-25** — see § Image-proxy failures. **The api reached its memory limit on 2026-12-27; the fix is in the image and takes effect with the next deploy** — see § The api reached its memory limit. The fix for image requests that timed out ships with the same deploy — see § Image requests timed out behind image conversions. So does the one for migrations that stay half done — see § A migration that failed halfway stayed half done. The launch runbook in [hosting.md](hosting.md#launch-runbook--added-2026-08-20) is deliberately a one-time document; **this is the one that applies every day after it**. Read this before touching `scripts/deploy.sh`.
 
 The runbook covered getting to production and covered it well. What no document covered was what happens on the two hundred days after — deploying a change, rolling one back, and noticing that something has quietly stopped working. Each chunk below traces to something that actually happened on 2026-09-17 rather than to a general sense that operations deserve attention.
 
@@ -38,7 +38,25 @@ VYOH_IMAGE_TAG=sha-<old> scripts/deploy.sh
 
 A tag, not a rebuild, which is the whole point of the registry pipeline: recovery under incident pressure costs a pull rather than a Vite SSR build on a box that is already unhappy. `/srv/vyoh/.image-tag` records what is running and is the answer to "what is live", not "what was last known good". **Untested as of writing — that is chunk 2.**
 
-A rollback moves images only. It does not undo a migration, and `migrate deploy` runs on every api start, so rolling back past a schema change needs the restore procedure in [hosting.md § 6](hosting.md#restoring-prod-after-an-incident) instead.
+A rollback moves images only. It does not undo a migration, so the old code then runs on the new tables. Ask first whether it can, from a checkout of what is live, with Docker running:
+
+```sh
+pnpm --filter @vyoh/api db:check <old>
+```
+
+When that names something, rolling back needs the restore procedure in [hosting.md § 6](hosting.md#restoring-prod-after-an-incident) instead.
+
+### A migration failed
+
+The api's container runs `prisma/migrate.mts` before the api, at every start. When that fails the container ends, and Docker's restart tries again, so the api is away until it succeeds. `docker compose -f compose.prod.yaml logs api` mostly ends with one of three. Anything else is a lost connection or an error of Prisma itself:
+
+- **"A table stayed in use"** (exit code 75). Something held a table for longer than about 30 seconds, such as the nightly dump. The next restart tries again.
+- **"… failed with …"** (exit code 1). Nothing of that migration stayed. CI runs every migration on an empty Postgres, so one that fails here mostly fails on the data, such as an empty value in a column that becomes required (a full disk has a code too). Roll back first. Then write a migration that repairs the data, dated before the one that failed: they run in the order of their names. It also has to work where the other one did run, such as on the laptop and in CI. The one that failed stays as it is, because CI refuses a change to a migration that is on `main`.
+- **"… did not finish"** (exit code 1). Either that migration has no transaction of its own and failed halfway, or the run was killed, and then Postgres can have completed it. Look whether its changes are there, undo a part or complete it, and tell Prisma which of the two it is:
+
+```sh
+ssh vyoh 'cd /srv/vyoh && VYOH_IMAGE_TAG=$(cat .image-tag) docker compose -f compose.prod.yaml run --rm --entrypoint ./node_modules/.bin/prisma api migrate resolve --rolled-back <name>'   # or --applied
+```
 
 ### Notice something is wrong
 
@@ -96,7 +114,7 @@ Two details worth getting right rather than discovering later. The public origin
 
 Rollback is documented, plausible, and has never been run. That is the same position backups were in before 2026-09-17, and the drill that day is the argument for this one: rehearsing recovery while nothing is on fire is what turns a documented procedure into a known one. There are now two real tags to do it with.
 
-**Shape:** roll back to the previous `sha-`, confirm the site still serves and `/srv/vyoh/.image-tag` names the old tag, then roll forward again. Record what actually happens, particularly around the api's `migrate deploy` on start — the two tags in question have no migration between them, which makes this a clean first rehearsal rather than a compound one.
+**Shape:** roll back to the previous `sha-`, confirm the site still serves and `/srv/vyoh/.image-tag` names the old tag, then roll forward again. Record what actually happens, particularly around the api's migrations on start — the two tags in question have no migration between them, which makes this a clean first rehearsal rather than a compound one.
 
 Worth finding out and writing down: how long the round trip takes, and whether anything in the web bundle's baked `__BUILD_COMMIT__` reads oddly afterwards. The prune question is settled without a drill: `docker image prune` only takes untagged images, and every deployed tag is a `sha-` that stays tagged, so no rollback target has ever been eligible — see [image-pipeline.md § Risks carried](image-pipeline.md#risks-carried-not-solved).
 
@@ -190,6 +208,19 @@ Three things to keep:
 - **New native image work must go through `image-work.ts`.** The larger pool alone made it worse: with enrichment outside the slots, a burst took 39 s instead of 9.
 - **The slots hand over directly rather than through Bottleneck**, whose timers between jobs cost about 8% on a burst.
 - **Caching DNS answers also removed the 502s**, but left the slowest requests at 9 s, and an expired or first lookup would still have had to queue.
+
+## A migration that failed halfway stayed half done — FIX READY 2026-12-27
+
+`prisma migrate deploy` puts no transaction around a file. When the second of two statements failed, the first one stayed, and Prisma refused every later migration until someone repaired it by hand. It also waited for a table without end. None of the 72 files has a transaction, and it has not gone wrong on the box so far.
+
+**Fix:** `apps/api/prisma/migrate.mts` runs Prisma's migrations, waits two seconds for a table and tries five times, and clears a failed migration when its file is one transaction. After a run that was killed it clears nothing and says what to do. New files have to be, and have to fit the version before them ([repo-conventions.md](../../repo-conventions.md#a-migration-is-one-transaction-and-fits-the-version-before-it)). The tests run against a real Postgres (`pnpm --filter @vyoh/api test:database`).
+
+Two things to keep:
+
+- **The reason of a failure is read from Prisma's engine log.** Prisma writes it to its own list, and the transaction that just failed refuses that, so the normal output only says "current transaction is aborted". An update of Prisma can change that log; the tests notice.
+- **A run that is killed is not one that failed.** Prisma can send the whole file at once, and Postgres then completes it with nobody listening. Killed while it waited for a table that came free 0.1 seconds later, it did so every time (2026-12-27). Clearing that would run the migration twice.
+
+The check in CI compares with the previous commit on `main`. Deploys are by hand, so the live version can be older: `db:check <live tag's commit>` answers for that one.
 
 ## Not in scope
 

@@ -358,22 +358,24 @@ docker compose -f compose.prod.yaml stop api
 # 3. Drop and rebuild. Asks for the database name typed back; -y skips that.
 scripts/restore.sh --into vyoh /var/backups/vyoh/<chosen>.dump
 
-# 4. Start the api. Its entrypoint runs `migrate deploy` against what was restored.
+# 4. Start the api. Its entrypoint runs the migrations against what was restored.
 docker compose -f compose.prod.yaml start api
 ```
 
 Five things that only matter on this path:
 
 - **Step 4 is not a formality.** The dump carries `_prisma_migrations` and
-  replaces prod's. If it predates migrations the running image has, `migrate
-  deploy` applies them forward on start — which is why restoring an old dump
-  does not leave you stranded on an old schema. The failure case is the reverse:
-  a dump *newer* than the deployed code names migrations with no files in the
-  image, and Prisma refuses to proceed. If the code has been rolled back, roll
-  the dump back with it. **`/srv/vyoh/.image-tag` is what answers "which code
+  replaces prod's. If it predates migrations the running image has, the
+  entrypoint applies them forward on start — which is why restoring an old dump
+  does not leave you stranded on an old schema. The reverse starts too: a dump
+  *newer* than the deployed code names migrations with no files in the image,
+  and Prisma leaves those alone (tested 2026-12-27 in `migrate.spec.ts`; this
+  note used to say that it refuses). So nothing stops old code on a schema that
+  it cannot live with. If the code has been rolled back, roll the dump back with
+  it, or ask `db:check` first (post-launch-ops.md, "Roll back"). **`/srv/vyoh/.image-tag` is what answers "which code
   is running"** — written by every deploy since 2026-09-16, and the thing to
   read before picking a dump. Note also what a rollback does *not* do: a tag
-  rolls the code back, never the schema. `migrate deploy` has already run by
+  rolls the code back, never the schema. The migrations have already run by
   then and there are no down-migrations here, so undoing a destructive
   migration is this procedure, not `VYOH_IMAGE_TAG`.
   → [image-pipeline.md](image-pipeline.md)

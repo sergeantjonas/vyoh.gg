@@ -47,7 +47,7 @@ cyan "→ start postgres"
 docker compose up -d --wait postgres
 
 cyan "→ apply prisma migrations"
-pnpm --filter @vyoh/api exec prisma migrate deploy
+pnpm --filter @vyoh/api db:deploy
 
 cyan "→ seed database"
 pnpm --filter @vyoh/api db:seed

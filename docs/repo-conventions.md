@@ -92,6 +92,14 @@ Some api responses depend on who is asking — today that means every Steam rout
 
 **How to apply:** SSR primes the *public* key and must keep doing so — a route loader runs on the server where the visitor's cookie is out of scope — so `isOwner` defaults to `false` everywhere it is optional, and the loaders pass nothing. Prefetches are the exception that has to ask: a hover prefetch on the public key warms an entry the destination never reads for the owner, which is a prefetch that silently stops prefetching. Spread `viewerScopedQuery` into the options so the key flip after hydration doesn't drop the surface back to its skeleton. In tests, `seedViewer(client)` puts the viewer in the cache instead of letting it reach the fetch mock — one mocked `Response` has one readable body, and the viewer query will drink it.
 
+### A migration is one transaction, and fits the version before it
+
+A new `migration.sql` starts with `BEGIN;` and ends with `COMMIT;`, because Prisma adds no transaction of its own. One that cannot run in a transaction, such as `CREATE INDEX CONCURRENTLY`, says so in its first line: `-- no transaction: <why>`. When that one fails, someone repairs it by hand. `apps/api/prisma/own-transaction.spec.ts` holds this. The 72 files from before the rule stay as they are, because they ran already.
+
+It also leaves alone what the code before it reads and writes, because that code runs on the new tables after a rollback. So removing something takes two merges: first the schema and the code go without the column, and once that is live a migration drops it. A new required column needs a default. The `Migrations` job in CI refuses the rest.
+
+**How to apply:** `prisma migrate dev` runs a file before you can put the two lines around it, so write it with `--create-only`, add them, and run it with `pnpm --filter @vyoh/api db:deploy`. Then `pnpm --filter @vyoh/api db:check` asks what CI will ask. It does not see a new `unique` on a column that was there, or a change of meaning.
+
 ### Committed generated files must be documented here
 
 Generated files (codegen output, router manifests, OpenAPI clients, Prisma artefacts) default to gitignored. Commit a generated file only when there is a deliberate reason (e.g. zero-cold-start dev, diff-as-audit-log), and record that reason in this section so the next reviewer doesn't raise it as a defect.
@@ -181,7 +189,7 @@ against squashing onto the wrong branch.
 requiring it would leave every PR waiting on a check that cannot run.
 
 **Neither must the jobs behind `Lint, format, typecheck, and test`.** That check
-is an aggregator over `static`, the `Test (…)` matrix and `Coverage`, which is
+is an aggregator over `static`, the `Test (…)` matrix, `Migrations` and `Coverage`, which is
 what lets the matrix be reshaped freely: a required leg whose id later changes
 leaves every PR waiting on a check name that no longer exists.
 
