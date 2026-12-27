@@ -155,7 +155,7 @@ Browsers that already hold a poisoned response keep it; only a URL change reache
 
 ## The api reached its memory limit — FIX READY 2026-12-27
 
-The kernel killed the api at its 1536 MB limit at 12:29 on 2026-12-27, 41 hours after its last start. Docker restarted it, so visitors saw a short outage.
+The kernel killed the api at its 1536 MB limit at 12:29 on 2026-12-27, 41 hours after its last start. Docker restarted it, so visitors saw a short outage. The likely trigger was a Playwright sweep that a Claude session had started against the live api 15 seconds earlier; [repo-conventions.md](../../repo-conventions.md#never-point-a-browser-sweep-or-load-test-at-the-live-api) now rules that out.
 
 **Most likely cause: memory glibc keeps after image conversions, not memory in use.** glibc gives threads their own heap and returns little of it. Reproduced in the production Dockerfile's image (arm64, four cores) with stand-in upstreams serving generated images at real sizes. Four large conversions at once need about 170 MB, yet after bursts of them the process held about 1 GB of native memory while the JS heap stayed near 150 MB. `sharp.cache` made no difference, and sharp already ran one thread per image. The kill itself was not reproduced: the old image reached 1155-1329 MB in about a minute of mixed load, and the limit was hit after 41 hours.
 

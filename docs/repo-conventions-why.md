@@ -53,3 +53,7 @@ The T3–T5 hygiene sweep (2026-05-18) found the highest-risk surfaces (command 
 ### Axe-scan new interactive components
 
 Axe catches structural a11y gaps (missing dialog titles, unlabelled icon buttons, broken role hierarchy) that are invisible in visual review. The T5 sweep found a real gap: `CommandPaletteDialog` lacked a screen-reader `DialogTitle` that would have been missed indefinitely without the scan.
+
+### Never point a browser sweep or load test at the live api
+
+On 2026-12-27 a sweep of 22 pages, twice each in three browsers, ran against production data through a local proxy with an empty cache. The api reached its memory limit and was killed 15 seconds later ([post-launch-ops.md](./working-notes/ops/post-launch-ops.md)). The proxy only cached what it had already seen, so the first run of every page still reached the live site. The memory growth behind the kill has its own fix, but a test should not be what finds the next limit while visitors are on the site.
