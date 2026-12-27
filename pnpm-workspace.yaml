@@ -13,13 +13,13 @@ savePrefix: ""
 overrides:
   # Decodes what Steam sends. Unbounded recursion in `Any.fromObject`, and malformed
   # input decoded across field boundaries. steam-appticket, under steam-user, asks
-  # for `^6.8.8`, and has run on 7.x since this override exists. It can go once that
-  # one asks for 7.6.6 or later.
+  # for `^6.8.8`, and has run on 7.x since this override exists. It can go once
+  # steam-user asks for steam-appticket 2. GHSA-vr58-973w-rrxh, GHSA-85hq-9rm8-3w8q.
   protobufjs@<=7.6.5: ^7.6.6
   # Unpacks what Steam sends. Memory that runs out on a crafted ZIP, and extraction
   # that follows a symlink at the destination. onnxruntime-node uses it too, but
   # only in its install script, which `allowBuilds` declines. It can go once
-  # steam-user asks for 0.6.1 or later.
+  # steam-user asks for `^0.6.0`. GHSA-vwc7-r8mq-g2x9, GHSA-7q85-xj36-vmfc.
   adm-zip@<=0.6.0: ^0.6.1
 allowBuilds:
   '@biomejs/biome': true

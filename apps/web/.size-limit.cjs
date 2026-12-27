@@ -108,7 +108,8 @@ module.exports = [
   {
     name: "recharts chunk (lazy)",
     path: "dist/client/assets/CategoricalChart-*.js",
-    limit: "85 kB",
+    // Close to what it is, because a second copy of d3 is 14 kB.
+    limit: "75 kB",
     gzip: true,
   },
 ];
