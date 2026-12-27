@@ -1,4 +1,4 @@
-import { queryOptions, useQuery } from "@tanstack/react-query";
+import { type QueryClient, queryOptions, useQuery } from "@tanstack/react-query";
 import type { DDragonVersion } from "@vyoh/shared";
 
 import { API_URL } from "@/lib/api-url";
@@ -29,6 +29,27 @@ export function ddragonVersionQueryOptions() {
     staleTime: Number.POSITIVE_INFINITY,
     gcTime: Number.POSITIVE_INFINITY,
   });
+}
+
+// What the api said last. Every render on the server has a query client of its
+// own, so without this each page would ask again. It is the same for every
+// visitor and changes about every two weeks, and for an hour after that the
+// images of the version before are still there.
+const REMEMBER_MS = 60 * 60 * 1000;
+let remembered: { version: string; until: number } | undefined;
+
+/**
+ * For the root loader, on the server only. No retries: the default backoff would
+ * hold the document for 7 s.
+ */
+export async function primeDDragonVersion(queryClient: QueryClient): Promise<void> {
+  const options = ddragonVersionQueryOptions();
+  if (remembered && Date.now() < remembered.until) {
+    queryClient.setQueryData(options.queryKey, remembered.version);
+    return;
+  }
+  const version = await queryClient.ensureQueryData({ ...options, retry: false });
+  remembered = { version, until: Date.now() + REMEMBER_MS };
 }
 
 // The full DDragon version (e.g. "16.24.1"), used as the `:patch` segment of

@@ -25,7 +25,7 @@ import { useFaviconDot } from "@/lib/use-favicon-dot";
 import { usePerfFlag } from "@/lib/use-perf-flag";
 import { reportWebVitals } from "@/lib/web-vitals";
 import { SplashProvider } from "@/lol/_shared/assets/splash-backdrop";
-import { ddragonVersionQueryOptions } from "@/lol/_shared/patch/use-ddragon-version";
+import { primeDDragonVersion } from "@/lol/_shared/patch/use-ddragon-version";
 import * as TooltipPrimitive from "@radix-ui/react-tooltip";
 import type { QueryClient } from "@tanstack/react-query";
 import {
@@ -96,13 +96,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   //
   // The DDragon version rides alongside and is tolerated: it only names image
   // URLs, and those have a fallback. Server only, because in the browser it
-  // would hold up navigation for something the hook fetches by itself. No
-  // retries either: the default backoff would hold the document for 7 s.
+  // would hold up navigation for something the hook fetches by itself.
   loader: async ({ context: { queryClient } }) => {
     const version = import.meta.env.SSR
-      ? primeQuietly(
-          queryClient.ensureQueryData({ ...ddragonVersionQueryOptions(), retry: false })
-        )
+      ? primeQuietly(primeDDragonVersion(queryClient))
       : undefined;
     const me = await queryClient.ensureQueryData(meQueryOptions());
     await version;

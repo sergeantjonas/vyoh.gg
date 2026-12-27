@@ -106,6 +106,7 @@ afterEach(() => {
   harness.router.preloadRoute.mockClear();
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
+  vi.useRealTimers();
 });
 
 describe("head()", () => {
@@ -237,7 +238,15 @@ describe("loader", () => {
       )
     );
 
+  // The page server remembers the version across requests, and so across tests.
+  let clock = Date.now();
+  const anHourLater = () => {
+    clock += 61 * 60 * 1000;
+    vi.setSystemTime(clock);
+  };
+
   it("primes the DDragon version on the server only", async () => {
+    anHourLater();
     stubApi(() => new Response(JSON.stringify({ version: "99.1.1" })));
     const { queryKey } = ddragonVersionQueryOptions();
 
@@ -252,7 +261,33 @@ describe("loader", () => {
     expect(server.queryClient.getQueryData(queryKey)).toBe("99.1.1");
   });
 
+  it("asks for the DDragon version once an hour, and not for every page", async () => {
+    anHourLater();
+    vi.stubEnv("SSR", true);
+    let version = "99.1.1";
+    stubApi(() => new Response(JSON.stringify({ version })));
+    const render = async () => {
+      const { queryClient, result } = runLoader();
+      await result;
+      return queryClient.getQueryData(ddragonVersionQueryOptions().queryKey);
+    };
+    const questions = () =>
+      vi
+        .mocked(fetch)
+        .mock.calls.filter(([url]) => `${url}`.endsWith("/ddragon-version"));
+
+    expect(await render()).toBe("99.1.1");
+    version = "99.2.1";
+    expect(await render()).toBe("99.1.1");
+    expect(questions()).toHaveLength(1);
+
+    anHourLater();
+    expect(await render()).toBe("99.2.1");
+    expect(questions()).toHaveLength(2);
+  });
+
   it("still renders when the DDragon version is unknown, without caching a guess", async () => {
+    anHourLater();
     vi.stubEnv("SSR", true);
     stubApi(() => new Response(JSON.stringify({ version: null })));
     // With the app's three retries, a loader that honoured them outlasts the
@@ -263,6 +298,14 @@ describe("loader", () => {
     expect(
       queryClient.getQueryData(ddragonVersionQueryOptions().queryKey)
     ).toBeUndefined();
+
+    // Nor does the page server keep it for the next page.
+    stubApi(() => new Response(JSON.stringify({ version: "99.3.1" })));
+    const next = runLoader();
+    await next.result;
+    expect(next.queryClient.getQueryData(ddragonVersionQueryOptions().queryKey)).toBe(
+      "99.3.1"
+    );
   });
 });
 
