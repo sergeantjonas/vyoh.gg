@@ -1,6 +1,7 @@
 import { Controller, Get, Param, Query } from "@nestjs/common";
 import type {
   CurrentPatchChangesResponse,
+  DDragonVersion,
   PatchChangesResponse,
   PatchListEntry,
   RankedEmblemYear,
@@ -30,6 +31,12 @@ export class PatchController {
   @Get("ranked-emblem-year")
   async getRankedEmblemYear(): Promise<RankedEmblemYear> {
     return { year: await this.patch.getRankedEmblemYear() };
+  }
+
+  // GET /lol/patches/ddragon-version → full DDragon version for image URLs.
+  @Get("ddragon-version")
+  async getDdragonVersion(): Promise<DDragonVersion> {
+    return { version: await this.patch.getDdragonVersion() };
   }
 
   // GET /lol/patches/current/changes?champion=Ahri&champion=Wukong

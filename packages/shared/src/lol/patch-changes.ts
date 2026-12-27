@@ -4,6 +4,13 @@ export interface RankedEmblemYear {
   year: number;
 }
 
+// Response of `GET /lol/patches/ddragon-version`: the full DDragon version
+// ("16.24.1") that image URLs carry. Null while the api has never reached
+// DDragon.
+export interface DDragonVersion {
+  version: string | null;
+}
+
 // Best-effort classification derived from the wiki prose direction; see
 // `apps/api/src/lol/patch-parser.ts`. Null when the line had no direction
 // word the parser could read (mostly bug-fix prose).

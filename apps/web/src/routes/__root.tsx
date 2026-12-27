@@ -14,6 +14,7 @@ import { ScrollToTop } from "@/components/scroll-to-top";
 import { meQueryOptions } from "@/identity/use-me";
 import { API_PUBLIC_URL } from "@/lib/api-url";
 import { PresenceMounts } from "@/lib/presence-mounts";
+import { primeQuietly } from "@/lib/prime-quietly";
 import { routeOwnsEntry } from "@/lib/route-owns-entry";
 import { mainScrollRef } from "@/lib/scroll-container";
 import { canonicalUrl } from "@/lib/site-url";
@@ -24,6 +25,7 @@ import { useFaviconDot } from "@/lib/use-favicon-dot";
 import { usePerfFlag } from "@/lib/use-perf-flag";
 import { reportWebVitals } from "@/lib/web-vitals";
 import { SplashProvider } from "@/lol/_shared/assets/splash-backdrop";
+import { ddragonVersionQueryOptions } from "@/lol/_shared/patch/use-ddragon-version";
 import * as TooltipPrimitive from "@radix-ui/react-tooltip";
 import type { QueryClient } from "@tanstack/react-query";
 import {
@@ -91,7 +93,21 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   // unreachable, and `errorComponent` is the right place to say so — swallowing
   // it would hand every child route an empty account list and render a
   // confident "no accounts" page against what is really an outage.
-  loader: ({ context: { queryClient } }) => queryClient.ensureQueryData(meQueryOptions()),
+  //
+  // The DDragon version rides alongside and is tolerated: it only names image
+  // URLs, and those have a fallback. Server only, because in the browser it
+  // would hold up navigation for something the hook fetches by itself. No
+  // retries either: the default backoff would hold the document for 7 s.
+  loader: async ({ context: { queryClient } }) => {
+    const version = import.meta.env.SSR
+      ? primeQuietly(
+          queryClient.ensureQueryData({ ...ddragonVersionQueryOptions(), retry: false })
+        )
+      : undefined;
+    const me = await queryClient.ensureQueryData(meQueryOptions());
+    await version;
+    return me;
+  },
   // The base document head, absorbed from index.html when the Start shell took
   // over. Per-route head() exports merge over this, so anything a deep route
   // overrides (title, description, og:image) only needs its own key here as a

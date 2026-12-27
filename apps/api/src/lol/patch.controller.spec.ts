@@ -65,6 +65,12 @@ describe("PatchController", () => {
     expect(await ctrl.getRankedEmblemYear()).toEqual({ year: 2026 });
   });
 
+  it("getDdragonVersion() wraps the service result in a { version } envelope", async () => {
+    const getDdragonVersion = vi.fn().mockResolvedValue("16.24.1");
+    const ctrl = makeController({ getDdragonVersion });
+    expect(await ctrl.getDdragonVersion()).toEqual({ version: "16.24.1" });
+  });
+
   it("getChangesForVersion() forwards the version string to the service", async () => {
     const payload = {
       version: "26.10",

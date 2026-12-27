@@ -54,6 +54,13 @@ export class PatchService {
   private static readonly EMBLEM_YEAR_FALLBACK = 2023;
   private static readonly EMBLEM_YEAR_LOOKBACK = 10;
 
+  private ddragonVersion: string | null = null;
+  private ddragonRefresh: Promise<void> | null = null;
+  private ddragonRefreshDueAt = 0;
+  private static readonly DDRAGON_VERSION_TTL_MS = 5 * 60 * 1000;
+  private static readonly DDRAGON_VERSION_RETRY_MS = 30 * 1000;
+  private static readonly DDRAGON_VERSION_TIMEOUT_MS = 2000;
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly jobs: SyncJobRegistry
@@ -78,6 +85,8 @@ export class PatchService {
   // already current.
   async syncIfNewPatch(): Promise<string | null> {
     const latest = await this.fetchLatestVersion();
+    // Caps how old a version the first page after a quiet spell can be served.
+    this.ddragonVersion = latest;
     const truncated = truncateVersion(latest);
     const existing = await this.prisma.patchVersion.findUnique({
       where: { version: truncated },
@@ -169,18 +178,49 @@ export class PatchService {
     return PatchService.EMBLEM_YEAR_FALLBACK;
   }
 
+  // Every server-rendered page waits on this, so it answers from memory and
+  // refreshes behind the response. Only a process that has never had an answer
+  // waits, and a failed attempt is not repeated for 30 s, so a DDragon outage
+  // cannot add its timeout to each document.
+  async getDdragonVersion(): Promise<string | null> {
+    if (this.ddragonRefresh === null && Date.now() >= this.ddragonRefreshDueAt) {
+      this.ddragonRefresh = this.refreshDdragonVersion().finally(() => {
+        this.ddragonRefresh = null;
+      });
+    }
+    if (this.ddragonVersion === null) await this.ddragonRefresh;
+    return this.ddragonVersion;
+  }
+
+  private async refreshDdragonVersion(): Promise<void> {
+    try {
+      this.ddragonVersion = await this.fetchLatestVersion(
+        AbortSignal.timeout(PatchService.DDRAGON_VERSION_TIMEOUT_MS)
+      );
+      this.ddragonRefreshDueAt = Date.now() + PatchService.DDRAGON_VERSION_TTL_MS;
+    } catch (err) {
+      this.ddragonRefreshDueAt = Date.now() + PatchService.DDRAGON_VERSION_RETRY_MS;
+      this.logger.warn(
+        `DDragon version refresh failed: ${err instanceof Error ? err.message : err}`
+      );
+    }
+  }
+
   // Full ddragon versions list (newest-first). Exposed for the backfill
   // script — head-only callers should keep using `syncIfNewPatch`.
-  async fetchVersionList(): Promise<string[]> {
-    const res = await fetch(DDRAGON_VERSIONS, { headers: { "User-Agent": USER_AGENT } });
+  async fetchVersionList(signal?: AbortSignal): Promise<string[]> {
+    const res = await fetch(DDRAGON_VERSIONS, {
+      headers: { "User-Agent": USER_AGENT },
+      signal: signal ?? null,
+    });
     if (!res.ok) throw new Error(`ddragon versions HTTP ${res.status}`);
     const versions = (await res.json()) as string[];
     if (versions.length === 0) throw new Error("ddragon versions response was empty");
     return versions;
   }
 
-  private async fetchLatestVersion(): Promise<string> {
-    const versions = await this.fetchVersionList();
+  private async fetchLatestVersion(signal?: AbortSignal): Promise<string> {
+    const versions = await this.fetchVersionList(signal);
     const first = versions[0];
     if (!first) throw new Error("ddragon versions response was empty");
     return first;

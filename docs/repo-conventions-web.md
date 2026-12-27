@@ -41,6 +41,7 @@ Tolerate with [`primeQuietly`](../apps/web/src/lib/prime-quietly.ts), never a ba
 | Loader | Decision | Because |
 |---|---|---|
 | `__root.tsx` `me` | fatal | no identity, no app — and no shell left to render into |
+| `__root.tsx` DDragon version | tolerated, server only | it only names image URLs, which have a fallback; primed so the served HTML carries the URLs the browser keeps instead of requesting every image twice |
 | `/lol/$accountSlug` rank + live | tolerated | two chips on a page also carrying the champion pool, match links, season history |
 | `/lol/patches/$version` list | tolerated | supplies only the release date, read through `patchList?.find` |
 | `/lol/patches/$version` changeset | fatal | without it `PatchesPage` returns `PatchesEmpty` *before* the version sidebar, so the tolerated document is empty **and** unnavigable |
