@@ -44,6 +44,8 @@ const reduced = usePrefersReducedMotion();
 
 Convention: CSS-controllable animations should branch in CSS (cheaper, no React re-render). JS-driven motion (Motion variants, View Transitions trigger, audio cues) branches via `usePrefersReducedMotion()` as soon as the answer changes what a server-rendered component renders. Motion's own `useReducedMotion()` disagrees with the server while hydrating; when that matters is in [repo-conventions-web.md](../../repo-conventions-web.md) § "A server/client branch during render is a hydration bug".
 
+An entrance that Motion drives (`initial` with `animate` or `whileInView`) needs neither hook: give the element the class `motion-entrance` and render the same props for everyone. [motion.css](../../../apps/web/src/styles/motion.css) § Reduced motion forces its end state, so these visitors see it from the first paint, before any script runs. In a variants cascade every element with a hidden state carries the class. It forces `opacity: 1` and no transform, filter or clip-path, so it does not fit an element that rests at anything else, such as `animate={{ opacity: compact ? 0 : 1 }}`. Used on `/lol/$accountSlug/recap`, the 404 page and an `EditorialHeading` that is not `delegated`.
+
 ---
 
 ## Category-by-category standard
@@ -82,6 +84,7 @@ Convention: CSS-controllable animations should branch in CSS (cheaper, no React 
 - Splash opacity sits at 0.18 (midpoint between decay endpoints).
 - Section progress bar stays at 100% width with reduced opacity (becomes a static accent underline).
 - view() entries become `opacity: 1; transform: none` (just don't animate in).
+- `whileInView` entries should do the same through the class `motion-entrance` (§ Detection). `/lol/$accountSlug/trends` still drops the animation in JS, which holds only while the server renders nothing but its skeleton.
 
 This is genuine "replace": each surface keeps the *information* the animation carried (nav was going to be compact when reading; the static compacted state IS that information).
 
