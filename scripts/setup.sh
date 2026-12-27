@@ -19,7 +19,7 @@ require() {
   fi
 }
 
-require pnpm "Install pnpm 10+ — see https://pnpm.io/installation"
+require pnpm "Install pnpm 11 or newer — see https://pnpm.io/installation"
 require docker "Install Docker — see https://docs.docker.com/get-docker/"
 
 if ! docker info >/dev/null 2>&1; then

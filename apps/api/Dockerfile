@@ -1,15 +1,19 @@
 # syntax=docker/dockerfile:1
+# check=skip=InvalidDefaultArgInFrom
 #
 # NestJS api. Built from the repo root:
-#   docker build -f apps/api/Dockerfile .
+#   docker build -f apps/api/Dockerfile --build-arg NODE_VERSION=<as in package.json> .
 #
-# Node 22 rather than 24 because the runtime depends on type stripping (≥ 22.18):
 # `@vyoh/shared` is consumed as raw `.ts` through its package exports, so the
-# compiled `dist/` still `require()`s TypeScript at runtime. bookworm-slim rather
-# than alpine because sharp, onnxruntime-node and @resvg/resvg-js all ship glibc
-# prebuilds and would otherwise compile from source.
+# compiled `dist/` still `require()`s TypeScript and Node strips its types.
+# bookworm-slim rather than alpine because sharp, onnxruntime-node and
+# @resvg/resvg-js all ship glibc prebuilds and would otherwise compile from
+# source.
 
-FROM node:22-bookworm-slim AS deps
+# From package.json, so an image never runs another Node than the tests did. A
+# build without it stops at the first line.
+ARG NODE_VERSION
+FROM node:${NODE_VERSION}-bookworm-slim AS deps
 
 # bookworm-slim ships no openssl. Prisma probes for it to pick a query-engine
 # binary and, finding none, falls back to the openssl-1.1.x build — which is the
@@ -17,13 +21,23 @@ FROM node:22-bookworm-slim AS deps
 RUN apt-get update \
     && apt-get install -y --no-install-recommends openssl \
     && rm -rf /var/lib/apt/lists/*
-RUN corepack enable
 WORKDIR /repo
+# The base image already is the Node that package.json names, so pnpm must not
+# fetch it again, and must not reinstall when a script runs.
+ENV CI=1 \
+    pnpm_config_runtime=false \
+    pnpm_config_verify_deps_before_run=false
+
+# The pnpm that package.json names. Node's image has no corepack since 25.
+# Before the other manifests, so a new lockfile does not fetch it again.
+COPY package.json ./
+RUN npm install --global --no-fund --no-update-notifier \
+    "$(node -p "require('./package.json').packageManager.split('+')[0]")"
 
 # Manifests first so the install layer survives every source-only change.
 # All five workspace manifests are needed even under `--filter`: pnpm validates
 # the whole lockfile against pnpm-workspace.yaml before it installs a subset.
-COPY pnpm-lock.yaml pnpm-workspace.yaml package.json tsconfig.base.json ./
+COPY pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json ./
 COPY apps/api/package.json apps/api/
 COPY apps/web/package.json apps/web/
 COPY packages/shared/package.json packages/shared/
@@ -133,7 +147,7 @@ RUN set -eu; \
 
 # ---------------------------------------------------------------------------
 
-FROM node:22-bookworm-slim AS runtime
+FROM node:${NODE_VERSION}-bookworm-slim AS runtime
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends openssl libjemalloc2 \

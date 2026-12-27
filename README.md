@@ -30,7 +30,7 @@ Next: TFT integration, owner auth + admin surfaces, and the pre-deploy sweep. Op
 - **Backend** — NestJS 11 with the SWC builder; Vitest in both apps via `unplugin-swc` (so decorator metadata works without Jest). Bottleneck rate limiter (per-regional cluster, chained 20 req/s + 100 req/2 min) plus a custom `RiotExceptionFilter` that maps Riot errors to friendly HTTP status codes. Server-side OG card rendering via `satori` + `@resvg/resvg-js`.
 - **Database** — Postgres 16 (Docker Compose), Prisma 7 with the new driver-adapter API (`@prisma/adapter-pg` + `prisma.config.ts`). `Summoner` and `Match` (composite key `(matchId, puuid)`) tables back the per-summoner cache.
 - **Cache / queue** — the per-summoner Postgres cache currently does most of the work. Redis + BullMQ planned for historical-backfill workers when that arc lands.
-- **Tooling** — pnpm 11 workspaces, Biome 1.9 (single linter/formatter across the monorepo), TypeScript 6 strict with `noUncheckedIndexedAccess`.
+- **Tooling** — Node 26, pnpm 12 workspaces, Biome 1.9 (single linter/formatter across the monorepo), TypeScript 6 strict with `noUncheckedIndexedAccess`.
 - **Hosting** — TBD; current lean is a single Hetzner VPS with Docker Compose + Nginx (see [`docs/working-notes/ops/hosting.md`](docs/working-notes/ops/hosting.md) for the option matrix).
 
 ## Repo layout
@@ -54,7 +54,7 @@ The port choices have a story: **2009** is the year League of Legends launched, 
 
 ## Local development
 
-Requires Node 22 (see `.nvmrc`), pnpm 11, and Docker (for the local Postgres).
+Requires pnpm and Docker (for the local Postgres). pnpm switches itself to the version in `package.json`, and `pnpm install` brings the Node that is named there. Every `pnpm` script runs on that Node; a bare `node` is still your own.
 
 ```bash
 pnpm bootstrap     # one-time: env files, install, postgres, migrate, seed
@@ -89,11 +89,10 @@ CI runs `pnpm ci:check` (Biome in non-writing CI mode), `pnpm typecheck`, `pnpm 
 A single VPS running three containers behind host-installed Nginx: the SSR web tier, the api, and Postgres. Both app containers bind `127.0.0.1`, so Nginx is the only ingress.
 
 ```bash
-docker compose -f compose.prod.yaml up -d --build   # on the box
 VYOH_DEPLOY_HOST=vyoh scripts/deploy.sh             # from a local checkout
 ```
 
-`deploy.sh` rsyncs the tree (excluding `.env` — production secrets live on the box), builds the images there, restarts the stack, and then smoke-checks the endpoints over ssh, exiting non-zero if they do not answer. Nginx install and TLS: [`deploy/nginx/README.md`](deploy/nginx/README.md).
+CI builds both images on every push to `main`. `deploy.sh` copies the compose file and the nginx and backup files, pulls the images of the current commit, restarts the stack, and then smoke-checks the endpoints over ssh, exiting non-zero if they do not answer. Nginx install and TLS: [`deploy/nginx/README.md`](deploy/nginx/README.md).
 
 Two things are worth knowing about the build, both learned by getting them wrong:
 

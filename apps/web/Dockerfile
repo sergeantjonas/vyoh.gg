@@ -1,7 +1,9 @@
 # syntax=docker/dockerfile:1
+# check=skip=InvalidDefaultArgInFrom
 #
 # TanStack Start web tier. Built from the repo root:
-#   docker build -f apps/web/Dockerfile --build-arg VITE_API_URL=https://api.vyoh.gg .
+#   docker build -f apps/web/Dockerfile --build-arg NODE_VERSION=<as in package.json> \
+#     --build-arg VITE_API_URL=https://api.vyoh.gg .
 #
 # `VITE_API_URL` is a build argument, not an environment variable, because Vite
 # bakes it into the client bundle and into the markup `head()` emits. Changing
@@ -9,7 +11,10 @@
 # runtime counterpart and is set on the container instead — see
 # apps/web/src/lib/api-url.ts.
 
-FROM node:22-bookworm-slim AS deps
+# From package.json, so an image never runs another Node than the tests did. A
+# build without it stops at the first line.
+ARG NODE_VERSION
+FROM node:${NODE_VERSION}-bookworm-slim AS deps
 
 # `ca-certificates` is not in node:*-slim — the image ships an empty
 # /etc/ssl/certs. Node carries its own bundled trust store, so npm and pnpm
@@ -20,13 +25,23 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
-RUN corepack enable
 WORKDIR /repo
+# The base image already is the Node that package.json names, so pnpm must not
+# fetch it again, and must not reinstall when a script runs.
+ENV CI=1 \
+    pnpm_config_runtime=false \
+    pnpm_config_verify_deps_before_run=false
+
+# The pnpm that package.json names. Node's image has no corepack since 25.
+# Before the other manifests, so a new lockfile does not fetch it again.
+COPY package.json ./
+RUN npm install --global --no-fund --no-update-notifier \
+    "$(node -p "require('./package.json').packageManager.split('+')[0]")"
 
 # tsconfig.base.json is not optional here: every package tsconfig extends it,
 # and a missing `extends` target does not fail the build, it silently drops
 # `skipLibCheck` and `strict` and the build dies in third-party .d.ts files.
-COPY pnpm-lock.yaml pnpm-workspace.yaml package.json tsconfig.base.json ./
+COPY pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json ./
 COPY apps/api/package.json apps/api/
 COPY apps/web/package.json apps/web/
 COPY packages/shared/package.json packages/shared/
@@ -107,7 +122,7 @@ RUN --mount=type=cache,id=pnpm-store,target=/pnpm-store \
 
 # ---------------------------------------------------------------------------
 
-FROM node:22-bookworm-slim AS runtime
+FROM node:${NODE_VERSION}-bookworm-slim AS runtime
 
 ENV NODE_ENV=production
 WORKDIR /app
