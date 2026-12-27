@@ -1,20 +1,33 @@
 // Loaded before the api by `start.spec.ts`. It writes down every host that the
-// api reaches for and lets none of them answer, as a service that hangs. And it
-// sets the clock to eight seconds before a moment at which crons are due.
+// api reaches for and lets none of them answer, as a service that hangs.
+//
+// Its clock stands still until the api listens, two seconds before a moment at
+// which crons are due. A slow machine would otherwise pass that moment while the
+// api still starts, and then no cron is due for as long as the test looks.
 const net = require("node:net");
 
-const DUE = Date.parse("2027-01-01T06:00:00+01:00");
+const START = Date.parse("2027-01-01T06:00:00+01:00") - 2_000;
 
 const RealDate = Date;
-const shift = DUE - 8_000 - RealDate.now();
+let listeningSince;
+const now = () =>
+  listeningSince === undefined ? START : START + RealDate.now() - listeningSince;
 globalThis.Date = class extends RealDate {
   constructor(...args) {
-    if (args.length === 0) super(RealDate.now() + shift);
+    if (args.length === 0) super(now());
     else super(...args);
   }
   static now() {
-    return RealDate.now() + shift;
+    return now();
   }
+};
+
+const listen = net.Server.prototype.listen;
+net.Server.prototype.listen = function (...args) {
+  this.once("listening", () => {
+    listeningSince ??= RealDate.now();
+  });
+  return listen.apply(this, args);
 };
 
 const connect = net.Socket.prototype.connect;
