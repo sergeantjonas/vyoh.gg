@@ -6,7 +6,6 @@ vi.mock("motion/react", async () => {
   const actual = await vi.importActual<typeof import("motion/react")>("motion/react");
   return {
     ...actual,
-    useReducedMotion: vi.fn(() => false),
     useInView: vi.fn(() => true),
     useScroll: vi.fn(() => ({ scrollYProgress: { get: () => 0, on: () => () => {} } })),
     useTransform: vi.fn(() => "0vw"),
@@ -17,12 +16,16 @@ vi.mock("./use-chapter-nudge", () => ({
   useChapterNudge: vi.fn(() => true),
 }));
 
-import { useReducedMotion } from "motion/react";
+vi.mock("@/lib/use-prefers-reduced-motion", () => ({
+  usePrefersReducedMotion: vi.fn(() => false),
+}));
+
+import { usePrefersReducedMotion } from "@/lib/use-prefers-reduced-motion";
 
 import { ChapterMultiBeat } from "./chapter-multi-beat";
 import { MultiBeat } from "./multi-beat";
 
-const mockedUseReducedMotion = vi.mocked(useReducedMotion);
+const mockedUseReducedMotion = vi.mocked(usePrefersReducedMotion);
 
 const axe = configureAxe({
   rules: {

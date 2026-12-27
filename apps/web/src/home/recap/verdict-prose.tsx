@@ -1,4 +1,5 @@
-import { m, useReducedMotion } from "motion/react";
+import { usePrefersReducedMotion } from "@/lib/use-prefers-reduced-motion";
+import { m } from "motion/react";
 import type { CSSProperties } from "react";
 
 import type { VerdictClause, VerdictSegment } from "@vyoh/shared";
@@ -118,7 +119,7 @@ export function VerdictProse({
   firstWordKinetic = false,
   firstWordKineticDelay = 0,
 }: Props) {
-  const reduced = useReducedMotion();
+  const reduced = usePrefersReducedMotion();
   const hero = firstWordKinetic && !reduced ? findHeroSegment(clauses) : null;
   /** Wrap the hero segment in a motion.span that scales + blurs from a
    *  bigger-and-blurrier initial state. NO opacity animation — the parent

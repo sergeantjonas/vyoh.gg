@@ -1,4 +1,5 @@
-import { useInView, useReducedMotion } from "motion/react";
+import { usePrefersReducedMotion } from "@/lib/use-prefers-reduced-motion";
+import { useInView } from "motion/react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 
 import { mainScrollRef } from "@/lib/scroll-container";
@@ -52,13 +53,13 @@ export function MultiBeat({
   children,
 }: Props) {
   const ref = useRef<HTMLDivElement | null>(null);
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = usePrefersReducedMotion();
   const isInView = useInView(ref, {
     root: mainScrollRef as React.RefObject<Element>,
     amount: 0.5,
   });
 
-  const [nudged, setNudged] = useState(reducedMotion ?? false);
+  const [nudged, setNudged] = useState(reducedMotion);
   useEffect(() => {
     if (reducedMotion) {
       setNudged(true);

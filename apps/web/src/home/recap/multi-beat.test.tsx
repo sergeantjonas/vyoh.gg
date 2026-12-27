@@ -5,16 +5,20 @@ vi.mock("motion/react", async () => {
   const actual = await vi.importActual<typeof import("motion/react")>("motion/react");
   return {
     ...actual,
-    useReducedMotion: vi.fn(() => false),
     useInView: vi.fn(() => true),
   };
 });
 
-import { useInView, useReducedMotion } from "motion/react";
+vi.mock("@/lib/use-prefers-reduced-motion", () => ({
+  usePrefersReducedMotion: vi.fn(() => false),
+}));
+
+import { usePrefersReducedMotion } from "@/lib/use-prefers-reduced-motion";
+import { useInView } from "motion/react";
 
 import { MultiBeat } from "./multi-beat";
 
-const mockedUseReducedMotion = vi.mocked(useReducedMotion);
+const mockedUseReducedMotion = vi.mocked(usePrefersReducedMotion);
 const mockedUseInView = vi.mocked(useInView);
 
 describe("MultiBeat", () => {
@@ -125,7 +129,7 @@ describe("MultiBeat", () => {
         {childFn}
       </MultiBeat>
     );
-    // Initial nudge state is false (reducedMotion ?? false); useInView=false
+    // Initial nudge state is false (reducedMotion); useInView=false
     // keeps it false so child reveals don't fire on a non-visible beat.
     expect(childFn).toHaveBeenLastCalledWith(false);
   });

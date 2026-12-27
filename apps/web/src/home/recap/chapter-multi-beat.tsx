@@ -1,4 +1,5 @@
-import { m, useReducedMotion, useScroll, useTransform } from "motion/react";
+import { usePrefersReducedMotion } from "@/lib/use-prefers-reduced-motion";
+import { m, useScroll, useTransform } from "motion/react";
 import {
   Children,
   type ReactNode,
@@ -128,7 +129,7 @@ function ChapterMultiBeatImpl(
   ref: Ref<HTMLElement>
 ) {
   const sectionRef = useRef<HTMLElement | null>(null);
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = usePrefersReducedMotion();
   const entered = useChapterNudge(sectionRef);
 
   const beatCount = Children.toArray(children).filter(isValidElement).length;
@@ -208,7 +209,7 @@ function ChapterMultiBeatImpl(
       scrollYProgress,
       beatCount,
       beatRanges,
-      reducedMotion: reducedMotion ?? false,
+      reducedMotion,
     }),
     [scrollYProgress, beatCount, beatRanges, reducedMotion]
   );

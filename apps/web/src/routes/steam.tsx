@@ -172,14 +172,7 @@ function SteamLayout() {
           tabs={steamTabs}
           indexTab={steamIndexTab}
           tabIndicatorId="steam-tab-indicator"
-          leading={
-            steamLive ? (
-              <SectionLiveChip
-                live={steamLive}
-                prefersReducedMotion={prefersReducedMotion}
-              />
-            ) : undefined
-          }
+          leading={steamLive ? <SectionLiveChip live={steamLive} /> : undefined}
           actions={<SteamPreferences />}
           onHeaderRect={onHeaderRect}
           headerDockPx={120}

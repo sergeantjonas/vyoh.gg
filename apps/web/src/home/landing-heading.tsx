@@ -1,4 +1,4 @@
-import { m, useReducedMotion } from "motion/react";
+import { m } from "motion/react";
 
 import { EditorialHeading } from "@/components/ui/editorial-heading";
 import {
@@ -6,11 +6,12 @@ import {
   sectionReducedContainerVariants,
 } from "@/components/ui/section-variants";
 import { OrbMark } from "@/home/orb-mark";
+import { usePrefersReducedMotion } from "@/lib/use-prefers-reduced-motion";
 
 const MUTED_LINE_CLASS = "font-[360] text-muted-foreground/80 -tracking-[0.02em]";
 
 export function LandingHeading() {
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = usePrefersReducedMotion();
   const containerVariants = reducedMotion
     ? sectionReducedContainerVariants
     : sectionContainerVariants;
@@ -33,10 +34,7 @@ export function LandingHeading() {
       <p className="font-medium text-[10px] text-muted-foreground/70 uppercase tracking-[0.3em] sm:text-xs">
         Vyoh.gg <span aria-hidden="true">·</span> Living self-portrait
       </p>
-      <OrbMark
-        className="size-40 sm:size-56 lg:size-72 xl:size-80"
-        entranceDelay={reducedMotion ? 0 : 0.7}
-      />
+      <OrbMark className="size-40 sm:size-56 lg:size-72 xl:size-80" entranceDelay={0.7} />
       <EditorialHeading
         delegated
         magnitude="medium"

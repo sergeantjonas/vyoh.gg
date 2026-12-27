@@ -2,15 +2,11 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import type { SteamScreenshotEntry } from "@vyoh/shared";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("motion/react", async () => {
-  const actual = await vi.importActual<typeof import("motion/react")>("motion/react");
-  return {
-    ...actual,
-    useReducedMotion: vi.fn(() => false),
-  };
-});
+vi.mock("@/lib/use-prefers-reduced-motion", () => ({
+  usePrefersReducedMotion: vi.fn(() => false),
+}));
 
-import { useReducedMotion } from "motion/react";
+import { usePrefersReducedMotion } from "@/lib/use-prefers-reduced-motion";
 import { ScreenshotLightboxStrip } from "./screenshot-lightbox";
 
 const SCREENSHOTS: SteamScreenshotEntry[] = Array.from({ length: 3 }, (_, i) => ({
@@ -79,8 +75,8 @@ describe("ScreenshotLightboxStrip", () => {
 
   describe("filmstrip marquee", () => {
     afterEach(() => {
-      vi.mocked(useReducedMotion).mockReset();
-      vi.mocked(useReducedMotion).mockReturnValue(false);
+      vi.mocked(usePrefersReducedMotion).mockReset();
+      vi.mocked(usePrefersReducedMotion).mockReturnValue(false);
     });
 
     it("renders a marquee track with running animation when the beat is active", () => {
@@ -141,7 +137,7 @@ describe("ScreenshotLightboxStrip", () => {
     });
 
     it("renders no marquee and no duplicate under prefers-reduced-motion", () => {
-      vi.mocked(useReducedMotion).mockReturnValue(true);
+      vi.mocked(usePrefersReducedMotion).mockReturnValue(true);
       const { container } = render(
         <ScreenshotLightboxStrip appid={367520} screenshots={SCREENSHOTS} nudged={true} />
       );

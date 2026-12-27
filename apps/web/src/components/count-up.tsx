@@ -40,7 +40,9 @@ export function CountUp({
   // pinning into view — counts up from zero. A gated one (`start={false}`)
   // is exempt: it holds at 0 on both sides and must not flash the final value.
   const hydrated = useHydratedSync();
-  const skip = !SHOULD_ANIMATE || reduced === true || (!hydrated && start);
+  // The preference waits for hydration for the same reason: the server does not
+  // know it, and a gated number that settles early is text React did not serve.
+  const skip = !SHOULD_ANIMATE || (hydrated ? reduced === true : start);
   const value = useMotionValue(skip ? to : 0);
   const [display, setDisplay] = useState(skip ? to : 0);
 

@@ -322,7 +322,7 @@ Status: shipped
 
 Audit surface resolved:
 
-- card tilt (`card-tilt.tsx`) — `useReducedMotion` added; returns `<>{children}</>` (no tilt wrapper) when reduced ✓
+- card tilt (`card-tilt.tsx`) — the wrapper stays, without its pointer and tap handlers, when reduced ✓
 - page transitions — `effectiveDir` collapses to fade ✓
 - chart animations (Recharts `trend-kda.tsx`) — `animationDuration={reduced ? 0 : 1800}` ✓
 - splash backdrop — `loopActive = !reduced && isPresent` ✓

@@ -261,9 +261,7 @@ export function SectionShell({
             </>
           )}
           <div className="order-3 ml-auto flex shrink-0 items-center gap-3">
-            {live && (
-              <SectionLiveChip live={live} prefersReducedMotion={prefersReducedMotion} />
-            )}
+            {live && <SectionLiveChip live={live} />}
             {actions}
           </div>
         </div>

@@ -1043,10 +1043,12 @@ body {
     transition: none;
   }
 
-  /* Orb mark: stop the halo/sparkle loops and freeze each layer at a       */
-  /* resting state that mirrors the prior Motion useReducedMotion branch.   */
+  /* Orb mark: skip the entrance, stop the halo/sparkle loops and freeze    */
+  /* each layer at a resting state. This block is the only thing that knows  */
+  /* the preference; the component renders the same tree for everyone.      */
   /* `.orb-image` rotation also halts — the static `filter: blur()`         */
   /* fallback on the halo classes keeps blur intact without the hue cycle.  */
+  .orb-entrance,
   .orb-halo,
   .orb-halo-echo,
   .orb-sparkle,
@@ -1055,6 +1057,12 @@ body {
   .orb-ember-spark,
   .orb-image {
     animation: none;
+  }
+  .orb-entrance {
+    will-change: auto;
+  }
+  .orb-entrance-bloom {
+    display: none;
   }
   /* Echo is invisible at rest by design — no static fallback to apply. */
   /* Embers default to opacity:0 in the flicker keyframe — with the

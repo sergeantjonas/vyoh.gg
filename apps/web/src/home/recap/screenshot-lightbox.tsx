@@ -1,3 +1,4 @@
+import { usePrefersReducedMotion } from "@/lib/use-prefers-reduced-motion";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import {
   type SteamScreenshotEntry,
@@ -5,7 +6,6 @@ import {
   steamScreenshotThumbUrl,
 } from "@vyoh/shared";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
-import { useReducedMotion } from "motion/react";
 import { type CSSProperties, useCallback, useEffect, useState } from "react";
 
 /**
@@ -50,7 +50,7 @@ export function ScreenshotLightboxStrip({
   baseDelay?: number;
 }) {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = usePrefersReducedMotion();
   // Pointer-tracked pause — flips true on hover / focus-within / pointer-
   // down so click targets are stable when the user wants to engage with a
   // thumbnail. Combined with `nudged` (off while beat isn't active) and

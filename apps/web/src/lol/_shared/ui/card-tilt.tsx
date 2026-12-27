@@ -1,8 +1,8 @@
+import { usePrefersReducedMotion } from "@/lib/use-prefers-reduced-motion";
 import {
   type MotionStyle,
   m,
   useMotionValue,
-  useReducedMotion,
   useSpring,
   useTransform,
 } from "motion/react";
@@ -10,6 +10,7 @@ import type { MouseEvent, ReactNode } from "react";
 
 const SPRING = { stiffness: 250, damping: 22, mass: 0.5 } as const;
 const TILT_RANGE = 3.5;
+const TAP = { scale: 0.97 } as const;
 
 export function CardTilt({
   children,
@@ -18,7 +19,7 @@ export function CardTilt({
   children: ReactNode;
   className?: string;
 }) {
-  const reduced = useReducedMotion();
+  const reduced = usePrefersReducedMotion();
   const px = useMotionValue(0);
   const py = useMotionValue(0);
   const rotateX = useSpring(useTransform(py, [-1, 1], [TILT_RANGE, -TILT_RANGE]), SPRING);
@@ -42,16 +43,12 @@ export function CardTilt({
     transformStyle: "preserve-3d",
   };
 
-  if (reduced) return <>{children}</>;
+  // The wrapper stays under reduced motion. Dropping it changes the tree right
+  // after hydration, and every card on the page would be mounted again.
+  const tilt = reduced ? {} : { onMouseMove: handleMove, whileTap: TAP };
 
   return (
-    <m.div
-      onMouseMove={handleMove}
-      onMouseLeave={handleLeave}
-      whileTap={{ scale: 0.97 }}
-      style={style}
-      className={className}
-    >
+    <m.div {...tilt} onMouseLeave={handleLeave} style={style} className={className}>
       {children}
     </m.div>
   );

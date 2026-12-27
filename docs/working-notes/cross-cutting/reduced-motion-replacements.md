@@ -1,6 +1,6 @@
 # Reduced-motion replacements — audit + standard
 
-**Status:** Shipped 2026-05-28 — all chunks landed or closed as no-ops (global `MotionConfig` mount + sheen CSS shipped; keyframe audit verified colocated rm blocks everywhere; standard rewritten to colocated-per-keyframe; regression test added). Stays live as a standing reference — other arc notes link in for their per-arc rm sections. Since the Start migration (2026-07-26) the global mount lives in [router.tsx](../../../apps/web/src/router.tsx), pinned by [router.test.ts](../../../apps/web/src/router.test.ts); `main.tsx` mentions in the audit and chunk-plan sections below are historical. Part of [elevation-arcs.md](elevation-arcs.md) Tier 2. A single pass to audit every animated surface in the app against the **"replace, don't disable"** principle from [03-motion.md §6.5](~/.claude/knowledge/frontend-2026/03-motion.md), and to standardise the replacement variants in one place so future motion arcs inherit the pattern.
+**Status:** Shipped 2026-05-28 — all chunks landed or closed as no-ops (global `MotionConfig` mount + sheen CSS shipped; keyframe audit verified colocated rm blocks everywhere; standard rewritten to colocated-per-keyframe; regression test added). **The JS half of the standard changed 2026-12-27:** Motion's hook disagrees with the server while hydrating, so a served component branches in CSS or on `usePrefersReducedMotion()` (§ Detection). Stays live as a standing reference — other arc notes link in for their per-arc rm sections. Since the Start migration (2026-07-26) the global mount lives in [router.tsx](../../../apps/web/src/router.tsx), pinned by [router.test.ts](../../../apps/web/src/router.test.ts); `main.tsx` mentions in the audit and chunk-plan sections below are historical. Part of [elevation-arcs.md](elevation-arcs.md) Tier 2. A single pass to audit every animated surface in the app against the **"replace, don't disable"** principle from [03-motion.md §6.5](~/.claude/knowledge/frontend-2026/03-motion.md), and to standardise the replacement variants in one place so future motion arcs inherit the pattern.
 
 Read this **after** any new motion-bearing arc lands and as a standing checklist before merging anything motion-touching. Also acts as the reference for the reduced-motion sections inside every other arc note in this directory.
 
@@ -38,13 +38,11 @@ Two paths:
 ### JS
 
 ```ts
-const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-// or, reactive:
-import { useReducedMotion } from "motion/react"; // already imported in many surfaces
-const reduced = useReducedMotion();
+import { usePrefersReducedMotion } from "@/lib/use-prefers-reduced-motion";
+const reduced = usePrefersReducedMotion();
 ```
 
-Convention: CSS-controllable animations should branch in CSS (cheaper, no React re-render). JS-driven motion (Motion variants, View Transitions trigger, audio cues) branches via `useReducedMotion()`.
+Convention: CSS-controllable animations should branch in CSS (cheaper, no React re-render). JS-driven motion (Motion variants, View Transitions trigger, audio cues) branches via `usePrefersReducedMotion()` as soon as the answer changes what a server-rendered component renders. Motion's own `useReducedMotion()` disagrees with the server while hydrating; when that matters is in [repo-conventions-web.md](../../repo-conventions-web.md) § "A server/client branch during render is a hydration bug".
 
 ---
 
@@ -157,7 +155,7 @@ This is genuine "replace": each surface keeps the *information* the animation ca
 2. **Review locality.** A reviewer looking at a new `@keyframes` immediately sees whether the matching rm block exists three lines down; a consolidated block requires cross-file jumping to verify coverage.
 3. **No global ordering tax.** A consolidated block is a single specificity baseline; per-surface needs (e.g. sheen's `!important` to win over `transition-[--sheen-extent,opacity]` from inline Tailwind) live with the surface that needs them, not in a shared block that has to escalate for the noisiest consumer.
 
-What this means at the JS layer is unchanged: the global `MotionConfig reducedMotion="user"` in [router.tsx](../../../apps/web/src/router.tsx) (moved from `main.tsx` by the Start migration) is the *single* JS switch, and surface-level `useReducedMotion()` calls layer finer-grained replacements on top. The "one place" principle applies to JS contract, not CSS placement.
+What this means at the JS layer is unchanged: the global `MotionConfig reducedMotion="user"` in [router.tsx](../../../apps/web/src/router.tsx) (moved from `main.tsx` by the Start migration) is the *single* JS switch, and surface-level calls (which hook: § Detection) layer finer-grained replacements on top. The "one place" principle applies to JS contract, not CSS placement.
 
 The Chunk 3 audit table above is the authoritative inventory — if a new keyframe lands without an entry there, it's missing an rm block.
 
@@ -246,9 +244,9 @@ Per Motion's contract, `reducedMotion="user"` disables transform and layout anim
 | 5  | Scroll-driven shell         | [motion.css:266-282](../../../apps/web/src/styles/motion.css#L266-L282) `--nav-collapse: 1`, `--progress-width: 100%; opacity: 0.4`, `.view-entry { animation: none; opacity: 1; transform: translateY(0) }` | ✅ Compliant | Replacement semantics match the standard. |
 | 5  | Tab indicator pulse + glint | [motion.css:109-112](../../../apps/web/src/styles/motion.css#L109-L112) `.lol-tab-pulse`; [motion.css:151-155](../../../apps/web/src/styles/motion.css#L151-L155) `.theme-bar-glint::after { display: none }` | ✅ Compliant | Pulse → flat ring; glint → hidden. Acceptable per "ambient flourish" guidance. |
 | 6  | Splash backdrop drift       | [splash-backdrop.tsx](../../../apps/web/src/lol/_shared/assets/splash-backdrop.tsx) reads `useReducedMotion()` at line 80 | ✅ Compliant | Verify Chunk 2 that the reduced branch renders a static center-frame crop. |
-| 7  | Card tilt                   | [card-tilt.tsx](../../../apps/web/src/lol/_shared/ui/card-tilt.tsx) reads `useReducedMotion()` at line 21 | ✅ Compliant | Verify Chunk 2 that the reduced branch keeps a flat hover-scale affordance. |
-| 8  | CountUp                     | [count-up.tsx](../../../apps/web/src/components/count-up.tsx) reads `useReducedMotion()` at line 18 (separate from the `SHOULD_ANIMATE` test bypass) | ✅ Compliant | |
-| 9  | Orb mark                    | [orb-mark.tsx](../../../apps/web/src/home/orb-mark.tsx) reads `useReducedMotion()` at line 130; branches throughout (halos, wisps, core, opacity midpoints) | ✅ Compliant | Static constellation pattern matches the standard. |
+| 7  | Card tilt                   | [card-tilt.tsx](../../../apps/web/src/lol/_shared/ui/card-tilt.tsx) keeps its wrapper and drops the pointer and tap handlers | ✅ Compliant | Verify Chunk 2 that the reduced branch keeps a flat hover-scale affordance. |
+| 8  | CountUp                     | [count-up.tsx](../../../apps/web/src/components/count-up.tsx) reads the preference once hydrated (separate from the `SHOULD_ANIMATE` test bypass) | ✅ Compliant | |
+| 9  | Orb mark                    | [orb-mark.tsx](../../../apps/web/src/home/orb-mark.tsx) renders one tree for everyone; [motion.css](../../../apps/web/src/styles/motion.css) § Reduced motion stops the entrance and freezes every layer | ✅ Compliant | Static constellation pattern matches the standard. |
 | 10 | Card breathe                | [index.css:131-133](../../../apps/web/src/index.css#L131-L133) `.card-splash-breathe { animation: none }` | ✅ Compliant | |
 | 11 | Sheen on Steam tiles + rows | [sheen-overlay.tsx](../../../apps/web/src/components/sheen-overlay.tsx) (one component since 2026-09-06; was inline in library-tile, steam-game-row and hundred-percent-hall) | ❌ Missing | No `@media (prefers-reduced-motion)` block drops the `transition-[--sheen-extent,opacity]` 900ms hover. Standard wants the gradient stop pinned at midpoint (~33%) with no transition. |
 | 12 | Recharts entry              | 3 sites hardcode `isAnimationActive={false}` (match-map-overlay, trend-kda, championKey route); [profile-lp-history.tsx:1044](../../../apps/web/src/lol/profile/profile-lp-history.tsx#L1044) branches on `useReducedMotion()` | ✅ Compliant | Hardcoded-`false` sites are over-conservative but not user-harmful. |

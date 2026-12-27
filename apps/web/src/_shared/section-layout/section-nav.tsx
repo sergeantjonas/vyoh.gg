@@ -150,13 +150,7 @@ export function SectionTabRow({
 // click to watch"); active = bright filled (you're on /live now, so the tabs /
 // dropdown show nothing selected). Reduced motion drops the ping but keeps the
 // solid dot (replace, don't disable).
-export function SectionLiveChip({
-  live,
-  prefersReducedMotion,
-}: {
-  live: SectionLiveTab;
-  prefersReducedMotion: boolean | null;
-}) {
+export function SectionLiveChip({ live }: { live: SectionLiveTab }) {
   return (
     <Link
       to={live.to as never}
@@ -171,9 +165,7 @@ export function SectionLiveChip({
       )}
     >
       <span className="relative flex size-2">
-        {!prefersReducedMotion && (
-          <span className="absolute inline-flex size-full animate-ping rounded-full bg-red-400/70" />
-        )}
+        <span className="absolute inline-flex size-full animate-ping rounded-full bg-red-400/70 motion-reduce:hidden" />
         <span className="relative inline-flex size-2 rounded-full bg-red-400" />
       </span>
       {live.label ?? "Live"}

@@ -132,8 +132,8 @@ export function getRouter() {
             {/* reducedMotion="user" drops transform + layout animations under
                 the OS preference while leaving opacity/color animations intact
                 — the "replace, don't disable" principle as a single switch.
-                Surface-level useReducedMotion() calls (orb mark, splash drift,
-                card tilt, count-up) still apply on top for finer-grained
+                Surface-level calls (splash drift, card tilt, count-up) and the
+                stylesheet (orb mark) still apply on top for finer-grained
                 replacements. */}
             <MotionConfig reducedMotion="user">
               <ErrorBoundary tier="app-root" fallback={<AppErrorFallback fullScreen />}>

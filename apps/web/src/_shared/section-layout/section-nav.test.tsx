@@ -2,7 +2,12 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { LazyMotion, domAnimation } from "motion/react";
 import type { ComponentType, ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { type SectionTab, SectionTabRow, SectionTabsDropdown } from "./section-nav";
+import {
+  SectionLiveChip,
+  type SectionTab,
+  SectionTabRow,
+  SectionTabsDropdown,
+} from "./section-nav";
 
 // Link renders as a plain anchor and forwards the rest of its props (including
 // `onClick`) so the `onSelect` seam can be exercised without a router.
@@ -37,6 +42,19 @@ function renderRow(tabs: SectionTab[]) {
     </LazyMotion>
   );
 }
+
+describe("SectionLiveChip", () => {
+  it("leaves it to the stylesheet to drop the ping for reduced motion", () => {
+    // The chip is in the served page during a live game. A ping that renders on
+    // the preference makes React discard that page.
+    const { container } = render(
+      <SectionLiveChip live={{ to: "/live", active: false }} />
+    );
+    expect(container.querySelector(".animate-ping")?.className).toContain(
+      "motion-reduce:hidden"
+    );
+  });
+});
 
 describe("section tab onSelect seam", () => {
   it("fires onSelect when a tab-row link is clicked", () => {

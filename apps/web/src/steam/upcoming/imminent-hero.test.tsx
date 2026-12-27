@@ -36,7 +36,6 @@ vi.mock("motion/react", async () => {
   return {
     ...actual,
     useInView: vi.fn(() => true),
-    useReducedMotion: vi.fn(() => false),
   };
 });
 

@@ -1,19 +1,15 @@
 import { render } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("motion/react", async () => {
-  const actual = await vi.importActual<typeof import("motion/react")>("motion/react");
-  return {
-    ...actual,
-    useReducedMotion: vi.fn(() => false),
-  };
-});
+vi.mock("@/lib/use-prefers-reduced-motion", () => ({
+  usePrefersReducedMotion: vi.fn(() => false),
+}));
 
-import { useReducedMotion } from "motion/react";
+import { usePrefersReducedMotion } from "@/lib/use-prefers-reduced-motion";
 
 import { EditorialHeading } from "./editorial-heading";
 
-const useReducedMotionMock = vi.mocked(useReducedMotion);
+const useReducedMotionMock = vi.mocked(usePrefersReducedMotion);
 
 describe("EditorialHeading", () => {
   beforeEach(() => {
