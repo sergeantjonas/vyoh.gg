@@ -1,6 +1,6 @@
 # Post-launch operations
 
-**Status:** Active — opened 2026-09-17, the day vyoh.gg went live, from what the launch itself exposed. Four chunks, each independently landable, **chunks 1, 3 and 4 shipped the same evening**, plus a routine-operations reference that did not exist before. **The image proxy's cache poisoning, measured 2026-09-18, was fixed 2026-09-25** — see § Image-proxy failures. The launch runbook in [hosting.md](hosting.md#launch-runbook--added-2026-08-20) is deliberately a one-time document; **this is the one that applies every day after it**. Read this before touching `scripts/deploy.sh`.
+**Status:** Active — opened 2026-09-17, the day vyoh.gg went live, from what the launch itself exposed. Four chunks, each independently landable, **chunks 1, 3 and 4 shipped the same evening**, plus a routine-operations reference that did not exist before. **The image proxy's cache poisoning, measured 2026-09-18, was fixed 2026-09-25** — see § Image-proxy failures. **The api reached its memory limit on 2026-12-27; the fix is in the image and takes effect with the next deploy** — see § The api reached its memory limit, which also leaves one problem open: DNS lookups that wait behind image conversions and time out. The launch runbook in [hosting.md](hosting.md#launch-runbook--added-2026-08-20) is deliberately a one-time document; **this is the one that applies every day after it**. Read this before touching `scripts/deploy.sh`.
 
 The runbook covered getting to production and covered it well. What no document covered was what happens on the two hundred days after — deploying a change, rolling one back, and noticing that something has quietly stopped working. Each chunk below traces to something that actually happened on 2026-09-17 rather than to a general sense that operations deserve attention.
 
@@ -152,6 +152,27 @@ sudo grep -rlaE '^HTTP/1\.1 (404|429|5[0-9]{2})' /var/cache/nginx/vyoh-img
 ```
 
 Browsers that already hold a poisoned response keep it; only a URL change reaches them.
+
+## The api reached its memory limit — FIX READY 2026-12-27
+
+The kernel killed the api at its 1536 MB limit at 12:29 on 2026-12-27, 41 hours after its last start. Docker restarted it, so visitors saw a short outage.
+
+**Most likely cause: memory glibc keeps after image conversions, not memory in use.** glibc gives threads their own heap and returns little of it. Reproduced in the production Dockerfile's image (arm64, four cores) with stand-in upstreams serving generated images at real sizes. Four large conversions at once need about 170 MB, yet after bursts of them the process held about 1 GB of native memory while the JS heap stayed near 150 MB. `sharp.cache` made no difference, and sharp already ran one thread per image. The kill itself was not reproduced: the old image reached 1155-1329 MB in about a minute of mixed load, and the limit was hit after 41 hours.
+
+**Fix: the api image preloads jemalloc**, tuned to hand freed pages back after a second, and `sharp.concurrency(1)` is now set in code because sharp raises it by itself when it sees jemalloc. More threads per image bought nothing: one large image at a time had a p50 of 210 ms with a thread per core and 212 ms with one.
+
+| Same burst, before → after | Peak MB | 5 s after MB | p50 ms | p95 ms |
+|---|---|---|---|---|
+| Page mix, 270 requests, 128 at once | 977 → 646 | 930 → 274 | 1794 → 1806 | 2462 → 2572 |
+| Large images only, 128 at once | 1238 → 836 | 1194 → 236 | 2190 → 2179 | 4961 → 4971 |
+| Large images only, 256 at once, 1536 MB limit | 1289 → 885 | 1180 → 214 | 4807 → 4896 | 9892 → 9819 |
+| Pages, large images and share cards, 1536 MB limit | 1167 → 773 | 1113 → 304 | 2553 → 2919 | 5010 → 4197 |
+
+Peaks are the process's own memory (RssAnon). All of it was measured on arm64, while production is amd64, where only the preload itself was checked: compare the api's memory on the box after the deploy. The last row's latency is one run and noisy: three repeats gave a p50 of 2845-3157 before and 2842-3085 after.
+
+**A cap on image bodies held in memory was tried and dropped.** It took another 200-300 MB off the peak, but a body left unread on its socket ties up the connection: later fetches then reused closed connections or timed out opening new ones, and up to 43 of 512 images failed. Do not add one without solving that first.
+
+**Found on the way, open: DNS lookups wait behind image conversions.** Both run on the same four libuv threads. When the enrichment job overlaps a burst, new upstream connections can wait past the 5 s fetch timeout and answer 502: 317 of 7290 requests before the fix, 306 after, 1 with DNS out of the path.
 
 ## Not in scope
 

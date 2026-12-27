@@ -168,6 +168,15 @@ describe("isMissingAsset", () => {
 });
 
 describe("transcodeToWebp", () => {
+  // sharp's own default depends on the allocator and the platform, so start from
+  // another value to see the module set it.
+  it("converts each image on a single thread", async () => {
+    sharp.concurrency(4);
+    vi.resetModules();
+    await import("./upstream.js");
+    expect(sharp.concurrency()).toBe(1);
+  });
+
   // A tiny 4×4 red PNG buffer is enough for sharp to round-trip.
   async function makeRedPng(): Promise<Buffer> {
     return sharp({
