@@ -1,5 +1,42 @@
+import sharp from "sharp";
 import { describe, expect, it } from "vitest";
-import { isInEdgeGuard, unrotateCenter } from "./face-detection.service";
+import { IMAGE_WORK_SLOTS, runImageWork } from "../../img/image-work";
+import {
+  FaceDetectionService,
+  isInEdgeGuard,
+  unrotateCenter,
+} from "./face-detection.service";
+
+// Runs the real model, so it can take a while on a busy machine.
+describe("detectBestFace", { timeout: 30_000 }, () => {
+  it("waits for an image work slot, then finds no face in a flat image", async () => {
+    const flat = await sharp({
+      create: { width: 320, height: 240, channels: 3, background: "#456" },
+    })
+      .png()
+      .toBuffer();
+    const service = new FaceDetectionService();
+    // Loads the model first, so the wait below is only about the slot.
+    await expect(service.detectBestFace(flat)).resolves.toBeNull();
+
+    const release: Array<() => void> = [];
+    const held = Array.from({ length: IMAGE_WORK_SLOTS }, () =>
+      runImageWork(() => new Promise<void>((resolve) => release.push(resolve)))
+    );
+    let detected = false;
+    const detection = service.detectBestFace(flat).then((face) => {
+      detected = true;
+      return face;
+    });
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    const detectedWithoutSlot = detected;
+
+    for (const free of release) free();
+    await Promise.all(held);
+    await expect(detection).resolves.toBeNull();
+    expect(detectedWithoutSlot).toBe(false);
+  });
+});
 
 describe("unrotateCenter", () => {
   // The forward mapping (source → rotated, sharp's clockwise rotate) is
