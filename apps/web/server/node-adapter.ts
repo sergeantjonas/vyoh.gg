@@ -10,6 +10,7 @@ import { resolve } from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import * as Sentry from "@sentry/node";
+import { type HealthResponse, readDeployment } from "@vyoh/shared";
 import { cacheControlFor, contentTypeFor, resolveClientAsset } from "./static-assets.ts";
 
 /**
@@ -136,9 +137,17 @@ export function createNodeServer({
 }: NodeServerOptions): Server {
   const root = resolve(clientDir);
 
+  // Only about this process: a page without the api still says what it can.
+  const health: HealthResponse = { status: "ok", ...readDeployment(process.env) };
+
   async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> {
     const isHead = req.method === "HEAD";
     const pathname = new URL(req.url ?? "/", "http://localhost").pathname;
+    if (pathname === "/health") {
+      const headers = { "cache-control": "no-store" };
+      await writeWebResponse(res, Response.json(health, { headers }), isHead);
+      return;
+    }
     if (await serveStatic(res, pathname, root, isHead)) return;
     await writeWebResponse(res, await fetchHandler(toWebRequest(req)), isHead);
   }

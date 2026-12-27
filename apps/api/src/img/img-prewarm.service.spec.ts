@@ -47,11 +47,11 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("ImgPrewarmService.onApplicationBootstrap", () => {
+describe("ImgPrewarmService.onListening", () => {
   it("no-ops when neither STEAM_PREWARM nor LOL_PREWARM is set", () => {
     vi.useFakeTimers();
     const setTimeoutSpy = vi.spyOn(globalThis, "setTimeout");
-    makeService().service.onApplicationBootstrap();
+    makeService().service.onListening();
     expect(setTimeoutSpy).not.toHaveBeenCalled();
     vi.useRealTimers();
   });
@@ -60,7 +60,7 @@ describe("ImgPrewarmService.onApplicationBootstrap", () => {
     vi.useFakeTimers();
     process.env.LOL_PREWARM = "1";
     const setTimeoutSpy = vi.spyOn(globalThis, "setTimeout");
-    makeService().service.onApplicationBootstrap();
+    makeService().service.onListening();
     expect(setTimeoutSpy).toHaveBeenCalled();
     vi.useRealTimers();
   });
@@ -74,7 +74,7 @@ describe("ImgPrewarmService.onApplicationBootstrap", () => {
     prisma.steamOwnedGame.findMany.mockResolvedValue([]);
     vi.mocked(fetch).mockRejectedValue(new Error("boot fetch failed"));
     vi.useFakeTimers();
-    service.onApplicationBootstrap();
+    service.onListening();
     await vi.runAllTimersAsync();
     vi.useRealTimers();
     // Both pipelines were exercised; assertion is that we didn't crash.

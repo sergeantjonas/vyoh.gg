@@ -1,5 +1,6 @@
-import { Injectable, Logger, type OnApplicationBootstrap } from "@nestjs/common";
+import { Injectable, Logger } from "@nestjs/common";
 import { NO_CURATION } from "@vyoh/shared";
+import type { OnListening } from "../background/background-work.service";
 import { PrismaService } from "../prisma/prisma.service";
 import { SteamService } from "../steam/steam.service";
 
@@ -35,7 +36,7 @@ interface ChampionSummaryEntry {
 }
 
 @Injectable()
-export class ImgPrewarmService implements OnApplicationBootstrap {
+export class ImgPrewarmService implements OnListening {
   private readonly logger = new Logger(ImgPrewarmService.name);
 
   constructor(
@@ -43,7 +44,7 @@ export class ImgPrewarmService implements OnApplicationBootstrap {
     private readonly steam: SteamService
   ) {}
 
-  onApplicationBootstrap(): void {
+  onListening(): void {
     const steam = process.env.STEAM_PREWARM === "1";
     const lol = process.env.LOL_PREWARM === "1";
     if (!steam && !lol) return;

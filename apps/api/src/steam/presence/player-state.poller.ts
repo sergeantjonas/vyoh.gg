@@ -1,6 +1,7 @@
-import { Injectable, Logger, type OnModuleInit } from "@nestjs/common";
+import { Injectable, Logger } from "@nestjs/common";
 import { Cron } from "@nestjs/schedule";
 import { OWNER_TIME_ZONE } from "@vyoh/shared";
+import type { OnListening } from "../../background/background-work.service";
 import { SyncJobRegistry } from "../../sync-jobs/sync-job-registry.service";
 import { SYNC_JOBS } from "../../sync-jobs/sync-jobs.catalog";
 import { SteamPlayerStateService } from "./player-state.service";
@@ -19,7 +20,7 @@ const JOB = "steam-player-state";
 // session-end. Keeping the poller dumb (just upsert) lets those layers
 // stay decoupled.
 @Injectable()
-export class SteamPlayerStatePoller implements OnModuleInit {
+export class SteamPlayerStatePoller implements OnListening {
   private readonly logger = new Logger(SteamPlayerStatePoller.name);
 
   constructor(
@@ -27,10 +28,10 @@ export class SteamPlayerStatePoller implements OnModuleInit {
     private readonly jobs: SyncJobRegistry
   ) {}
 
-  async onModuleInit(): Promise<void> {
-    // Backfill on boot so the read endpoint can serve a row immediately
-    // rather than 404ing for up to 2 min after a fresh deploy. Failure is
-    // soft — the next cron tick will retry.
+  async onListening(): Promise<void> {
+    // Backfill on boot so the read endpoint has a row within seconds, rather
+    // than 404ing for up to 2 min on an empty database. Failure is soft — the
+    // next cron tick will retry.
     await this.jobs.run(JOB, () => this.service.syncPlayerState());
   }
 

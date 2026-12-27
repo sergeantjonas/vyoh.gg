@@ -1,6 +1,7 @@
-import { Injectable, Logger, type OnModuleInit } from "@nestjs/common";
+import { Injectable, Logger } from "@nestjs/common";
 import { Cron } from "@nestjs/schedule";
 import { OWNER_TIME_ZONE } from "@vyoh/shared";
+import type { OnListening } from "../../background/background-work.service";
 import { PrismaService } from "../../prisma/prisma.service";
 import { SyncJobRegistry } from "../../sync-jobs/sync-job-registry.service";
 import { SYNC_JOBS } from "../../sync-jobs/sync-jobs.catalog";
@@ -22,7 +23,7 @@ const JOB = "steam-tag-catalog";
 // reconciles, which is the one event guaranteed to happen after downtime.
 const CATALOG_MAX_AGE_MS = 31 * 24 * 60 * 60 * 1000;
 @Injectable()
-export class SteamTagPoller implements OnModuleInit {
+export class SteamTagPoller implements OnListening {
   private readonly logger = new Logger(SteamTagPoller.name);
 
   constructor(
@@ -31,7 +32,7 @@ export class SteamTagPoller implements OnModuleInit {
     private readonly jobs: SyncJobRegistry
   ) {}
 
-  async onModuleInit(): Promise<void> {
+  async onListening(): Promise<void> {
     const newest = await this.prisma.steamTag.findFirst({
       orderBy: { updatedAt: "desc" },
       select: { updatedAt: true },

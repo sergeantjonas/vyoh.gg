@@ -3,6 +3,9 @@ import { ScheduleModule } from "@nestjs/schedule";
 import { AdminAccountsModule } from "./admin/admin-accounts.module";
 import { AdminSteamGamesModule } from "./admin/admin-steam-games.module";
 import { AuthModule } from "./auth/auth.module";
+import { mayStartWork } from "./background/background-work.service";
+import { BackgroundModule } from "./background/background.module";
+import { DatabaseCheck } from "./health/database-check.service";
 import { HealthController } from "./health/health.controller";
 import { HomeModule } from "./home/home.module";
 import { IdentityModule } from "./identity/identity.module";
@@ -18,7 +21,8 @@ import { SteamModule } from "./steam/steam.module";
 
 @Module({
   imports: [
-    ScheduleModule.forRoot(),
+    ScheduleModule.forRoot({ cronJobs: mayStartWork() }),
+    BackgroundModule,
     PrismaModule,
     AuthModule,
     IdentityModule,
@@ -35,5 +39,6 @@ import { SteamModule } from "./steam/steam.module";
     AdminSteamGamesModule,
   ],
   controllers: [HealthController],
+  providers: [DatabaseCheck],
 })
 export class AppModule {}

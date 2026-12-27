@@ -1,9 +1,4 @@
-import {
-  Injectable,
-  Logger,
-  type OnApplicationBootstrap,
-  type OnModuleDestroy,
-} from "@nestjs/common";
+import { Injectable, Logger, type OnModuleDestroy } from "@nestjs/common";
 import {
   RANKED_QUEUE_KEYS,
   RANKED_QUEUE_KEY_TO_TYPE,
@@ -11,6 +6,7 @@ import {
 } from "@vyoh/shared";
 import type { LolAccount } from "@vyoh/shared";
 import type { LiveBan, LiveGameParticipant, LiveMatch } from "@vyoh/shared";
+import type { OnListening } from "../background/background-work.service";
 import { IdentityService } from "../identity/identity.service";
 import { PrismaService } from "../prisma/prisma.service";
 import type { Platform } from "../riot/regions";
@@ -54,7 +50,7 @@ export function keystoneFromPerks(perks: RiotActiveGameParticipant["perks"]): nu
 }
 
 @Injectable()
-export class LiveGamePollerService implements OnApplicationBootstrap, OnModuleDestroy {
+export class LiveGamePollerService implements OnListening, OnModuleDestroy {
   private readonly logger = new Logger(LiveGamePollerService.name);
   private readonly cache = new Map<string, PuuidEntry>();
   private interval: ReturnType<typeof setInterval> | null = null;
@@ -66,7 +62,7 @@ export class LiveGamePollerService implements OnApplicationBootstrap, OnModuleDe
     private readonly events: MatchEventsService
   ) {}
 
-  onApplicationBootstrap(): void {
+  onListening(): void {
     void this.poll();
     this.interval = setInterval(() => void this.poll(), POLL_INTERVAL_MS);
   }

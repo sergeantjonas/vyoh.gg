@@ -587,7 +587,7 @@ export type {
   RecapCandidate,
   RecapSelectionOptions,
 } from "./home/recap-scoring.ts";
-export type { HealthResponse } from "./health.ts";
+export { readDeployment, type Deployment, type HealthResponse } from "./health.ts";
 export {
   isSecretKey,
   redactSecrets,

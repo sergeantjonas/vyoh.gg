@@ -1001,6 +1001,23 @@ export class SteamModule {}
   });
 });
 
+describe("work that starts by itself", () => {
+  // Nest waits for these hooks before it listens, and calls them in a check of a
+  // new version too. A job in one of them kept the api away for six seconds of
+  // every deploy, and would run beside the live version. The two that are left
+  // only read what the first request needs.
+  it("waits until the api listens, through OnListening", () => {
+    const found: string[] = [];
+    walk(path.join(WORKSPACE_ROOT, "apps/api/src"), (abs) => {
+      const text = readFileSync(abs, "utf8");
+      if (/\b(?:onModuleInit|onApplicationBootstrap)\(/.test(text)) {
+        found.push(path.basename(abs));
+      }
+    });
+    expect(found.sort()).toEqual(["identity.service.ts", "prisma.service.ts"]);
+  });
+});
+
 describe("global exception filters", () => {
   // Nest reverses the registered list and stops at the first match, so the
   // catch-all only leaves `RiotError` to the Riot filter if it is registered

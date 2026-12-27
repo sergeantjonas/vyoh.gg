@@ -67,10 +67,10 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("SteamEnrichmentPoller.onModuleInit", () => {
+describe("SteamEnrichmentPoller.onListening", () => {
   it("returns early when there are no candidate appids", async () => {
     const { poller, service } = makePoller();
-    await poller.onModuleInit();
+    await poller.onListening();
     expect(service.enrichApps).not.toHaveBeenCalled();
   });
 
@@ -79,7 +79,7 @@ describe("SteamEnrichmentPoller.onModuleInit", () => {
     prisma.steamOwnedGame.findMany.mockResolvedValue([{ appid: 42 }]);
     prisma.steamGameEnrichment.findMany.mockResolvedValue([row(42, { ageDays: 3 })]);
     const { poller, service } = makePoller(prisma);
-    await poller.onModuleInit();
+    await poller.onListening();
     expect(service.enrichApps).not.toHaveBeenCalled();
   });
 
@@ -90,7 +90,7 @@ describe("SteamEnrichmentPoller.onModuleInit", () => {
       row(42, { logoPath: null, ageDays: 1 }),
     ]);
     const { poller, service } = makePoller(prisma);
-    await poller.onModuleInit();
+    await poller.onListening();
     // 99 has no row at all, so it sorts ahead of the freshly-stamped 42.
     expect(service.enrichApps).toHaveBeenCalledWith([99, 42]);
   });
@@ -102,7 +102,7 @@ describe("SteamEnrichmentPoller.onModuleInit", () => {
     prisma.steamOwnedGame.findMany.mockResolvedValue([{ appid: 42 }]);
     prisma.steamGameEnrichment.findMany.mockResolvedValue([row(42, { ageDays: 45 })]);
     const { poller, service } = makePoller(prisma);
-    await poller.onModuleInit();
+    await poller.onListening();
     expect(service.enrichApps).toHaveBeenCalledWith([42]);
   });
 
@@ -115,7 +115,7 @@ describe("SteamEnrichmentPoller.onModuleInit", () => {
       row(42, { ageDays: 2, comingSoon: true }),
     ]);
     const { poller, service } = makePoller(prisma);
-    await poller.onModuleInit();
+    await poller.onListening();
     expect(service.enrichApps).toHaveBeenCalledWith([42]);
   });
 
@@ -126,7 +126,7 @@ describe("SteamEnrichmentPoller.onModuleInit", () => {
       row(42, { ageDays: 2, comingSoon: false }),
     ]);
     const { poller, service } = makePoller(prisma);
-    await poller.onModuleInit();
+    await poller.onListening();
     expect(service.enrichApps).not.toHaveBeenCalled();
   });
 
@@ -140,7 +140,7 @@ describe("SteamEnrichmentPoller.onModuleInit", () => {
       owned.slice(1).map((g) => row(g.appid, { ageDays: 30 + g.appid }))
     );
     const { poller, service } = makePoller(prisma);
-    await poller.onModuleInit();
+    await poller.onListening();
     const sent = service.enrichApps.mock.calls[0]?.[0] as number[];
     expect(sent).toHaveLength(25);
     expect(sent[0]).toBe(1);
@@ -153,7 +153,7 @@ describe("SteamEnrichmentPoller.onModuleInit", () => {
     const service = makeService();
     service.enrichApps.mockRejectedValue(new Error("steam down"));
     const { poller } = makePoller(prisma, service);
-    await expect(poller.onModuleInit()).resolves.toBeUndefined();
+    await expect(poller.onListening()).resolves.toBeUndefined();
   });
 
   it("includes wishlist appids even when no owned games are present", async () => {
@@ -161,7 +161,7 @@ describe("SteamEnrichmentPoller.onModuleInit", () => {
     const steam = makeSteam();
     steam.getOwnerWishlist.mockResolvedValue({ items: [{ appid: 99 }] });
     const { poller, service } = makePoller(prisma, undefined, steam);
-    await poller.onModuleInit();
+    await poller.onListening();
     expect(service.enrichApps).toHaveBeenCalledWith([99]);
   });
 
@@ -171,7 +171,7 @@ describe("SteamEnrichmentPoller.onModuleInit", () => {
     const steam = makeSteam();
     steam.getOwnerWishlist.mockRejectedValue(new Error("steam down"));
     const { poller, service } = makePoller(prisma, undefined, steam);
-    await poller.onModuleInit();
+    await poller.onListening();
     expect(service.enrichApps).toHaveBeenCalledWith([42]);
   });
 });

@@ -7,7 +7,8 @@
     "deleteOutDir": true,
     "assets": [
       { "include": "og/fonts/*.ttf", "outDir": "dist/src" },
-      { "include": "og/assets/*.svg", "outDir": "dist/src" }
+      { "include": "og/assets/*.svg", "outDir": "dist/src" },
+      { "include": "steam/enrichment/models/*.onnx", "outDir": "dist/src" }
     ],
     "watchAssets": true
   }
