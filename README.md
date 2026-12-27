@@ -1,6 +1,6 @@
 # vyoh.gg
 
-[![CI](https://github.com/sergeantjonas/vyoh.gg/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/sergeantjonas/vyoh.gg/actions/workflows/ci.yml)
+[![pipeline](https://github.com/sergeantjonas/vyoh.gg/actions/workflows/pipeline.yml/badge.svg?branch=main)](https://github.com/sergeantjonas/vyoh.gg/actions/workflows/pipeline.yml)
 [![codecov](https://codecov.io/gh/sergeantjonas/vyoh.gg/branch/main/graph/badge.svg)](https://codecov.io/gh/sergeantjonas/vyoh.gg)
 
 A personal cross-platform gaming dashboard. Aggregates League of Legends (Riot API) and Steam (Steam Web API) into a single view of my gaming life: match history, performance trends, playtime distribution, achievements.

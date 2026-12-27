@@ -188,13 +188,15 @@ against squashing onto the wrong branch.
 `if: github.event_name == 'push'`, so it never starts on a pull request, and
 requiring it would leave every PR waiting on a check that cannot run.
 
-**Neither must the jobs behind `Lint, format, typecheck, and test`.** That check
-is an aggregator over `static`, the `Test (…)` matrix, `Migrations` and `Coverage`, which is
+**Neither must the jobs behind `verify`.** That check is an aggregator over every
+job that a pull request runs, the audit and the size budget included, which is
 what lets the matrix be reshaped freely: a required leg whose id later changes
-leaves every PR waiting on a check name that no longer exists.
+leaves every PR waiting on a check name that no longer exists. `verify` in
+`pipeline.yml` is also the name that the update bot's judge looks for, as in the
+owner's other repos.
 
 Worth knowing so the protection is not mistaken for more than it is: **this was
-never what protected the deploy.** The `images` job has `needs: [check]`, so a
+never what protected the deploy.** The `images` job needs every test job, so a
 red commit publishes nothing, and `scripts/deploy.sh` refuses a tag GHCR does
 not hold. What the ruleset adds is a floor under irreversible mistakes and a
 public history that reads as deliberate.

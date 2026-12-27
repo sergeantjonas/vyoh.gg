@@ -1,4 +1,4 @@
-# Both production images, built by the `images` job in .github/workflows/ci.yml.
+# Both production images, built by the `images` job in .github/workflows/pipeline.yml.
 # One bake builds them in the same builder at once, so the api's cache import and
 # export overlap the web's Vite build instead of queueing behind it.
 #
