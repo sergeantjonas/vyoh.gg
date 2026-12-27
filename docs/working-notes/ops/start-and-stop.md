@@ -48,7 +48,9 @@ Measured on 2026-12-27 from the laptop, with at most two requests a second.
 
 **A deploy kept the api away for 5.6 seconds, against 8.0 with the version before it** (both that evening, the old one deployed once more). The old api still had to be killed in both. The migrations are part of the 5.6 and leave it on the platform, where they run before the swap. All jobs since the deploy ended well.
 
-**The pages are 1 to 5 ms slower than before the deploy, and that does not come from this change.** In the last of three measurements the middle was 91 against 88 ms for the home page, 89 against 86 for `/steam` and 90 against 85 for `/status`. Side by side on the laptop, the version right before this change and the one right after it differ by at most 0.2 ms on 4 to 6. The version that was live until then was 0.3 ms faster than both, on every page. The one question to the api that was added for every page in between is for the DDragon version (`3b3a4d04`), which is what gives the served images the right address at once. Most of the difference came with the page server, a smaller part with the api, and that part was not looked into.
+**The pages were 1 to 5 ms slower after the deploy, and that does not come from this change.** In the last of three measurements the middle was 91 against 88 ms for the home page, 89 against 86 for `/steam` and 90 against 85 for `/status`. Side by side on the laptop, the version right before this change and the one right after it differ by at most 0.2 ms on 4 to 6.
+
+Most of it came from the page server, which since `3b3a4d04` asked the api for the DDragon version on every page: 0.1 to 0.3 ms of 3 to 5.5 on the laptop, in turns with a second copy as control. It remembers that version for an hour now (`perf: ask for the ddragon version once an hour`), which brings the pages back to within 0.1 ms. That was not measured on the live site yet. The api is a little slower too, and that part was not looked into.
 
 To measure again, around a deploy:
 
