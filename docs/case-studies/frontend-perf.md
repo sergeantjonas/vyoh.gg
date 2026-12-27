@@ -158,7 +158,7 @@ export function usePerfFlag(): boolean {
     }
     return window.localStorage.getItem(STORAGE_KEY) === "1";
   });
-  return enabled;
+  return useHydratedValue(enabled, false);
 }
 ```
 

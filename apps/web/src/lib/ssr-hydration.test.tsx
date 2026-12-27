@@ -4,12 +4,14 @@ import { SlidePanel } from "@/_shared/slide-panel";
 import { useAudio } from "@/lib/use-audio";
 import { useHydratedSync } from "@/lib/use-hydrated";
 import { useMediaQuery } from "@/lib/use-media-query";
+import { usePerfFlag } from "@/lib/use-perf-flag";
 import { useViewTransitionsSupported } from "@/lib/view-transition-nav";
 import {
   DEFAULT_SERIOUS_QUEUE_IDS,
   SeriousQueuesProvider,
   useSeriousQueues,
 } from "@/lol/_shared/serious-queues/serious-queues";
+import { useLibraryPrefs } from "@/steam/library/use-library-prefs";
 import { act } from "react";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
@@ -60,6 +62,7 @@ afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
   vi.doUnmock("motion/react");
+  vi.unstubAllGlobals();
 });
 
 describe("server rendering does not read the browser", () => {
@@ -340,6 +343,37 @@ describe("server rendering does not read the browser", () => {
     );
     expect(html).not.toContain(">440<");
   });
+
+  it.each([
+    ["perf flag", "vyoh:perf", "1", () => String(usePerfFlag()), "false", "true"],
+    [
+      "library layout",
+      "vyoh:steam-library-prefs",
+      JSON.stringify({ layout: "tiles" }),
+      () => useLibraryPrefs()[0].layout,
+      "rows",
+      "tiles",
+    ],
+  ])(
+    "serves the default %s and adopts the stored one after hydration",
+    async (_name, key, stored, useValue, served, adopted) => {
+      window.localStorage.setItem(key, stored);
+      function Probe() {
+        return <span>{useValue()}</span>;
+      }
+      const container = document.createElement("div");
+      container.innerHTML = renderToString(<Probe />);
+      expect(container.textContent).toBe(served);
+
+      const onRecoverableError = vi.fn();
+      const root = await act(async () =>
+        hydrateRoot(container, <Probe />, { onRecoverableError })
+      );
+      expect(container.textContent).toBe(adopted);
+      expect(onRecoverableError).not.toHaveBeenCalled();
+      act(() => root.unmount());
+    }
+  );
 
   it("does not warn about an uncached server snapshot", () => {
     // `useSyncExternalStore` compares snapshots with Object.is, so a
