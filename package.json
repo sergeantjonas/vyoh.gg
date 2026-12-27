@@ -31,15 +31,5 @@
     "concurrently": "^9.2.5",
     "playwright": "^1.66.1",
     "typescript": "^6.0.3"
-  },
-  "pnpm": {
-    "onlyBuiltDependencies": [
-      "@biomejs/biome",
-      "@prisma/engines",
-      "@swc/core",
-      "@tailwindcss/oxide",
-      "esbuild",
-      "prisma"
-    ]
   }
 }
