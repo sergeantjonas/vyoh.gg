@@ -62,6 +62,27 @@ function devFlattenCssNesting(): Plugin {
   };
 }
 
+// Two chart libraries bring d3: `@visx/vendor` with exact versions, and
+// `victory-vendor` under recharts with the newest. After every patch of d3 the
+// page would hold it twice, 15 kB with gzip in the recharts chunk. So recharts
+// gets the d3 of visx, which is inside the range that it asks for.
+function shareD3(): Plugin {
+  let visx: string | undefined;
+  return {
+    name: "vyoh:share-d3",
+    enforce: "pre",
+    async resolveId(source, importer) {
+      if (!source.startsWith("d3-") || !importer?.includes("/victory-vendor/"))
+        return null;
+      if (visx === undefined) {
+        const scale = await this.resolve("@visx/scale");
+        visx = (await this.resolve("@visx/vendor/d3-scale", scale?.id))?.id;
+      }
+      return this.resolve(source, visx, { skipSelf: true });
+    },
+  };
+}
+
 const buildCommit = (() => {
   // Docker builds have no repository to ask: `.git` is in .dockerignore, and
   // shipping it would be a large layer to buy one string. deploy.sh passes the
@@ -125,6 +146,7 @@ export default defineConfig({
     babel({ presets: [reactCompilerPreset()] }),
     tailwindcss(),
     devFlattenCssNesting(),
+    shareD3(),
     // Last in the list on purpose: it reads the emitted bundle and its maps, so
     // it has to run after everything that writes them. `release` is the same
     // string as the deployed image tag — BUILD_COMMIT is github.sha cut to
