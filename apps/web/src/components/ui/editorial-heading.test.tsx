@@ -117,6 +117,19 @@ describe("EditorialHeading", () => {
     expect(el?.getAttribute("data-delegated")).toBe("true");
   });
 
+  it("marks its lines for the stylesheet unless a parent drives the entrance", () => {
+    const { container } = render(
+      <>
+        <EditorialHeading>Own</EditorialHeading>
+        <EditorialHeading delegated>Delegated</EditorialHeading>
+      </>
+    );
+    const marked = [...container.querySelectorAll("[data-slot='editorial-line']")].map(
+      (line) => line.classList.contains("motion-entrance")
+    );
+    expect(marked).toEqual([true, false]);
+  });
+
   it("omits the data-delegated attribute by default", () => {
     const { container } = render(<EditorialHeading>Hi</EditorialHeading>);
     expect(

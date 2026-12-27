@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import { m, useReducedMotion } from "motion/react";
+import { m } from "motion/react";
 import type * as React from "react";
 
 // Chapter wrappers carry the frosted recipe — each sits directly over the
@@ -35,12 +35,11 @@ function ChapterShell({
   className?: string;
   children: React.ReactNode;
 }) {
-  const reduced = useReducedMotion();
   return (
     <m.section
       layout
-      initial={reduced ? false : { opacity: 0, y: populated ? 32 : 16 }}
-      whileInView={reduced ? {} : { opacity: 1, y: 0 }}
+      initial={{ opacity: 0, y: populated ? 32 : 16 }}
+      whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.2 }}
       transition={
         populated
@@ -48,6 +47,7 @@ function ChapterShell({
           : { duration: 0.6, ease: "easeOut" }
       }
       className={cn(
+        "motion-entrance",
         populated ? CHAPTER_SHELL_CLASS : CHAPTER_SHELL_EMPTY_CLASS,
         className
       )}

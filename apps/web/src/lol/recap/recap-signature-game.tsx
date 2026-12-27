@@ -3,9 +3,9 @@ import { CHAPTER_LABEL_CLASS } from "@/components/ui/chapter-label";
 import {
   sectionChildVariants,
   sectionContainerVariants,
-  sectionReducedContainerVariants,
 } from "@/components/ui/section-variants";
 import { fixedDateFormat } from "@/lib/fixed-date-format";
+import { cn } from "@/lib/utils";
 import { ChampionSquareIcon } from "@/lol/_shared/assets/champion-square-icon";
 import { useChampionName } from "@/lol/champions/use-champions";
 import {
@@ -19,7 +19,7 @@ import {
   excludeRemakes,
   formatKda,
 } from "@vyoh/shared";
-import { m, useReducedMotion } from "motion/react";
+import { m } from "motion/react";
 import { useMemo } from "react";
 
 function kdaValue(m: MatchSummary): number {
@@ -68,30 +68,29 @@ export function RecapSignatureGame({
   matches: MatchSummary[] | undefined;
   accountSlug: string;
 }) {
-  const reduced = useReducedMotion();
   const pick = useMemo(() => (matches ? pickSignature(matches) : null), [matches]);
   const championName = useChampionName();
-
-  const containerVariants = reduced
-    ? sectionReducedContainerVariants
-    : sectionContainerVariants;
-  const childProps = (role: keyof typeof sectionChildVariants) =>
-    reduced ? {} : { variants: sectionChildVariants[role] };
 
   if (!pick) {
     return (
       <m.section
         layout
-        variants={containerVariants}
+        variants={sectionContainerVariants}
         initial="hidden"
         whileInView="visible"
         viewport={{ once: true, amount: 0.2 }}
         className={CHAPTER_SHELL_EMPTY_CLASS}
       >
-        <m.h2 {...childProps("eyebrow")} className={CHAPTER_LABEL_CLASS}>
+        <m.h2
+          variants={sectionChildVariants.eyebrow}
+          className={cn("motion-entrance", CHAPTER_LABEL_CLASS)}
+        >
           Signature game
         </m.h2>
-        <m.p {...childProps("body")} className="text-base text-muted-foreground">
+        <m.p
+          variants={sectionChildVariants.body}
+          className="motion-entrance text-base text-muted-foreground"
+        >
           Once you've played a few more games, the standout performance will land here.
         </m.p>
       </m.section>
@@ -110,16 +109,19 @@ export function RecapSignatureGame({
   return (
     <m.section
       layout
-      variants={containerVariants}
+      variants={sectionContainerVariants}
       initial="hidden"
       whileInView="visible"
       viewport={{ once: true, amount: 0.2 }}
       className={CHAPTER_SHELL_CLASS}
     >
-      <m.h2 {...childProps("eyebrow")} className={CHAPTER_LABEL_CLASS}>
+      <m.h2
+        variants={sectionChildVariants.eyebrow}
+        className={cn("motion-entrance", CHAPTER_LABEL_CLASS)}
+      >
         Signature game
       </m.h2>
-      <m.div {...childProps("headline")}>
+      <m.div variants={sectionChildVariants.headline} className="motion-entrance">
         <Link
           to="/lol/$accountSlug/matches/$matchId"
           params={{ accountSlug, matchId: pick.matchId }}

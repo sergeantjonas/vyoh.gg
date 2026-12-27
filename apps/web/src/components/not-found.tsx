@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { EditorialHeading } from "@/components/ui/editorial-heading";
 import { HeroLabel } from "@/components/ui/hero-number";
 import { Link } from "@tanstack/react-router";
-import { m, useReducedMotion } from "motion/react";
+import { m } from "motion/react";
 
 // Editorial treatment, not a dashboard tile: a 404 is a read-once statement,
 // so it gets the magazine-spread vocabulary (eyebrow → masthead → body →
@@ -11,19 +11,13 @@ import { m, useReducedMotion } from "motion/react";
 // — is given range here as the centrepiece, its halo tinting to the active
 // route theme. See repo-conventions "Bento vs editorial".
 export function NotFound() {
-  const reducedMotion = useReducedMotion();
-
   return (
     <div className="relative flex min-h-[60vh] flex-col items-center justify-center gap-8 px-6 py-20 text-center">
       <m.div
-        className="relative"
-        {...(!reducedMotion
-          ? {
-              initial: { opacity: 0, scale: 0.82, y: 12 },
-              animate: { opacity: 1, scale: 1, y: 0 },
-              transition: { duration: 0.9, ease: [0.16, 1, 0.3, 1] },
-            }
-          : {})}
+        className="motion-entrance relative"
+        initial={{ opacity: 0, scale: 0.82, y: 12 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
       >
         <OrbGlyph className="size-32 sm:size-40" />
       </m.div>

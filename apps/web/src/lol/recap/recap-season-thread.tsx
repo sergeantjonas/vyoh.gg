@@ -9,7 +9,7 @@ import {
   normalizeChampionAlias,
   renderSeasonRidge,
 } from "@vyoh/shared";
-import { m, useReducedMotion } from "motion/react";
+import { m } from "motion/react";
 import { useMemo } from "react";
 
 // The full cached history, not the recap's 20-match layout window — the walk
@@ -28,7 +28,6 @@ const RANGE_FMT = fixedDateFormat("MMM y", OWNER_TIME_ZONE);
  * thread, and remakes are the only exclusion.
  */
 export function RecapSeasonThread({ account }: { account: LolAccount | undefined }) {
-  const reduced = useReducedMotion();
   const { data, isPending } = useCachedMatchesWindow(account, ARTWORK_WINDOW_COUNT);
   const matches = data?.matches;
 
@@ -72,7 +71,7 @@ export function RecapSeasonThread({ account }: { account: LolAccount | undefined
     // its hidden state is fully clipped, a zero-visible-area element never
     // intersects, and the animation that would unclip it never starts.
     <m.section
-      initial={reduced ? false : "hidden"}
+      initial="hidden"
       whileInView="visible"
       viewport={{ once: true, amount: 0.2 }}
       variants={{
@@ -83,7 +82,7 @@ export function RecapSeasonThread({ account }: { account: LolAccount | undefined
           transition: { duration: 0.7, ease: [0.32, 0.72, 0, 1] },
         },
       }}
-      className="flex flex-col gap-4"
+      className="motion-entrance flex flex-col gap-4"
     >
       <ChapterLabel>The season thread</ChapterLabel>
       <m.div
@@ -99,7 +98,7 @@ export function RecapSeasonThread({ account }: { account: LolAccount | undefined
             transition: { duration: 1.4, delay: 0.25, ease: [0.32, 0.72, 0, 1] },
           },
         }}
-        className="w-full [&_svg]:h-auto [&_svg]:w-full"
+        className="motion-entrance w-full [&_svg]:h-auto [&_svg]:w-full"
         // biome-ignore lint/security/noDangerouslySetInnerHtml: renderSeasonRidge emits only numbers and safeHex()-guarded colors into its markup
         dangerouslySetInnerHTML={{ __html: thread.svg }}
       />
@@ -111,7 +110,7 @@ export function RecapSeasonThread({ account }: { account: LolAccount | undefined
             transition: { duration: 0.6, delay: 1.1, ease: "easeOut" },
           },
         }}
-        className="text-xs text-muted-foreground/70"
+        className="motion-entrance text-xs text-muted-foreground/70"
       >
         {thread.games} games · {thread.champions} champions · {thread.from} → {thread.to}.
         Wins climb, losses fall; knots mark the five biggest kill games.

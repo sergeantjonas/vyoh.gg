@@ -119,7 +119,9 @@ function EditorialHeading({
           // biome-ignore lint/suspicious/noArrayIndexKey: static positional lines
           key={lineIdx}
           variants={lineVariants}
-          className={lineClassFor(lineIdx)}
+          // Not when a parent drives the entrance: it may fade in once the
+          // preference is known, and lines shown before that would flash.
+          className={cn(!delegated && "motion-entrance", lineClassFor(lineIdx))}
           style={{ willChange: HEADING_WILL_CHANGE }}
           data-slot="editorial-line"
         >

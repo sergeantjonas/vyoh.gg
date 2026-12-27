@@ -1026,6 +1026,20 @@ body {
     transform: translateY(0);
   }
 
+  /* An entrance that Motion drives. The server writes its hidden state      */
+  /* inline and React never repairs a style: a component that drops the      */
+  /* animation for these visitors leaves its content invisible, and one that */
+  /* only drops `initial` shows it late. So the component renders the same   */
+  /* for everyone and the end state is forced here, from the first paint.    */
+  /* `!important` is what beats an inline style. Not for an element that     */
+  /* rests at another opacity, transform, filter or clip-path.               */
+  .motion-entrance {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    clip-path: none !important;
+  }
+
   .stagger-children > *,
   [data-mount-stagger],
   [data-mount-stagger-frosted] {

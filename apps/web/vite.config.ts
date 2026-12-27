@@ -210,6 +210,9 @@ export default defineConfig({
     // tests declare `@vitest-environment node` per-file — happy-dom's fetch
     // primitives cannot carry a streamed request body.
     include: ["src/**/*.{test,spec}.{ts,tsx}", "server/**/*.{test,spec}.ts"],
+    // Vitest hands out every stylesheet empty, `?raw` included, unless it is
+    // named here. A test that asserts a rule needs the text.
+    css: { include: /\.css\?raw$/ },
     // Cap concurrent test workers. Vitest defaults `maxWorkers` to the CPU
     // count (~8-10 on Apple Silicon); each loads happy-dom + React + most of
     // src/ → ~300-500MB resident. The peak fan-out exceeded available RAM on

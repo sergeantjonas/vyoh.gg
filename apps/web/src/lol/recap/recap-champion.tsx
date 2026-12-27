@@ -11,7 +11,7 @@ import {
   formatPercent,
   selectChampionOfYear,
 } from "@vyoh/shared";
-import { m, useReducedMotion } from "motion/react";
+import { m } from "motion/react";
 import { useMemo } from "react";
 
 // Re-exported so existing call sites (`selectChampionOfYear`) keep working
@@ -26,7 +26,6 @@ export function RecapChampion({
   matches: MatchSummary[] | undefined;
   accountSlug: string;
 }) {
-  const reduced = useReducedMotion();
   const patch = useDDragonVersion();
   const top = useMemo(() => (matches ? selectChampionOfYear(matches) : null), [matches]);
   const championName = useChampionName();
@@ -51,11 +50,11 @@ export function RecapChampion({
   return (
     <m.section
       layout
-      initial={reduced ? false : { opacity: 0, y: 32 }}
-      whileInView={reduced ? {} : { opacity: 1, y: 0 }}
+      initial={{ opacity: 0, y: 32 }}
+      whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.2 }}
       transition={{ duration: 0.7, ease: [0.32, 0.72, 0, 1] }}
-      className="relative isolate flex flex-col gap-4 overflow-hidden rounded-xl border p-6 sm:p-8"
+      className="motion-entrance relative isolate flex flex-col gap-4 overflow-hidden rounded-xl border p-6 sm:p-8"
     >
       <div
         aria-hidden="true"
