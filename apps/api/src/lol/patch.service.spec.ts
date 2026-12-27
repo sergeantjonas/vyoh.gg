@@ -288,6 +288,108 @@ describe("PatchService.fetchVersionList", () => {
   });
 });
 
+describe("PatchService.getDdragonVersion", () => {
+  const versions = (...list: string[]) => new Response(JSON.stringify(list));
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it("shares one upstream fetch and then answers from memory", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(versions("16.24.1", "16.23.1"));
+    vi.stubGlobal("fetch", fetchMock);
+    const service = makeService(makePrisma());
+
+    expect(
+      await Promise.all([service.getDdragonVersion(), service.getDdragonVersion()])
+    ).toEqual(["16.24.1", "16.24.1"]);
+    expect(await service.getDdragonVersion()).toBe("16.24.1");
+    expect(fetchMock).toHaveBeenCalledOnce();
+  });
+
+  it("serves the known version while a refresh is still running", async () => {
+    vi.useFakeTimers();
+    const fetchMock = vi.fn().mockResolvedValueOnce(versions("16.23.1"));
+    vi.stubGlobal("fetch", fetchMock);
+    const service = makeService(makePrisma());
+    await service.getDdragonVersion();
+
+    vi.advanceTimersByTime(5 * 60 * 1000);
+    let answer: (res: Response) => void = () => {};
+    fetchMock.mockReturnValueOnce(
+      new Promise<Response>((resolve) => {
+        answer = resolve;
+      })
+    );
+    expect(await service.getDdragonVersion()).toBe("16.23.1");
+
+    answer(versions("16.24.1"));
+    await vi.waitFor(async () =>
+      expect(await service.getDdragonVersion()).toBe("16.24.1")
+    );
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("keeps the known version when a refresh fails, and waits before asking again", async () => {
+    vi.useFakeTimers();
+    const fetchMock = vi.fn().mockResolvedValueOnce(versions("16.24.1"));
+    vi.stubGlobal("fetch", fetchMock);
+    const service = makeService(makePrisma());
+    await service.getDdragonVersion();
+
+    vi.advanceTimersByTime(5 * 60 * 1000);
+    fetchMock.mockRejectedValue(new Error("down"));
+    expect(await service.getDdragonVersion()).toBe("16.24.1");
+    await vi.advanceTimersByTimeAsync(29 * 1000);
+    expect(await service.getDdragonVersion()).toBe("16.24.1");
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("gives up on a DDragon that never answers", async () => {
+    const timeout = vi.spyOn(AbortSignal, "timeout").mockReturnValue(AbortSignal.abort());
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((_url: string, init?: RequestInit) =>
+        init?.signal?.aborted
+          ? Promise.reject(init.signal.reason)
+          : new Promise<Response>(() => {})
+      )
+    );
+
+    expect(await makeService(makePrisma()).getDdragonVersion()).toBeNull();
+    expect(timeout).toHaveBeenCalledWith(2000);
+    timeout.mockRestore();
+  });
+
+  it("picks up the version the patch cron saw without waiting on a fetch", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(versions("16.24.1"));
+    vi.stubGlobal("fetch", fetchMock);
+    const prisma = makePrisma();
+    prisma.patchVersion.findUnique.mockResolvedValue({ version: "26.24" });
+    const service = makeService(prisma);
+    await service.syncIfNewPatch();
+
+    fetchMock.mockReturnValue(new Promise<Response>(() => {}));
+    expect(await service.getDdragonVersion()).toBe("16.24.1");
+  });
+
+  it("answers null when DDragon is down, and waits before asking again", async () => {
+    vi.useFakeTimers();
+    const fetchMock = vi.fn().mockRejectedValue(new Error("down"));
+    vi.stubGlobal("fetch", fetchMock);
+    const service = makeService(makePrisma());
+
+    expect(await service.getDdragonVersion()).toBeNull();
+    expect(await service.getDdragonVersion()).toBeNull();
+    expect(fetchMock).toHaveBeenCalledOnce();
+
+    vi.advanceTimersByTime(30 * 1000);
+    fetchMock.mockResolvedValueOnce(versions("16.24.1"));
+    expect(await service.getDdragonVersion()).toBe("16.24.1");
+  });
+});
+
 describe("PatchService.syncIfNewPatch", () => {
   afterEach(() => {
     vi.unstubAllGlobals();

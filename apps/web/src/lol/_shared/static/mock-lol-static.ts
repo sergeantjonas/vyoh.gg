@@ -22,9 +22,8 @@ export const EMPTY_LOL_STATIC: LolStaticBundle = {
  *
  * Passing `{}` is the common case: it says "this component mounts hooks I am
  * not asserting on, and none of them may reach the network". That matches how
- * the components already behave, since these requests were failing anyway (the
- * ddragon call is CORS-blocked under happy-dom, and the api ones are refused on
- * CI); the difference is that now they fail without a socket.
+ * the components already behave, since these requests were failing anyway
+ * (they are refused on CI); the difference is that now they fail without a socket.
  *
  * Relies on `fetch` already being a `vi.fn`, which `test-setup.ts` guarantees
  * by installing the unmocked-fetch guard before each test.
@@ -32,8 +31,10 @@ export const EMPTY_LOL_STATIC: LolStaticBundle = {
 export function mockFetchRoutes(routes: Record<string, unknown> = {}): void {
   vi.mocked(fetch).mockImplementation((input) => {
     const url = String(input);
-    if (url.includes("ddragon.leagueoflegends.com/api/versions.json")) {
-      return Promise.resolve(new Response(JSON.stringify(["15.1.1"]), { status: 200 }));
+    if (url.endsWith("/lol/patches/ddragon-version")) {
+      return Promise.resolve(
+        new Response(JSON.stringify({ version: "15.1.1" }), { status: 200 })
+      );
     }
     for (const [fragment, body] of Object.entries(routes)) {
       if (url.includes(fragment)) {
@@ -54,11 +55,13 @@ export function mockLolStaticFetch(bundle: Partial<LolStaticBundle>): void {
     if (url.endsWith("/lol/static")) {
       return Promise.resolve(new Response(JSON.stringify(full), { status: 200 }));
     }
-    // `useDDragonVersion` fetches versions.json on its own (independent of
+    // `useDDragonVersion` fetches the version on its own (independent of
     // the bundle) — return a stable stub so callers that read the patch
     // segment for image URLs see a deterministic value in tests.
-    if (url.includes("ddragon.leagueoflegends.com/api/versions.json")) {
-      return Promise.resolve(new Response(JSON.stringify(["15.1.1"]), { status: 200 }));
+    if (url.endsWith("/lol/patches/ddragon-version")) {
+      return Promise.resolve(
+        new Response(JSON.stringify({ version: "15.1.1" }), { status: 200 })
+      );
     }
     return Promise.reject(new Error(`unexpected url ${url}`));
   });

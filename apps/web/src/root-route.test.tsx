@@ -87,6 +87,7 @@ vi.mock("@/lib/web-vitals", () => ({ reportWebVitals: () => {} }));
 import { meQueryOptions } from "@/identity/use-me";
 import { mainScrollRef } from "@/lib/scroll-container";
 import { SITE_URL } from "@/lib/site-url";
+import { ddragonVersionQueryOptions } from "@/lol/_shared/patch/use-ddragon-version";
 import { Route } from "./routes/__root";
 
 // head() is typed Awaitable and shellComponent is a Start extension the base
@@ -104,6 +105,7 @@ afterEach(() => {
   harness.play.mockClear();
   harness.router.preloadRoute.mockClear();
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
 });
 
 describe("head()", () => {
@@ -183,9 +185,9 @@ describe("errorComponent", () => {
 });
 
 describe("loader", () => {
-  const runLoader = () => {
+  const runLoader = (retry: number | false = false) => {
     const queryClient = new QueryClient({
-      defaultOptions: { queries: { retry: false } },
+      defaultOptions: { queries: { retry } },
     });
     const loader = Route.options.loader as (ctx: unknown) => Promise<unknown>;
     return { queryClient, result: loader({ context: { queryClient } }) };
@@ -221,6 +223,46 @@ describe("loader", () => {
     );
 
     await expect(runLoader().result).rejects.toThrow();
+  });
+
+  const stubApi = (version: () => Response) =>
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((url: string) =>
+        Promise.resolve(
+          url.endsWith("/ddragon-version")
+            ? version()
+            : new Response(JSON.stringify({ lol: [] }))
+        )
+      )
+    );
+
+  it("primes the DDragon version on the server only", async () => {
+    stubApi(() => new Response(JSON.stringify({ version: "99.1.1" })));
+    const { queryKey } = ddragonVersionQueryOptions();
+
+    vi.stubEnv("SSR", false);
+    const browser = runLoader();
+    await browser.result;
+    expect(browser.queryClient.getQueryData(queryKey)).toBeUndefined();
+
+    vi.stubEnv("SSR", true);
+    const server = runLoader();
+    await server.result;
+    expect(server.queryClient.getQueryData(queryKey)).toBe("99.1.1");
+  });
+
+  it("still renders when the DDragon version is unknown, without caching a guess", async () => {
+    vi.stubEnv("SSR", true);
+    stubApi(() => new Response(JSON.stringify({ version: null })));
+    // With the app's three retries, a loader that honoured them outlasts the
+    // test timeout.
+    const { queryClient, result } = runLoader(3);
+
+    await expect(result).resolves.toEqual({ lol: [] });
+    expect(
+      queryClient.getQueryData(ddragonVersionQueryOptions().queryKey)
+    ).toBeUndefined();
   });
 });
 

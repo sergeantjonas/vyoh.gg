@@ -39,10 +39,10 @@ const isAutomatedBrowser = (nav: Navigator | undefined = globalThis.navigator) =
 // then suffixes with the host it was bound for. A down api reaches the browser
 // the same way, since nginx's own 502 carries no CORS header, so these are kept
 // rather than dropped: as one issue, because an outage fails every query hook
-// at once and default grouping files a separate issue for each. The browser
-// fetches other hosts too, DDragon among them, and their failures say nothing
-// about the api. A missing suffix means the fetch left before the SDK loaded,
-// which in practice is the api's own first-load requests.
+// at once and default grouping files a separate issue for each. A failure bound
+// for another host says nothing about the api. A missing suffix means the fetch
+// left before the SDK loaded, which in practice is the api's own first-load
+// requests.
 const NETWORK_FAILURE =
   /^(?:Failed to fetch|Load failed|NetworkError when attempting to fetch resource\.)(?: \((.+)\))?$/;
 

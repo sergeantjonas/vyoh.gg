@@ -182,6 +182,7 @@ export type {
   PatchEntryChangeLine,
   PatchListEntry,
   RankedEmblemYear,
+  DDragonVersion,
 } from "./lol/patch-changes.ts";
 export type { MatchSyncResult } from "./lol/match-sync.ts";
 export type {
