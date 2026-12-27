@@ -1,6 +1,6 @@
 # Starting and stopping the api
 
-**Status:** Active — built 2026-12-27, needs a deploy. Two measurements on the live site follow after that (§ Still to measure). Step 5 of the plan that moves vyoh.gg onto the platform, but most of it helps the deploy of today.
+**Status:** Active — live since 2026-12-27 (`09d761e`) and measured there (§ On the live site). The clean stop shows on the box from the next deploy on. Step 5 of the plan that moves vyoh.gg onto the platform, but most of it helps the deploy of today.
 
 **Read before** adding a job, a cron, or anything a service does by itself at a start.
 
@@ -42,9 +42,15 @@ Queries do wait more often for a connection with 7 (at 12 at once 1,895 of 2,001
 
 The two variables, `deployNumber`, `/health` on the page server, the smaller pool, and the model in any folder. The rest helps every deploy by hand.
 
-## Still to measure
+## On the live site
 
-On the live site, around the first deploy that carries this and the one after it: the old api still takes its ten seconds to stop in the first one. Both are at most two requests a second.
+Measured on 2026-12-27 from the laptop, with at most two requests a second.
+
+**A deploy kept the api away for 5.6 seconds, against 8.0 with the version before it** (both that evening, the old one deployed once more). The old api still had to be killed in both. The migrations are part of the 5.6 and leave it on the platform, where they run before the swap. All jobs since the deploy ended well.
+
+**The pages are 1 to 5 ms slower than before the deploy, and that does not come from this change.** In the last of three measurements the middle was 91 against 88 ms for the home page, 89 against 86 for `/steam` and 90 against 85 for `/status`. Side by side on the laptop, the version right before this change and the one right after it differ by at most 0.2 ms on 4 to 6. The version that was live until then was 0.3 ms faster than both, on every page. The one question to the api that was added for every page in between is for the DDragon version (`3b3a4d04`), which is what gives the served images the right address at once. Most of the difference came with the page server, a smaller part with the api, and that part was not looked into.
+
+To measure again, around a deploy:
 
 ```sh
 node ~/.claude/tools/vyoh/live-check.mjs gap     # from before the deploy until after it
