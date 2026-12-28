@@ -34,23 +34,22 @@ jobs:
       - name: Build the api
         run: pnpm --filter @vyoh/api build
 
-  # The web suite is most of the test wall-clock: 283 s of 292 s on 2026-10-17,
-  # sharing one runner with the api suite. It splits across runners near-linearly.
-  # `fail-fast: false` so one red package does not cancel the others' coverage.
-  # The package list replaces `pnpm -r`'s discovery, and the shard count is
-  # repeated in `coverage`'s blob assertion; change both together.
+  # The web suite is most of the test wall-clock, so it splits across runners.
+  # Without coverage, which takes the tests a lot longer: `coverage.yml` measures
+  # that after the merge.
   test:
     name: Test (${{ matrix.id }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
+        # This list replaces `pnpm -r`'s discovery of the packages.
         include:
           - { id: api, dir: apps/api }
           - { id: shared, dir: packages/shared }
-          - { id: web-1, dir: apps/web, shard: 1/3 }
-          - { id: web-2, dir: apps/web, shard: 2/3 }
-          - { id: web-3, dir: apps/web, shard: 3/3 }
+          - { id: web-1, dir: apps/web, args: --shard=1/3 }
+          - { id: web-2, dir: apps/web, args: --shard=2/3 }
+          - { id: web-3, dir: apps/web, args: --shard=3/3 }
     steps:
       - uses: actions/checkout@v5
 
@@ -58,49 +57,9 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      # `shell: bash` is load-bearing: the default shell is `bash -e {0}` with
-      # no pipefail, so `tee` exited 0 and masked vitest's failure. This step
-      # could not fail between 2026-05-19 and 2026-07-25. Naming the shell opts
-      # into `bash --noprofile --norc -eo pipefail {0}`.
-      - name: Test with coverage
-        if: ${{ !matrix.shard }}
-        shell: bash
+      - name: Test
         working-directory: ${{ matrix.dir }}
-        run: pnpm test --coverage 2>&1 | tee coverage-output.log
-
-      # A shard covers a third of the suite, so its coverage is a third of the
-      # truth and would fail the package thresholds. They are enforced once, by
-      # the merge in `coverage`, which reads the coverage out of these blobs.
-      - name: Test a web shard
-        if: ${{ matrix.shard }}
-        working-directory: ${{ matrix.dir }}
-        run: >-
-          pnpm test --shard=${{ matrix.shard }}
-          --reporter=default --reporter=blob --coverage
-          --coverage.thresholds.statements=0 --coverage.thresholds.branches=0
-          --coverage.thresholds.functions=0 --coverage.thresholds.lines=0
-
-      - name: Keep the package's coverage for the merge
-        if: ${{ !cancelled() && !matrix.shard }}
-        uses: actions/upload-artifact@v7
-        with:
-          name: test-${{ matrix.id }}
-          path: |
-            ${{ matrix.dir }}/coverage/lcov.info
-            ${{ matrix.dir }}/coverage-output.log
-          retention-days: 1
-          overwrite: true
-
-      - name: Keep the shard's blob for the merge
-        if: ${{ !cancelled() && matrix.shard }}
-        uses: actions/upload-artifact@v7
-        with:
-          name: test-${{ matrix.id }}
-          path: ${{ matrix.dir }}/.vitest/blob/
-          include-hidden-files: true
-          if-no-files-found: error
-          retention-days: 1
-          overwrite: true
+        run: pnpm test ${{ matrix.args }}
 
   # Apart from `test`, because these start a Postgres in Docker. The check of the
   # migrations asks whether the version before this change can live with them:
@@ -131,102 +90,6 @@ jobs:
           git cat-file -e "${before}^{commit}" 2>/dev/null || git fetch --depth=1 origin "$before"
           pnpm --filter @vyoh/api db:check "$before"
 
-  # Runs after a red test job too, so a package that misses a threshold with
-  # every test passing still reaches Codecov. A failing test writes no lcov at
-  # all (vitest's `reportOnFailure` is off), which the assertion below rejects.
-  coverage:
-    name: Coverage
-    needs: [test]
-    if: ${{ !cancelled() }}
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
-
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-
-      - run: pnpm install --frozen-lockfile
-
-      - uses: actions/download-artifact@v8
-        with:
-          name: test-api
-          path: apps/api
-
-      - uses: actions/download-artifact@v8
-        with:
-          name: test-shared
-          path: packages/shared
-
-      - uses: actions/download-artifact@v8
-        with:
-          pattern: test-web-*
-          path: apps/web/.vitest/blob
-          merge-multiple: true
-
-      # The merge reports whatever blobs it finds, so a shard that crashed
-      # before writing one would shrink the suite without failing the merge.
-      - name: Assert every web shard reported
-        shell: bash
-        run: |
-          shopt -s nullglob
-          blobs=(apps/web/.vitest/blob/blob-*.json)
-          count=${#blobs[@]}
-          if [ "$count" -ne 3 ]; then
-            echo "::error::expected 3 web shard blobs, found $count"
-            exit 1
-          fi
-
-      - name: Merge the web shards and check coverage
-        shell: bash
-        working-directory: apps/web
-        run: pnpm exec vitest run --merge-reports --coverage 2>&1 | tee coverage-output.log
-
-      - name: Append coverage summary to step summary
-        if: always()
-        shell: bash
-        run: |
-          {
-            echo "## Coverage summary"
-            for dir in apps/api packages/shared apps/web; do
-              echo
-              echo "### ${dir}"
-              if [ -s "${dir}/coverage-output.log" ]; then
-                echo '```'
-                grep -E "Coverage summary|Statements|Branches|Functions|Lines|ERROR: Coverage" "${dir}/coverage-output.log" || tail -30 "${dir}/coverage-output.log"
-                echo '```'
-              else
-                echo "_No coverage output — the test step did not run._"
-              fi
-            done
-          } >> "$GITHUB_STEP_SUMMARY"
-
-      # The upload tolerates a missing file, so a package whose test run
-      # crashed before writing lcov would be silently absent from the report —
-      # that is how packages/shared alone charted as the whole repo between
-      # 2026-05-31 and 2026-07-25. A failing test writes no lcov either
-      # (vitest's `reportOnFailure` is off), so a red test run skips the upload
-      # here too; only a missed threshold with passing tests still reports.
-      - name: Assert every package produced coverage
-        id: coverage-files
-        if: always()
-        shell: bash
-        run: |
-          for f in apps/api/coverage/lcov.info apps/web/coverage/lcov.info packages/shared/coverage/lcov.info; do
-            count=$(grep -c '^SF:' "$f" 2>/dev/null) || count=0
-            if [ "$count" -lt 10 ]; then
-              echo "::error::$f is missing or truncated ($count source files) — refusing a partial Codecov upload"
-              exit 1
-            fi
-          done
-
-      - name: Upload coverage to Codecov
-        if: ${{ !cancelled() && steps.coverage-files.outcome == 'success' }}
-        uses: codecov/codecov-action@v5
-        with:
-          token: ${{ secrets.CODECOV_TOKEN }}
-          files: ./apps/api/coverage/lcov.info,./apps/web/coverage/lcov.info,./packages/shared/coverage/lcov.info
-          flags: api,web,shared
-          fail_ci_if_error: false
-
   # The ruleset on `main` requires this check by name, and no other. So it is the
   # one verdict over every job that a pull request runs, and a job can be renamed
   # or split without touching the rule. Both guards are load-bearing. A ruleset
@@ -234,7 +97,7 @@ jobs:
   # is skipped whenever a dependency fails or the run is cancelled. Without the
   # step's result test it would run in those cases and pass.
   verify:
-    needs: [static, test, database, coverage, audit, bundle-size]
+    needs: [static, test, database, audit, bundle-size]
     if: always()
     runs-on: ubuntu-latest
     steps:
@@ -271,7 +134,7 @@ jobs:
     runs-on: ubuntu-latest
     # The tests, and not `verify`: a new advisory in a library must not keep a
     # repair from getting an image. It does hold back a pull request.
-    needs: [static, test, database, coverage]
+    needs: [static, test, database]
     # Build on every green push to main; deploying stays a deliberate owner
     # action from a local shell. Cross-workflow `needs` does not exist, which is
     # why this lives here rather than in a file of its own.
