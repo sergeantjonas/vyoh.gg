@@ -3,7 +3,7 @@
 // the per-minute team-gold-diff array. Reuses MatchTimelineCache only —
 // never refetches from Riot, since the cache is already a faithful mirror.
 //
-// Build first (nest build), then:
+// Build first (pnpm build), then:
 //   node dist/src/scripts/backfill-team-gold-diff-series.js
 // Lives under src/ so SWC emits decorator metadata for Nest DI.
 

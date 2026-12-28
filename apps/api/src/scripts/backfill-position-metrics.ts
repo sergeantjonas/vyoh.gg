@@ -3,7 +3,7 @@
 // the position projection landed. Reuses MatchTimelineCache exclusively —
 // never calls Riot — so the script is safe to re-run.
 //
-// Build first (nest build), then: node dist/src/scripts/backfill-position-metrics.js.
+// Build first (pnpm build), then: node dist/src/scripts/backfill-position-metrics.js.
 // Lives under src/ so SWC emits decorator metadata for Nest DI (mirrors the
 // pattern in backfill-timeline-metrics.ts).
 

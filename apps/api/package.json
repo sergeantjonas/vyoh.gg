@@ -3,9 +3,9 @@
   "version": "0.0.0",
   "private": true,
   "scripts": {
-    "build": "nest build",
-    "start": "nest start",
-    "start:dev": "nest start --watch",
+    "build": "swc src --out-dir dist --config-file swc.build.json --copy-files --delete-dir-on-start",
+    "start": "pnpm build && node --enable-source-maps dist/src/main.js",
+    "start:dev": "swc src --out-dir dist --config-file swc.build.json --copy-files --delete-dir-on-start; concurrently --raw --kill-others \"swc src --out-dir dist --config-file swc.build.json --copy-files --watch\" \"node --watch-path=dist --watch-preserve-output --enable-source-maps dist/src/main.js\"",
     "start:prod": "node dist/src/main.js",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -45,8 +45,6 @@
     "undici": "8.14.1"
   },
   "devDependencies": {
-    "@nestjs/cli": "11.0.24",
-    "@nestjs/schematics": "11.1.0",
     "@nestjs/testing": "11.2.15",
     "@swc/cli": "0.8.2",
     "@swc/core": "1.16.32",
@@ -55,6 +53,7 @@
     "@types/node": "26.6.12",
     "@types/pg": "8.23.1",
     "@vitest/coverage-v8": "5.1.2",
+    "chokidar": "5.0.0",
     "prisma": "7.10.1",
     "tsx": "4.23.16",
     "unplugin-swc": "2.0.0",

@@ -9,7 +9,7 @@
 // After a successful run, reclaim disk space:
 //   VACUUM FULL "MatchDetailCache";
 //
-// Build first (nest build), then:
+// Build first (pnpm build), then:
 //   node dist/src/scripts/reproject-match-cache.js
 // Lives under src/ so SWC emits decorator metadata for Nest DI.
 

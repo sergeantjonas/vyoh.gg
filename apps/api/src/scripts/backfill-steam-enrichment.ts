@@ -4,7 +4,7 @@
 // rating, …) and existing rows need to be repopulated without waiting for
 // the next monthly tick.
 //
-// Build first (nest build), then:
+// Build first (pnpm build), then:
 //   node dist/src/scripts/backfill-steam-enrichment.js
 // Lives under src/ so SWC emits decorator metadata for Nest DI (mirrors the
 // pattern in refresh-steam-achievement-schemas.ts).

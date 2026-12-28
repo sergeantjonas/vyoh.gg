@@ -5,7 +5,7 @@
 // Match) already exists for these accounts. refreshAccountSummary
 // reads only canonical tables, so this is a zero-Riot-call op.
 //
-// Build first (nest build), then: node dist/src/scripts/backfill-summoner-summary.js.
+// Build first (pnpm build), then: node dist/src/scripts/backfill-summoner-summary.js.
 // Lives under src/ so SWC emits decorator metadata for Nest DI.
 
 import "dotenv/config";

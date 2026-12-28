@@ -2,7 +2,7 @@
 // on 2026-05-28. Targets games that already have a subject anchor (hero bytes
 // were reachable) but were enriched before the column existed.
 //
-// Build first (nest build), then:
+// Build first (pnpm build), then:
 //   node dist/src/scripts/backfill-steam-dominant-hex.js
 
 import "dotenv/config";

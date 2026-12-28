@@ -4,7 +4,7 @@
 // itself changes (new ranking, new dimension cutoff) without needing to
 // re-fetch the Steam side of enrichment.
 //
-// Build first (nest build) and run:
+// Build first (pnpm build) and run:
 //   node dist/src/scripts/backfill-steam-sgdb-heroes.js
 // Or via tsx during development:
 //   pnpm exec tsx src/scripts/backfill-steam-sgdb-heroes.ts

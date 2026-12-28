@@ -23,7 +23,7 @@
 // sits beside it because the framing this arc reserved itself for is relative:
 // 0.3% → 1.9% is a story at 1.6pp because it is also 6.3x.
 //
-// Reads only. Build first (nest build), then:
+// Reads only. Build first (pnpm build), then:
 //   node dist/src/scripts/probe-rarity-drift.js
 //   node dist/src/scripts/probe-rarity-drift.js --rare-band 5 --visible-pp 0.3
 

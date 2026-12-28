@@ -3,7 +3,7 @@
 // block, so info.gameVersion is unreachable). Re-stores the raw
 // payload and patches Match.gameVersion in lockstep.
 //
-// Build first (nest build), then: node dist/src/scripts/refetch-recent-cache.js.
+// Build first (pnpm build), then: node dist/src/scripts/refetch-recent-cache.js.
 // Stop the dev API server before running so they don't share rate-limit
 // budget. Lives under src/ so SWC emits decorator metadata for Nest DI;
 // running via tsx silently strips that metadata and breaks injection.

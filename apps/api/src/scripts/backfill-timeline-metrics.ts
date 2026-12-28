@@ -3,7 +3,7 @@
 // row already exists (lazy match-detail visit populated it earlier). Falls
 // back to a Riot fetch otherwise — same rate-limited path as the cron sync.
 //
-// Build first (nest build), then: node dist/src/scripts/backfill-timeline-metrics.js.
+// Build first (pnpm build), then: node dist/src/scripts/backfill-timeline-metrics.js.
 // Lives under src/ so SWC emits decorator metadata for Nest DI.
 
 import "dotenv/config";
