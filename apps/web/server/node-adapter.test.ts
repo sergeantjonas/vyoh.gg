@@ -187,8 +187,6 @@ describe('SSR fallthrough', () => {
   });
 
   it('reports the failure, tagged with the pathname rather than the raw url', async () => {
-    // This catch is the only place an SSR render failure surfaces — there is no
-    // mounted React tree left for a boundary to see one.
     vi.mocked(Sentry.captureException).mockClear();
     await send('/boom?token=LIVE');
     expect(Sentry.captureException).toHaveBeenCalledOnce();

@@ -148,10 +148,11 @@ export function createNodeServer({ fetch: fetchHandler, clientDir }: NodeServerO
     const started = performance.now();
     handle(req, res).catch((error: unknown) => {
       console.error(`[web] ${req.method} ${req.url} failed:`, error);
-      // The only place an SSR render failure surfaces — there is no mounted
-      // React tree left to catch it, so no boundary ever sees one. Client
-      // disconnects are filtered in `beforeSend` rather than here, because
-      // they can also arrive by paths that never reach this catch.
+      // What fails in here or while the answer is sent. A render that fails never
+      // comes this far, because Start answers it with a 500 of its own:
+      // `src/start.ts` reports that one. Client disconnects are filtered in
+      // `beforeSend` rather than here, because they can also arrive by paths that
+      // never reach this catch.
       // Pathname rather than raw `req.url`: a tag value is capped at 200 chars
       // and a query string makes cardinality unbounded, so events would stop
       // grouping by the thing that actually broke.
