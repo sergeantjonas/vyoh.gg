@@ -192,9 +192,6 @@ function sessionBody({
   if (!session) {
     return <>One session that stood out.</>;
   }
-  const A = ({ children }: { children: ReactNode }) => (
-    <Accent className={accentClass}>{children}</Accent>
-  );
   const headline = headlineFor(
     {
       id: session.sessionId,
@@ -211,8 +208,9 @@ function sessionBody({
   );
   return (
     <>
-      <A>{headline.masthead}</A> on {SESSION_DAY.format(new Date(session.startedAt))},{' '}
-      {clockOf(session.startedAt)} to {clockOf(session.endedAt)}. {headline.sentence}
+      <Accent className={accentClass}>{headline.masthead}</Accent> on{' '}
+      {SESSION_DAY.format(new Date(session.startedAt))}, {clockOf(session.startedAt)} to{' '}
+      {clockOf(session.endedAt)}. {headline.sentence}
     </>
   );
 }
@@ -235,13 +233,10 @@ function firstTimeBody({
   playLine: string | null;
   accentClass: string;
 }): ReactNode {
-  const A = ({ children }: { children: ReactNode }) => (
-    <Accent className={accentClass}>{children}</Accent>
-  );
   if (!firstTime) {
     return playLine ? (
       <>
-        Just picked this one up — already <A>{playLine}</A> in.
+        Just picked this one up — already <Accent className={accentClass}>{playLine}</Accent> in.
       </>
     ) : (
       <>Just picked this one up.</>
@@ -261,23 +256,26 @@ function firstTimeBody({
   if (sameDay) {
     return playLine ? (
       <>
-        Picked it up <A>{playedLabel}</A> and dove right in — already <A>{playLine}</A> in.
+        Picked it up <Accent className={accentClass}>{playedLabel}</Accent> and dove right in —
+        already <Accent className={accentClass}>{playLine}</Accent> in.
       </>
     ) : (
       <>
-        Picked it up <A>{playedLabel}</A> and dove right in.
+        Picked it up <Accent className={accentClass}>{playedLabel}</Accent> and dove right in.
       </>
     );
   }
   if (longGap) {
     return playLine ? (
       <>
-        Sat in the library for a while; first launched it <A>{playedLabel}</A> — already{' '}
-        <A>{playLine}</A> in.
+        Sat in the library for a while; first launched it{' '}
+        <Accent className={accentClass}>{playedLabel}</Accent> — already{' '}
+        <Accent className={accentClass}>{playLine}</Accent> in.
       </>
     ) : (
       <>
-        Sat in the library for a while; first launched it <A>{playedLabel}</A>.
+        Sat in the library for a while; first launched it{' '}
+        <Accent className={accentClass}>{playedLabel}</Accent>.
       </>
     );
   }
@@ -285,11 +283,14 @@ function firstTimeBody({
   // dormancy. "Added Mon, first played Thu" frames it as a real beat.
   return playLine ? (
     <>
-      Added <A>{addedLabel}</A>, first launched <A>{playedLabel}</A> — already <A>{playLine}</A> in.
+      Added <Accent className={accentClass}>{addedLabel}</Accent>, first launched{' '}
+      <Accent className={accentClass}>{playedLabel}</Accent> — already{' '}
+      <Accent className={accentClass}>{playLine}</Accent> in.
     </>
   ) : (
     <>
-      Added <A>{addedLabel}</A>, first launched <A>{playedLabel}</A>.
+      Added <Accent className={accentClass}>{addedLabel}</Accent>, first launched{' '}
+      <Accent className={accentClass}>{playedLabel}</Accent>.
     </>
   );
 }
@@ -312,33 +313,33 @@ function clusterBody({
   if (!cluster) {
     return <>Stretch of achievements stacked up.</>;
   }
-  const A = ({ children }: { children: ReactNode }) => (
-    <Accent className={accentClass}>{children}</Accent>
-  );
   const tight = cluster.spanHours <= 2;
   const halfDay = cluster.spanHours > 2 && cluster.spanHours <= 8;
   const countSpan = (
     <>
-      <A>{cluster.unlockCount} achievements</A>
+      <Accent className={accentClass}>{cluster.unlockCount} achievements</Accent>
     </>
   );
   if (tight) {
     return (
       <>
-        {countSpan} unlocked back-to-back in <A>{formatSpanHours(cluster.spanHours)}</A>.
+        {countSpan} unlocked back-to-back in{' '}
+        <Accent className={accentClass}>{formatSpanHours(cluster.spanHours)}</Accent>.
       </>
     );
   }
   if (halfDay) {
     return (
       <>
-        Made an afternoon of it — {countSpan} in <A>{formatSpanHours(cluster.spanHours)}</A>.
+        Made an afternoon of it — {countSpan} in{' '}
+        <Accent className={accentClass}>{formatSpanHours(cluster.spanHours)}</Accent>.
       </>
     );
   }
   return (
     <>
-      Binged it across the day — {countSpan} over <A>{formatSpanHours(cluster.spanHours)}</A>.
+      Binged it across the day — {countSpan} over{' '}
+      <Accent className={accentClass}>{formatSpanHours(cluster.spanHours)}</Accent>.
     </>
   );
 }
@@ -359,15 +360,16 @@ function launchDriftBody({
   if (!launchDrift) {
     return <>Got there before the crowd did.</>;
   }
-  const A = ({ children }: { children: ReactNode }) => (
-    <Accent className={accentClass}>{children}</Accent>
-  );
   const { headline } = launchDrift;
   return (
     <>
-      <A>{headline.displayName}</A> was{' '}
-      <A>{formatRarityPercentEditorial(headline.percentAtUnlock)}</A> when you earned it. It's{' '}
-      <A>{formatRarityPercentEditorial(headline.percentNow)}</A> today.
+      <Accent className={accentClass}>{headline.displayName}</Accent> was{' '}
+      <Accent className={accentClass}>
+        {formatRarityPercentEditorial(headline.percentAtUnlock)}
+      </Accent>{' '}
+      when you earned it. It's{' '}
+      <Accent className={accentClass}>{formatRarityPercentEditorial(headline.percentNow)}</Accent>{' '}
+      today.
     </>
   );
 }
