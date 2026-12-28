@@ -3,6 +3,9 @@ import { renderHook, waitFor } from '@testing-library/react';
 import type { LiveMatch, SteamPlayerState } from '@vyoh/shared';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { seedViewer } from '@/auth/mock-viewer';
+import { type ViewerScope, viewerScope } from '@/auth/viewer-scope';
+import { PLAYER_STATE_KEY, useSteamPlayerState } from '@/steam/use-player-state';
 import { useFaviconDot } from './use-favicon-dot';
 
 const DEFAULT_HREF = '/vyoh-orb-96.png';
@@ -50,6 +53,19 @@ function makeWrapper(client: QueryClient) {
   );
 }
 
+function setPlaying(
+  client: QueryClient,
+  playing: boolean,
+  scope: ViewerScope = viewerScope(false),
+  updatedAt = Date.now(),
+) {
+  client.setQueryData<SteamPlayerState>(
+    [...PLAYER_STATE_KEY, scope],
+    { currentGame: playing ? { appid: 1, name: 'NIGHTREIGN' } : null } as SteamPlayerState,
+    { updatedAt },
+  );
+}
+
 function faviconHref() {
   return document.querySelector<HTMLLinkElement>("link[rel='icon']")?.href;
 }
@@ -75,14 +91,47 @@ afterEach(() => {
 describe('useFaviconDot', () => {
   it('badges the favicon green while a Steam game is running', async () => {
     const client = new QueryClient();
-    client.setQueryData<SteamPlayerState>(['steam', 'player-state'], {
-      currentGame: { appid: 1, name: 'NIGHTREIGN' },
-    } as SteamPlayerState);
+    setPlaying(client, true);
 
     renderHook(() => useFaviconDot(), { wrapper: makeWrapper(client) });
 
     await waitFor(() => expect(faviconHref()).toContain(BADGED));
     expect(fills).toContain('#22c55e');
+  });
+
+  it('sees the state that the page itself fetches', async () => {
+    const client = new QueryClient();
+    seedViewer(client);
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() =>
+        Promise.resolve(Response.json({ currentGame: { appid: 1, name: 'NIGHTREIGN' } })),
+      ),
+    );
+
+    renderHook(
+      () => {
+        useSteamPlayerState();
+        useFaviconDot();
+      },
+      { wrapper: makeWrapper(client) },
+    );
+
+    await waitFor(() => expect(fills).toContain('#22c55e'));
+  });
+
+  it('believes the owner, not the public answer from before the owner was known', async () => {
+    const client = new QueryClient();
+    setPlaying(client, true, 'public', Date.now() - 60_000);
+    setPlaying(client, false, 'owner');
+
+    renderHook(() => useFaviconDot(), { wrapper: makeWrapper(client) });
+
+    await waitFor(() => expect(getContext).not.toHaveBeenCalled());
+    expect(faviconHref()).toContain(DEFAULT_HREF);
+
+    setPlaying(client, true, 'owner', Date.now() + 1);
+    await waitFor(() => expect(fills).toContain('#22c55e'));
   });
 
   it('treats any live LoL account as live, with no Steam state at all', async () => {
@@ -111,17 +160,13 @@ describe('useFaviconDot', () => {
   // cache event to ride on.
   it('holds a blue dot for a minute after the game ends, then restores', async () => {
     const client = new QueryClient();
-    client.setQueryData<SteamPlayerState>(['steam', 'player-state'], {
-      currentGame: { appid: 1, name: 'NIGHTREIGN' },
-    } as SteamPlayerState);
+    setPlaying(client, true);
 
     renderHook(() => useFaviconDot(), { wrapper: makeWrapper(client) });
     await waitFor(() => expect(fills).toContain('#22c55e'));
 
     vi.useFakeTimers();
-    client.setQueryData<SteamPlayerState>(['steam', 'player-state'], {
-      currentGame: null,
-    } as SteamPlayerState);
+    setPlaying(client, false);
 
     await vi.waitFor(() => expect(fills).toContain('#60a5fa'));
     expect(faviconHref()).toContain(BADGED);
@@ -132,9 +177,7 @@ describe('useFaviconDot', () => {
 
   it('restores the default favicon on unmount', async () => {
     const client = new QueryClient();
-    client.setQueryData<SteamPlayerState>(['steam', 'player-state'], {
-      currentGame: { appid: 1, name: 'NIGHTREIGN' },
-    } as SteamPlayerState);
+    setPlaying(client, true);
 
     const { unmount } = renderHook(() => useFaviconDot(), {
       wrapper: makeWrapper(client),
@@ -151,9 +194,7 @@ describe('useFaviconDot', () => {
     // against the default href from the default href proves nothing.
     document.querySelector("link[rel='icon']")?.setAttribute('href', BADGED);
     const client = new QueryClient();
-    client.setQueryData<SteamPlayerState>(['steam', 'player-state'], {
-      currentGame: { appid: 1, name: 'NIGHTREIGN' },
-    } as SteamPlayerState);
+    setPlaying(client, true);
 
     renderHook(() => useFaviconDot(), { wrapper: makeWrapper(client) });
 

@@ -5,6 +5,9 @@ import { viewerScope, viewerScopedQuery } from '@/auth/viewer-scope';
 import { API_URL } from '@/lib/api-url';
 import { HttpError } from '@/lib/http-error';
 
+/** The first parts of the key. The viewer follows, see `viewerScope`. */
+export const PLAYER_STATE_KEY = ['steam', 'player-state'] as const;
+
 async function fetchPlayerState(): Promise<SteamPlayerState> {
   const res = await fetch(`${API_URL}/steam/player-state`, { credentials: 'include' });
   if (!res.ok) {
@@ -30,7 +33,7 @@ async function fetchPlayerState(): Promise<SteamPlayerState> {
 export function useSteamPlayerState() {
   const scope = viewerScope(useIsOwner());
   return useQuery({
-    queryKey: ['steam', 'player-state', scope],
+    queryKey: [...PLAYER_STATE_KEY, scope],
     queryFn: fetchPlayerState,
     ...viewerScopedQuery,
     staleTime: 30 * 1_000,
