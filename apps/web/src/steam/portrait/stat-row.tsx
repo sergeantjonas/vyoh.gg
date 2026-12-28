@@ -1,8 +1,8 @@
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import { formatPlaytime, type GenreExample } from '@vyoh/shared';
+import type { ReactNode } from 'react';
 import { TOOLTIP_CONTENT_RICH } from '@/lib/tooltip';
 import { cn } from '@/lib/utils';
-import * as TooltipPrimitive from '@radix-ui/react-tooltip';
-import { type GenreExample, formatPlaytime } from '@vyoh/shared';
-import type { ReactNode } from 'react';
 
 // Label · bar · trailing figure. The bar is the claim rather than decoration:
 // 2-of-2 and 3-of-16 are the same "three-ish" until you see the width. The

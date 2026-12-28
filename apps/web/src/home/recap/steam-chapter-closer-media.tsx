@@ -1,7 +1,6 @@
-import { usePrefersReducedMotion } from '@/lib/use-prefers-reduced-motion';
-import { useEffect, useRef } from 'react';
-
 import type { SteamScreenshotEntry } from '@vyoh/shared';
+import { useEffect, useRef } from 'react';
+import { usePrefersReducedMotion } from '@/lib/use-prefers-reduced-motion';
 
 import { steamMicrotrailerPosterUrl, steamMicrotrailerUrl } from '@/steam/_shared/steam-image';
 

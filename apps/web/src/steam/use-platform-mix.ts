@@ -1,8 +1,7 @@
-import { HttpError } from '@/lib/http-error';
 import { queryOptions, useQuery } from '@tanstack/react-query';
 import type { SteamPlatformMix } from '@vyoh/shared';
-
 import { API_URL } from '@/lib/api-url';
+import { HttpError } from '@/lib/http-error';
 
 async function fetchPlatformMix(): Promise<SteamPlatformMix> {
   const res = await fetch(`${API_URL}/steam/platform-mix`);

@@ -1,10 +1,10 @@
+import { createFileRoute } from '@tanstack/react-router';
 import { primeQuietly } from '@/lib/prime-quietly';
 import { routeMeta } from '@/lib/route-meta';
 import { PatchesPage } from '@/lol/patches/patches-page';
 import { validatePatchesSearch } from '@/lol/patches/patches-search';
 import { patchChangesQueryOptions } from '@/lol/patches/use-patch-changes';
 import { patchListQueryOptions } from '@/lol/patches/use-patch-list';
-import { createFileRoute } from '@tanstack/react-router';
 
 export const Route = createFileRoute('/lol/patches/$version')({
   component: PatchesVersionRoute,

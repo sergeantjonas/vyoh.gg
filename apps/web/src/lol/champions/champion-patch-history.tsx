@@ -1,11 +1,12 @@
 // Baseline: personal — this champion's WR by patch (your games only); verdict compares latest two patches.
+
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import { excludeRemakes, type MatchSummary } from '@vyoh/shared';
+import { m } from 'motion/react';
+import { useMemo } from 'react';
 import { TOOLTIP_CONTENT_COMPACT } from '@/lib/tooltip';
 import { useHydratedSync } from '@/lib/use-hydrated';
 import { cn } from '@/lib/utils';
-import * as TooltipPrimitive from '@radix-ui/react-tooltip';
-import { type MatchSummary, excludeRemakes } from '@vyoh/shared';
-import { m } from 'motion/react';
-import { useMemo } from 'react';
 import { groupByPatch } from '../_shared/patch/patch-version';
 
 interface PatchStat {

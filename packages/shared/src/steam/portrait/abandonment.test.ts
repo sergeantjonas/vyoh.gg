@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
-  STEAM_LAUNCH_MS,
   isPlausibleLastPlayed,
   isSingleAchievement,
+  STEAM_LAUNCH_MS,
   selectColdest,
   selectQuickestAbandons,
   selectSingleAchievement,

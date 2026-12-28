@@ -1,5 +1,3 @@
-import { seedViewer } from '@/auth/mock-viewer';
-import { OWNER_ONLY_COPY } from '@/auth/owner-action';
 import * as Tooltip from '@radix-ui/react-tooltip';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
@@ -7,7 +5,9 @@ import { userEvent } from '@testing-library/user-event';
 import type { SteamGameRefreshLegs, SteamGameRefreshResult } from '@vyoh/shared';
 import { configureAxe } from 'jest-axe';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { RefreshGameControl, RefreshGameResult, describeLegs } from './refresh-game-control';
+import { seedViewer } from '@/auth/mock-viewer';
+import { OWNER_ONLY_COPY } from '@/auth/owner-action';
+import { describeLegs, RefreshGameControl, RefreshGameResult } from './refresh-game-control';
 import { refreshedQueryKeys, useRefreshSteamGame } from './use-refresh-steam-game';
 
 const toast = vi.hoisted(() => ({

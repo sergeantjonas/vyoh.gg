@@ -1,3 +1,6 @@
+import { PLATFORMS } from '@vyoh/shared';
+import { Plus } from 'lucide-react';
+import { type ReactNode, type SubmitEvent, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -8,9 +11,6 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { toastSuccess } from '@/lib/toast';
-import { PLATFORMS } from '@vyoh/shared';
-import { Plus } from 'lucide-react';
-import { type ReactNode, type SubmitEvent, useState } from 'react';
 import { useCreateLolAccount } from './use-admin-accounts';
 
 const EMPTY = { slug: '', gameName: '', tagLine: '', region: 'euw1', isOwner: false };

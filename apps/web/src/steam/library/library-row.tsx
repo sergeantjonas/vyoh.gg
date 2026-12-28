@@ -1,3 +1,11 @@
+import * as HoverCardPrimitive from '@radix-ui/react-hover-card';
+import { useQueryClient } from '@tanstack/react-query';
+import { Link, useNavigate } from '@tanstack/react-router';
+import type { SteamOwnedGame } from '@vyoh/shared';
+import { formatPlaytime, relativeTimeAgo } from '@vyoh/shared';
+import { useReducedMotion } from 'motion/react';
+import type { CSSProperties } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { useIsOwner } from '@/auth/use-viewer';
 import { Sparkline } from '@/components/ui/sparkline';
 import { useHoverPrefetch } from '@/lib/use-hover-prefetch';
@@ -8,14 +16,6 @@ import { gameAchievementsQueryOptions } from '@/steam/game/use-game-achievements
 import type { GameOrigin } from '@/steam/library/active-game-context';
 import { useActiveGame } from '@/steam/library/active-game-context';
 import { prefetchSteamGameBackdrop } from '@/steam/profile-backdrop';
-import * as HoverCardPrimitive from '@radix-ui/react-hover-card';
-import { useQueryClient } from '@tanstack/react-query';
-import { Link, useNavigate } from '@tanstack/react-router';
-import { formatPlaytime, relativeTimeAgo } from '@vyoh/shared';
-import type { SteamOwnedGame } from '@vyoh/shared';
-import { useReducedMotion } from 'motion/react';
-import type { CSSProperties } from 'react';
-import { useLayoutEffect, useRef } from 'react';
 import {
   LIBRARY_HOVERCARD_CONTENT_CLASS,
   LibraryTileHovercardContent,

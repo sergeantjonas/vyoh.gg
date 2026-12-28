@@ -1,8 +1,7 @@
 import type { RecapChapterDescriptor } from '@vyoh/shared';
 import { describe, expect, it, vi } from 'vitest';
-
-import type { RecapSubjectsService } from './recap-subjects.service';
 import { RecapController } from './recap.controller';
+import type { RecapSubjectsService } from './recap-subjects.service';
 
 describe('RecapController.getChapters', () => {
   it('wraps the selector output in the `chapters` envelope', async () => {

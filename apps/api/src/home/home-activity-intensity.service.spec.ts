@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { PrismaService } from '../prisma/prisma.service';
 import {
-  HomeActivityIntensityService,
-  type PlaySessionInterval,
   clipSessionMinutes,
   computeIntensity,
+  HomeActivityIntensityService,
+  type PlaySessionInterval,
   startOfLocalDay,
 } from './home-activity-intensity.service';
 

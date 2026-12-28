@@ -1,19 +1,18 @@
-import { usePrefersReducedMotion } from '@/lib/use-prefers-reduced-motion';
 import { m, useScroll, useTransform } from 'motion/react';
 import {
   Children,
+  forwardRef,
+  isValidElement,
   type ReactNode,
   type Ref,
   type RefObject,
-  forwardRef,
-  isValidElement,
   useEffect,
   useMemo,
   useRef,
   useState,
 } from 'react';
-
 import { mainScrollRef } from '@/lib/scroll-container';
+import { usePrefersReducedMotion } from '@/lib/use-prefers-reduced-motion';
 
 import { ChapterGroupNudgeContext } from './chapter-nudge-contexts';
 import { EditorialChrome } from './editorial-chrome';

@@ -1,7 +1,7 @@
-import { CardShell } from '@/components/card-shell';
-import { useHydrated } from '@/lib/use-hydrated';
 import type { SteamAchievement } from '@vyoh/shared';
 import { relativeTimeAgo } from '@vyoh/shared';
+import { CardShell } from '@/components/card-shell';
+import { useHydrated } from '@/lib/use-hydrated';
 import { useGameAchievements } from './use-game-achievements';
 
 interface TimeTo100CardProps {

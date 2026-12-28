@@ -1,7 +1,7 @@
-import { useHomeToday } from '@/home/use-home-today';
 import { render, screen } from '@testing-library/react';
 import type { HomeToday } from '@vyoh/shared';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { useHomeToday } from '@/home/use-home-today';
 import { TodayStrip } from './today-strip';
 
 vi.mock('@/home/use-home-today', () => ({ useHomeToday: vi.fn() }));

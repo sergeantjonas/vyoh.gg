@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { IdentityService } from '../identity/identity.service';
 import type { PrismaService } from '../prisma/prisma.service';
-import { HomeChronotypeService, bucketDates, mergePerStream } from './home-chronotype.service';
+import { bucketDates, HomeChronotypeService, mergePerStream } from './home-chronotype.service';
 
 const TZ = 'Europe/Brussels';
 

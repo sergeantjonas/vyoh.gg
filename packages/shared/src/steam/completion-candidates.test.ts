@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
-  UNRATED_ACHIEVEMENT_COST,
   buildCompletionCandidates,
   lockedAchievementCost,
+  UNRATED_ACHIEVEMENT_COST,
 } from './completion-candidates.ts';
 
 describe('lockedAchievementCost', () => {

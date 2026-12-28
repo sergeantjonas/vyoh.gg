@@ -1,9 +1,9 @@
-import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
-import { useObjectiveFirsts } from '@/lol/profile/use-objective-firsts';
 import { render, screen } from '@testing-library/react';
 import type { LolAccount, ObjectiveFirsts } from '@vyoh/shared';
 import { configureAxe } from 'jest-axe';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
+import { useObjectiveFirsts } from '@/lol/profile/use-objective-firsts';
 import { ProfileObjectiveFirsts } from './profile-objective-firsts';
 
 vi.mock('@/lol/_shared/account/use-account-from-slug', () => ({

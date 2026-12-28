@@ -1,6 +1,6 @@
-import { mainScrollRef } from '@/lib/scroll-container';
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { mainScrollRef } from '@/lib/scroll-container';
 import { useScrollspy } from './use-scrollspy';
 
 const SECTION_IDS = ['a', 'b', 'c'] as const;

@@ -13,8 +13,8 @@ vi.mock('@/lib/use-prefers-reduced-motion', () => ({
   usePrefersReducedMotion: vi.fn(() => false),
 }));
 
-import { usePrefersReducedMotion } from '@/lib/use-prefers-reduced-motion';
 import { useInView } from 'motion/react';
+import { usePrefersReducedMotion } from '@/lib/use-prefers-reduced-motion';
 
 import { MultiBeat } from './multi-beat';
 

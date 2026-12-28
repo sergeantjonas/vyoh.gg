@@ -1,3 +1,8 @@
+import { createFileRoute, Link } from '@tanstack/react-router';
+import { excludeRemakes } from '@vyoh/shared';
+import { ChevronLeft } from 'lucide-react';
+import { m } from 'motion/react';
+import { useEffect } from 'react';
 import { CvSection } from '@/_shared/cv-section';
 import { routeMeta } from '@/lib/route-meta';
 import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
@@ -11,11 +16,6 @@ import { RecapRankArc } from '@/lol/recap/recap-rank-arc';
 import { RecapSeasonThread } from '@/lol/recap/recap-season-thread';
 import { RecapSignatureGame } from '@/lol/recap/recap-signature-game';
 import { RecapTopInsight } from '@/lol/recap/recap-top-insight';
-import { Link, createFileRoute } from '@tanstack/react-router';
-import { excludeRemakes } from '@vyoh/shared';
-import { ChevronLeft } from 'lucide-react';
-import { m } from 'motion/react';
-import { useEffect } from 'react';
 
 export const Route = createFileRoute('/lol/$accountSlug/recap')({
   component: RecapPage,

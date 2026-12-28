@@ -1,3 +1,16 @@
+import { useQueryClient } from '@tanstack/react-query';
+import { Link, useNavigate } from '@tanstack/react-router';
+import {
+  type Duo,
+  formatDuration,
+  formatLpDelta,
+  type MatchSummary,
+  NON_LANED_QUEUE_IDS,
+  queueLabel,
+} from '@vyoh/shared';
+import { Users } from 'lucide-react';
+import { m, useReducedMotion } from 'motion/react';
+import { useLayoutEffect, useRef } from 'react';
 import { CountUp } from '@/components/count-up';
 import { Sparkline } from '@/components/ui/sparkline';
 import { RelativeTime } from '@/lib/relative-time';
@@ -18,19 +31,6 @@ import type { CardOrigin } from '@/lol/matches/active-match-context';
 import { useActiveMatch } from '@/lol/matches/active-match-context';
 import { MatchListRowPopover } from '@/lol/matches/match-list-row-popover';
 import { matchDetailQueryOptions } from '@/lol/matches/use-match-detail';
-import { useQueryClient } from '@tanstack/react-query';
-import { Link, useNavigate } from '@tanstack/react-router';
-import {
-  type Duo,
-  type MatchSummary,
-  NON_LANED_QUEUE_IDS,
-  formatDuration,
-  formatLpDelta,
-  queueLabel,
-} from '@vyoh/shared';
-import { Users } from 'lucide-react';
-import { m, useReducedMotion } from 'motion/react';
-import { useLayoutEffect, useRef } from 'react';
 
 // "DuoLuke", "DuoLuke & Mira", or "DuoLuke, Mira +2" — names only (no tagLine)
 // to keep the row chrome compact. Duos arrive highest-games first.

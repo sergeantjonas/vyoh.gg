@@ -1,7 +1,7 @@
-import { usePerfFlag } from '@/lib/use-perf-flag';
-import { subscribeWebVitals } from '@/lib/web-vitals';
 import { useEffect, useState } from 'react';
 import type { Metric } from 'web-vitals';
+import { usePerfFlag } from '@/lib/use-perf-flag';
+import { subscribeWebVitals } from '@/lib/web-vitals';
 
 const ORDER: Metric['name'][] = ['LCP', 'INP', 'CLS', 'FCP', 'TTFB'];
 

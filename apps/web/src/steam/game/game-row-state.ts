@@ -1,5 +1,5 @@
-import { HttpError } from '@/lib/http-error';
 import type { SteamOwnedGame } from '@vyoh/shared';
+import { HttpError } from '@/lib/http-error';
 
 type QueryLike = {
   isPending: boolean;

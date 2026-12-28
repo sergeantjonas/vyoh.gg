@@ -7,8 +7,8 @@ import type {
 } from '@vyoh/shared';
 import { excludeHiddenGames } from '@vyoh/shared';
 import { PrismaService } from '../prisma/prisma.service';
-import { SteamClientService } from './client/steam-client.service';
 import { STEAM_OWNER_ID } from './client/steam.config';
+import { SteamClientService } from './client/steam-client.service';
 import type {
   SteamGetProfileItemsEquippedResponse,
   SteamPlayerRaw,

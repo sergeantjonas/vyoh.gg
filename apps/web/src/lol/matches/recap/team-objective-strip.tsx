@@ -1,3 +1,5 @@
+import type { MatchTimelineProjection, TeamSummary } from '@vyoh/shared';
+import type { ComponentType } from 'react';
 import {
   BaronNashorIcon,
   ChemtechDrakeIcon,
@@ -11,8 +13,6 @@ import {
   TowerIcon,
 } from '@/components/game-icons';
 import { cn } from '@/lib/utils';
-import type { MatchTimelineProjection, TeamSummary } from '@vyoh/shared';
-import type { ComponentType } from 'react';
 
 function ObjectivePip({
   Icon,

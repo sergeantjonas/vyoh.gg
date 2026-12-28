@@ -2,10 +2,10 @@ import { describe, expect, it, vi } from 'vitest';
 import type { PrismaService } from '../../prisma/prisma.service';
 import type { SteamPlayerUnlocksService } from '../achievements/player-unlocks.service';
 import {
+  computeTransition,
   SESSION_POLL_GAP_MAX_MS,
   SteamPlaySessionsService,
   type TransitionInput,
-  computeTransition,
 } from './play-sessions.service';
 
 const NOW = new Date('2026-05-16T12:00:00.000Z');

@@ -1,3 +1,16 @@
+import * as DialogPrimitive from '@radix-ui/react-dialog';
+import {
+  pickAdaptiveTrailer,
+  type SteamGameTrailer,
+  steamScreenshotFullUrl,
+  steamScreenshotThumbUrl,
+  steamTrailerCdnUrl,
+} from '@vyoh/shared';
+import Autoplay from 'embla-carousel-autoplay';
+import Fade from 'embla-carousel-fade';
+import { ChevronLeft, ChevronRight, Play, X } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import {
   Carousel,
   type CarouselApi,
@@ -11,19 +24,6 @@ import { supportsViewTransitions } from '@/lib/view-transition-nav';
 import { steamMicrotrailerPosterUrl } from '@/steam/_shared/steam-image';
 import { useMatureScreenshotsPref } from '@/steam/_shared/use-mature-screenshots-pref';
 import { useGameScreenshots } from '@/steam/game/use-game-screenshots';
-import * as DialogPrimitive from '@radix-ui/react-dialog';
-import {
-  type SteamGameTrailer,
-  pickAdaptiveTrailer,
-  steamScreenshotFullUrl,
-  steamScreenshotThumbUrl,
-  steamTrailerCdnUrl,
-} from '@vyoh/shared';
-import Autoplay from 'embla-carousel-autoplay';
-import Fade from 'embla-carousel-fade';
-import { ChevronLeft, ChevronRight, Play, X } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { flushSync } from 'react-dom';
 
 // The carousel renders a discriminated union of trailer + screenshot items
 // (trailer thumbs sit at index 0..N before the screenshot tail). Click

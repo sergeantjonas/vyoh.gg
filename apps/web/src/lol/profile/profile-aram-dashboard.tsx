@@ -1,3 +1,5 @@
+import { formatPercent } from '@vyoh/shared';
+import { m, type Variants } from 'motion/react';
 import { CountUp } from '@/components/count-up';
 import { HeroLabel, HeroNumber } from '@/components/ui/hero-number';
 import { SectionTitle } from '@/components/ui/section-title';
@@ -5,8 +7,6 @@ import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug'
 import { ChampionSquareIcon } from '@/lol/_shared/assets/champion-square-icon';
 import { useChampionName } from '@/lol/champions/use-champions';
 import { useAramProfile } from '@/lol/profile/use-aram-profile';
-import { formatPercent } from '@vyoh/shared';
-import { type Variants, m } from 'motion/react';
 
 // ARAM is most-played, so a meaningful sample arrives quickly; below this the
 // section renders nothing (the Profile carries no permanent empty zone).

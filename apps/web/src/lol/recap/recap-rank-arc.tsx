@@ -1,12 +1,8 @@
-import { EmptyLpHistoryIllustration, EmptyState } from '@/components/empty-state';
-import { ChapterLabel } from '@/components/ui/chapter-label';
-import { useRankHistory } from '@/lol/profile/use-rank-history';
-import { ChapterShell } from '@/lol/recap/chapter-shell';
 import {
+  formatLpDelta,
   type LolAccount,
   RANKED_QUEUE_KEYS,
   type RankHistoryPoint,
-  formatLpDelta,
 } from '@vyoh/shared';
 import {
   type DetectedSeason,
@@ -15,6 +11,10 @@ import {
   normalizeLp,
 } from '@vyoh/shared/lol/rank-history';
 import { useMemo } from 'react';
+import { EmptyLpHistoryIllustration, EmptyState } from '@/components/empty-state';
+import { ChapterLabel } from '@/components/ui/chapter-label';
+import { useRankHistory } from '@/lol/profile/use-rank-history';
+import { ChapterShell } from '@/lol/recap/chapter-shell';
 
 interface PeakInfo {
   tier: string;

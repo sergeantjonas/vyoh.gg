@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { AccountHistoryService } from './account-history.service';
 import type { ChampionMasteryService } from './champion-mastery.service';
-import type { LolAnalyticsService } from './lol-analytics.service';
-import type { LolChampionAnalyticsService } from './lol-champion-analytics.service';
 import { LolController } from './lol.controller';
 import type { LolService } from './lol.service';
+import type { LolAnalyticsService } from './lol-analytics.service';
+import type { LolChampionAnalyticsService } from './lol-champion-analytics.service';
 import type { MatchBaselineService } from './match-baseline.service';
 import type { MatchNarrativeService } from './match-narrative.service';
 import type { OnThisDayService } from './on-this-day.service';

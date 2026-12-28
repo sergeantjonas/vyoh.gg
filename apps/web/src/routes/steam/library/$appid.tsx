@@ -1,3 +1,7 @@
+import { createFileRoute, useNavigate } from '@tanstack/react-router';
+import { formatPlaytime } from '@vyoh/shared';
+import { Share2 } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { CvSection } from '@/_shared/cv-section';
 import { SlidePanel } from '@/_shared/slide-panel';
 import { HttpError } from '@/lib/http-error';
@@ -32,10 +36,6 @@ import { useRefreshSteamGame } from '@/steam/game/use-refresh-steam-game';
 import { steamGameQueryOptions, useSteamGame } from '@/steam/game/use-steam-game';
 import { useActiveGame } from '@/steam/library/active-game-context';
 import { useSteamOwnedGames } from '@/steam/use-owned-games';
-import { createFileRoute, useNavigate } from '@tanstack/react-router';
-import { formatPlaytime } from '@vyoh/shared';
-import { Share2 } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
 
 interface SteamGameSearch {
   ach?: string | undefined;

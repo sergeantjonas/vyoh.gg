@@ -1,6 +1,6 @@
+import type { ReactNode } from 'react';
 import { CardDensityProvider } from '@/components/card-density';
 import { cn } from '@/lib/utils';
-import type { ReactNode } from 'react';
 
 // The supporting facts under each hero band. Rows, not columns: CSS multi-column
 // packs by height, which fills the band but scatters it — one column ends up

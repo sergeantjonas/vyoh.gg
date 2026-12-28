@@ -1,5 +1,3 @@
-import { useIsOwner } from '@/auth/use-viewer';
-import { useMe } from '@/identity/use-me';
 import * as TooltipPrimitive from '@radix-ui/react-tooltip';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import type {
@@ -13,6 +11,8 @@ import type {
 import { configureAxe } from 'jest-axe';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { useIsOwner } from '@/auth/use-viewer';
+import { useMe } from '@/identity/use-me';
 import { StatusPage } from './status-page';
 import {
   useSetSyncEnabled,

@@ -1,8 +1,8 @@
+import { OWNER_TIME_ZONE, type SteamAchievement } from '@vyoh/shared';
+import { useEffect, useRef, useState } from 'react';
 import { CardTitle } from '@/components/ui/card-title';
 import { cn } from '@/lib/utils';
 import { AchievementCardInner, rareTier } from '@/steam/_shared/achievement-card';
-import { OWNER_TIME_ZONE, type SteamAchievement } from '@vyoh/shared';
-import { useEffect, useRef, useState } from 'react';
 import { useGameAchievements } from './use-game-achievements';
 
 // Default visible rows before the "Show all" affordance. Stardew ~50, Hades 49,

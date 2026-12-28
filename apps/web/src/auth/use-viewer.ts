@@ -1,7 +1,7 @@
-import { API_URL } from '@/lib/api-url';
-import { HttpError } from '@/lib/http-error';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { Viewer } from '@vyoh/shared';
+import { API_URL } from '@/lib/api-url';
+import { HttpError } from '@/lib/http-error';
 
 export const viewerQueryKey = ['viewer'] as const;
 

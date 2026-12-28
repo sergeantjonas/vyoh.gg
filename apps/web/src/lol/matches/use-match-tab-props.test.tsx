@@ -1,8 +1,8 @@
-import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
-import { useMatchDetail } from '@/lol/matches/use-match-detail';
 import { renderHook } from '@testing-library/react';
 import type { LolAccount, MatchDetail } from '@vyoh/shared';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
+import { useMatchDetail } from '@/lol/matches/use-match-detail';
 import { useMatchTabProps } from './use-match-tab-props';
 
 vi.mock('@/lol/_shared/account/use-account-from-slug', () => ({

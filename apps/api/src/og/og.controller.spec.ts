@@ -2,6 +2,8 @@ import { Test } from '@nestjs/testing';
 import { validate } from 'class-validator';
 import type { Response } from 'express';
 import { describe, expect, it, vi } from 'vitest';
+import { OgController } from './og.controller';
+import { OgService } from './og.service';
 import {
   OgChampionAliasDto,
   OgMatchParamsDto,
@@ -9,8 +11,6 @@ import {
   OgSlugDto,
   OgSteamAppidDto,
 } from './og-params.dto';
-import { OgController } from './og.controller';
-import { OgService } from './og.service';
 
 async function makeController(stubs: Partial<OgService> = {}): Promise<OgController> {
   const moduleRef = await Test.createTestingModule({

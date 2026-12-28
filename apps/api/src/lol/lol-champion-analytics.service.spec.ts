@@ -3,8 +3,8 @@ import { CHAMPION_DETAIL_WINDOW } from '@vyoh/shared';
 import { describe, expect, it, vi } from 'vitest';
 import type { IdentityService } from '../identity/identity.service';
 import type { PrismaService } from '../prisma/prisma.service';
-import { LolChampionAnalyticsService } from './lol-champion-analytics.service';
 import type { LolService } from './lol.service';
+import { LolChampionAnalyticsService } from './lol-champion-analytics.service';
 
 interface PrismaStubs {
   summoner: { findUnique: ReturnType<typeof vi.fn> };

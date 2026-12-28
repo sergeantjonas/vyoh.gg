@@ -1,5 +1,5 @@
-import { collectSitemapUrls, renderSitemap } from '@/lib/sitemap';
 import { createFileRoute } from '@tanstack/react-router';
+import { collectSitemapUrls, renderSitemap } from '@/lib/sitemap';
 
 // `/sitemap.xml`, generated per request from live data. Replaces a
 // hand-maintained four-URL file in `public/` that had been stale since

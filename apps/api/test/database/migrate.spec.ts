@@ -5,7 +5,7 @@ import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { Client } from 'pg';
 import { afterAll, beforeAll, describe, test } from 'vitest';
-import { type Throwaway, startPostgres, withClient } from './postgres.mts';
+import { startPostgres, type Throwaway, withClient } from './postgres.mts';
 
 const FIRST = { '20270101000000_first': 'BEGIN;\nCREATE TABLE note (id int);\nCOMMIT;' };
 const NEXT = {

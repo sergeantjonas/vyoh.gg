@@ -1,9 +1,9 @@
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { TOOLTIP_CONTENT_COMPACT } from '@/lib/tooltip';
-import { useAudio } from '@/lib/use-audio';
 import * as TooltipPrimitive from '@radix-ui/react-tooltip';
 import { Volume2, VolumeX } from 'lucide-react';
 import { type ChangeEvent, useState } from 'react';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { TOOLTIP_CONTENT_COMPACT } from '@/lib/tooltip';
+import { useAudio } from '@/lib/use-audio';
 
 export function AudioToggle() {
   const { enabled, volume, setEnabled, setVolume, play } = useAudio();

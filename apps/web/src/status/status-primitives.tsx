@@ -1,6 +1,6 @@
+import type { ReactNode } from 'react';
 import { CardTitle } from '@/components/ui/card-title';
 import { cn } from '@/lib/utils';
-import type { ReactNode } from 'react';
 
 // Every operational zone on the status page is one of these: chromed card,
 // in-card title with optional badges, and either a description or a control

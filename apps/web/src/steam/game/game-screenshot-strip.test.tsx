@@ -1,8 +1,8 @@
-import { useGameScreenshots } from '@/steam/game/use-game-screenshots';
 import { fireEvent, render, screen } from '@testing-library/react';
 import type { SteamGameTrailer } from '@vyoh/shared';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { useGameScreenshots } from '@/steam/game/use-game-screenshots';
 import { GameScreenshotStrip } from './game-screenshot-strip';
 
 vi.mock('@/steam/game/use-game-screenshots', () => ({

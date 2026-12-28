@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router';
+import { formatRank } from '@vyoh/shared/lol/rank-history';
 import { motion } from 'motion/react';
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
-
 import { currentBrusselsHour, paletteForHour } from '@/home/ambient-hero';
 import type { AtmosphereClaim } from '@/home/atmosphere/use-atmosphere-claim';
 import { usePrimaryAccount } from '@/home/use-primary-account';
@@ -10,7 +10,6 @@ import { profileIconUrl } from '@/lol/_shared/assets/summoner-icon';
 import { useDDragonVersion } from '@/lol/_shared/patch/use-ddragon-version';
 import { useRankedEmblemYear } from '@/lol/_shared/use-ranked-emblem-year';
 import { useSteamSummary } from '@/steam/use-steam-summary';
-import { formatRank } from '@vyoh/shared/lol/rank-history';
 
 import { BeatAccentSlash } from '../recap/beat-accent-slash';
 import { ChapterDetail, ChapterOpener, ChapterStats } from '../recap/chapter-bands';

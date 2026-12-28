@@ -1,11 +1,10 @@
-import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
-import { useSeriousQueues } from '@/lol/_shared/serious-queues/serious-queues';
 import { queryOptions, useQuery } from '@tanstack/react-query';
 import type { ChampionExtras, LolAccount } from '@vyoh/shared';
 import { useMemo } from 'react';
-
 import { API_URL } from '@/lib/api-url';
 import { HttpError } from '@/lib/http-error';
+import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
+import { useSeriousQueues } from '@/lol/_shared/serious-queues/serious-queues';
 
 export function championExtrasQueryOptions(
   account: LolAccount | undefined,

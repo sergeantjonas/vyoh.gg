@@ -1,11 +1,11 @@
-import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
-import { useChampionPairs } from '@/lol/profile/use-champion-pairs';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import type { ChampionPair, LolAccount } from '@vyoh/shared';
 import { configureAxe } from 'jest-axe';
 import { MotionConfig } from 'motion/react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
+import { useChampionPairs } from '@/lol/profile/use-champion-pairs';
 import { ProfileSynergy } from './profile-synergy';
 
 vi.mock('@/lol/_shared/account/use-account-from-slug', () => ({

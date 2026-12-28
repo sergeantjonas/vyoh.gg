@@ -1,8 +1,7 @@
-import { HttpError } from '@/lib/http-error';
 import { useQuery } from '@tanstack/react-query';
 import type { MatchTimelineProjection } from '@vyoh/shared';
-
 import { API_URL } from '@/lib/api-url';
+import { HttpError } from '@/lib/http-error';
 
 async function fetchMatchTimeline(matchId: string): Promise<MatchTimelineProjection> {
   const res = await fetch(`${API_URL}/lol/matches/${encodeURIComponent(matchId)}/timeline`);

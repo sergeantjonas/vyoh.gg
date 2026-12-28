@@ -1,7 +1,7 @@
+import { useState } from 'react';
 import { cn } from '@/lib/utils';
 import { championSquareIconUrl } from '@/lol/_shared/assets/champion-icon';
 import { useDDragonVersion } from '@/lol/_shared/patch/use-ddragon-version';
-import { useState } from 'react';
 
 const loadedSrcs = new Set<string>();
 

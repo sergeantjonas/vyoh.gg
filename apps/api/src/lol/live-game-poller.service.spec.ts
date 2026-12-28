@@ -3,7 +3,7 @@ import type { IdentityService } from '../identity/identity.service';
 import type { PrismaService } from '../prisma/prisma.service';
 import type { RiotService } from '../riot/riot.service';
 import type { RiotActiveGame } from '../riot/types';
-import { LiveGamePollerService, keystoneFromPerks, parseRiotId } from './live-game-poller.service';
+import { keystoneFromPerks, LiveGamePollerService, parseRiotId } from './live-game-poller.service';
 import type { MatchEventsService } from './match-events.service';
 
 describe('parseRiotId', () => {

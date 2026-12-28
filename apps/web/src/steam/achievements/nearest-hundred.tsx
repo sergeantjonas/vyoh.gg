@@ -1,15 +1,15 @@
+import { Link } from '@tanstack/react-router';
+import type { SteamCompletionCandidate } from '@vyoh/shared';
+import { useMemo } from 'react';
 import { SectionTitle } from '@/components/ui/section-title';
 import {
-  type NearestEntry,
   joinNearestEntries,
+  type NearestEntry,
   privateGamesSentence,
 } from '@/steam/_shared/nearest-entries';
 import { formatRarityPercentEditorial } from '@/steam/_shared/rarity-percent';
 import { useCompletionCandidates } from '@/steam/use-completion-candidates';
 import { useSteamOwnedGames } from '@/steam/use-owned-games';
-import { Link } from '@tanstack/react-router';
-import type { SteamCompletionCandidate } from '@vyoh/shared';
-import { useMemo } from 'react';
 
 // The average and the blocker come from the locked achievements that have
 // been polled, so the caption speaks about "them" rather than the full count.

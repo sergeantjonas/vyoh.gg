@@ -1,9 +1,9 @@
-import { useSeriousMatches } from '@/lol/_shared/serious-queues/serious-queues';
 import { render, screen } from '@testing-library/react';
-import { type MatchSummary, type PregameCalibrationByQueue, emptyBySignal } from '@vyoh/shared';
+import { emptyBySignal, type MatchSummary, type PregameCalibrationByQueue } from '@vyoh/shared';
 import { MotionConfig } from 'motion/react';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { useSeriousMatches } from '@/lol/_shared/serious-queues/serious-queues';
 import { ProfilePregameRitual } from './profile-pregame-ritual';
 import { usePregameCalibration } from './use-pregame-calibration';
 

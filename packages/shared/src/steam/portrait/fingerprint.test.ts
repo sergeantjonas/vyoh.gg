@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { THIN_GENRE_CARRIERS, buildGenreFingerprint, isThinGenre } from './fingerprint';
+import { buildGenreFingerprint, isThinGenre, THIN_GENRE_CARRIERS } from './fingerprint';
 
 let nextAppid = 1;
 const game = (minutes: number, ...tags: string[]) => ({

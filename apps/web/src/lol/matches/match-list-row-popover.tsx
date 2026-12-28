@@ -1,15 +1,14 @@
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import { useQuery } from '@tanstack/react-query';
+import type { MatchDetail, ParticipantDetail } from '@vyoh/shared';
+import { type ReactNode, useState } from 'react';
+import { API_URL } from '@/lib/api-url';
 import { HttpError } from '@/lib/http-error';
 import { TOOLTIP_CONTENT_COMPACT } from '@/lib/tooltip';
 import { useMediaQuery } from '@/lib/use-media-query';
 import { cn } from '@/lib/utils';
 import { ChampionSquareIcon } from '@/lol/_shared/assets/champion-square-icon';
 import { useActiveMatch } from '@/lol/matches/active-match-context';
-import * as TooltipPrimitive from '@radix-ui/react-tooltip';
-import { useQuery } from '@tanstack/react-query';
-import type { MatchDetail, ParticipantDetail } from '@vyoh/shared';
-import { type ReactNode, useState } from 'react';
-
-import { API_URL } from '@/lib/api-url';
 
 async function fetchDetail(matchId: string): Promise<MatchDetail> {
   const res = await fetch(`${API_URL}/lol/matches/${encodeURIComponent(matchId)}`);

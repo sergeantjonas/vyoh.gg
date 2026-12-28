@@ -1,7 +1,7 @@
+import { formatHoursMinutes, OWNER_TIME_ZONE, type SteamSessionRecord } from '@vyoh/shared';
 import { fixedDateFormat } from '@/lib/fixed-date-format';
 import { FactCard } from '@/steam/_shared/fact-card';
 import { FactCardData } from '@/steam/_shared/fact-card-data';
-import { OWNER_TIME_ZONE, type SteamSessionRecord, formatHoursMinutes } from '@vyoh/shared';
 import { ChipBand } from '../portrait/chip-band';
 import { clockOf } from './session-copy';
 import { useSteamSessions } from './use-sessions';

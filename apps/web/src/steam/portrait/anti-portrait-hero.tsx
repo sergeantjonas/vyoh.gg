@@ -1,3 +1,5 @@
+import type { GenreExample, SteamPortrait } from '@vyoh/shared';
+import { m, useReducedMotion } from 'motion/react';
 import { EditorialHeading } from '@/components/ui/editorial-heading';
 import {
   SECTION_CHILD_WILL_CHANGE,
@@ -5,8 +7,6 @@ import {
   sectionContainerVariants,
   sectionReducedContainerVariants,
 } from '@/components/ui/section-variants';
-import type { GenreExample, SteamPortrait } from '@vyoh/shared';
-import { m, useReducedMotion } from 'motion/react';
 import { ExampleGames, StatRow } from './stat-row';
 import { useSteamPortrait } from './use-portrait';
 

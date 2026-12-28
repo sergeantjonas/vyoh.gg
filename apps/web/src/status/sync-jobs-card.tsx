@@ -1,7 +1,7 @@
 import {
+  relativeTimeAgo,
   type SyncJobHealth,
   type SyncJobStatus,
-  relativeTimeAgo,
   syncJobHealth,
 } from '@vyoh/shared';
 import type { ReactNode } from 'react';

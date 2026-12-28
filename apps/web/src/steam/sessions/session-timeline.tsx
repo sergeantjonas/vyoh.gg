@@ -1,20 +1,20 @@
+import type { Bounds } from '@visx/brush';
+import { Brush } from '@visx/brush';
+import { scaleLinear } from '@visx/scale';
+import {
+  formatHoursMinutes,
+  localSlot,
+  OWNER_TIME_ZONE,
+  type SteamPlaySessionDigest,
+  type SteamSessions,
+} from '@vyoh/shared';
+import { useMemo, useState } from 'react';
 import { type ChartDataColumn, ChartDataTable } from '@/components/chart-data-table';
 import { ChartTooltipShell } from '@/components/chart-tooltip';
 import { fixedDateFormat } from '@/lib/fixed-date-format';
 import { useElementWidth } from '@/lib/use-element-width';
 import { FactCard } from '@/steam/_shared/fact-card';
 import { FactCardData } from '@/steam/_shared/fact-card-data';
-import { Brush } from '@visx/brush';
-import type { Bounds } from '@visx/brush';
-import { scaleLinear } from '@visx/scale';
-import {
-  OWNER_TIME_ZONE,
-  type SteamPlaySessionDigest,
-  type SteamSessions,
-  formatHoursMinutes,
-  localSlot,
-} from '@vyoh/shared';
-import { useMemo, useState } from 'react';
 import { clockOf, headlineFor } from './session-copy';
 import { useSteamSessions } from './use-sessions';
 

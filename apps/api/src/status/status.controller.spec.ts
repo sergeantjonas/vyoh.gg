@@ -1,5 +1,5 @@
 import { Test } from '@nestjs/testing';
-import { EMPTY, type Observable, firstValueFrom } from 'rxjs';
+import { EMPTY, firstValueFrom, type Observable } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { AuthService } from '../auth/auth.service';
 import { MatchEventsService } from '../lol/match-events.service';

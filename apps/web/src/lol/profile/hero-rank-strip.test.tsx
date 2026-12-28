@@ -1,4 +1,3 @@
-import { mockFetchRoutes } from '@/lol/_shared/static/mock-lol-static';
 import * as TooltipPrimitive from '@radix-ui/react-tooltip';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
@@ -6,6 +5,7 @@ import type { RankEntry } from '@vyoh/shared';
 import { MotionConfig } from 'motion/react';
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { mockFetchRoutes } from '@/lol/_shared/static/mock-lol-static';
 import { HeroRankStrip } from './hero-rank-strip';
 
 // This component tree mounts hooks that fetch (useDDragonVersion at minimum).

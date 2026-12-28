@@ -1,3 +1,7 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import type { LolAccount, MatchSummary, PatchChangesResponse, PatchListEntry } from '@vyoh/shared';
+import type { ReactNode } from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
 import { useSplashChampion } from '@/lol/_shared/assets/splash-backdrop';
 import {
@@ -8,10 +12,6 @@ import {
 import { useCachedMatchesWindow } from '@/lol/matches/use-matches';
 import { usePatchChanges } from '@/lol/patches/use-patch-changes';
 import { usePatchList } from '@/lol/patches/use-patch-list';
-import { fireEvent, render, screen } from '@testing-library/react';
-import type { LolAccount, MatchSummary, PatchChangesResponse, PatchListEntry } from '@vyoh/shared';
-import type { ReactNode } from 'react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PatchesPage } from './patches-page';
 
 const navigateMock = vi.fn();

@@ -1,5 +1,5 @@
-import { mainScrollRef } from '@/lib/scroll-container';
 import { useEffect, useRef } from 'react';
+import { mainScrollRef } from '@/lib/scroll-container';
 
 // 2px hairline placed between section-header-slot and <main> in __root.tsx
 // (sibling of <main>, not inside it). Living outside <main> means the bar

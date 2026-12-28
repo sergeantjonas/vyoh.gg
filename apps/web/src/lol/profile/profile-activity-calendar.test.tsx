@@ -1,9 +1,9 @@
-import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
-import { useCachedMatchesWindow } from '@/lol/matches/use-matches';
 import * as TooltipPrimitive from '@radix-ui/react-tooltip';
 import { render, screen } from '@testing-library/react';
 import type { LolAccount, MatchSummary } from '@vyoh/shared';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
+import { useCachedMatchesWindow } from '@/lol/matches/use-matches';
 import { ProfileActivityCalendar } from './profile-activity-calendar';
 
 vi.mock('@/lol/_shared/account/use-account-from-slug', () => ({

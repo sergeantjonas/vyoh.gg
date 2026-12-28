@@ -1,6 +1,6 @@
-import type { RangeKey } from '@/lol/profile/use-rank-history';
 import type { RankedQueueKey } from '@vyoh/shared';
 import { OWNER_TIME_ZONE } from '@vyoh/shared';
+import type { RangeKey } from '@/lol/profile/use-rank-history';
 
 export const RANGE_LABEL: Record<RangeKey, string> = {
   '30d': '30d',

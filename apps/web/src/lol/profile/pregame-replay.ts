@@ -1,12 +1,12 @@
+import { type CalibrationStats, formatPercent, MIN_CALIBRATION_SAMPLE } from '@vyoh/shared';
 import type { CompositeRead } from '@/lol/profile/pregame-composite';
-import { type CalibrationStats, MIN_CALIBRATION_SAMPLE, formatPercent } from '@vyoh/shared';
 
+export type { CalibrationStats, ReplayPoint } from '@vyoh/shared';
 export {
-  MIN_CALIBRATION_SAMPLE,
   computeCalibration,
+  MIN_CALIBRATION_SAMPLE,
   replayHistory,
 } from '@vyoh/shared';
-export type { CalibrationStats, ReplayPoint } from '@vyoh/shared';
 
 export interface CalibratedConfidence {
   text: string;

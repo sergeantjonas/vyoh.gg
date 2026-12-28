@@ -1,11 +1,11 @@
-import { useHomeChronotype } from '@/home/use-home-chronotype';
-import { useHomeDaySplit } from '@/home/use-home-day-split';
-import { useHomeSessionLengths } from '@/home/use-home-session-lengths';
 import * as TooltipPrimitive from '@radix-ui/react-tooltip';
 import { render, screen } from '@testing-library/react';
 import type { HomeChronotype, HomeDaySplit, HomeSessionLengths } from '@vyoh/shared';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { useHomeChronotype } from '@/home/use-home-chronotype';
+import { useHomeDaySplit } from '@/home/use-home-day-split';
+import { useHomeSessionLengths } from '@/home/use-home-session-lengths';
 import { ConclusionRhythmBand } from './rhythm-band';
 
 vi.mock('@/home/use-home-chronotype', () => ({ useHomeChronotype: vi.fn() }));

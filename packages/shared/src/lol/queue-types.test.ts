@@ -2,16 +2,16 @@ import { describe, expect, it } from 'vitest';
 import {
   NON_LANED_QUEUE_IDS,
   QUEUE_TYPES,
+  queueLabel,
+  queueLabelExpanded,
   RANKED_QUEUE_IDS,
-  RANKED_QUEUE_KEYS,
   RANKED_QUEUE_KEY_LABEL,
   RANKED_QUEUE_KEY_TO_ID,
   RANKED_QUEUE_KEY_TO_TYPE,
+  RANKED_QUEUE_KEYS,
   RANKED_QUEUE_MAP,
   RANKED_QUEUE_TYPE_TO_KEY,
   SR_LANE_QUEUE_IDS,
-  queueLabel,
-  queueLabelExpanded,
 } from './queue-types.ts';
 
 describe('queueLabel', () => {

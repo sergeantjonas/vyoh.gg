@@ -1,7 +1,7 @@
-import { TOOLTIP_CONTENT_COMPACT } from '@/lib/tooltip';
-import { cn } from '@/lib/utils';
 import * as TooltipPrimitive from '@radix-ui/react-tooltip';
 import type { SteamGameRating } from '@vyoh/shared';
+import { TOOLTIP_CONTENT_COMPACT } from '@/lib/tooltip';
+import { cn } from '@/lib/utils';
 
 // Editorial-only chip for the storefront age-rating block (ESRB / PEGI /
 // USK / …). A null rating is meaningful upstream (AO-rated titles skip ESRB

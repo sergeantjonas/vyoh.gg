@@ -1,5 +1,5 @@
-import { useMe } from '@/identity/use-me';
 import type { LolAccountWithSummary } from '@vyoh/shared';
+import { useMe } from '@/identity/use-me';
 
 export function usePrimaryAccount(): {
   account: LolAccountWithSummary | undefined;

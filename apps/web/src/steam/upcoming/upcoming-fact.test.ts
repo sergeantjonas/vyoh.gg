@@ -1,6 +1,6 @@
 import type { SteamUpcomingItem } from '@vyoh/shared';
 import { describe, expect, it } from 'vitest';
-import { type UpcomingFact, formatUpcomingFact, pickUpcomingFact } from './upcoming-fact';
+import { formatUpcomingFact, pickUpcomingFact, type UpcomingFact } from './upcoming-fact';
 
 // Anchor "now" at a winter date so Brussels (UTC+1) and UTC civil dates agree on
 // the day, keeping daysUntil arithmetic obvious in the fixtures below.

@@ -1,6 +1,6 @@
-import { HttpError } from '@/lib/http-error';
 import type { SteamOwnedGame } from '@vyoh/shared';
 import { describe, expect, it } from 'vitest';
+import { HttpError } from '@/lib/http-error';
 import { resolveGameRow } from './game-row-state';
 
 const row = { appid: 440, name: 'Team Fortress 2' } as SteamOwnedGame;

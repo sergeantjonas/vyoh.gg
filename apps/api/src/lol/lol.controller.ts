@@ -58,9 +58,9 @@ import {
   ChampionAccountParamsDto,
 } from './account-params.dto';
 import { ChampionMasteryService } from './champion-mastery.service';
+import { LolService } from './lol.service';
 import { LolAnalyticsService } from './lol-analytics.service';
 import { LolChampionAnalyticsService } from './lol-champion-analytics.service';
-import { LolService } from './lol.service';
 import { MatchBaselineService } from './match-baseline.service';
 import { NarrativeWindowDto } from './match-narrative.dto';
 import { MatchNarrativeService } from './match-narrative.service';

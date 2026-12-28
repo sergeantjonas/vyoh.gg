@@ -7,7 +7,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { promisify } from 'node:util';
 import { Client } from 'pg';
 import { afterAll, beforeAll, describe, test } from 'vitest';
-import { type Throwaway, startPostgres, withClient } from './postgres.mts';
+import { startPostgres, type Throwaway, withClient } from './postgres.mts';
 
 const BUILT = 'node_modules/.tmp/api-build/src';
 /** `outside.cjs` makes crons due two seconds after the api listens. */

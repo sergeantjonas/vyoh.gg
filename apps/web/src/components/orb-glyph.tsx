@@ -1,5 +1,5 @@
-import { cn } from '@/lib/utils';
 import { m, useReducedMotion } from 'motion/react';
+import { cn } from '@/lib/utils';
 
 const ORB_SRC = '/vyoh-orb-mark.svg';
 

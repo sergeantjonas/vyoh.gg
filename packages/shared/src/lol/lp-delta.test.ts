@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type LpSnapshotPair, computeLpDeltaMap, matchLpDelta } from './lp-delta.ts';
+import { computeLpDeltaMap, type LpSnapshotPair, matchLpDelta } from './lp-delta.ts';
 
 function pair(overrides: LpSnapshotPair & { matchId?: string }) {
   return { matchId: 'M_1', ...overrides };

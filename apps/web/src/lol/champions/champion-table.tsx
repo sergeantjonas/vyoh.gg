@@ -1,3 +1,9 @@
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import { useQueryClient } from '@tanstack/react-query';
+import { Link, useNavigate } from '@tanstack/react-router';
+import { type ChampionMasteryEntry, formatPercent, formatPlaytimeFromSeconds } from '@vyoh/shared';
+import { m, useReducedMotion, type Variants } from 'motion/react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { CountUp } from '@/components/count-up';
 import { Sparkline } from '@/components/ui/sparkline';
 import { mainScrollRef } from '@/lib/scroll-container';
@@ -20,12 +26,6 @@ import {
 } from '@/lol/champions/champion-card';
 import { championExtrasQueryOptions } from '@/lol/champions/use-champion-extras';
 import { useChampionMasteryList } from '@/lol/profile/use-champion-mastery-list';
-import * as TooltipPrimitive from '@radix-ui/react-tooltip';
-import { useQueryClient } from '@tanstack/react-query';
-import { Link, useNavigate } from '@tanstack/react-router';
-import { type ChampionMasteryEntry, formatPercent, formatPlaytimeFromSeconds } from '@vyoh/shared';
-import { type Variants, m, useReducedMotion } from 'motion/react';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ChampionSortOption } from './champion-sort-selector';
 import type { ChampionRoleSplit, ChampionStats } from './champion-stats';
 import { useChampionName, useChampions } from './use-champions';

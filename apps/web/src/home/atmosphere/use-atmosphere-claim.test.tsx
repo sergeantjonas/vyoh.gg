@@ -3,8 +3,8 @@ import { act, useRef } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AtmosphereProvider } from './atmosphere-provider';
 import {
-  type AtmosphereClaim,
   __resetAtmosphereOwnerSeqForTests,
+  type AtmosphereClaim,
   useAtmosphereClaim,
 } from './use-atmosphere-claim';
 

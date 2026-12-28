@@ -1,27 +1,27 @@
+import { Link } from '@tanstack/react-router';
+import {
+  type CalibrationStats,
+  emptyBySignal,
+  excludeRemakes,
+  formatPercent,
+  type MatchSummary,
+  type PregameCalibrationByQueue,
+  queueLabel,
+} from '@vyoh/shared';
+import { m, useReducedMotion } from 'motion/react';
+import { useMemo } from 'react';
 import { EMPTY_FRAME_CLASS } from '@/components/empty-state';
 import { SectionTitle } from '@/components/ui/section-title';
 import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
 import { ChampionSquareIcon } from '@/lol/_shared/assets/champion-square-icon';
 import { useSeriousMatches, useSeriousQueues } from '@/lol/_shared/serious-queues/serious-queues';
 import { useChampionName } from '@/lol/champions/use-champions';
-import { type CompositeRead, buildComposite } from '@/lol/profile/pregame-composite';
-import { MIN_CALIBRATION_SAMPLE, calibrateConfidence } from '@/lol/profile/pregame-replay';
+import { buildComposite, type CompositeRead } from '@/lol/profile/pregame-composite';
+import { calibrateConfidence, MIN_CALIBRATION_SAMPLE } from '@/lol/profile/pregame-replay';
 import { type RitualSignal, SignalTile } from '@/lol/profile/ritual-tile';
 import { computeHourDayStats, computeTiltStats } from '@/lol/profile/use-habits-stats';
 import { usePregameCalibration } from '@/lol/profile/use-pregame-calibration';
 import { computeStreak } from '@/lol/trends/trend-stats';
-import { Link } from '@tanstack/react-router';
-import {
-  type CalibrationStats,
-  type MatchSummary,
-  type PregameCalibrationByQueue,
-  emptyBySignal,
-  excludeRemakes,
-  formatPercent,
-  queueLabel,
-} from '@vyoh/shared';
-import { m, useReducedMotion } from 'motion/react';
-import { useMemo } from 'react';
 
 const SUGGEST_DAYS = 14;
 // Keep the thresholds in lockstep with @vyoh/shared's pregame-signals.ts —

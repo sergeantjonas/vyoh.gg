@@ -1,3 +1,8 @@
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import { type ParticipantDetail, stripWikitext } from '@vyoh/shared';
+import { m, useReducedMotion } from 'motion/react';
+import type { CSSProperties } from 'react';
+import { useState } from 'react';
 import { ShimmerBlock } from '@/components/shimmer-block';
 import { SectionTitle } from '@/components/ui/section-title';
 import { TOOLTIP_CONTENT_COMPACT } from '@/lib/tooltip';
@@ -7,11 +12,6 @@ import { useAbilityDescription } from '@/lol/matches/use-ability-description';
 import type { SpellInfo } from '@/lol/matches/use-champion-spells';
 import { useChampionSpells } from '@/lol/matches/use-champion-spells';
 import { useMatchTimeline } from '@/lol/matches/use-match-timeline';
-import * as TooltipPrimitive from '@radix-ui/react-tooltip';
-import { type ParticipantDetail, stripWikitext } from '@vyoh/shared';
-import { m, useReducedMotion } from 'motion/react';
-import type { CSSProperties } from 'react';
-import { useState } from 'react';
 
 const springIn = {
   initial: { opacity: 0, y: 8 },

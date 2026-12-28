@@ -1,7 +1,3 @@
-import { usePrimaryAccount } from '@/home/use-primary-account';
-import { useLiveGame } from '@/lol/matches/use-live-match';
-import { useSteamOwnedGames } from '@/steam/use-owned-games';
-import { useSteamPlayerState } from '@/steam/use-player-state';
 import { render, screen } from '@testing-library/react';
 import type {
   LiveMatch,
@@ -10,6 +6,10 @@ import type {
   SteamPlayerState,
 } from '@vyoh/shared';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { usePrimaryAccount } from '@/home/use-primary-account';
+import { useLiveGame } from '@/lol/matches/use-live-match';
+import { useSteamOwnedGames } from '@/steam/use-owned-games';
+import { useSteamPlayerState } from '@/steam/use-player-state';
 import { NowPlayingStrip } from './now-playing-strip';
 
 vi.mock('@/home/use-primary-account', () => ({ usePrimaryAccount: vi.fn() }));

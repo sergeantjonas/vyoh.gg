@@ -16,21 +16,21 @@ import {
   type ChampionVariant,
   LolImageService,
   RANK_TIER_SLUGS,
-  ROLE_POSITION_SLUGS,
   type RankTierSlug,
+  ROLE_POSITION_SLUGS,
   type RolePositionSlug,
   UI_ICON_NAMES,
   type UiIconName,
 } from './lol-image.service';
 import { SteamImageService } from './steam-image.service';
 import {
-  type TranscodeParams,
-  UpstreamError,
   fetchUpstreamChain,
   isMissingAsset,
   relayBody,
   streamUpstream,
+  type TranscodeParams,
   transcodeToWebp,
+  UpstreamError,
   upstreamHost,
 } from './upstream';
 

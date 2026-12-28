@@ -1,5 +1,5 @@
-import { cn } from '@/lib/utils';
 import { m } from 'motion/react';
+import { cn } from '@/lib/utils';
 
 export type TrendsRangeId = '7d' | '30d' | '100g' | 'patch';
 

@@ -7,8 +7,8 @@ import type {
   PatchChangesResponse,
   PatchEntryChangeGroup,
   PatchListEntry,
+  SyncJobTriggerResult,
 } from '@vyoh/shared';
-import type { SyncJobTriggerResult } from '@vyoh/shared';
 import { PrismaService } from '../prisma/prisma.service';
 import { SyncJobRegistry } from '../sync-jobs/sync-job-registry.service';
 import { SYNC_JOBS } from '../sync-jobs/sync-jobs.catalog';

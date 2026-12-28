@@ -1,8 +1,8 @@
-import { mainScrollRef } from '@/lib/scroll-container';
-import { useDetailPanelOpen } from '@/lib/scroll-container-context';
 import { ArrowUp } from 'lucide-react';
 import { AnimatePresence, m } from 'motion/react';
 import { useEffect, useState } from 'react';
+import { mainScrollRef } from '@/lib/scroll-container';
+import { useDetailPanelOpen } from '@/lib/scroll-container-context';
 
 const SHOW_THRESHOLD_PX = 500;
 

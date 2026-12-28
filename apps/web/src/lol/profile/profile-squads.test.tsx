@@ -1,9 +1,9 @@
-import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
-import { useSquads } from '@/lol/profile/use-squads';
 import { render, screen } from '@testing-library/react';
 import type { LolAccount, Squad, SquadMember } from '@vyoh/shared';
 import { MotionConfig } from 'motion/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
+import { useSquads } from '@/lol/profile/use-squads';
 import { ProfileSquads } from './profile-squads';
 
 vi.mock('@/lol/_shared/account/use-account-from-slug', () => ({

@@ -1,8 +1,8 @@
+import { AnimatePresence, m, useReducedMotion } from 'motion/react';
+import type { ReactNode } from 'react';
 import { useCardDensity } from '@/components/card-density';
 import { CardTitle } from '@/components/ui/card-title';
 import { cn } from '@/lib/utils';
-import { AnimatePresence, m, useReducedMotion } from 'motion/react';
-import type { ReactNode } from 'react';
 
 // Motion's `layout` projection on the outer shell left transient transform /
 // projection state after a route remount, breaking pointer hit-testing on

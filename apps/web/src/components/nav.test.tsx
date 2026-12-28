@@ -1,4 +1,3 @@
-import { mockFetchRoutes } from '@/lol/_shared/static/mock-lol-static';
 import * as TooltipPrimitive from '@radix-ui/react-tooltip';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useRouterState } from '@tanstack/react-router';
@@ -6,6 +5,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MotionConfig } from 'motion/react';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { mockFetchRoutes } from '@/lol/_shared/static/mock-lol-static';
 import { CommandPaletteProvider, useCommandPalette } from './command-palette-context';
 import { Nav } from './nav';
 

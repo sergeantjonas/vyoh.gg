@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
-  type RecentItem,
   deriveRecentsScope,
   loadRecents,
+  type RecentItem,
   recordRecent,
 } from './command-palette-recents';
 

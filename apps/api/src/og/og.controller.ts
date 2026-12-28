@@ -1,5 +1,6 @@
 import { Controller, Get, Header, Param, Res } from '@nestjs/common';
 import type { Response } from 'express';
+import { OgService, type RecapChapterKey } from './og.service';
 import {
   OgChampionAliasDto,
   OgMatchParamsDto,
@@ -7,7 +8,6 @@ import {
   OgSlugDto,
   OgSteamAppidDto,
 } from './og-params.dto';
-import { OgService, type RecapChapterKey } from './og.service';
 
 // Shared cache header for every PNG endpoint. Aggressive shared-CDN cache
 // (s-maxage 30d) + 24h browser cache. Per-entity URLs are stable; profile

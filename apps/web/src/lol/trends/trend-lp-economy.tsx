@@ -1,8 +1,7 @@
-import { ConclusionCard } from '@/lol/_shared/ui/conclusion-card';
 // Baseline: personal — average LP gain vs average LP loss from your ranked games.
-import { computeLpDeltaMap } from '@vyoh/shared';
-import { type MatchSummary, excludeRemakes } from '@vyoh/shared';
+import { computeLpDeltaMap, excludeRemakes, type MatchSummary } from '@vyoh/shared';
 import { useMemo } from 'react';
+import { ConclusionCard } from '@/lol/_shared/ui/conclusion-card';
 
 const MIN_SAMPLE = 4; // min wins+losses with computable LP delta
 

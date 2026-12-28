@@ -1,12 +1,12 @@
+import { useVirtualizer } from '@tanstack/react-virtual';
+import type { SteamOwnedGame } from '@vyoh/shared';
+import type { CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { VirtualizerStats } from '@/components/virtualizer-stats';
 import { mainScrollRef } from '@/lib/scroll-container';
 import { useMediaQuery } from '@/lib/use-media-query';
 import { useActiveGame } from '@/steam/library/active-game-context';
 import { LibraryTile } from '@/steam/library/library-tile';
-import { useVirtualizer } from '@tanstack/react-virtual';
-import type { SteamOwnedGame } from '@vyoh/shared';
-import type { CSSProperties } from 'react';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 // Tile rows are a 2:3 portrait capsule + ~50px name/lifetime line; the
 // height depends on lane width (= container width / lanes). Measured

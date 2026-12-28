@@ -1,6 +1,7 @@
 // Baseline: personal — chip display for your current win/loss streak; no external comparison.
-import { cn } from '@/lib/utils';
+
 import { m } from 'motion/react';
+import { cn } from '@/lib/utils';
 import type { Streak } from './trend-stats';
 
 export function TrendStreak({ streak }: { streak: Streak | null }) {

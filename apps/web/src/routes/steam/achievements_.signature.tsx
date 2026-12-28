@@ -1,11 +1,11 @@
+import { createFileRoute, Link } from '@tanstack/react-router';
+import { ArrowLeft } from 'lucide-react';
 import { routeMeta } from '@/lib/route-meta';
 import { CompletionistAxisCard } from '@/steam/achievements/completionist-axis-card';
 import { HundredPercentHall } from '@/steam/achievements/hundred-percent-hall';
 import { NearestHundred } from '@/steam/achievements/nearest-hundred';
 import { RarestSection } from '@/steam/achievements/rarest-section';
 import { SteamChronotypeTile } from '@/steam/achievements/steam-chronotype-tile';
-import { Link, createFileRoute } from '@tanstack/react-router';
-import { ArrowLeft } from 'lucide-react';
 
 export const Route = createFileRoute('/steam/achievements_/signature')({
   component: SignaturePage,

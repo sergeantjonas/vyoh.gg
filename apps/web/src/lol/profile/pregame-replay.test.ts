@@ -1,4 +1,4 @@
-import { MIN_CALIBRATION_SAMPLE, emptyBySignal } from '@vyoh/shared';
+import { emptyBySignal, MIN_CALIBRATION_SAMPLE } from '@vyoh/shared';
 import { describe, expect, it } from 'vitest';
 import { buildComposite } from './pregame-composite';
 import { calibrateConfidence } from './pregame-replay';

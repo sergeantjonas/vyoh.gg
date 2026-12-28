@@ -1,7 +1,7 @@
+import { Eye, EyeOff, Loader2 } from 'lucide-react';
 import { useUpdateSteamCuration } from '@/admin/use-admin-steam-games';
 import { ControlHint } from '@/components/ui/control-hint';
 import { cn } from '@/lib/utils';
-import { Eye, EyeOff, Loader2 } from 'lucide-react';
 import { useGameCuration } from './use-game-curation';
 
 /**

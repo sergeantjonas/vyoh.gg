@@ -1,9 +1,9 @@
-import { seedViewer } from '@/auth/mock-viewer';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react';
 import type { SteamOwnedGame } from '@vyoh/shared';
 import type { ReactNode } from 'react';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { seedViewer } from '@/auth/mock-viewer';
 import { ActiveGameProvider } from './active-game-context';
 import { LibraryRow } from './library-row';
 

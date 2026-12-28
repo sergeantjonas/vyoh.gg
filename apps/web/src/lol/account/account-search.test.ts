@@ -1,5 +1,5 @@
-import { MAX_COUNT } from '@/lol/matches/match-count-selector';
 import { describe, expect, it } from 'vitest';
+import { MAX_COUNT } from '@/lol/matches/match-count-selector';
 import { validateAccountSearch } from './account-search';
 
 describe('validateAccountSearch', () => {

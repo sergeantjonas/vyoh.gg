@@ -12,9 +12,8 @@ import {
   formatReleaseDateChip,
   verdictParagraphSteam,
 } from '@vyoh/shared';
-import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
-
 import { motion } from 'motion/react';
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 
 import { CountUp } from '@/components/count-up';
 import { firstSentence } from '@/home/_shared/first-sentence';

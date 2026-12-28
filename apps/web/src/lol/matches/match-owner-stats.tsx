@@ -1,6 +1,6 @@
-import { SectionTitle } from '@/components/ui/section-title';
 import type { ParticipantDetail } from '@vyoh/shared';
 import { m, useReducedMotion } from 'motion/react';
+import { SectionTitle } from '@/components/ui/section-title';
 
 // Y-only entrance — no opacity animation. The section body is a frosted
 // (bg-card/60 backdrop-blur-sm) card; animating opacity on this ancestor

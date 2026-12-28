@@ -1,14 +1,14 @@
-import { mainScrollRef } from '@/lib/scroll-container';
-import type { RolePosition } from '@/lol/_shared/assets/role-icon';
 import {
-  type ReactNode,
   createContext,
+  type ReactNode,
   useCallback,
   useContext,
   useMemo,
   useRef,
   useState,
 } from 'react';
+import { mainScrollRef } from '@/lib/scroll-container';
+import type { RolePosition } from '@/lol/_shared/assets/role-icon';
 
 export type ChampionOrigin = {
   championAlias: string;

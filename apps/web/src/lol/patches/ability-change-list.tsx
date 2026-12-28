@@ -1,8 +1,8 @@
+import type { ChampionPatchChangeGroup } from '@vyoh/shared';
 import { Separator } from '@/components/ui/separator';
 import { cn } from '@/lib/utils';
 import { abilityIconUrl } from '@/lol/_shared/assets/champion-icon';
 import { ChangeKindGlyph } from '@/lol/patches/change-kind-glyph';
-import type { ChampionPatchChangeGroup } from '@vyoh/shared';
 
 export type AbilityGroup = {
   key: string;

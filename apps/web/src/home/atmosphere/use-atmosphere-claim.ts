@@ -1,6 +1,6 @@
-import type { AmbientPalette } from '@/home/ambient-hero';
 import type { MotionValue } from 'motion/react';
-import { type RefObject, createContext, useContext, useEffect, useRef } from 'react';
+import { createContext, type RefObject, useContext, useEffect, useRef } from 'react';
+import type { AmbientPalette } from '@/home/ambient-hero';
 
 // Atmosphere claim shape. Carries palette coordinates, optional image URL,
 // per-claim blur, and intensity scalar. Heavy blur (default 80px) yields the

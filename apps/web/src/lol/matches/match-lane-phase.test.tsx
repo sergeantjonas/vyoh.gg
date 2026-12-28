@@ -1,9 +1,9 @@
-import { useMatchTimeline } from '@/lol/matches/use-match-timeline';
 import { render, screen } from '@testing-library/react';
 import type { ParticipantDetail } from '@vyoh/shared';
 import { MotionConfig } from 'motion/react';
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { useMatchTimeline } from '@/lol/matches/use-match-timeline';
 import { MatchLanePhase } from './match-lane-phase';
 
 vi.mock('@/lol/matches/use-match-timeline', () => ({

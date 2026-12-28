@@ -1,5 +1,5 @@
+import { m, type Variants } from 'motion/react';
 import { ShimmerBlock } from '@/components/shimmer-block';
-import { type Variants, m } from 'motion/react';
 import type { LibraryLayout } from './use-library-prefs';
 
 const container: Variants = {

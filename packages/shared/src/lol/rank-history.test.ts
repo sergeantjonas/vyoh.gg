@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { RANKED_QUEUE_KEYS } from './queue-types.ts';
 import {
-  type RankHistoryPoint,
   detectSeasons,
   emptyRankHistory,
   formatRank,
   formatRankTitle,
   normalizeLp,
   pickHigherRank,
+  type RankHistoryPoint,
 } from './rank-history.ts';
 
 describe('normalizeLp', () => {

@@ -1,7 +1,7 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { isWebKit } from '@/lib/is-webkit';
 import { getNavigationType } from '@/lib/navigation-type';
 import { supportsViewTransitions } from '@/lib/view-transition-nav';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/lib/view-transition-nav', () => ({ supportsViewTransitions: vi.fn() }));
 vi.mock('@/lib/is-webkit', () => ({ isWebKit: vi.fn() }));

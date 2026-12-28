@@ -1,9 +1,9 @@
+import { excludeRemakes, formatPercent, type MatchSummary } from '@vyoh/shared';
+import { useMemo } from 'react';
 import { ChapterLabel } from '@/components/ui/chapter-label';
 import { computeHourDayStats, computeTiltStats } from '@/lol/profile/use-habits-stats';
 import { ChapterShell } from '@/lol/recap/chapter-shell';
 import { computeStreak } from '@/lol/trends/trend-stats';
-import { type MatchSummary, excludeRemakes, formatPercent } from '@vyoh/shared';
-import { useMemo } from 'react';
 
 const DAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as const;
 

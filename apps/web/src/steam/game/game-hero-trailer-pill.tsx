@@ -1,7 +1,7 @@
-import { cn } from '@/lib/utils';
-import { steamMicrotrailerPosterUrl, steamMicrotrailerUrl } from '@/steam/_shared/steam-image';
 import { useReducedMotionConfig } from 'motion/react';
 import { useState } from 'react';
+import { cn } from '@/lib/utils';
+import { steamMicrotrailerPosterUrl, steamMicrotrailerUrl } from '@/steam/_shared/steam-image';
 
 // Game-detail page-local opt-in for the looping microtrailer. The pill sits
 // in the bottom-right of the hero banner and gates on `microtrailerWebm` —

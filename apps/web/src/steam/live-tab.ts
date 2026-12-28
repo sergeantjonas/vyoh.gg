@@ -1,5 +1,5 @@
-import type { SectionLiveTab } from '@/_shared/section-layout/section-nav';
 import type { SteamPlayerState } from '@vyoh/shared';
+import type { SectionLiveTab } from '@/_shared/section-layout/section-nav';
 
 // The tab strip's live chip while a game is open: the same red chip the LoL
 // section shows for a live match, reworded and pointed at the sessions page.

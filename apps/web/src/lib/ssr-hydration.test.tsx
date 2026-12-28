@@ -1,3 +1,7 @@
+import { act } from 'react';
+import { hydrateRoot } from 'react-dom/client';
+import { renderToString } from 'react-dom/server';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BackdropPortal } from '@/_shared/backdrop/backdrop-portal';
 import { SectionShellProvider } from '@/_shared/section-layout/section-shell-context';
 import { SlidePanel } from '@/_shared/slide-panel';
@@ -12,10 +16,6 @@ import {
   useSeriousQueues,
 } from '@/lol/_shared/serious-queues/serious-queues';
 import { useLibraryPrefs } from '@/steam/library/use-library-prefs';
-import { act } from 'react';
-import { hydrateRoot } from 'react-dom/client';
-import { renderToString } from 'react-dom/server';
-import { afterEach, describe, expect, it, vi } from 'vitest';
 
 // The now-playing strip's inputs, stubbed as if the owner were mid-game. The
 // assertion below is only meaningful because these say "live" — with the real

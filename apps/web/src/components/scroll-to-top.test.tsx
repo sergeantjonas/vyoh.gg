@@ -1,8 +1,8 @@
-import { mainScrollRef } from '@/lib/scroll-container';
-import { registerOpenDetailPanel } from '@/lib/scroll-container-context';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { MotionConfig } from 'motion/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { mainScrollRef } from '@/lib/scroll-container';
+import { registerOpenDetailPanel } from '@/lib/scroll-container-context';
 import { ScrollToTop } from './scroll-to-top';
 
 describe('ScrollToTop', () => {

@@ -6,7 +6,7 @@ import type {
   SteamMomentChapterDescriptor,
   SteamSessionMomentStats,
 } from '@vyoh/shared';
-import { OWNER_TIME_ZONE, formatPlaytime, formatReleaseDateChip } from '@vyoh/shared';
+import { formatPlaytime, formatReleaseDateChip, OWNER_TIME_ZONE } from '@vyoh/shared';
 import { Award, Clock, Sparkles, TrendingUp } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useMemo } from 'react';

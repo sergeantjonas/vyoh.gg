@@ -1,9 +1,13 @@
+import { Link } from '@tanstack/react-router';
+import { excludeRemakes, formatPercent, type MatchSummary } from '@vyoh/shared';
+import { m, useReducedMotion } from 'motion/react';
+import { useMemo } from 'react';
 import { SectionTitle } from '@/components/ui/section-title';
 import {
+  isRole,
   ROLE_DAMAGE_SHARE,
   ROLE_LABEL,
   ROLE_VISION_SCORE,
-  isRole,
 } from '@/lol/_shared/analytics/role-baselines';
 import { ChampionSquareIcon } from '@/lol/_shared/assets/champion-square-icon';
 import { useSeriousMatches } from '@/lol/_shared/serious-queues/serious-queues';
@@ -11,10 +15,6 @@ import { useChampionName } from '@/lol/champions/use-champions';
 import { type RitualSignal, SignalTile } from '@/lol/profile/ritual-tile';
 import { computeTiltStats } from '@/lol/profile/use-habits-stats';
 import { useNewMatchNotice } from '@/lol/profile/use-new-match-notice';
-import { Link } from '@tanstack/react-router';
-import { type MatchSummary, excludeRemakes, formatPercent } from '@vyoh/shared';
-import { m, useReducedMotion } from 'motion/react';
-import { useMemo } from 'react';
 
 const TILT_DELTA = 0.05;
 const BASELINE_MIN_REL = 0.15;

@@ -1,13 +1,13 @@
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import { ParentSize } from '@visx/responsive';
+import { scaleLinear } from '@visx/scale';
+import { excludeRemakes, type MatchSummary } from '@vyoh/shared';
+import { hexbin as d3Hexbin } from 'd3-hexbin';
+import { useMemo, useState } from 'react';
 import { TOOLTIP_CONTENT_COMPACT } from '@/lib/tooltip';
 import { cn } from '@/lib/utils';
 import { mapIconUrl } from '@/lol/_shared/assets/champion-icon';
 import { ConclusionCard } from '@/lol/_shared/ui/conclusion-card';
-import * as TooltipPrimitive from '@radix-ui/react-tooltip';
-import { ParentSize } from '@visx/responsive';
-import { scaleLinear } from '@visx/scale';
-import { type MatchSummary, excludeRemakes } from '@vyoh/shared';
-import { hexbin as d3Hexbin } from 'd3-hexbin';
-import { useMemo, useState } from 'react';
 
 // Sqrt opacity scale: peaks pop without burying the map under a solid wash
 // of color. Floor is intentionally near-zero so single-event hexes stay

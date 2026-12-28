@@ -1,5 +1,3 @@
-import { seedViewer } from '@/auth/mock-viewer';
-import { useGameScreenshots } from '@/steam/game/use-game-screenshots';
 import * as Tooltip from '@radix-ui/react-tooltip';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, fireEvent, render, screen } from '@testing-library/react';
@@ -8,6 +6,8 @@ import { configureAxe } from 'jest-axe';
 import { MotionConfig } from 'motion/react';
 import type { ReactElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { seedViewer } from '@/auth/mock-viewer';
+import { useGameScreenshots } from '@/steam/game/use-game-screenshots';
 import { LibraryTileHovercardContent } from './library-tile-hovercard';
 
 vi.mock('@/steam/game/use-game-screenshots', () => ({

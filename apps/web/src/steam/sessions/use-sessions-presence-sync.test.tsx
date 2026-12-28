@@ -1,9 +1,9 @@
-import type { ViewerScope } from '@/auth/viewer-scope';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderHook } from '@testing-library/react';
 import type { SteamPlayerState } from '@vyoh/shared';
 import type { ReactNode } from 'react';
 import { describe, expect, it } from 'vitest';
+import type { ViewerScope } from '@/auth/viewer-scope';
 import { useSessionsPresenceSync } from './use-sessions-presence-sync';
 
 const POLLED_AT = '2026-09-22T22:26:00.000Z';

@@ -1,10 +1,10 @@
+import type { RankHistoryPoint } from '@vyoh/shared';
+import { formatRank, normalizeLp } from '@vyoh/shared/lol/rank-history';
 import { SectionTitle } from '@/components/ui/section-title';
 import { Sparkline } from '@/components/ui/sparkline';
 import { SHADOW_BODY, SHADOW_LABEL } from '@/home/recap/chapter-shadows';
 import { usePrimaryAccount } from '@/home/use-primary-account';
 import { useRankHistory } from '@/lol/profile/use-rank-history';
-import type { RankHistoryPoint } from '@vyoh/shared';
-import { formatRank, normalizeLp } from '@vyoh/shared/lol/rank-history';
 
 interface Trajectory {
   series: number[];

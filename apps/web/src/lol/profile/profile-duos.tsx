@@ -1,3 +1,5 @@
+import { type Duo, type DuoLpOverlay, formatLpDelta, formatPercent } from '@vyoh/shared';
+import { m, type Variants } from 'motion/react';
 import { EmptyDuosIllustration, EmptyState } from '@/components/empty-state';
 import {
   Accordion,
@@ -13,8 +15,6 @@ import { wrAccent } from '@/lol/_shared/wr-accent';
 import { useChampionName } from '@/lol/champions/use-champions';
 import { useDuoLp } from '@/lol/profile/use-duo-lp';
 import { useDuos } from '@/lol/profile/use-duos';
-import { type Duo, type DuoLpOverlay, formatLpDelta, formatPercent } from '@vyoh/shared';
-import { type Variants, m } from 'motion/react';
 
 const DISPLAY_COUNT = 3;
 

@@ -4,10 +4,10 @@
 // data) stays where it already lives in CommandPaletteDialog, instead of
 // re-deriving it here.
 
+import { formatDuration, formatKda, type MatchSummary, queueLabel } from '@vyoh/shared';
 import { RelativeTime } from '@/lib/relative-time';
 import { ChampionSquareIcon } from '@/lol/_shared/assets/champion-square-icon';
 import { useChampionName } from '@/lol/champions/use-champions';
-import { type MatchSummary, formatDuration, formatKda, queueLabel } from '@vyoh/shared';
 
 type Props = {
   match: MatchSummary;

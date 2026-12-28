@@ -1,8 +1,8 @@
-import { useMe } from '@/identity/use-me';
-import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
 import { renderHook } from '@testing-library/react';
 import type { LolAccount } from '@vyoh/shared';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { useMe } from '@/identity/use-me';
+import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
 
 vi.mock('@/identity/use-me', () => ({ useMe: vi.fn() }));
 

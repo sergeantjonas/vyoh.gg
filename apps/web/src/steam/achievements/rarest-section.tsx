@@ -1,8 +1,8 @@
+import { Link } from '@tanstack/react-router';
+import type { SteamRecentUnlock } from '@vyoh/shared';
 import { SectionTitle } from '@/components/ui/section-title';
 import { AchievementCardInner } from '@/steam/_shared/achievement-card';
 import { useCrossGameRarest } from '@/steam/use-cross-game-rarest';
-import { Link } from '@tanstack/react-router';
-import type { SteamRecentUnlock } from '@vyoh/shared';
 
 const RAREST_LIMIT = 50;
 

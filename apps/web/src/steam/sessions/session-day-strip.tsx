@@ -1,19 +1,19 @@
-import { type ChartDataColumn, ChartDataTable } from '@/components/chart-data-table';
-import { fixedDateFormat } from '@/lib/fixed-date-format';
-import { TOOLTIP_CONTENT_COMPACT } from '@/lib/tooltip';
 import * as TooltipPrimitive from '@radix-ui/react-tooltip';
 import {
+  buildDayStrip,
   type DayStripCell,
   type DayStripSession,
-  type SteamLiveSession,
-  type SteamPlaySessionDigest,
-  buildDayStrip,
   dayStripActiveDays,
   dayStripPeakMinutes,
   formatHoursMinutes,
   localDay,
+  type SteamLiveSession,
+  type SteamPlaySessionDigest,
 } from '@vyoh/shared';
 import { useMemo } from 'react';
+import { type ChartDataColumn, ChartDataTable } from '@/components/chart-data-table';
+import { fixedDateFormat } from '@/lib/fixed-date-format';
+import { TOOLTIP_CONTENT_COMPACT } from '@/lib/tooltip';
 
 // The landing card's miniature of the sessions route's strip: one bar per
 // owner-local day over a trailing window, unlock ticks under it, the day the

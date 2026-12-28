@@ -1,7 +1,7 @@
-import { normalizeChampionAlias } from '@/lol/_shared/assets/champion-icon';
-import { useLolStaticSelect } from '@/lol/_shared/static/use-lol-static';
 import type { LolStaticBundle } from '@vyoh/shared';
 import { useMemo } from 'react';
+import { normalizeChampionAlias } from '@/lol/_shared/assets/champion-icon';
+import { useLolStaticSelect } from '@/lol/_shared/static/use-lol-static';
 
 export interface ChampionInfo {
   id: number;

@@ -1,9 +1,9 @@
-import { KillsIcon } from '@/components/game-icons';
-import { TOOLTIP_CONTENT_COMPACT } from '@/lib/tooltip';
-import { cn } from '@/lib/utils';
 import * as TooltipPrimitive from '@radix-ui/react-tooltip';
 import { m, useReducedMotion } from 'motion/react';
 import { useEffect, useState } from 'react';
+import { KillsIcon } from '@/components/game-icons';
+import { TOOLTIP_CONTENT_COMPACT } from '@/lib/tooltip';
+import { cn } from '@/lib/utils';
 
 export function SegmentedDamageBar({
   physical,

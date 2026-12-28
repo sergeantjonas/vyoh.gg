@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
+  isSteamTabActive,
   STEAM_STRIP_SEGMENTS,
   STEAM_TAB_SEGMENTS,
   type SteamTabDescriptor,
-  isSteamTabActive,
   steamTabIndex,
   steamTabIndexOf,
 } from './tabs';

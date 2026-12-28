@@ -1,4 +1,4 @@
-import { type Variants, m } from 'motion/react';
+import { m, type Variants } from 'motion/react';
 import type * as React from 'react';
 
 import { usePrefersReducedMotion } from '@/lib/use-prefers-reduced-motion';
@@ -132,5 +132,5 @@ function EditorialHeading({
   );
 }
 
-export { EditorialHeading };
 export type { EditorialHeadingElement, EditorialHeadingMagnitude, EditorialHeadingProps };
+export { EditorialHeading };

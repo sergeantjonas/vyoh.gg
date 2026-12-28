@@ -1,11 +1,11 @@
+import type { LiveMatch, SteamOwnedGames, SteamPlayerState } from '@vyoh/shared';
+import { isSteamGameAppType, queueLabel } from '@vyoh/shared';
 import { SHADOW_BODY, SHADOW_LABEL } from '@/home/recap/chapter-shadows';
 import { usePrimaryAccount } from '@/home/use-primary-account';
 import { useHydrated } from '@/lib/use-hydrated';
 import { useLiveGame } from '@/lol/matches/use-live-match';
 import { useSteamOwnedGames } from '@/steam/use-owned-games';
 import { useSteamPlayerState } from '@/steam/use-player-state';
-import type { LiveMatch, SteamOwnedGames, SteamPlayerState } from '@vyoh/shared';
-import { isSteamGameAppType, queueLabel } from '@vyoh/shared';
 
 // PresenceMounts already runs the live-game + steam-player-state pollers at
 // the root; we just READ those queries here. No `refetchIntervalMs` on

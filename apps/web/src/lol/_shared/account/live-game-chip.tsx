@@ -1,7 +1,7 @@
-import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
-import { useLiveGame } from '@/lol/matches/use-live-match';
 import { Link } from '@tanstack/react-router';
 import { AnimatePresence, m } from 'motion/react';
+import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
+import { useLiveGame } from '@/lol/matches/use-live-match';
 
 // SSE subscription lives at the $accountSlug layout level; the chip just
 // renders the cached query result.

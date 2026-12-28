@@ -1,9 +1,9 @@
-import { useLibraryCompletion } from '@/steam/use-library-completion';
-import { useSteamOwnedGames } from '@/steam/use-owned-games';
 import { render, screen } from '@testing-library/react';
 import type { SteamGameCompletion, SteamOwnedGame } from '@vyoh/shared';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { useLibraryCompletion } from '@/steam/use-library-completion';
+import { useSteamOwnedGames } from '@/steam/use-owned-games';
 import { HundredPercentHall } from './hundred-percent-hall';
 
 vi.mock('@tanstack/react-router', () => ({

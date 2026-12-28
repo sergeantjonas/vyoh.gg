@@ -1,9 +1,8 @@
-import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
 import { queryOptions, useQuery } from '@tanstack/react-query';
 import type { ChampionMasteryResponse, LolAccount } from '@vyoh/shared';
-
 import { API_URL } from '@/lib/api-url';
 import { HttpError } from '@/lib/http-error';
+import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
 
 // Deliberately not primed by the champion route's loader: the api answers a
 // cold account by calling Riot, and that round trip would sit inside the

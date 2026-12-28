@@ -1,5 +1,5 @@
-import { truncatePatch } from '@/lol/_shared/patch/patch-version';
 import { type MatchSummary, type ParsedMatchQuery, queueLabel } from '@vyoh/shared';
+import { truncatePatch } from '@/lol/_shared/patch/patch-version';
 
 function kda(match: MatchSummary): number {
   return (match.kills + match.assists) / Math.max(1, match.deaths);

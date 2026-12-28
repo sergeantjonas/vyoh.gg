@@ -1,10 +1,10 @@
-import { Button } from '@/components/ui/button';
-import { TOOLTIP_CONTENT_COMPACT } from '@/lib/tooltip';
-import { useMatureScreenshotsPref } from '@/steam/_shared/use-mature-screenshots-pref';
 import * as TooltipPrimitive from '@radix-ui/react-tooltip';
 import { SlidersHorizontal } from 'lucide-react';
 import { AnimatePresence, m, useReducedMotion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { TOOLTIP_CONTENT_COMPACT } from '@/lib/tooltip';
+import { useMatureScreenshotsPref } from '@/steam/_shared/use-mature-screenshots-pref';
 
 // Steam section preferences popover — owner-facing controls that affect the
 // whole stream, mounted in the section nav next to the tab row (parallel to

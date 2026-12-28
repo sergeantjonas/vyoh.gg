@@ -1,11 +1,11 @@
-import { useSteamSummary } from '@/steam/use-steam-summary';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MotionConfig } from 'motion/react';
 import { type ReactNode, useEffect } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { useSteamSummary } from '@/steam/use-steam-summary';
 import {
-  SteamProfileBackdrop,
   prefetchSteamGameBackdrop,
+  SteamProfileBackdrop,
   useSteamGameBackdrop,
 } from './profile-backdrop';
 

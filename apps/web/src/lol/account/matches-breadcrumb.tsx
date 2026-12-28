@@ -1,3 +1,6 @@
+import { Link } from '@tanstack/react-router';
+import { ChevronDown } from 'lucide-react';
+import type { ComponentType } from 'react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -6,9 +9,6 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
 import { useActiveMatch } from '@/lol/matches/active-match-context';
-import { Link } from '@tanstack/react-router';
-import { ChevronDown } from 'lucide-react';
-import type { ComponentType } from 'react';
 
 const MATCHES_ROUTE = '/lol/$accountSlug/matches';
 

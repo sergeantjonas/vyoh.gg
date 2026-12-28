@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_NEXT,
-  type StateClaims,
   newNonce,
+  type StateClaims,
   safeNextPath,
   signState,
   verifyState,

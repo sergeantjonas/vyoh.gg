@@ -4,7 +4,7 @@
 import type { ChampionRoleSplit, ChampionStats } from './champion-stats.ts';
 import { excludeRemakes } from './exclude-remakes.ts';
 import type { MatchSummary } from './match.ts';
-import { type RolePosition, isRolePosition } from './role-position.ts';
+import { isRolePosition, type RolePosition } from './role-position.ts';
 
 // How many recent matches the champion detail is aggregated over. Wide enough
 // to span ~6 patches at any realistic play rate, and decoupled from the

@@ -1,7 +1,7 @@
+import { createFileRoute } from '@tanstack/react-router';
 import { routeMeta } from '@/lib/route-meta';
 import { SessionsPage } from '@/steam/sessions/sessions-page';
 import { sessionsQueryOptions } from '@/steam/sessions/use-sessions';
-import { createFileRoute } from '@tanstack/react-router';
 
 export const Route = createFileRoute('/steam/sessions')({
   component: SteamSessionsPage,

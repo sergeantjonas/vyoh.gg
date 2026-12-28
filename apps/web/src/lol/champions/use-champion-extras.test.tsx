@@ -1,13 +1,13 @@
-import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
-import { SeriousQueuesProvider } from '@/lol/_shared/serious-queues/serious-queues';
-import { useChampionExtras } from '@/lol/champions/use-champion-extras';
-import { useChampionLanePhase } from '@/lol/champions/use-champion-lane-phase';
-import { useChampionRuneDiversity } from '@/lol/champions/use-champion-rune-diversity';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderHook, waitFor } from '@testing-library/react';
 import type { LolAccount } from '@vyoh/shared';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
+import { SeriousQueuesProvider } from '@/lol/_shared/serious-queues/serious-queues';
+import { useChampionExtras } from '@/lol/champions/use-champion-extras';
+import { useChampionLanePhase } from '@/lol/champions/use-champion-lane-phase';
+import { useChampionRuneDiversity } from '@/lol/champions/use-champion-rune-diversity';
 
 vi.mock('@/lol/_shared/account/use-account-from-slug', () => ({
   useAccountFromSlug: vi.fn(),

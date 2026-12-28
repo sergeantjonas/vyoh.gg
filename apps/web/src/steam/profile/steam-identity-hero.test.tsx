@@ -1,10 +1,10 @@
-import { SectionShellProvider } from '@/_shared/section-layout/section-shell-context';
 import { render, screen } from '@testing-library/react';
 import type { SteamOwnedGames, SteamPlayerState, SteamSummary } from '@vyoh/shared';
 import { configureAxe } from 'jest-axe';
 import { MotionConfig } from 'motion/react';
 import { renderToString } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { SectionShellProvider } from '@/_shared/section-layout/section-shell-context';
 import { SteamIdentityHero } from './steam-identity-hero';
 
 const summaryMock = vi.fn();

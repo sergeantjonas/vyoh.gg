@@ -1,3 +1,9 @@
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import type { MatchTimelineKill, MatchTimelineObjective, ParticipantDetail } from '@vyoh/shared';
+import { formatGameTime, NON_LANED_QUEUE_IDS } from '@vyoh/shared';
+import { Maximize2 } from 'lucide-react';
+import { m, useReducedMotion } from 'motion/react';
+import { lazy, Suspense, useState } from 'react';
 import { ChartBoundary } from '@/components/error-boundary';
 import {
   BaronNashorIcon,
@@ -20,12 +26,6 @@ import { TOOLTIP_CONTENT_COMPACT } from '@/lib/tooltip';
 import { cn } from '@/lib/utils';
 import { useChampionName } from '@/lol/champions/use-champions';
 import { useMatchTimeline } from '@/lol/matches/use-match-timeline';
-import * as TooltipPrimitive from '@radix-ui/react-tooltip';
-import { NON_LANED_QUEUE_IDS, formatGameTime } from '@vyoh/shared';
-import type { MatchTimelineKill, MatchTimelineObjective, ParticipantDetail } from '@vyoh/shared';
-import { Maximize2 } from 'lucide-react';
-import { m, useReducedMotion } from 'motion/react';
-import { Suspense, lazy, useState } from 'react';
 
 const MatchMapOverlay = lazy(() => import('./match-map-overlay'));
 

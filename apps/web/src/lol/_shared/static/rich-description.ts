@@ -1,5 +1,5 @@
-import { rewriteWikiImageSrc } from '@/lol/_shared/assets/champion-icon';
 import { sanitizeRichHtml } from '@vyoh/shared';
+import { rewriteWikiImageSrc } from '@/lol/_shared/assets/champion-icon';
 
 // Wiki's `{{ft|long|short}}` template emits both arms with bracket padding
 // and toggles visibility with a `.active` class:

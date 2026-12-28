@@ -1,4 +1,4 @@
-import { type SteamPlaySessionDigest, excludeBlipSessions, formatHoursMinutes } from '@vyoh/shared';
+import { excludeBlipSessions, formatHoursMinutes, type SteamPlaySessionDigest } from '@vyoh/shared';
 import { sessionSlotLabel } from './session-copy';
 
 // The sessions behind the landing card's headline, newest first. The headline

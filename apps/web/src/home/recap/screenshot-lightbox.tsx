@@ -1,4 +1,3 @@
-import { usePrefersReducedMotion } from '@/lib/use-prefers-reduced-motion';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import {
   type SteamScreenshotEntry,
@@ -7,6 +6,7 @@ import {
 } from '@vyoh/shared';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { type CSSProperties, useCallback, useEffect, useState } from 'react';
+import { usePrefersReducedMotion } from '@/lib/use-prefers-reduced-motion';
 
 /**
  * Chapter-closer screenshot strip with a Radix Dialog lightbox. Scoped to

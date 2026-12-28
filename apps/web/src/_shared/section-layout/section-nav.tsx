@@ -1,3 +1,7 @@
+import { Link } from '@tanstack/react-router';
+import { ChevronDown } from 'lucide-react';
+import { m } from 'motion/react';
+import { type ComponentType, type MouseEvent, useState } from 'react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -5,10 +9,6 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
-import { Link } from '@tanstack/react-router';
-import { ChevronDown } from 'lucide-react';
-import { m } from 'motion/react';
-import { type ComponentType, type MouseEvent, useState } from 'react';
 
 // Structured descriptor for a section tab. The shell renders these three ways
 // depending on viewport (full tab row ≥820px, a filling section dropdown

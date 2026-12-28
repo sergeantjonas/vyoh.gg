@@ -5,6 +5,7 @@ import { SteamClientError } from '../steam/client/steam-client.service';
 import { SyncJobRegistry } from './sync-job-registry.service';
 
 vi.mock('@sentry/nestjs', () => ({ captureException: vi.fn() }));
+
 import { SYNC_JOBS } from './sync-jobs.catalog';
 
 const JOB = 'steam-owned-games';

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type DuoLpSourceMatch, computeDuoLpOverlays } from './duo-lp.ts';
+import { computeDuoLpOverlays, type DuoLpSourceMatch } from './duo-lp.ts';
 
 function ranked(
   matchId: string,

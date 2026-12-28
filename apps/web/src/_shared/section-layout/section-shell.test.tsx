@@ -1,9 +1,9 @@
-import { mainScrollRef } from '@/lib/scroll-container';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { configureAxe } from 'jest-axe';
 import { MotionConfig } from 'motion/react';
-import { type ReactNode, type RefObject, createRef } from 'react';
+import { createRef, type ReactNode, type RefObject } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { mainScrollRef } from '@/lib/scroll-container';
 import type { SectionTab } from './section-nav';
 import { SectionShell } from './section-shell';
 import { useSectionShellState } from './section-shell-context';

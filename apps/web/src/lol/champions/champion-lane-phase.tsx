@@ -1,8 +1,8 @@
+import type { LanePhaseMetric } from '@vyoh/shared';
 import { cn } from '@/lib/utils';
 import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
 import { ConclusionCard } from '@/lol/_shared/ui/conclusion-card';
 import { useChampionLanePhase } from '@/lol/champions/use-champion-lane-phase';
-import type { LanePhaseMetric } from '@vyoh/shared';
 
 // Total games on the champion (with a lane opponent + 10-min frame) needed before
 // the tile is worth rendering — mirrors the other champion-detail tiles.

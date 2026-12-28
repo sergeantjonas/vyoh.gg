@@ -1,3 +1,4 @@
+import { type ReactNode, type RefObject, useState } from 'react';
 import { SheenOverlay } from '@/components/sheen-overlay';
 import { cn } from '@/lib/utils';
 import {
@@ -5,7 +6,6 @@ import {
   steamLibraryHeroUrl,
   steamLibraryLogoUrl,
 } from '@/steam/_shared/steam-image';
-import { type ReactNode, type RefObject, useState } from 'react';
 
 // Reusable Steam-native row shell. Composition mirrors Steam's own "Recent
 // Activity" tiles: the hero art covers the row full-bleed with a per-asset

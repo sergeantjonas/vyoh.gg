@@ -1,4 +1,3 @@
-import { useIsOwner } from '@/auth/use-viewer';
 import * as TooltipPrimitive from '@radix-ui/react-tooltip';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
@@ -6,6 +5,7 @@ import type { AdminLolAccount } from '@vyoh/shared';
 import { configureAxe } from 'jest-axe';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { useIsOwner } from '@/auth/use-viewer';
 import { TrackedAccountsSection } from './tracked-accounts-section';
 
 vi.mock('@/auth/use-viewer', () => ({ useIsOwner: vi.fn() }));

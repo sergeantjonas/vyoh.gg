@@ -1,10 +1,10 @@
 import { PLATFORMS, type Platform } from '@vyoh/shared';
 
+export type { Platform };
 // Re-exported so the api keeps importing its routing vocabulary from one place.
 // The list itself is shared: the web's add-account form offers the same
 // platforms this module maps.
 export { PLATFORMS };
-export type { Platform };
 
 export type Regional = 'europe' | 'americas' | 'asia' | 'sea';
 

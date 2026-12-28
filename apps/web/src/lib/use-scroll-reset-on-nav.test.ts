@@ -1,6 +1,6 @@
-import { mainScrollRef } from '@/lib/scroll-container';
 import { renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { mainScrollRef } from '@/lib/scroll-container';
 import { useScrollResetOnNav } from './use-scroll-reset-on-nav';
 
 const scrollToMock = vi.fn();

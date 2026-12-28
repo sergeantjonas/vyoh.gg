@@ -1,8 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import {
-  type Observation,
-  type Series,
-  type Thresholds,
   ageDays,
   cohortOf,
   countsTowardVerdict,
@@ -10,9 +7,12 @@ import {
   foldSeries,
   hasSettledOrigin,
   isVisible,
+  type Observation,
   perWeek,
   ratio,
+  type Series,
   spanDays,
+  type Thresholds,
 } from './probe-rarity-drift';
 
 const at = (iso: string) => new Date(iso);

@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
-  type LolMatchRow,
-  type SteamSnapshotRow,
   detectFirstLolChampion,
   detectFirstSteamCrossing,
+  type LolMatchRow,
   pickMostRecent,
+  type SteamSnapshotRow,
 } from './home-first-played.service';
 
 let nextMatchId = 1;

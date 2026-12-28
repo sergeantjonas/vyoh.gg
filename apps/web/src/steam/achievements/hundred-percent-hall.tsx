@@ -1,11 +1,11 @@
+import { Link } from '@tanstack/react-router';
+import type { SteamGameCompletion, SteamOwnedGame } from '@vyoh/shared';
+import { useMemo } from 'react';
 import { SheenOverlay } from '@/components/sheen-overlay';
 import { SectionTitle } from '@/components/ui/section-title';
 import { steamLibraryCapsuleUrl } from '@/steam/_shared/steam-image';
 import { useLibraryCompletion } from '@/steam/use-library-completion';
 import { useSteamOwnedGames } from '@/steam/use-owned-games';
-import { Link } from '@tanstack/react-router';
-import type { SteamGameCompletion, SteamOwnedGame } from '@vyoh/shared';
-import { useMemo } from 'react';
 
 interface HallEntry {
   appid: number;

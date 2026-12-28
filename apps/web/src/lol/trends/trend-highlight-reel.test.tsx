@@ -1,4 +1,3 @@
-import { mockFetchRoutes } from '@/lol/_shared/static/mock-lol-static';
 import * as TooltipPrimitive from '@radix-ui/react-tooltip';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
@@ -6,6 +5,7 @@ import type { LolAccount, MatchNarrativeWindow, MatchSummary } from '@vyoh/share
 import { configureAxe } from 'jest-axe';
 import { MotionConfig } from 'motion/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { mockFetchRoutes } from '@/lol/_shared/static/mock-lol-static';
 import { TrendHighlightReel } from './trend-highlight-reel';
 
 // This component tree mounts hooks that fetch (useDDragonVersion at minimum).

@@ -1,10 +1,10 @@
-import { championTheme } from '@/lol/_shared/assets/champion-theme';
-import { useCachedMatchesWindow } from '@/lol/matches/use-matches';
 import { render, screen } from '@testing-library/react';
 import type { LolAccount, MatchSummary } from '@vyoh/shared';
 import { configureAxe } from 'jest-axe';
 import { MotionConfig } from 'motion/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { championTheme } from '@/lol/_shared/assets/champion-theme';
+import { useCachedMatchesWindow } from '@/lol/matches/use-matches';
 import { RecapSeasonThread } from './recap-season-thread';
 
 vi.mock('@/lol/matches/use-matches', () => ({

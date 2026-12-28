@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { RANKED_QUEUE_IDS, type RecapCandidate, normalizeLp } from '@vyoh/shared';
+import { normalizeLp, RANKED_QUEUE_IDS, type RecapCandidate } from '@vyoh/shared';
 
 import { IdentityService } from '../identity/identity.service';
 import { PrismaService } from '../prisma/prisma.service';

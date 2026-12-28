@@ -1,7 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-
-import { API_URL } from '@/lib/api-url';
 import type { RankedEmblemYear } from '@vyoh/shared';
+import { API_URL } from '@/lib/api-url';
 
 // Riot hasn't redesigned ranked emblems since 2023, so this matches the
 // current canonical art if the API request hasn't resolved yet (or fails).

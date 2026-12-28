@@ -1,7 +1,7 @@
-import { TOOLTIP_CONTENT_COMPACT } from '@/lib/tooltip';
-import { cn } from '@/lib/utils';
 import * as TooltipPrimitive from '@radix-ui/react-tooltip';
 import { Glasses } from 'lucide-react';
+import { TOOLTIP_CONTENT_COMPACT } from '@/lib/tooltip';
+import { cn } from '@/lib/utils';
 
 // The Steam storefront's "Available on" row, scaled down. Each glyph is
 // rendered for every platform the upstream resolved (windows / mac / linux

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type EarlyError, bufferEarlyErrors, earlyErrorValue } from './early-errors';
+import { bufferEarlyErrors, type EarlyError, earlyErrorValue } from './early-errors';
 
 /** Events are synthesised rather than thrown so the assertions stay on the buffer. */
 function errorEvent(error: unknown, message = 'boom'): Event {

@@ -1,5 +1,5 @@
-import { useActiveScrollContainer } from '@/lib/scroll-container-context';
 import { useEffect, useRef, useState } from 'react';
+import { useActiveScrollContainer } from '@/lib/scroll-container-context';
 
 /**
  * Returns `[scrolledPast, refCallback]`. Spread the callback as `ref={...}` on

@@ -1,7 +1,7 @@
-import { SectionTitle } from '@/components/ui/section-title';
-import { cn } from '@/lib/utils';
 import type { ParticipantDetail, ScoreOfGame } from '@vyoh/shared';
 import { m } from 'motion/react';
+import { SectionTitle } from '@/components/ui/section-title';
+import { cn } from '@/lib/utils';
 import { ParticipantRow } from './participant-row';
 import { teamContainer } from './recap-motion';
 

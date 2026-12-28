@@ -1,11 +1,11 @@
-import { SectionShellProvider } from '@/_shared/section-layout/section-shell-context';
-import { mockFetchRoutes } from '@/lol/_shared/static/mock-lol-static';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
 import type { RankEntry } from '@vyoh/shared';
 import { configureAxe } from 'jest-axe';
 import { MotionConfig } from 'motion/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { SectionShellProvider } from '@/_shared/section-layout/section-shell-context';
+import { mockFetchRoutes } from '@/lol/_shared/static/mock-lol-static';
 import { LolIdentityHero } from './identity-hero';
 
 // This component tree mounts hooks that fetch (useDDragonVersion at minimum).

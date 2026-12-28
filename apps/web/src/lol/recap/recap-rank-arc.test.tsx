@@ -1,8 +1,8 @@
-import { useRankHistory } from '@/lol/profile/use-rank-history';
 import { render, screen } from '@testing-library/react';
-import { type LolAccount, type RankHistoryResponse, emptyRankHistory } from '@vyoh/shared';
+import { emptyRankHistory, type LolAccount, type RankHistoryResponse } from '@vyoh/shared';
 import { MotionConfig } from 'motion/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { useRankHistory } from '@/lol/profile/use-rank-history';
 import { RecapRankArc } from './recap-rank-arc';
 
 vi.mock('@/lol/profile/use-rank-history', () => ({

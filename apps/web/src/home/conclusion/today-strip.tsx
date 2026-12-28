@@ -1,6 +1,6 @@
+import { formatHoursMinutes } from '@vyoh/shared';
 import { SHADOW_BODY, SHADOW_LABEL } from '@/home/recap/chapter-shadows';
 import { useHomeToday } from '@/home/use-home-today';
-import { formatHoursMinutes } from '@vyoh/shared';
 
 function Chip({ label, value }: { label: string; value: React.ReactNode }) {
   return (

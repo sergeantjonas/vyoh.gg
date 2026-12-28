@@ -1,8 +1,8 @@
+import { createFileRoute } from '@tanstack/react-router';
 import { routeMeta } from '@/lib/route-meta';
 import { MatchRecapTab } from '@/lol/matches/match-detail-view';
 import { matchOgImage } from '@/lol/matches/match-og';
 import { useMatchTabProps } from '@/lol/matches/use-match-tab-props';
-import { createFileRoute } from '@tanstack/react-router';
 
 export const Route = createFileRoute('/lol/$accountSlug/matches/$matchId/recap')({
   component: MatchRecapRoute,

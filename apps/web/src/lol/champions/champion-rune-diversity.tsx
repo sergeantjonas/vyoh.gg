@@ -1,3 +1,4 @@
+import type { ChampionRuneDiversityEntry } from '@vyoh/shared';
 import { cn } from '@/lib/utils';
 import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
 import { usePerks } from '@/lol/_shared/analytics/use-perks';
@@ -5,7 +6,6 @@ import { KeystoneIcon } from '@/lol/_shared/assets/keystone-icon';
 import { ConclusionCard } from '@/lol/_shared/ui/conclusion-card';
 import { type WrAccent, wrAccent } from '@/lol/_shared/wr-accent';
 import { useChampionRuneDiversity } from '@/lol/champions/use-champion-rune-diversity';
-import type { ChampionRuneDiversityEntry } from '@vyoh/shared';
 
 // Total games on the champion needed before the tile is worth rendering — mirrors
 // ChampionBuildPath so the two champion-detail tiles gate on the same sample floor.

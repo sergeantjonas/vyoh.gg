@@ -1,10 +1,10 @@
+import { Link } from '@tanstack/react-router';
+import { formatRank } from '@vyoh/shared/lol/rank-history';
 import { usePrimaryAccount } from '@/home/use-primary-account';
 import { rankEmblemUrl } from '@/lol/_shared/assets/champion-icon';
 import { profileIconUrl } from '@/lol/_shared/assets/summoner-icon';
 import { useDDragonVersion } from '@/lol/_shared/patch/use-ddragon-version';
 import { useRankedEmblemYear } from '@/lol/_shared/use-ranked-emblem-year';
-import { Link } from '@tanstack/react-router';
-import { formatRank } from '@vyoh/shared/lol/rank-history';
 
 /**
  * Subtle owner attribution row sitting under the landing heading — avatar +

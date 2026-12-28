@@ -1,6 +1,6 @@
-import { TOOLTIP_CONTENT_RICH } from '@/lib/tooltip';
 import * as TooltipPrimitive from '@radix-ui/react-tooltip';
 import { m, useReducedMotion } from 'motion/react';
+import { TOOLTIP_CONTENT_RICH } from '@/lib/tooltip';
 
 const R = 5;
 

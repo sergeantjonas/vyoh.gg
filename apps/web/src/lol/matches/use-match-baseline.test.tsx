@@ -1,9 +1,9 @@
-import { useMatchBaseline } from '@/lol/matches/use-match-baseline';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderHook, waitFor } from '@testing-library/react';
 import type { LolAccount } from '@vyoh/shared';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { useMatchBaseline } from '@/lol/matches/use-match-baseline';
 
 function makeWrapper() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });

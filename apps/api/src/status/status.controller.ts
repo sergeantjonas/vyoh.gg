@@ -6,11 +6,11 @@ import type {
   SyncTriggerResult,
 } from '@vyoh/shared';
 import {
-  type Observable,
   from,
   interval,
   map,
   merge,
+  type Observable,
   shareReplay,
   startWith,
   switchMap,

@@ -1,8 +1,8 @@
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import { formatPercent } from '@vyoh/shared';
 import { CardShell } from '@/components/card-shell';
 import { TOOLTIP_CONTENT_COMPACT } from '@/lib/tooltip';
 import { cn } from '@/lib/utils';
-import * as TooltipPrimitive from '@radix-ui/react-tooltip';
-import { formatPercent } from '@vyoh/shared';
 import { useGameAchievements } from './use-game-achievements';
 
 interface CompletionVerdictCardProps {

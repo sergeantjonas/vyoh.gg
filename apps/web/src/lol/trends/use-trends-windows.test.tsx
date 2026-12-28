@@ -1,9 +1,9 @@
-import { useSeriousQueues } from '@/lol/_shared/serious-queues/serious-queues';
-import { useCachedMatchesWindow } from '@/lol/matches/use-matches';
-import { usePatchList } from '@/lol/patches/use-patch-list';
 import { renderHook } from '@testing-library/react';
 import type { LolAccount, MatchSummary, PatchListEntry } from '@vyoh/shared';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { useSeriousQueues } from '@/lol/_shared/serious-queues/serious-queues';
+import { useCachedMatchesWindow } from '@/lol/matches/use-matches';
+import { usePatchList } from '@/lol/patches/use-patch-list';
 import { useTrendsWindows } from './use-trends-windows';
 
 vi.mock('@/lol/matches/use-matches', () => ({

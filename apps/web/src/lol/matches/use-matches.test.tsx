@@ -5,9 +5,9 @@ import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   prefetchCachedMatches,
-  useCachedMatchSummary,
   useCachedMatches,
   useCachedMatchesWindow,
+  useCachedMatchSummary,
   useMatchEventsSubscription,
   useMatches,
   useMatchesWindow,

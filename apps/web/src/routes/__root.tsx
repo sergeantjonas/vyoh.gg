@@ -1,3 +1,16 @@
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import type { QueryClient } from '@tanstack/react-query';
+import {
+  createRootRouteWithContext,
+  type ErrorComponentProps,
+  HeadContent,
+  Outlet,
+  Scripts,
+  useRouter,
+  useRouterState,
+} from '@tanstack/react-router';
+import { m } from 'motion/react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { CommandPalette } from '@/components/command-palette';
 import { CommandPaletteProvider } from '@/components/command-palette-context';
 import { AppErrorFallback, ErrorBoundary, WidgetBoundary } from '@/components/error-boundary';
@@ -22,19 +35,6 @@ import { usePerfFlag } from '@/lib/use-perf-flag';
 import { reportWebVitals } from '@/lib/web-vitals';
 import { SplashProvider } from '@/lol/_shared/assets/splash-backdrop';
 import { primeDDragonVersion } from '@/lol/_shared/patch/use-ddragon-version';
-import * as TooltipPrimitive from '@radix-ui/react-tooltip';
-import type { QueryClient } from '@tanstack/react-query';
-import {
-  type ErrorComponentProps,
-  HeadContent,
-  Outlet,
-  Scripts,
-  createRootRouteWithContext,
-  useRouter,
-  useRouterState,
-} from '@tanstack/react-router';
-import { m } from 'motion/react';
-import { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import appCss from '../index.css?url';
 // `?url` rather than a bare side-effect import: the shell needs a real
 // <link rel="stylesheet"> in the server-rendered HTML. A bare import works in

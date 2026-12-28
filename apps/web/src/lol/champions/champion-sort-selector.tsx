@@ -1,5 +1,5 @@
-import { cn } from '@/lib/utils';
 import { m } from 'motion/react';
+import { cn } from '@/lib/utils';
 
 export const CHAMPION_SORT_OPTIONS = [
   { value: 'games', label: 'Games' },

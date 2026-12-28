@@ -1,8 +1,8 @@
-import { usePrimaryAccount } from '@/home/use-primary-account';
 import { render, screen } from '@testing-library/react';
 import type { LolAccountWithSummary } from '@vyoh/shared';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { usePrimaryAccount } from '@/home/use-primary-account';
 import { OwnerIdentityStrip } from './owner-identity-strip';
 
 vi.mock('@/home/use-primary-account', () => ({ usePrimaryAccount: vi.fn() }));

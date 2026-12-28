@@ -1,5 +1,5 @@
-import { steamCapsuleUrl } from '@/steam/_shared/steam-image';
 import type { SteamCompletionCandidate, SteamOwnedGame } from '@vyoh/shared';
+import { steamCapsuleUrl } from '@/steam/_shared/steam-image';
 
 // A planner, not a leaderboard: past the first handful the list stops being
 // "what could I finish next" and becomes the whole backlog again. Shared by

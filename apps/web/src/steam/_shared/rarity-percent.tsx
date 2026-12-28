@@ -1,6 +1,6 @@
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
 import { TOOLTIP_CONTENT_COMPACT } from '@/lib/tooltip';
 import { cn } from '@/lib/utils';
-import * as TooltipPrimitive from '@radix-ui/react-tooltip';
 
 // Steam publishes the share at one decimal, so a reported 0 means "below
 // 0.05%" — not "nobody has it". Beside an achievement the owner has unlocked,

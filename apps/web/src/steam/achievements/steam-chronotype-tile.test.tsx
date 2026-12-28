@@ -1,8 +1,8 @@
-import { useSteamChronotype } from '@/steam/use-steam-chronotype';
 import * as TooltipPrimitive from '@radix-ui/react-tooltip';
 import { render, screen } from '@testing-library/react';
 import type { SteamChronotypeHour } from '@vyoh/shared';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { useSteamChronotype } from '@/steam/use-steam-chronotype';
 import { SteamChronotypeTile } from './steam-chronotype-tile';
 
 vi.mock('@/steam/use-steam-chronotype', () => ({

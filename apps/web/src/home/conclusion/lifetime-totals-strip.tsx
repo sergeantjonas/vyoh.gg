@@ -1,7 +1,7 @@
+import { formatHoursMinutes, OWNER_TIME_ZONE } from '@vyoh/shared';
 import { SHADOW_BODY, SHADOW_LABEL } from '@/home/recap/chapter-shadows';
 import { useHomeLifetimeTotals } from '@/home/use-home-lifetime-totals';
 import { fixedDateFormat } from '@/lib/fixed-date-format';
-import { OWNER_TIME_ZONE, formatHoursMinutes } from '@vyoh/shared';
 
 const SINCE_FMT = fixedDateFormat('MMM y', OWNER_TIME_ZONE);
 

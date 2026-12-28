@@ -1,3 +1,16 @@
+import type { MatchTimelineFrame, ParticipantDetail } from '@vyoh/shared';
+import { formatGold } from '@vyoh/shared';
+import { m, useReducedMotion } from 'motion/react';
+import {
+  Area,
+  AreaChart,
+  CartesianGrid,
+  ReferenceLine,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
 import { ChartTooltipShell } from '@/components/chart-tooltip';
 import { ShimmerBlock } from '@/components/shimmer-block';
 import { SectionTitle } from '@/components/ui/section-title';
@@ -10,19 +23,6 @@ import {
 } from '@/lib/chart-palette';
 import { cn } from '@/lib/utils';
 import { useMatchTimeline } from '@/lol/matches/use-match-timeline';
-import { formatGold } from '@vyoh/shared';
-import type { MatchTimelineFrame, ParticipantDetail } from '@vyoh/shared';
-import { m, useReducedMotion } from 'motion/react';
-import {
-  Area,
-  AreaChart,
-  CartesianGrid,
-  ReferenceLine,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts';
 
 const springIn = {
   initial: { opacity: 0, y: 8 },

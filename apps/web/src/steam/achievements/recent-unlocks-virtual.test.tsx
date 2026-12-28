@@ -1,8 +1,8 @@
-import { mainScrollRef } from '@/lib/scroll-container';
 import { render, screen } from '@testing-library/react';
 import type { SteamRecentUnlock } from '@vyoh/shared';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { mainScrollRef } from '@/lib/scroll-container';
 import { RecentUnlocksVirtual } from './recent-unlocks-virtual';
 
 vi.mock('@tanstack/react-router', () => ({

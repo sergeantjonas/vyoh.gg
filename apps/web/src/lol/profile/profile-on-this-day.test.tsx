@@ -4,7 +4,7 @@ import { configureAxe } from 'jest-axe';
 import { MotionConfig } from 'motion/react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ProfileOnThisDay, formatOnThisDayDate, onThisDayLabel } from './profile-on-this-day';
+import { formatOnThisDayDate, onThisDayLabel, ProfileOnThisDay } from './profile-on-this-day';
 import { useOnThisDay } from './use-on-this-day';
 
 vi.mock('./use-on-this-day', () => ({ useOnThisDay: vi.fn() }));

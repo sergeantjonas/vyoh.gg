@@ -6,7 +6,7 @@
 // "is the user above or below the typical role floor?" without claiming
 // statistical authority. Numbers are rounded to readable values.
 
-import { type MatchSummary, excludeRemakes } from '@vyoh/shared';
+import { excludeRemakes, type MatchSummary } from '@vyoh/shared';
 
 export type Role = 'TOP' | 'JUNGLE' | 'MIDDLE' | 'BOTTOM' | 'UTILITY';
 

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { PatchController, normalizeChampions } from './patch.controller';
+import { normalizeChampions, PatchController } from './patch.controller';
 import type { PatchService } from './patch.service';
 
 describe('normalizeChampions', () => {

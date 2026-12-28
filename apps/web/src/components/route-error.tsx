@@ -1,8 +1,8 @@
+import { type ErrorComponentProps, useRouter } from '@tanstack/react-router';
+import { useEffect, useState } from 'react';
 import { OrbGlyph } from '@/components/orb-glyph';
 import { Button } from '@/components/ui/button';
 import { type ErrorTier, reportError } from '@/lib/report-error';
-import { type ErrorComponentProps, useRouter } from '@tanstack/react-router';
-import { useEffect, useState } from 'react';
 
 // The route tier of the error vocabulary, sitting between `AppErrorFallback`
 // (whole document is gone) and `WidgetErrorFallback` (one chart is gone) in

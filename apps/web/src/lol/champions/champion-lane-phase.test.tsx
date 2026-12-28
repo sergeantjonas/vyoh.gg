@@ -1,10 +1,10 @@
-import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
-import { useChampionLanePhase } from '@/lol/champions/use-champion-lane-phase';
 import * as TooltipPrimitive from '@radix-ui/react-tooltip';
 import { render, screen } from '@testing-library/react';
 import type { ChampionLanePhase as ChampionLanePhaseData, LolAccount } from '@vyoh/shared';
 import { configureAxe } from 'jest-axe';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
+import { useChampionLanePhase } from '@/lol/champions/use-champion-lane-phase';
 import { ChampionLanePhase } from './champion-lane-phase';
 
 vi.mock('@/lol/_shared/account/use-account-from-slug', () => ({

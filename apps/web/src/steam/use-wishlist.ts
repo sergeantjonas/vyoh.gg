@@ -1,10 +1,9 @@
-import { useIsOwner } from '@/auth/use-viewer';
-import { viewerScope, viewerScopedQuery } from '@/auth/viewer-scope';
-import { HttpError } from '@/lib/http-error';
 import { queryOptions, useQuery } from '@tanstack/react-query';
 import type { SteamWishlist } from '@vyoh/shared';
-
+import { useIsOwner } from '@/auth/use-viewer';
+import { viewerScope, viewerScopedQuery } from '@/auth/viewer-scope';
 import { API_URL } from '@/lib/api-url';
+import { HttpError } from '@/lib/http-error';
 
 async function fetchWishlist(): Promise<SteamWishlist> {
   const res = await fetch(`${API_URL}/steam/wishlist`, { credentials: 'include' });

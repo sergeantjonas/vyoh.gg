@@ -3,7 +3,7 @@ import { Vibrant } from 'node-vibrant/node';
 import sharp from 'sharp';
 import smartcrop from 'smartcrop-sharp';
 import { runBackgroundImageWork } from '../../img/image-work';
-import { UpstreamError, fetchUpstreamChain } from '../../img/upstream';
+import { fetchUpstreamChain, UpstreamError } from '../../img/upstream';
 import { PrismaService } from '../../prisma/prisma.service';
 import { FaceDetectionService } from './face-detection.service';
 

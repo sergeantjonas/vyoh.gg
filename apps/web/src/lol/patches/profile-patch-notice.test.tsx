@@ -1,3 +1,7 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import type { CurrentPatchChangesResponse, MatchSummary } from '@vyoh/shared';
+import type { ReactNode } from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   useChampionAliasFromName,
   useChampionName,
@@ -5,10 +9,6 @@ import {
 } from '@/lol/champions/use-champions';
 import { useMatchWindow } from '@/lol/matches/match-window-context';
 import { useCurrentPatchChanges } from '@/lol/patches/use-current-patch-changes';
-import { fireEvent, render, screen } from '@testing-library/react';
-import type { CurrentPatchChangesResponse, MatchSummary } from '@vyoh/shared';
-import type { ReactNode } from 'react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ProfilePatchNotice } from './profile-patch-notice';
 
 vi.mock('@tanstack/react-router', () => ({

@@ -1,6 +1,6 @@
+import { LogOut } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { LogOut } from 'lucide-react';
 import { useLogout } from './use-viewer';
 
 export function LogoutButton({ className }: { className?: string }) {

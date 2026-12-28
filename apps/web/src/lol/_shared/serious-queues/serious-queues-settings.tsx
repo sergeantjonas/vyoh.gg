@@ -1,13 +1,13 @@
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import { SlidersHorizontal } from 'lucide-react';
+import { AnimatePresence, m, useReducedMotion } from 'motion/react';
+import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { TOOLTIP_CONTENT_COMPACT } from '@/lib/tooltip';
 import {
   CONFIGURABLE_SERIOUS_QUEUES,
   useSeriousQueues,
 } from '@/lol/_shared/serious-queues/serious-queues';
-import * as TooltipPrimitive from '@radix-ui/react-tooltip';
-import { SlidersHorizontal } from 'lucide-react';
-import { AnimatePresence, m, useReducedMotion } from 'motion/react';
-import { useEffect, useRef, useState } from 'react';
 
 export function SeriousQueuesSettings() {
   const { ids, set } = useSeriousQueues();

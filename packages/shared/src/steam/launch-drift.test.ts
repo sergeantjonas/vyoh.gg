@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { SteamLaunchDriftStats } from '../home/recap-chapter.ts';
 import {
-  type LaunchDriftInput,
   deriveLaunchDrift,
+  type LaunchDriftInput,
   launchDriftBaseSignal,
   launchDriftDaysSince,
 } from './launch-drift.ts';

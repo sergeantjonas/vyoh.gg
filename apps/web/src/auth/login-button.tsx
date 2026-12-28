@@ -1,7 +1,7 @@
+import { useRouterState } from '@tanstack/react-router';
 import { GithubIcon } from '@/components/brand-icons';
 import { Button } from '@/components/ui/button';
 import { API_PUBLIC_URL } from '@/lib/api-url';
-import { useRouterState } from '@tanstack/react-router';
 
 /**
  * Hands the browser to the api's GitHub login route.

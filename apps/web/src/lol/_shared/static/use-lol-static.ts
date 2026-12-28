@@ -3,6 +3,7 @@ import type { LolStaticBundle } from '@vyoh/shared';
 
 import { API_URL } from '@/lib/api-url';
 import { HttpError } from '@/lib/http-error';
+
 const STATIC_URL = `${API_URL}/lol/static`;
 
 const LOL_STATIC_KEY = ['lol', 'static'] as const;

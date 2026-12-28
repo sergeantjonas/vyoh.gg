@@ -1,14 +1,14 @@
 import { Controller, Get, Header, Inject, Post, Query, Req, Res } from '@nestjs/common';
 import type { Viewer } from '@vyoh/shared';
 import type { Request, Response } from 'express';
-import { GithubCallbackQueryDto, LoginQueryDto } from './auth-query.dto';
 import { AUTH_CONFIG, type AuthConfig } from './auth.config';
 import { AuthService, GITHUB_ISSUER, SESSION_TTL_MS } from './auth.service';
-import { SESSION_COOKIE, STATE_COOKIE, cookieOptions, parseCookieHeader } from './cookies';
+import { GithubCallbackQueryDto, LoginQueryDto } from './auth-query.dto';
+import { cookieOptions, parseCookieHeader, SESSION_COOKIE, STATE_COOKIE } from './cookies';
 import {
   DEFAULT_NEXT,
-  STATE_TTL_MS,
   newNonce,
+  STATE_TTL_MS,
   safeNextPath,
   signState,
   verifyState,

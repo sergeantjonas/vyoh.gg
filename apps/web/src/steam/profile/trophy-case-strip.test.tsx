@@ -1,9 +1,9 @@
-import { useCrossGameRarest } from '@/steam/use-cross-game-rarest';
-import { useSteamOwnedGames } from '@/steam/use-owned-games';
 import { render, screen } from '@testing-library/react';
 import type { SteamOwnedGame, SteamRecentUnlock } from '@vyoh/shared';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { useCrossGameRarest } from '@/steam/use-cross-game-rarest';
+import { useSteamOwnedGames } from '@/steam/use-owned-games';
 import { TrophyCaseStrip } from './trophy-case-strip';
 
 vi.mock('@tanstack/react-router', () => ({

@@ -1,13 +1,13 @@
-import { BackdropPortal } from '@/_shared/backdrop/backdrop-portal';
-import {
-  VIGNETTE_MASK,
-  intensityToChromaMultiplier,
-  layerToCssGradient,
-} from '@/home/ambient-hero';
-import { mainScrollRef } from '@/lib/scroll-container';
 import { m, useMotionValue } from 'motion/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { type LiveAmbience, applyLiveAmbience } from './live-ambience';
+import { BackdropPortal } from '@/_shared/backdrop/backdrop-portal';
+import {
+  intensityToChromaMultiplier,
+  layerToCssGradient,
+  VIGNETTE_MASK,
+} from '@/home/ambient-hero';
+import { mainScrollRef } from '@/lib/scroll-container';
+import { applyLiveAmbience, type LiveAmbience } from './live-ambience';
 import type { AtmosphereClaim, AtmosphereClaimEntry } from './use-atmosphere-claim';
 
 // Viewport-intersection weight: 1.0 when the band fully covers the viewport

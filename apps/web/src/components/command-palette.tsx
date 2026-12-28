@@ -1,6 +1,6 @@
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useCommandPalette } from '@/components/command-palette-context';
 import { useAudio } from '@/lib/use-audio';
-import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 
 const CommandPaletteDialog = lazy(() => import('./command-palette-dialog'));
 

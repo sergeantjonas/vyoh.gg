@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { HomeActivityIntensity } from '@vyoh/shared';
-import { OWNER_TIME_ZONE, excludeBlipSessions } from '@vyoh/shared';
+import { excludeBlipSessions, OWNER_TIME_ZONE } from '@vyoh/shared';
 import { PrismaService } from '../prisma/prisma.service';
 
 const DAY_MS = 24 * 60 * 60 * 1000;

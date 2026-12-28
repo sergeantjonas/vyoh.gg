@@ -1,13 +1,14 @@
 // Baseline: role-population — your avg vision score on your primary role vs ROLE_VISION_SCORE in role-baselines.ts.
-import {
-  ROLE_LABEL,
-  ROLE_VISION_SCORE,
-  aggregateByRole,
-  primaryRole,
-} from '@/lol/_shared/analytics/role-baselines';
-import { ConclusionCard } from '@/lol/_shared/ui/conclusion-card';
+
 import type { MatchSummary } from '@vyoh/shared';
 import { useMemo } from 'react';
+import {
+  aggregateByRole,
+  primaryRole,
+  ROLE_LABEL,
+  ROLE_VISION_SCORE,
+} from '@/lol/_shared/analytics/role-baselines';
+import { ConclusionCard } from '@/lol/_shared/ui/conclusion-card';
 
 const MIN_SAMPLE = 5;
 

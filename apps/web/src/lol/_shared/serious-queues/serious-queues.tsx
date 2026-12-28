@@ -1,14 +1,14 @@
-import { useMatchWindow } from '@/lol/matches/match-window-context';
 import type { MatchSummary } from '@vyoh/shared';
 import {
-  type ReactNode,
   createContext,
+  type ReactNode,
   useCallback,
   useContext,
   useEffect,
   useMemo,
   useState,
 } from 'react';
+import { useMatchWindow } from '@/lol/matches/match-window-context';
 
 export interface ConfigurableSeriousQueue {
   id: number;

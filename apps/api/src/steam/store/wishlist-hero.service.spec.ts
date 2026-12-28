@@ -1,6 +1,6 @@
 import { NotFoundException } from '@nestjs/common';
-import { NO_CURATION } from '@vyoh/shared';
 import type { SteamGameRating } from '@vyoh/shared';
+import { NO_CURATION } from '@vyoh/shared';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { UpstreamError } from '../../img/upstream';
 import type { PrismaService } from '../../prisma/prisma.service';

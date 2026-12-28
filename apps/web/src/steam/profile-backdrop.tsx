@@ -1,18 +1,18 @@
-import { BACKDROP_SHELL_CLASS, BackdropPortal } from '@/_shared/backdrop/backdrop-portal';
-import { useRefCountedClaim } from '@/_shared/backdrop/use-ref-counted-claim';
-import { onRouteTransitionStart } from '@/lib/route-transition-bus';
-import { steamPageBackgroundUrl } from '@/steam/_shared/steam-image';
-import { useSteamSummary } from '@/steam/use-steam-summary';
 import { m, useReducedMotion } from 'motion/react';
 import {
-  type ReactNode,
   createContext,
+  type ReactNode,
   useContext,
   useEffect,
   useMemo,
   useRef,
   useState,
 } from 'react';
+import { BACKDROP_SHELL_CLASS, BackdropPortal } from '@/_shared/backdrop/backdrop-portal';
+import { useRefCountedClaim } from '@/_shared/backdrop/use-ref-counted-claim';
+import { onRouteTransitionStart } from '@/lib/route-transition-bus';
+import { steamPageBackgroundUrl } from '@/steam/_shared/steam-image';
+import { useSteamSummary } from '@/steam/use-steam-summary';
 
 export type SteamGameBackdropClaim = {
   appid: number;

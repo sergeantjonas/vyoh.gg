@@ -1,11 +1,11 @@
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import type { ParticipantDetail } from '@vyoh/shared';
+import { m, useReducedMotion } from 'motion/react';
 import { SectionTitle } from '@/components/ui/section-title';
 import { TOOLTIP_CONTENT_RICH } from '@/lib/tooltip';
 import { cn } from '@/lib/utils';
 import { useSummonerSpells } from '@/lol/_shared/analytics/use-summoner-spells';
 import { useChampionSpells } from '@/lol/matches/use-champion-spells';
-import * as TooltipPrimitive from '@radix-ui/react-tooltip';
-import type { ParticipantDetail } from '@vyoh/shared';
-import { m, useReducedMotion } from 'motion/react';
 
 // Y-only entrance — no opacity animation. The section body is a frosted
 // (bg-card/60 backdrop-blur-sm) card; animating opacity on this ancestor

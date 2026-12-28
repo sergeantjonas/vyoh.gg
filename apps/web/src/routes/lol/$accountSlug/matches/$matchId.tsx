@@ -1,3 +1,8 @@
+import { createFileRoute, Outlet, useNavigate, useRouterState } from '@tanstack/react-router';
+import { formatLpDelta, type MatchSummary } from '@vyoh/shared';
+import { Share2 } from 'lucide-react';
+import { m, useReducedMotion } from 'motion/react';
+import { useEffect, useRef, useState } from 'react';
 import { SectionTabRow } from '@/_shared/section-layout/section-nav';
 import { SlidePanel } from '@/_shared/slide-panel';
 import { Button } from '@/components/ui/button';
@@ -18,20 +23,15 @@ import { useChampionName } from '@/lol/champions/use-champions';
 import { useActiveMatch } from '@/lol/matches/active-match-context';
 import { MatchDetailSkeleton } from '@/lol/matches/match-detail-skeleton';
 import {
-  type MatchDetailTabId,
   activeMatchDetailTab,
   buildMatchDetailSectionTabs,
+  type MatchDetailTabId,
 } from '@/lol/matches/match-detail-tabs';
 import { MatchHero } from '@/lol/matches/match-hero';
 import { matchOgImage } from '@/lol/matches/match-og';
 import { useLpDeltaMap } from '@/lol/matches/use-lp-delta';
 import { matchDetailQueryOptions, useMatchDetail } from '@/lol/matches/use-match-detail';
 import { useCachedMatchSummary } from '@/lol/matches/use-matches';
-import { Outlet, createFileRoute, useNavigate, useRouterState } from '@tanstack/react-router';
-import { type MatchSummary, formatLpDelta } from '@vyoh/shared';
-import { Share2 } from 'lucide-react';
-import { m, useReducedMotion } from 'motion/react';
-import { useEffect, useRef, useState } from 'react';
 
 // Roughly the time the hero's layout-spring (stiffness 170, damping 30)
 // takes to settle. The body gates on `bodyReady` so the skeleton holds across

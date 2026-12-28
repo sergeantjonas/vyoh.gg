@@ -1,8 +1,8 @@
+import type { MatchDetail } from '@vyoh/shared';
+import { lazy, Suspense } from 'react';
 import { CvSection } from '@/_shared/cv-section';
 import { ChartBoundary } from '@/components/error-boundary';
 import { MatchEventTimelines } from '@/lol/matches/match-event-timelines';
-import type { MatchDetail } from '@vyoh/shared';
-import { Suspense, lazy } from 'react';
 import { ChartFallback } from './match-detail-shared';
 
 // Recharts-backed chart loads behind a lazy boundary so the Recap tab

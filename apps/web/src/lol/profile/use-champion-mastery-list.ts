@@ -1,9 +1,8 @@
-import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
 import { queryOptions, useQuery } from '@tanstack/react-query';
 import type { ChampionMasteryList, LolAccount } from '@vyoh/shared';
-
 import { API_URL } from '@/lib/api-url';
 import { HttpError } from '@/lib/http-error';
+import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
 
 // Not primed by the landing loader: a cold account costs the api a Riot call,
 // and that round trip would sit inside the server render for a below-the-fold card.

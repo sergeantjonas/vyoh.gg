@@ -1,5 +1,5 @@
-import type { SectionTab } from '@/_shared/section-layout/section-nav';
 import { Activity, ScrollText, Sparkles, UserRound } from 'lucide-react';
+import type { SectionTab } from '@/_shared/section-layout/section-nav';
 
 // The match-detail sub-tabs. Model 3 renders these in the always-on section
 // strip (via `buildMatchDetailSectionTabs` → SectionShell `tabs`), so each

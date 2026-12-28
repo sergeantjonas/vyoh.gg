@@ -1,8 +1,8 @@
-import { useMatchWindow } from '@/lol/matches/match-window-context';
 import { render, screen } from '@testing-library/react';
 import type { MatchSummary } from '@vyoh/shared';
 import { MotionConfig } from 'motion/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { useMatchWindow } from '@/lol/matches/match-window-context';
 import { ProfileStatsBar } from './profile-stats-bar';
 
 vi.mock('@/lol/matches/match-window-context', () => ({

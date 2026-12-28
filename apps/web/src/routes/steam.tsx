@@ -1,26 +1,4 @@
-import { IdentityLink } from '@/_shared/section-layout/identity-link';
-import type { SectionTab } from '@/_shared/section-layout/section-nav';
-import { SectionLiveChip } from '@/_shared/section-layout/section-nav';
-import { SectionShell } from '@/_shared/section-layout/section-shell';
-import { useSectionShellState } from '@/_shared/section-layout/section-shell-context';
-import { NotFound } from '@/components/not-found';
-import { routeMeta } from '@/lib/route-meta';
-import { useScrollResetOnNav } from '@/lib/use-scroll-reset-on-nav';
-import { SteamPreferences } from '@/steam/_shared/steam-preferences';
-import { NewPurchasePrompt } from '@/steam/curation/new-purchase-prompt';
-import { ActiveGameProvider, useActiveGame } from '@/steam/library/active-game-context';
-import { steamLiveTab } from '@/steam/live-tab';
-import { SteamProfileBackdrop } from '@/steam/profile-backdrop';
-import {
-  STEAM_IDENTITY_AVATAR_MORPH_ID,
-  STEAM_IDENTITY_NAME_MORPH_ID,
-} from '@/steam/profile/identity-layout';
-import { runSteamIdentityMorphNav } from '@/steam/profile/identity-morph-nav';
-import { STEAM_STRIP_SEGMENTS, type SteamTabSegment, isSteamTabActive } from '@/steam/tabs';
-import { useSteamPlayerState } from '@/steam/use-player-state';
-import { useSafariSlideDirection } from '@/steam/use-safari-slide-direction';
-import { useSteamSummary } from '@/steam/use-steam-summary';
-import { Outlet, createFileRoute, useNavigate, useRouterState } from '@tanstack/react-router';
+import { createFileRoute, Outlet, useNavigate, useRouterState } from '@tanstack/react-router';
 import {
   CalendarClock,
   Clock,
@@ -34,6 +12,28 @@ import {
 import { m, useReducedMotion } from 'motion/react';
 import type { MouseEvent } from 'react';
 import { useCallback, useEffect } from 'react';
+import { IdentityLink } from '@/_shared/section-layout/identity-link';
+import type { SectionTab } from '@/_shared/section-layout/section-nav';
+import { SectionLiveChip } from '@/_shared/section-layout/section-nav';
+import { SectionShell } from '@/_shared/section-layout/section-shell';
+import { useSectionShellState } from '@/_shared/section-layout/section-shell-context';
+import { NotFound } from '@/components/not-found';
+import { routeMeta } from '@/lib/route-meta';
+import { useScrollResetOnNav } from '@/lib/use-scroll-reset-on-nav';
+import { SteamPreferences } from '@/steam/_shared/steam-preferences';
+import { NewPurchasePrompt } from '@/steam/curation/new-purchase-prompt';
+import { ActiveGameProvider, useActiveGame } from '@/steam/library/active-game-context';
+import { steamLiveTab } from '@/steam/live-tab';
+import {
+  STEAM_IDENTITY_AVATAR_MORPH_ID,
+  STEAM_IDENTITY_NAME_MORPH_ID,
+} from '@/steam/profile/identity-layout';
+import { runSteamIdentityMorphNav } from '@/steam/profile/identity-morph-nav';
+import { SteamProfileBackdrop } from '@/steam/profile-backdrop';
+import { isSteamTabActive, STEAM_STRIP_SEGMENTS, type SteamTabSegment } from '@/steam/tabs';
+import { useSteamPlayerState } from '@/steam/use-player-state';
+import { useSafariSlideDirection } from '@/steam/use-safari-slide-direction';
+import { useSteamSummary } from '@/steam/use-steam-summary';
 
 export const Route = createFileRoute('/steam')({
   component: SteamLayout,

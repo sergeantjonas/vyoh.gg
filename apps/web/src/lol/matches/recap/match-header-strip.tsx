@@ -1,7 +1,7 @@
+import type { TeamSummary } from '@vyoh/shared';
 import { GoldIcon, KillsIcon } from '@/components/game-icons';
 import { useMatchTimeline } from '@/lol/matches/use-match-timeline';
-import type { TeamSummary } from '@vyoh/shared';
-import { SoulChip, TeamObjectiveStrip, computeSoul } from './team-objective-strip';
+import { computeSoul, SoulChip, TeamObjectiveStrip } from './team-objective-strip';
 
 export function MatchHeaderStrip({ matchId, teams }: { matchId: string; teams: TeamSummary[] }) {
   const timeline = useMatchTimeline(matchId);

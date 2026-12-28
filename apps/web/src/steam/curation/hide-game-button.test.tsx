@@ -1,11 +1,11 @@
-import { adminSteamGamesQueryKey } from '@/admin/use-admin-steam-games';
-import { seedViewer } from '@/auth/mock-viewer';
 import * as Tooltip from '@radix-ui/react-tooltip';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import type { AdminSteamGame } from '@vyoh/shared';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { adminSteamGamesQueryKey } from '@/admin/use-admin-steam-games';
+import { seedViewer } from '@/auth/mock-viewer';
 import { HideGameButton } from './hide-game-button';
 
 const APPID = 730;

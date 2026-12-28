@@ -1,3 +1,5 @@
+import { createFileRoute, Outlet } from '@tanstack/react-router';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { EmptyLibraryIllustration, EmptyState } from '@/components/empty-state';
 import { routeMeta } from '@/lib/route-meta';
 import { mainScrollRef } from '@/lib/scroll-container';
@@ -10,8 +12,6 @@ import { LibraryListVirtual } from '@/steam/library/library-list-virtual';
 import { LibrarySkeleton } from '@/steam/library/library-skeleton';
 import { useLibraryPrefs } from '@/steam/library/use-library-prefs';
 import { useSteamOwnedGames } from '@/steam/use-owned-games';
-import { Outlet, createFileRoute } from '@tanstack/react-router';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 // While the back-nav scroll-restore + hero/logo→row morph play out, dim
 // non-active rows so the morph travels through an emptier strip. Mirrors

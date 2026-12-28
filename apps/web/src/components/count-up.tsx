@@ -1,6 +1,6 @@
-import { useHydratedSync } from '@/lib/use-hydrated';
 import { animate, useMotionValue, useReducedMotion } from 'motion/react';
 import { useEffect, useState } from 'react';
+import { useHydratedSync } from '@/lib/use-hydrated';
 
 const SHOULD_ANIMATE = typeof import.meta === 'undefined' || import.meta.env?.MODE !== 'test';
 

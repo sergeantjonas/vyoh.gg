@@ -3,13 +3,13 @@ import sharp from 'sharp';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { IMAGE_WORK_SLOTS, runImageWork } from './image-work';
 import {
-  UpstreamError,
   fetchUpstream,
   fetchUpstreamChain,
   isMissingAsset,
   relayBody,
   streamUpstream,
   transcodeToWebp,
+  UpstreamError,
 } from './upstream';
 
 function mockFetchOnce(impl: (url: string) => Response | Promise<Response>): void {

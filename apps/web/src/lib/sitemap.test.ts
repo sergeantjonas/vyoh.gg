@@ -1,11 +1,11 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SITE_URL } from '@/lib/site-url';
 import {
-  SITEMAP_ACCOUNT_SECTIONS,
-  SITEMAP_STATIC_PATHS,
   collectSitemapUrls,
   renderSitemap,
+  SITEMAP_ACCOUNT_SECTIONS,
+  SITEMAP_STATIC_PATHS,
 } from '@/lib/sitemap';
-import { afterEach, describe, expect, it, vi } from 'vitest';
 
 afterEach(() => {
   vi.restoreAllMocks();

@@ -1,8 +1,8 @@
-import { FactCard } from '@/steam/_shared/fact-card';
-import { FactCardData } from '@/steam/_shared/fact-card-data';
 import { Link } from '@tanstack/react-router';
 import type { SteamPortraitGameRef } from '@vyoh/shared';
 import { formatHoursMinutes } from '@vyoh/shared';
+import { FactCard } from '@/steam/_shared/fact-card';
+import { FactCardData } from '@/steam/_shared/fact-card-data';
 
 import { useSteamPortrait } from './use-portrait';
 

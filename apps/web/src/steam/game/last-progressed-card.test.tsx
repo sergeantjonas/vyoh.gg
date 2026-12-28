@@ -1,4 +1,3 @@
-import { useSteamOwnedGames } from '@/steam/use-owned-games';
 import { render, screen } from '@testing-library/react';
 import type {
   SteamAchievement,
@@ -8,6 +7,7 @@ import type {
 } from '@vyoh/shared';
 import { MotionConfig } from 'motion/react';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { useSteamOwnedGames } from '@/steam/use-owned-games';
 import { LastProgressedCard } from './last-progressed-card';
 import { useGameAchievements } from './use-game-achievements';
 

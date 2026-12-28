@@ -1,9 +1,9 @@
-import { useCrossGameRarest } from '@/steam/use-cross-game-rarest';
 import * as TooltipPrimitive from '@radix-ui/react-tooltip';
 import { render, screen } from '@testing-library/react';
 import type { SteamRecentUnlock } from '@vyoh/shared';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { useCrossGameRarest } from '@/steam/use-cross-game-rarest';
 import { RarestSection } from './rarest-section';
 
 vi.mock('@tanstack/react-router', () => ({

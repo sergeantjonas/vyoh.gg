@@ -1,13 +1,13 @@
+import { Link } from '@tanstack/react-router';
+import { formatKda, formatPercent, type MatchSummary, selectChampionOfYear } from '@vyoh/shared';
+import { m } from 'motion/react';
+import { useMemo } from 'react';
 import { ChapterLabel } from '@/components/ui/chapter-label';
 import { championCardSplashUrl } from '@/lol/_shared/assets/champion-icon';
 import { ChampionSquareIcon } from '@/lol/_shared/assets/champion-square-icon';
 import { useDDragonVersion } from '@/lol/_shared/patch/use-ddragon-version';
 import { useChampionName } from '@/lol/champions/use-champions';
 import { ChapterShell } from '@/lol/recap/chapter-shell';
-import { Link } from '@tanstack/react-router';
-import { type MatchSummary, formatKda, formatPercent, selectChampionOfYear } from '@vyoh/shared';
-import { m } from 'motion/react';
-import { useMemo } from 'react';
 
 // Re-exported so existing call sites (`selectChampionOfYear`) keep working
 // without churn. The canonical definition lives in `@vyoh/shared/lol` so the

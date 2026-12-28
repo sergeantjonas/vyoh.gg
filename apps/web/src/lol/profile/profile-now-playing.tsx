@@ -1,10 +1,10 @@
+import { Link } from '@tanstack/react-router';
+import { formatKda, formatPercent, type MatchSummary } from '@vyoh/shared';
+import { m, type Variants } from 'motion/react';
 import { SectionTitle } from '@/components/ui/section-title';
 import { ChampionSquareIcon } from '@/lol/_shared/assets/champion-square-icon';
 import { useChampionName } from '@/lol/champions/use-champions';
 import { useMatchWindow } from '@/lol/matches/match-window-context';
-import { Link } from '@tanstack/react-router';
-import { type MatchSummary, formatKda, formatPercent } from '@vyoh/shared';
-import { type Variants, m } from 'motion/react';
 
 const DAYS = 7;
 const MAX_CHAMPS = 3;

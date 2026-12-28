@@ -1,7 +1,7 @@
-import { TOOLTIP_CONTENT_COMPACT } from '@/lib/tooltip';
-import { cn } from '@/lib/utils';
 import * as TooltipPrimitive from '@radix-ui/react-tooltip';
 import type * as React from 'react';
+import { TOOLTIP_CONTENT_COMPACT } from '@/lib/tooltip';
+import { cn } from '@/lib/utils';
 
 interface SparklineProps extends Omit<React.ComponentProps<'svg'>, 'stroke'> {
   data: readonly number[];
@@ -104,5 +104,5 @@ function Sparkline({
   );
 }
 
-export { Sparkline };
 export type { SparklineProps };
+export { Sparkline };

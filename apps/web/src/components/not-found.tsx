@@ -1,9 +1,9 @@
+import { Link } from '@tanstack/react-router';
+import { m } from 'motion/react';
 import { OrbGlyph } from '@/components/orb-glyph';
 import { Button } from '@/components/ui/button';
 import { EditorialHeading } from '@/components/ui/editorial-heading';
 import { HeroLabel } from '@/components/ui/hero-number';
-import { Link } from '@tanstack/react-router';
-import { m } from 'motion/react';
 
 // Editorial treatment, not a dashboard tile: a 404 is a read-once statement,
 // so it gets the magazine-spread vocabulary (eyebrow → masthead → body →

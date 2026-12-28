@@ -1,5 +1,5 @@
+import { m, type Variants } from 'motion/react';
 import { ShimmerBlock } from '@/components/shimmer-block';
-import { type Variants, m } from 'motion/react';
 
 const container: Variants = {
   hidden: { opacity: 0 },

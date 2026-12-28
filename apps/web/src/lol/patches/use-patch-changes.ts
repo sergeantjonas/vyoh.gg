@@ -1,8 +1,7 @@
-import { HttpError } from '@/lib/http-error';
 import { queryOptions, useQuery } from '@tanstack/react-query';
 import type { PatchChangesResponse } from '@vyoh/shared';
-
 import { API_URL } from '@/lib/api-url';
+import { HttpError } from '@/lib/http-error';
 
 async function fetchPatchChanges(version: string): Promise<PatchChangesResponse> {
   const url = `${API_URL}/lol/patches/${encodeURIComponent(version)}/changes`;

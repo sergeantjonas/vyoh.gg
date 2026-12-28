@@ -1,16 +1,16 @@
 import {
+  applyDecorators,
   type CanActivate,
+  createParamDecorator,
   type ExecutionContext,
   Header,
   Injectable,
   Logger,
   UseGuards,
-  applyDecorators,
-  createParamDecorator,
 } from '@nestjs/common';
 import type { Request } from 'express';
 import { AuthService } from './auth.service';
-import { SESSION_COOKIE, parseCookieHeader } from './cookies';
+import { parseCookieHeader, SESSION_COOKIE } from './cookies';
 
 /**
  * How the guard hands its answer to the param decorator. A param decorator

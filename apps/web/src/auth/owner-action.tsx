@@ -1,5 +1,5 @@
-import { ControlHint } from '@/components/ui/control-hint';
 import type { ReactNode } from 'react';
+import { ControlHint } from '@/components/ui/control-hint';
 
 export const OWNER_ONLY_COPY = 'Owner-only — sign in to enable.';
 

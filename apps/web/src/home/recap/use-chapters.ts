@@ -1,10 +1,3 @@
-import {
-  CHAPTER_COPY_OVERRIDES,
-  DEV_LOL_MOMENT_OVERRIDE,
-  DEV_STEAM_MOMENT_OVERRIDE,
-  PINNED_CHAPTER,
-} from '@/home/landing-config';
-import { HttpError } from '@/lib/http-error';
 import { useQuery } from '@tanstack/react-query';
 import type {
   LolMomentChapterDescriptor,
@@ -12,8 +5,14 @@ import type {
   RecapChaptersResponse,
   SteamMomentChapterDescriptor,
 } from '@vyoh/shared';
-
+import {
+  CHAPTER_COPY_OVERRIDES,
+  DEV_LOL_MOMENT_OVERRIDE,
+  DEV_STEAM_MOMENT_OVERRIDE,
+  PINNED_CHAPTER,
+} from '@/home/landing-config';
 import { API_URL } from '@/lib/api-url';
+import { HttpError } from '@/lib/http-error';
 
 async function fetchChapters(): Promise<RecapChaptersResponse> {
   const res = await fetch(`${API_URL}/recap/chapters`);

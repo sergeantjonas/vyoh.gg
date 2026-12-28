@@ -1,7 +1,7 @@
-import { cn } from '@/lib/utils';
 import { useRouter } from '@tanstack/react-router';
 import type { WebVitalName, WebVitalP75, WebVitalRating } from '@vyoh/shared';
 import { CLSThresholds, INPThresholds, LCPThresholds } from 'web-vitals';
+import { cn } from '@/lib/utils';
 import { STATUS_TABLE_HEAD_CLASS, StatusCard } from './status-primitives';
 import { useFieldVitals } from './use-field-vitals';
 

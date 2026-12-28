@@ -1,8 +1,7 @@
-import { usePrefersReducedMotion } from '@/lib/use-prefers-reduced-motion';
 import { useInView } from 'motion/react';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
-
 import { mainScrollRef } from '@/lib/scroll-container';
+import { usePrefersReducedMotion } from '@/lib/use-prefers-reduced-motion';
 
 import { ChapterBeatNudgeContext } from './chapter-nudge-contexts';
 

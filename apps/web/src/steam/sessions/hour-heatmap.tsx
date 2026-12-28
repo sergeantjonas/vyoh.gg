@@ -1,10 +1,10 @@
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import { formatHoursMinutes, hourMatrixTotalMinutes } from '@vyoh/shared';
+import type { CSSProperties } from 'react';
 import { type ChartDataColumn, ChartDataTable } from '@/components/chart-data-table';
 import { TOOLTIP_CONTENT_COMPACT } from '@/lib/tooltip';
 import { FactCard } from '@/steam/_shared/fact-card';
 import { FactCardData } from '@/steam/_shared/fact-card-data';
-import * as TooltipPrimitive from '@radix-ui/react-tooltip';
-import { formatHoursMinutes, hourMatrixTotalMinutes } from '@vyoh/shared';
-import type { CSSProperties } from 'react';
 import { useSteamSessions } from './use-sessions';
 
 const TITLE = 'When you play';

@@ -1,5 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { type SteamCurationSets, type SteamGameRecap, deriveSteamGameRecap } from '@vyoh/shared';
+import { deriveSteamGameRecap, type SteamCurationSets, type SteamGameRecap } from '@vyoh/shared';
 
 import { SteamAchievementsService } from '../achievements/achievements.service';
 import { SteamOwnedGamesService } from './owned-games.service';

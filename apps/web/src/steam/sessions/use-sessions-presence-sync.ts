@@ -1,8 +1,8 @@
-import type { ViewerScope } from '@/auth/viewer-scope';
 import { useQueryClient } from '@tanstack/react-query';
 import type { SteamPlayerState } from '@vyoh/shared';
 import { LIVE_POLL_FRESH_MS } from '@vyoh/shared';
 import { useEffect, useRef } from 'react';
+import type { ViewerScope } from '@/auth/viewer-scope';
 
 // The sessions payload is 45 kB and polls only while a session is already
 // live, so a game launched with the page idle would sit unnoticed until the

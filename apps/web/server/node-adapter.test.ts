@@ -4,13 +4,13 @@
 // a Node stream, which only the runtime's own fetch primitives accept.
 
 import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
-import { type IncomingHttpHeaders, request as httpRequest } from 'node:http';
+import { request as httpRequest, type IncomingHttpHeaders } from 'node:http';
 import type { AddressInfo, Server } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import * as Sentry from '@sentry/node';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { type FetchHandler, createNodeServer } from './node-adapter.ts';
+import { createNodeServer, type FetchHandler } from './node-adapter.ts';
 
 vi.mock('@sentry/node', () => ({ captureException: vi.fn() }));
 

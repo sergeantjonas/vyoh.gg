@@ -1,3 +1,7 @@
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import { createFileRoute, Outlet, useNavigate, useSearch } from '@tanstack/react-router';
+import { CHAMPION_DETAIL_WINDOW } from '@vyoh/shared';
+import { useEffect, useMemo, useState } from 'react';
 import { EmptyMatchesIllustration, EmptyState } from '@/components/empty-state';
 import { routeMeta } from '@/lib/route-meta';
 import { TOOLTIP_CONTENT_COMPACT } from '@/lib/tooltip';
@@ -5,11 +9,11 @@ import { cn } from '@/lib/utils';
 import { withReorderViewTransition } from '@/lib/view-transition-nav';
 import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
 import {
+  isRolePosition,
   ROLE_LABEL,
   ROLE_ORDER,
   RoleIcon,
   type RolePosition,
-  isRolePosition,
 } from '@/lol/_shared/assets/role-icon';
 import { filterToSerious, useSeriousQueues } from '@/lol/_shared/serious-queues/serious-queues';
 import { ChampionPoolDrift } from '@/lol/champions/champion-pool-drift';
@@ -22,10 +26,6 @@ import { aggregateChampionStats } from '@/lol/champions/champion-stats';
 import { ChampionTable } from '@/lol/champions/champion-table';
 import { ChampionsSkeleton } from '@/lol/champions/champions-skeleton';
 import { useCachedMatchesWindow } from '@/lol/matches/use-matches';
-import * as TooltipPrimitive from '@radix-ui/react-tooltip';
-import { Outlet, createFileRoute, useNavigate, useSearch } from '@tanstack/react-router';
-import { CHAMPION_DETAIL_WINDOW } from '@vyoh/shared';
-import { useEffect, useMemo, useState } from 'react';
 
 interface ChampionsSearch {
   role?: RolePosition;

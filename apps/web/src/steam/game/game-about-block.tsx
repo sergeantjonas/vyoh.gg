@@ -1,9 +1,9 @@
-import { CardTitle } from '@/components/ui/card-title';
-import { useHydrated } from '@/lib/use-hydrated';
-import { cn } from '@/lib/utils';
 import { bbcodeToHtml, sanitizeRichHtml } from '@vyoh/shared';
 import { useReducedMotion } from 'motion/react';
 import { useMemo } from 'react';
+import { CardTitle } from '@/components/ui/card-title';
+import { useHydrated } from '@/lib/use-hydrated';
+import { cn } from '@/lib/utils';
 import { rewriteSteamDescriptionAssetUrl } from '../_shared/steam-image';
 import { useGameDescription } from './use-game-description';
 

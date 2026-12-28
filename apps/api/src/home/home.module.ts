@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { PrismaModule } from '../prisma/prisma.module';
 import { SteamModule } from '../steam/steam.module';
+import { HomeController } from './home.controller';
 import { HomeActivityIntensityService } from './home-activity-intensity.service';
 import { HomeChronotypeService } from './home-chronotype.service';
 import { HomeDaySplitService } from './home-day-split.service';
@@ -9,7 +10,6 @@ import { HomeLifetimeTotalsService } from './home-lifetime-totals.service';
 import { HomeSessionLengthsService } from './home-session-lengths.service';
 import { HomeTodayService } from './home-today.service';
 import { HomeWeeklyTotalsService } from './home-weekly-totals.service';
-import { HomeController } from './home.controller';
 
 @Module({
   // `SteamModule` for `SteamGameCurationService` — the first-played tile can

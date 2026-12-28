@@ -1,9 +1,9 @@
-import { useMatchWindow } from '@/lol/matches/match-window-context';
 import { render, screen } from '@testing-library/react';
 import type { MatchSummary } from '@vyoh/shared';
 import { MotionConfig } from 'motion/react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { useMatchWindow } from '@/lol/matches/match-window-context';
 import { ProfileNowPlaying } from './profile-now-playing';
 
 vi.mock('@tanstack/react-router', () => ({

@@ -1,9 +1,9 @@
-import { seedViewer } from '@/auth/mock-viewer';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { SteamCompletionCandidates, SteamOwnedGames } from '@vyoh/shared';
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { seedViewer } from '@/auth/mock-viewer';
 import { CommandPalette } from './command-palette';
 import { CommandPaletteProvider } from './command-palette-context';
 import CommandPaletteDialog from './command-palette-dialog';

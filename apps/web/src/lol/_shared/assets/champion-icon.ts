@@ -14,8 +14,9 @@
 // Every URL here is rendered into an <img> src, so it uses the public base
 // rather than the fetch one — the two diverge under SSR, and markup has to
 // carry the origin the visitor's browser can reach.
-import { API_PUBLIC_URL } from '@/lib/api-url';
+
 import { normalizeChampionAlias } from '@vyoh/shared';
+import { API_PUBLIC_URL } from '@/lib/api-url';
 
 // Moved to @vyoh/shared with the champion accent data; re-exported so web
 // call sites keep importing it from the assets barrel.

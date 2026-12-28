@@ -1,6 +1,6 @@
-import type { RitualSignal } from '@/lol/profile/ritual-tile';
 import { emptyBySignal } from '@vyoh/shared';
 import { describe, expect, it } from 'vitest';
+import type { RitualSignal } from '@/lol/profile/ritual-tile';
 import { buildComposite } from './pregame-composite';
 
 const signal = (tone: RitualSignal['tone'], id = `s-${tone}`): RitualSignal => ({

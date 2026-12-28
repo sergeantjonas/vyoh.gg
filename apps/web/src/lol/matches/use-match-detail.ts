@@ -1,8 +1,7 @@
-import { HttpError } from '@/lib/http-error';
 import { queryOptions, useQuery } from '@tanstack/react-query';
 import type { MatchDetail } from '@vyoh/shared';
-
 import { API_URL } from '@/lib/api-url';
+import { HttpError } from '@/lib/http-error';
 
 async function fetchMatchDetail(matchId: string): Promise<MatchDetail> {
   const res = await fetch(`${API_URL}/lol/matches/${encodeURIComponent(matchId)}`);

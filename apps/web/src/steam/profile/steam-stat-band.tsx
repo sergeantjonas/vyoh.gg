@@ -1,10 +1,10 @@
+import { formatPlaytime, isSteamGameAppType } from '@vyoh/shared';
+import { m, useReducedMotion } from 'motion/react';
+import { useMemo, useState } from 'react';
 import { RelativeTime } from '@/lib/relative-time';
 import { steamLibraryLogoUrl } from '@/steam/_shared/steam-image';
 import { useSteamLibrarySummary } from '@/steam/use-library-summary';
 import { useSteamOwnedGames } from '@/steam/use-owned-games';
-import { formatPlaytime, isSteamGameAppType } from '@vyoh/shared';
-import { m, useReducedMotion } from 'motion/react';
-import { useMemo, useState } from 'react';
 
 // Per-appid optical-center corrections for wordmark IMGs rendered in this
 // band. The proxy trims transparent padding faithfully, which means

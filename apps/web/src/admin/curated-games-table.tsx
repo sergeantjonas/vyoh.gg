@@ -1,10 +1,10 @@
+import { type AdminSteamGame, OWNER_TIME_ZONE } from '@vyoh/shared';
+import { Check, Eye, EyeOff, Star, StarOff, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ControlHint } from '@/components/ui/control-hint';
 import { fixedDateFormat } from '@/lib/fixed-date-format';
 import { cn } from '@/lib/utils';
 import { STATUS_TABLE_HEAD_CLASS } from '@/status/status-primitives';
-import { type AdminSteamGame, OWNER_TIME_ZONE } from '@vyoh/shared';
-import { Check, Eye, EyeOff, Star, StarOff, Trash2 } from 'lucide-react';
 import { useClearSteamCuration, useUpdateSteamCuration } from './use-admin-steam-games';
 
 const SINCE_FMT = fixedDateFormat('dd MMM y', OWNER_TIME_ZONE);

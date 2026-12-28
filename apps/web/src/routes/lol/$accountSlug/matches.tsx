@@ -1,3 +1,5 @@
+import { createFileRoute, Outlet, useNavigate, useSearch } from '@tanstack/react-router';
+import { useEffect, useMemo } from 'react';
 import { EmptyMatchesIllustration, EmptyState } from '@/components/empty-state';
 import { Loader } from '@/components/loader';
 import { Button } from '@/components/ui/button';
@@ -9,8 +11,6 @@ import { QueueFilter } from '@/lol/_shared/queue/queue-filter';
 import { MatchList } from '@/lol/matches/match-list';
 import { MatchListSkeleton } from '@/lol/matches/match-list-skeleton';
 import { cachedMatchesInfiniteQueryOptions, useCachedMatches } from '@/lol/matches/use-matches';
-import { Outlet, createFileRoute, useNavigate, useSearch } from '@tanstack/react-router';
-import { useEffect, useMemo } from 'react';
 
 export const Route = createFileRoute('/lol/$accountSlug/matches')({
   component: MatchesLayout,

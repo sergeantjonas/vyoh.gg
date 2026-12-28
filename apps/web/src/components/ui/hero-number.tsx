@@ -72,4 +72,4 @@ function HeroPair({
   );
 }
 
-export { HeroNumber, HeroLabel, HeroPair };
+export { HeroLabel, HeroNumber, HeroPair };

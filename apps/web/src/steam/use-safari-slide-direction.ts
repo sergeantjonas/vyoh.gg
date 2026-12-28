@@ -1,6 +1,6 @@
+import { useState } from 'react';
 import { isWebKit } from '@/lib/is-webkit';
 import { steamTabIndex } from '@/steam/tabs';
-import { useState } from 'react';
 
 export type SlideDirection = 'left' | 'right' | null;
 

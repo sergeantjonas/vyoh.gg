@@ -1,5 +1,5 @@
-import { RelativeTime } from '@/lib/relative-time';
 import type { ReactNode } from 'react';
+import { RelativeTime } from '@/lib/relative-time';
 
 // First commit on this repo. Truthful and always derivable; decided
 // 2026-05-14 over deploy / registration-style alternatives.

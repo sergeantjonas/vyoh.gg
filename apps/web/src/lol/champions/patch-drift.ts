@@ -1,6 +1,7 @@
 // Baseline: personal — this champion's share of your games this patch vs last patch.
+
+import { excludeRemakes, type MatchSummary } from '@vyoh/shared';
 import { groupByPatch } from '@/lol/_shared/patch/patch-version';
-import { type MatchSummary, excludeRemakes } from '@vyoh/shared';
 
 const MIN_PATCH_GAMES = 5;
 const MIN_CURRENT_CHAMP_GAMES = 1;

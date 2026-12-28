@@ -1,3 +1,8 @@
+import { Link } from '@tanstack/react-router';
+import { type ChampionPair, formatPercent } from '@vyoh/shared';
+import { ArrowRight } from 'lucide-react';
+import { m, type Variants } from 'motion/react';
+import { useMemo } from 'react';
 import { EMPTY_FRAME_CLASS } from '@/components/empty-state';
 import {
   Accordion,
@@ -12,11 +17,6 @@ import { ChampionSquareIcon } from '@/lol/_shared/assets/champion-square-icon';
 import { wrAccent } from '@/lol/_shared/wr-accent';
 import { useChampionName } from '@/lol/champions/use-champions';
 import { useChampionPairs } from '@/lol/profile/use-champion-pairs';
-import { Link } from '@tanstack/react-router';
-import { type ChampionPair, formatPercent } from '@vyoh/shared';
-import { ArrowRight } from 'lucide-react';
-import { type Variants, m } from 'motion/react';
-import { useMemo } from 'react';
 
 const MIN_GAMES_PER_TEAMMATE = 2;
 const MIN_TOTAL_GAMES_PER_CHAMP = 6;

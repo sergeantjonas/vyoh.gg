@@ -1,8 +1,8 @@
 import {
   NO_CURATION,
   RECAP_SCORE_FLOOR,
-  type SteamPlaySessionDigest,
   recapScore,
+  type SteamPlaySessionDigest,
 } from '@vyoh/shared';
 import { describe, expect, it, vi } from 'vitest';
 
