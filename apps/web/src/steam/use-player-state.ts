@@ -1,18 +1,18 @@
-import { useIsOwner } from "@/auth/use-viewer";
-import { viewerScope, viewerScopedQuery } from "@/auth/viewer-scope";
-import { HttpError } from "@/lib/http-error";
-import { useQuery } from "@tanstack/react-query";
-import type { SteamPlayerState } from "@vyoh/shared";
+import { useIsOwner } from '@/auth/use-viewer';
+import { viewerScope, viewerScopedQuery } from '@/auth/viewer-scope';
+import { HttpError } from '@/lib/http-error';
+import { useQuery } from '@tanstack/react-query';
+import type { SteamPlayerState } from '@vyoh/shared';
 
-import { API_URL } from "@/lib/api-url";
+import { API_URL } from '@/lib/api-url';
 
 async function fetchPlayerState(): Promise<SteamPlayerState> {
-  const res = await fetch(`${API_URL}/steam/player-state`, { credentials: "include" });
+  const res = await fetch(`${API_URL}/steam/player-state`, { credentials: 'include' });
   if (!res.ok) {
     let message = `HTTP ${res.status}`;
     try {
       const body = (await res.json()) as { message?: string };
-      if (typeof body?.message === "string") message = body.message;
+      if (typeof body?.message === 'string') message = body.message;
     } catch {
       // not JSON — keep fallback
     }
@@ -31,7 +31,7 @@ async function fetchPlayerState(): Promise<SteamPlayerState> {
 export function useSteamPlayerState() {
   const scope = viewerScope(useIsOwner());
   return useQuery({
-    queryKey: ["steam", "player-state", scope],
+    queryKey: ['steam', 'player-state', scope],
     queryFn: fetchPlayerState,
     ...viewerScopedQuery,
     staleTime: 30 * 1_000,

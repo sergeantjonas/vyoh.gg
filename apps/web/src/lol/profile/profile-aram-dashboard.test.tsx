@@ -1,34 +1,34 @@
-import { useAccountFromSlug } from "@/lol/_shared/account/use-account-from-slug";
-import { useAramProfile } from "@/lol/profile/use-aram-profile";
-import { render, screen } from "@testing-library/react";
-import type { AramProfile, LolAccount } from "@vyoh/shared";
-import { configureAxe } from "jest-axe";
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { ProfileAramDashboard } from "./profile-aram-dashboard";
+import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
+import { useAramProfile } from '@/lol/profile/use-aram-profile';
+import { render, screen } from '@testing-library/react';
+import type { AramProfile, LolAccount } from '@vyoh/shared';
+import { configureAxe } from 'jest-axe';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { ProfileAramDashboard } from './profile-aram-dashboard';
 
-vi.mock("@/lol/_shared/account/use-account-from-slug", () => ({
+vi.mock('@/lol/_shared/account/use-account-from-slug', () => ({
   useAccountFromSlug: vi.fn(),
 }));
 
-vi.mock("@/lol/profile/use-aram-profile", () => ({
+vi.mock('@/lol/profile/use-aram-profile', () => ({
   useAramProfile: vi.fn(),
 }));
 
-vi.mock("@/lol/champions/use-champions", () => ({
+vi.mock('@/lol/champions/use-champions', () => ({
   useChampionName: () => (alias: string) => alias,
 }));
 
 // Stub the champion icon so the test doesn't pull in DDragon-version plumbing.
-vi.mock("@/lol/_shared/assets/champion-square-icon", () => ({
+vi.mock('@/lol/_shared/assets/champion-square-icon', () => ({
   // Text-free stub so it doesn't double-match the champion-name spans below.
   ChampionSquareIcon: () => <span data-testid="champ-icon" />,
 }));
 
 const account: LolAccount = {
-  region: "euw1",
-  gameName: "Jonas",
-  tagLine: "EUW",
-  slug: "jonas-euw",
+  region: 'euw1',
+  gameName: 'Jonas',
+  tagLine: 'EUW',
+  slug: 'jonas-euw',
 };
 
 function setData(opts: { data?: AramProfile | undefined; isPending?: boolean }) {
@@ -54,8 +54,8 @@ const populated: AramProfile = {
   selfMitigated: 450_000, // avg 15.0k
   damageToChampions: 600_000,
   topChampions: [
-    { championName: "Jhin", games: 18, wins: 12 },
-    { championName: "Lux", games: 8, wins: 4 },
+    { championName: 'Jhin', games: 18, wins: 12 },
+    { championName: 'Lux', games: 8, wins: 4 },
   ],
 };
 
@@ -64,44 +64,44 @@ afterEach(() => {
   vi.mocked(useAramProfile).mockReset();
 });
 
-describe("ProfileAramDashboard", () => {
-  it("renders null while pending", () => {
+describe('ProfileAramDashboard', () => {
+  it('renders null while pending', () => {
     setData({ isPending: true, data: undefined });
     const { container } = renderShell();
     expect(container.firstChild).toBeNull();
   });
 
-  it("renders null below the MIN_GAMES sample floor", () => {
+  it('renders null below the MIN_GAMES sample floor', () => {
     setData({ data: { ...populated, games: 5 } });
     const { container } = renderShell();
     expect(container.firstChild).toBeNull();
   });
 
-  it("renders ARAM win rate, KDA and per-game sustain", () => {
+  it('renders ARAM win rate, KDA and per-game sustain', () => {
     setData({ data: populated });
     renderShell();
-    expect(screen.getByText("ARAM")).toBeTruthy();
-    expect(screen.getByText("30")).toBeTruthy(); // games
-    expect(screen.getByText("60")).toBeTruthy(); // win rate
-    expect(screen.getByText("5.00")).toBeTruthy(); // KDA
-    expect(screen.getByText("12.0k")).toBeTruthy(); // heal+shield avg
-    expect(screen.getByText("30.0k")).toBeTruthy(); // dmg taken avg
-    expect(screen.getByText("15.0k")).toBeTruthy(); // self-mitigated avg
+    expect(screen.getByText('ARAM')).toBeTruthy();
+    expect(screen.getByText('30')).toBeTruthy(); // games
+    expect(screen.getByText('60')).toBeTruthy(); // win rate
+    expect(screen.getByText('5.00')).toBeTruthy(); // KDA
+    expect(screen.getByText('12.0k')).toBeTruthy(); // heal+shield avg
+    expect(screen.getByText('30.0k')).toBeTruthy(); // dmg taken avg
+    expect(screen.getByText('15.0k')).toBeTruthy(); // self-mitigated avg
   });
 
-  it("lists the most-played ARAM champions", () => {
+  it('lists the most-played ARAM champions', () => {
     setData({ data: populated });
     renderShell();
-    expect(screen.getByText("Jhin")).toBeTruthy();
-    expect(screen.getByText("Lux")).toBeTruthy();
+    expect(screen.getByText('Jhin')).toBeTruthy();
+    expect(screen.getByText('Lux')).toBeTruthy();
   });
 
-  it("has no axe violations", async () => {
+  it('has no axe violations', async () => {
     setData({ data: populated });
     const axe = configureAxe({
       rules: {
-        "color-contrast": { enabled: false },
-        "aria-hidden-focus": { enabled: false },
+        'color-contrast': { enabled: false },
+        'aria-hidden-focus': { enabled: false },
       },
     });
     const { container } = renderShell();

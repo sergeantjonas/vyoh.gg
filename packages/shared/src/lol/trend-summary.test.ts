@@ -1,12 +1,12 @@
-import { describe, expect, it } from "vitest";
-import type { MatchSummary } from "./match.ts";
-import { computeTrendSummary } from "./trend-summary.ts";
+import { describe, expect, it } from 'vitest';
+import type { MatchSummary } from './match.ts';
+import { computeTrendSummary } from './trend-summary.ts';
 
 function buildMatch(overrides: Partial<MatchSummary>): MatchSummary {
   return {
-    matchId: overrides.matchId ?? "M_1",
+    matchId: overrides.matchId ?? 'M_1',
     queueId: overrides.queueId ?? 420,
-    champion: overrides.champion ?? "Ahri",
+    champion: overrides.champion ?? 'Ahri',
     kills: overrides.kills ?? 5,
     deaths: overrides.deaths ?? 3,
     assists: overrides.assists ?? 7,
@@ -14,8 +14,8 @@ function buildMatch(overrides: Partial<MatchSummary>): MatchSummary {
     durationSec: overrides.durationSec ?? 1800,
     playedAt: overrides.playedAt ?? new Date().toISOString(),
     remake: overrides.remake ?? false,
-    teamPosition: overrides.teamPosition ?? "",
-    gameVersion: overrides.gameVersion ?? "",
+    teamPosition: overrides.teamPosition ?? '',
+    gameVersion: overrides.gameVersion ?? '',
     visionScore: overrides.visionScore ?? 0,
     damageShare: overrides.damageShare ?? 0,
     firstBloodKill: overrides.firstBloodKill ?? false,
@@ -35,17 +35,17 @@ function buildMatch(overrides: Partial<MatchSummary>): MatchSummary {
   };
 }
 
-describe("computeTrendSummary", () => {
-  it("returns zeros for an empty list", () => {
+describe('computeTrendSummary', () => {
+  it('returns zeros for an empty list', () => {
     const s = computeTrendSummary([]);
     expect(s.games).toBe(0);
     expect(s.winRate).toBe(0);
   });
 
-  it("aggregates wins, KDA, and playtime", () => {
+  it('aggregates wins, KDA, and playtime', () => {
     const s = computeTrendSummary([
       buildMatch({
-        matchId: "1",
+        matchId: '1',
         win: true,
         kills: 8,
         deaths: 4,
@@ -53,7 +53,7 @@ describe("computeTrendSummary", () => {
         durationSec: 1800,
       }),
       buildMatch({
-        matchId: "2",
+        matchId: '2',
         win: false,
         kills: 4,
         deaths: 8,

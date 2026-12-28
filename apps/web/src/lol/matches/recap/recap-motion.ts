@@ -1,4 +1,4 @@
-import type { Variants } from "motion/react";
+import type { Variants } from 'motion/react';
 
 export const itemsContainer: Variants = {
   hidden: {},
@@ -10,7 +10,7 @@ export const itemReveal: Variants = {
   show: {
     opacity: 1,
     scale: 1,
-    transition: { type: "spring", stiffness: 500, damping: 26 },
+    transition: { type: 'spring', stiffness: 500, damping: 26 },
   },
 };
 
@@ -30,6 +30,6 @@ export const teamRow: Variants = {
   hidden: { y: 6 },
   show: {
     y: 0,
-    transition: { type: "spring", stiffness: 380, damping: 28 },
+    transition: { type: 'spring', stiffness: 380, damping: 28 },
   },
 };

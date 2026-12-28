@@ -1,5 +1,5 @@
-import { IsBoolean, IsIn, IsOptional, IsString, Length, Matches } from "class-validator";
-import { PLATFORMS } from "../riot/regions";
+import { IsBoolean, IsIn, IsOptional, IsString, Length, Matches } from 'class-validator';
+import { PLATFORMS } from '../riot/regions';
 
 // A slug is both a URL path segment (`/lol/<slug>/matches`) and the `LolAccount`
 // primary key, so its shape is pinned at the boundary rather than trusted. A
@@ -78,7 +78,7 @@ export class LolAccountSlugParamDto {
  */
 export class DeleteLolAccountQueryDto {
   @IsOptional()
-  @IsIn(["true", "false"])
+  @IsIn(['true', 'false'])
   force?: string;
 }
 

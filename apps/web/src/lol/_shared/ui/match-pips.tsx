@@ -1,11 +1,11 @@
-import { TOOLTIP_CONTENT_RICH } from "@/lib/tooltip";
-import { cn } from "@/lib/utils";
-import * as TooltipPrimitive from "@radix-ui/react-tooltip";
-import type { MatchSummary } from "@vyoh/shared";
-import { type Variants, m } from "motion/react";
+import { TOOLTIP_CONTENT_RICH } from '@/lib/tooltip';
+import { cn } from '@/lib/utils';
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import type { MatchSummary } from '@vyoh/shared';
+import { type Variants, m } from 'motion/react';
 
-const WIN_COLOR = "#34d399";
-const LOSS_COLOR = "#f87171";
+const WIN_COLOR = '#34d399';
+const LOSS_COLOR = '#f87171';
 
 const container: Variants = {
   hidden: { opacity: 0 },
@@ -17,7 +17,7 @@ const pip: Variants = {
   show: {
     opacity: 1,
     scale: 1,
-    transition: { type: "spring", stiffness: 500, damping: 24 },
+    transition: { type: 'spring', stiffness: 500, damping: 24 },
   },
 };
 
@@ -31,12 +31,7 @@ export function MatchPips({
   onMatchClick?: (match: MatchSummary) => void;
 }) {
   return (
-    <m.div
-      initial="hidden"
-      animate="show"
-      variants={container}
-      className="flex flex-wrap gap-1"
-    >
+    <m.div initial="hidden" animate="show" variants={container} className="flex flex-wrap gap-1">
       {matches.map((match) => (
         <TooltipPrimitive.Root key={match.matchId}>
           <TooltipPrimitive.Trigger asChild>
@@ -45,10 +40,10 @@ export function MatchPips({
               type="button"
               onClick={onMatchClick ? () => onMatchClick(match) : undefined}
               className={cn(
-                "relative size-5 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                'relative size-5 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                 onMatchClick
-                  ? "cursor-pointer transition-transform hover:z-10 hover:scale-125"
-                  : "cursor-default"
+                  ? 'cursor-pointer transition-transform hover:z-10 hover:scale-125'
+                  : 'cursor-default',
               )}
               style={{
                 backgroundColor: match.win ? WIN_COLOR : LOSS_COLOR,

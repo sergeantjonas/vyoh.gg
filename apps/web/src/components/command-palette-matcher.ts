@@ -1,5 +1,5 @@
-import { truncatePatch } from "@/lol/_shared/patch/patch-version";
-import { type MatchSummary, type ParsedMatchQuery, queueLabel } from "@vyoh/shared";
+import { truncatePatch } from '@/lol/_shared/patch/patch-version';
+import { type MatchSummary, type ParsedMatchQuery, queueLabel } from '@vyoh/shared';
 
 function kda(match: MatchSummary): number {
   return (match.kills + match.assists) / Math.max(1, match.deaths);
@@ -10,11 +10,11 @@ export function matchesQuery(match: MatchSummary, parsed: ParsedMatchQuery): boo
   const queue = queueLabel(match.queueId).toLowerCase();
   const role = match.teamPosition.toLowerCase();
   const patch = truncatePatch(match.gameVersion);
-  const opponent = match.laneOpponent?.championName.toLowerCase() ?? "";
+  const opponent = match.laneOpponent?.championName.toLowerCase() ?? '';
   const playedAt = new Date(match.playedAt).getTime();
 
-  if (parsed.outcome === "win" && !match.win) return false;
-  if (parsed.outcome === "loss" && match.win) return false;
+  if (parsed.outcome === 'win' && !match.win) return false;
+  if (parsed.outcome === 'loss' && match.win) return false;
 
   for (const w of parsed.withChampions) {
     if (!champion.includes(w)) return false;

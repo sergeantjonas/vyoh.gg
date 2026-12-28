@@ -1,9 +1,9 @@
-import { CardTitle } from "@/components/ui/card-title";
-import { cn } from "@/lib/utils";
-import { AchievementCardInner, rareTier } from "@/steam/_shared/achievement-card";
-import { OWNER_TIME_ZONE, type SteamAchievement } from "@vyoh/shared";
-import { useEffect, useRef, useState } from "react";
-import { useGameAchievements } from "./use-game-achievements";
+import { CardTitle } from '@/components/ui/card-title';
+import { cn } from '@/lib/utils';
+import { AchievementCardInner, rareTier } from '@/steam/_shared/achievement-card';
+import { OWNER_TIME_ZONE, type SteamAchievement } from '@vyoh/shared';
+import { useEffect, useRef, useState } from 'react';
+import { useGameAchievements } from './use-game-achievements';
 
 // Default visible rows before the "Show all" affordance. Stardew ~50, Hades 49,
 // the largest in the current library trip ~100; 12 is enough to surface the
@@ -15,10 +15,10 @@ const PREVIEW_COUNT = 12;
 // for small lists the input is chrome that costs more than it saves.
 const SEARCH_THRESHOLD = 30;
 
-const dateFormatter = new Intl.DateTimeFormat("en-US", {
-  year: "numeric",
-  month: "short",
-  day: "numeric",
+const dateFormatter = new Intl.DateTimeFormat('en-US', {
+  year: 'numeric',
+  month: 'short',
+  day: 'numeric',
   timeZone: OWNER_TIME_ZONE,
 });
 
@@ -47,7 +47,7 @@ export function AchievementPanel({
   // there's no description text to reveal: the server genuinely doesn't
   // have it. Toggle: click again to re-mask.
   const [revealed, setRevealed] = useState<Set<string>>(new Set());
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState('');
   const [lockedOnly, setLockedOnly] = useState(false);
   const [highlighted, setHighlighted] = useState<string | null>(null);
   const listRef = useRef<HTMLUListElement>(null);
@@ -68,7 +68,7 @@ export function AchievementPanel({
     const target = data.achievements.find((a) => a.apiName === highlightTarget);
     if (!target) return;
     if (target.unlockedAt !== null) setLockedOnly(false);
-    setQuery("");
+    setQuery('');
     setExpanded(true);
     setHighlighted(highlightTarget);
   }, [highlightTarget, data]);
@@ -78,11 +78,11 @@ export function AchievementPanel({
   useEffect(() => {
     if (!highlighted || !listRef.current) return;
     const el = listRef.current.querySelector<HTMLElement>(
-      `[data-ach-id="${CSS.escape(highlighted)}"]`
+      `[data-ach-id="${CSS.escape(highlighted)}"]`,
     );
     if (!el) return;
     const raf = requestAnimationFrame(() => {
-      el.scrollIntoView({ behavior: "smooth", block: "center" });
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
     const timeout = window.setTimeout(() => setHighlighted(null), 2500);
     return () => {
@@ -95,8 +95,8 @@ export function AchievementPanel({
     return (
       <section
         className={cn(
-          "flex flex-col gap-3 rounded-lg border p-4",
-          frosted ? "bg-card/60 backdrop-blur-sm" : "bg-card/50"
+          'flex flex-col gap-3 rounded-lg border p-4',
+          frosted ? 'bg-card/60 backdrop-blur-sm' : 'bg-card/50',
         )}
       >
         <div className="flex items-baseline justify-between gap-4">
@@ -114,9 +114,7 @@ export function AchievementPanel({
   }
 
   if (isError) {
-    return (
-      <p className="text-sm text-destructive">Achievements are unavailable right now.</p>
-    );
+    return <p className="text-sm text-destructive">Achievements are unavailable right now.</p>;
   }
 
   // No schema → game is achievement-less (CS2, demos). Hide the section.
@@ -127,14 +125,12 @@ export function AchievementPanel({
   // frozen count as progress. Say so, and only quote the snapshot when it
   // holds real unlocks.
   if (data.statsPrivateAt !== null) {
-    const snapshotUnlocked = data.achievements.filter(
-      (a) => a.unlockedAt !== null
-    ).length;
+    const snapshotUnlocked = data.achievements.filter((a) => a.unlockedAt !== null).length;
     return (
       <section
         className={cn(
-          "flex flex-col gap-3 rounded-lg border p-4",
-          frosted ? "bg-card/60 backdrop-blur-sm" : "bg-card/50"
+          'flex flex-col gap-3 rounded-lg border p-4',
+          frosted ? 'bg-card/60 backdrop-blur-sm' : 'bg-card/50',
         )}
       >
         <header className="flex items-baseline justify-between gap-4">
@@ -142,8 +138,7 @@ export function AchievementPanel({
           <p className="text-xs text-muted-foreground">Private on Steam</p>
         </header>
         <p className="text-sm text-muted-foreground">
-          Steam keeps this game's achievement stats private, so progress can't be tracked
-          here.
+          Steam keeps this game's achievement stats private, so progress can't be tracked here.
           {snapshotUnlocked > 0 &&
             ` ${snapshotUnlocked} of ${data.achievements.length} were unlocked when they were last visible.`}
         </p>
@@ -157,8 +152,8 @@ export function AchievementPanel({
     return (
       <section
         className={cn(
-          "flex flex-col gap-3 rounded-lg border p-4",
-          frosted ? "bg-card/60 backdrop-blur-sm" : "bg-card/50"
+          'flex flex-col gap-3 rounded-lg border p-4',
+          frosted ? 'bg-card/60 backdrop-blur-sm' : 'bg-card/50',
         )}
       >
         <CardTitle as="h2">Achievements</CardTitle>
@@ -180,27 +175,27 @@ export function AchievementPanel({
   // stay masked visually; the search doesn't auto-reveal.
   const normalized = query.trim().toLowerCase();
   const searchFiltered =
-    normalized === ""
+    normalized === ''
       ? data.achievements
       : data.achievements.filter(
           (a) =>
             a.displayName.toLowerCase().includes(normalized) ||
-            a.description.toLowerCase().includes(normalized)
+            a.description.toLowerCase().includes(normalized),
         );
   const filtered = lockedOnly
     ? searchFiltered.filter((a) => a.unlockedAt === null)
     : searchFiltered;
   // Preview truncation only applies when no narrowing affordance is engaged —
   // once the user searches or flips lockedOnly, show every hit.
-  const truncate = !expanded && normalized === "" && !lockedOnly;
+  const truncate = !expanded && normalized === '' && !lockedOnly;
   const visible = truncate ? filtered.slice(0, PREVIEW_COUNT) : filtered;
   const remaining = filtered.length - PREVIEW_COUNT;
 
   return (
     <section
       className={cn(
-        "flex flex-col gap-3 rounded-lg border p-4",
-        frosted ? "bg-card/60 backdrop-blur-sm" : "bg-card/50"
+        'flex flex-col gap-3 rounded-lg border p-4',
+        frosted ? 'bg-card/60 backdrop-blur-sm' : 'bg-card/50',
       )}
     >
       <header className="flex items-baseline justify-between gap-4">
@@ -226,10 +221,10 @@ export function AchievementPanel({
               aria-pressed={lockedOnly}
               onClick={() => setLockedOnly((v) => !v)}
               className={cn(
-                "shrink-0 rounded-md border px-3 py-1.5 text-sm transition-colors",
+                'shrink-0 rounded-md border px-3 py-1.5 text-sm transition-colors',
                 lockedOnly
-                  ? "border-amber-400/40 bg-amber-500/10 text-amber-200"
-                  : "border-border/40 bg-background/40 text-muted-foreground hover:text-foreground"
+                  ? 'border-amber-400/40 bg-amber-500/10 text-amber-200'
+                  : 'border-border/40 bg-background/40 text-muted-foreground hover:text-foreground',
               )}
             >
               Locked only · {total - unlocked}
@@ -239,8 +234,8 @@ export function AchievementPanel({
       )}
       {filtered.length === 0 && (
         <p className="text-sm text-muted-foreground">
-          {lockedOnly && normalized === ""
-            ? "All achievements unlocked."
+          {lockedOnly && normalized === ''
+            ? 'All achievements unlocked.'
             : `No achievements match "${query}".`}
         </p>
       )}
@@ -256,7 +251,7 @@ export function AchievementPanel({
           />
         ))}
       </ul>
-      {!expanded && normalized === "" && !lockedOnly && total > PREVIEW_COUNT && (
+      {!expanded && normalized === '' && !lockedOnly && total > PREVIEW_COUNT && (
         <button
           type="button"
           onClick={() => setExpanded(true)}
@@ -321,19 +316,19 @@ function AchievementRow({
   // adds a subtle amber wash; very-rare cranks the wash + a glow ring so
   // a single 0.5% unlock visibly pops out of a dense grid.
   const className = cn(
-    "flex w-full items-start gap-4 rounded-lg border p-4 text-left transition",
+    'flex w-full items-start gap-4 rounded-lg border p-4 text-left transition',
     unlocked
       ? cn(
-          "border-l-2 bg-card/80",
+          'border-l-2 bg-card/80',
           isVeryRare
-            ? "border-amber-300/60 border-l-amber-300 bg-amber-500/10 shadow-[inset_0_0_0_1px_rgba(252,211,77,0.25)]"
+            ? 'border-amber-300/60 border-l-amber-300 bg-amber-500/10 shadow-[inset_0_0_0_1px_rgba(252,211,77,0.25)]'
             : isRare
-              ? "border-amber-400/40 border-l-amber-400/70 bg-amber-500/[0.06]"
-              : "border-border/60 border-l-emerald-500/50"
+              ? 'border-amber-400/40 border-l-amber-400/70 bg-amber-500/[0.06]'
+              : 'border-border/60 border-l-emerald-500/50',
         )
-      : "border-border/20 bg-background/20 opacity-65",
-    canReveal && "cursor-pointer hover:bg-background/40 hover:opacity-90",
-    isHighlighted && "ring-2 ring-amber-300 ring-offset-2 ring-offset-background"
+      : 'border-border/20 bg-background/20 opacity-65',
+    canReveal && 'cursor-pointer hover:bg-background/40 hover:opacity-90',
+    isHighlighted && 'ring-2 ring-amber-300 ring-offset-2 ring-offset-background',
   );
 
   if (canReveal) {

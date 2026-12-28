@@ -1,26 +1,23 @@
-import { Injectable, Logger } from "@nestjs/common";
-import type { SteamCurationSets, SteamPlayerState } from "@vyoh/shared";
-import { isHiddenGame } from "@vyoh/shared";
-import { PrismaService } from "../../prisma/prisma.service";
-import { SteamClientService } from "../client/steam-client.service";
-import { STEAM_OWNER_ID } from "../client/steam.config";
-import type { SteamPlayerRaw } from "../client/types";
-import { SteamPlaySessionsService } from "./play-sessions.service";
+import { Injectable, Logger } from '@nestjs/common';
+import type { SteamCurationSets, SteamPlayerState } from '@vyoh/shared';
+import { isHiddenGame } from '@vyoh/shared';
+import { PrismaService } from '../../prisma/prisma.service';
+import { SteamClientService } from '../client/steam-client.service';
+import { STEAM_OWNER_ID } from '../client/steam.config';
+import type { SteamPlayerRaw } from '../client/types';
+import { SteamPlaySessionsService } from './play-sessions.service';
 
 // The only place Steam's numeric persona state becomes a string. `/summary`
 // deliberately carries no persona state: surfaces read this table, which the
 // poller keeps fresh, rather than a summary cached for minutes.
-const PERSONA_STATE: Record<
-  SteamPlayerRaw["personastate"],
-  SteamPlayerState["personaState"]
-> = {
-  0: "offline",
-  1: "online",
-  2: "busy",
-  3: "away",
-  4: "snooze",
-  5: "looking-to-trade",
-  6: "looking-to-play",
+const PERSONA_STATE: Record<SteamPlayerRaw['personastate'], SteamPlayerState['personaState']> = {
+  0: 'offline',
+  1: 'online',
+  2: 'busy',
+  3: 'away',
+  4: 'snooze',
+  5: 'looking-to-trade',
+  6: 'looking-to-play',
 };
 
 @Injectable()
@@ -30,7 +27,7 @@ export class SteamPlayerStateService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly client: SteamClientService,
-    private readonly playSessions: SteamPlaySessionsService
+    private readonly playSessions: SteamPlaySessionsService,
   ) {}
 
   // Single GetPlayerSummaries call → upsert + transition record. Shared by
@@ -116,8 +113,7 @@ export class SteamPlayerStateService {
     // is something to hide, which is a worse tell than the title. The row is
     // still written by the poller; only the projection drops it, so the session
     // and its hours survive for the aggregates that count them anonymously.
-    const inHiddenGame =
-      row.currentAppid !== null && isHiddenGame(row.currentAppid, curation);
+    const inHiddenGame = row.currentAppid !== null && isHiddenGame(row.currentAppid, curation);
     const currentAppid = inHiddenGame ? null : row.currentAppid;
 
     // Join the latest playtime snapshot for the in-game appid so the
@@ -130,7 +126,7 @@ export class SteamPlayerStateService {
     if (currentAppid !== null) {
       const snapshot = await this.prisma.steamPlaytimeSnapshot.findFirst({
         where: { appid: currentAppid },
-        orderBy: { snapshotDate: "desc" },
+        orderBy: { snapshotDate: 'desc' },
         select: { playtimeForeverMinutes: true },
       });
       if (snapshot) currentGamePlaytimeForeverMinutes = snapshot.playtimeForeverMinutes;
@@ -140,7 +136,7 @@ export class SteamPlayerStateService {
       steamId: row.steamId,
       personaName: row.personaName,
       avatarUrl: row.avatarUrl,
-      personaState: row.personaState as SteamPlayerState["personaState"],
+      personaState: row.personaState as SteamPlayerState['personaState'],
       profileVisibility: row.profileVisibility as 1 | 2 | 3,
       currentGame:
         currentAppid !== null

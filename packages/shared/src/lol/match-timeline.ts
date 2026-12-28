@@ -21,7 +21,7 @@ export interface MatchTimelineObjective {
   position: { x: number; y: number } | null;
 }
 
-export type MatchTimelineBuildEventType = "PURCHASED" | "SOLD" | "UNDO";
+export type MatchTimelineBuildEventType = 'PURCHASED' | 'SOLD' | 'UNDO';
 
 export interface MatchTimelineBuildEvent {
   ts: number;

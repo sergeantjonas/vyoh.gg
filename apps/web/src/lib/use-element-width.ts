@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from 'react';
 
 // The rendered width of an element, tracked through resizes. For charts that
 // size themselves to their column but must keep their own height: visx's
@@ -17,7 +17,7 @@ export function useElementWidth(): {
   useEffect(() => {
     if (!el) return;
     setWidth(el.getBoundingClientRect().width);
-    if (typeof ResizeObserver === "undefined") return;
+    if (typeof ResizeObserver === 'undefined') return;
     const observer = new ResizeObserver((entries) => {
       const entry = entries[0];
       if (entry) setWidth(entry.contentRect.width);

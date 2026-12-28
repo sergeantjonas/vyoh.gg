@@ -1,4 +1,4 @@
-import { normalizeLp } from "./rank-history.ts";
+import { normalizeLp } from './rank-history.ts';
 
 /**
  * The two rank snapshots the match sync attaches to an owner's ranked match:
@@ -33,16 +33,12 @@ export function matchLpDelta(m: LpSnapshotPair): number | null {
     return null;
   }
   const after = normalizeLp(m.snapshotTier, m.snapshotRank, m.snapshotLp);
-  const before = normalizeLp(
-    m.snapshotTierBefore,
-    m.snapshotRankBefore,
-    m.snapshotLpBefore
-  );
+  const before = normalizeLp(m.snapshotTierBefore, m.snapshotRankBefore, m.snapshotLpBefore);
   return after - before;
 }
 
 export function computeLpDeltaMap(
-  matches: readonly (LpSnapshotPair & { matchId: string })[]
+  matches: readonly (LpSnapshotPair & { matchId: string })[],
 ): Map<string, number> {
   const map = new Map<string, number>();
   for (const m of matches) {

@@ -1,17 +1,17 @@
-import { MatchWindowProvider } from "@/lol/matches/match-window-context";
-import { render, screen } from "@testing-library/react";
-import type { MatchSummary } from "@vyoh/shared";
-import type { ReactNode } from "react";
-import { describe, expect, it, vi } from "vitest";
-import { ProfileRecentForm } from "./profile-recent-form";
+import { MatchWindowProvider } from '@/lol/matches/match-window-context';
+import { render, screen } from '@testing-library/react';
+import type { MatchSummary } from '@vyoh/shared';
+import type { ReactNode } from 'react';
+import { describe, expect, it, vi } from 'vitest';
+import { ProfileRecentForm } from './profile-recent-form';
 
-vi.mock("@/lol/_shared/ui/match-record", () => ({
+vi.mock('@/lol/_shared/ui/match-record', () => ({
   MatchRecord: ({ matches }: { matches: MatchSummary[] }) => (
     <div data-testid="record">count={matches.length}</div>
   ),
 }));
 
-vi.mock("@/lol/trends/trend-streak", () => ({
+vi.mock('@/lol/trends/trend-streak', () => ({
   TrendStreak: ({ streak }: { streak: unknown }) => (
     <span data-testid="streak">{JSON.stringify(streak)}</span>
   ),
@@ -40,22 +40,22 @@ function renderWith(matches: MatchSummary[] | undefined): ReactNode {
       }}
     >
       <ProfileRecentForm accountSlug="ahri" />
-    </MatchWindowProvider>
+    </MatchWindowProvider>,
   ) as unknown as ReactNode;
 }
 
-describe("ProfileRecentForm", () => {
-  it("renders null when matches are undefined", () => {
+describe('ProfileRecentForm', () => {
+  it('renders null when matches are undefined', () => {
     const { container } = renderWith(undefined) as unknown as { container: HTMLElement };
     expect(container.firstChild).toBeNull();
   });
 
-  it("renders null when there are no matches", () => {
+  it('renders null when there are no matches', () => {
     const { container } = renderWith([]) as unknown as { container: HTMLElement };
     expect(container.firstChild).toBeNull();
   });
 
-  it("renders null when every match is a remake", () => {
+  it('renders null when every match is a remake', () => {
     const { container } = renderWith([
       fakeMatch({ remake: true }),
       fakeMatch({ remake: true }),
@@ -63,16 +63,16 @@ describe("ProfileRecentForm", () => {
     expect(container.firstChild).toBeNull();
   });
 
-  it("renders the record and streak when at least one non-remake match exists", () => {
+  it('renders the record and streak when at least one non-remake match exists', () => {
     renderWith([fakeMatch()]);
-    expect(screen.getByText("Recent form")).toBeTruthy();
-    expect(screen.getByTestId("record")).toBeTruthy();
-    expect(screen.getByTestId("streak")).toBeTruthy();
+    expect(screen.getByText('Recent form')).toBeTruthy();
+    expect(screen.getByTestId('record')).toBeTruthy();
+    expect(screen.getByTestId('streak')).toBeTruthy();
   });
 
-  it("caps the record at 20 entries even when more matches exist", () => {
+  it('caps the record at 20 entries even when more matches exist', () => {
     const matches = Array.from({ length: 30 }, () => fakeMatch());
     renderWith(matches);
-    expect(screen.getByTestId("record").textContent).toBe("count=20");
+    expect(screen.getByTestId('record').textContent).toBe('count=20');
   });
 });

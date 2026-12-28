@@ -1,8 +1,8 @@
-import { Test } from "@nestjs/testing";
-import { describe, expect, it, vi } from "vitest";
-import { AuthService } from "../auth/auth.service";
-import { AdminSteamGamesController } from "./admin-steam-games.controller";
-import { AdminSteamGamesService } from "./admin-steam-games.service";
+import { Test } from '@nestjs/testing';
+import { describe, expect, it, vi } from 'vitest';
+import { AuthService } from '../auth/auth.service';
+import { AdminSteamGamesController } from './admin-steam-games.controller';
+import { AdminSteamGamesService } from './admin-steam-games.service';
 
 async function buildController(stub: Partial<AdminSteamGamesService> = {}) {
   const moduleRef = await Test.createTestingModule({
@@ -19,20 +19,20 @@ async function buildController(stub: Partial<AdminSteamGamesService> = {}) {
   return moduleRef.get(AdminSteamGamesController);
 }
 
-describe("AdminSteamGamesController", () => {
-  it("passes the appid and body through to the update", async () => {
+describe('AdminSteamGamesController', () => {
+  it('passes the appid and body through to the update', async () => {
     const update = vi.fn().mockResolvedValue({ appid: 1091500 });
     const controller = await buildController({ update });
 
-    await controller.update(1091500, { hidden: true, note: "not for the site" });
+    await controller.update(1091500, { hidden: true, note: 'not for the site' });
 
     expect(update).toHaveBeenCalledWith(1091500, {
       hidden: true,
-      note: "not for the site",
+      note: 'not for the site',
     });
   });
 
-  it("delegates the list without reshaping it", async () => {
+  it('delegates the list without reshaping it', async () => {
     const payload = { entries: [{ appid: 570 }], pendingReview: 1 };
     const controller = await buildController({
       list: vi.fn().mockResolvedValue(payload),
@@ -41,7 +41,7 @@ describe("AdminSteamGamesController", () => {
     expect(await controller.list()).toBe(payload);
   });
 
-  it("serves the review count from its own route", async () => {
+  it('serves the review count from its own route', async () => {
     const reviewCount = vi.fn().mockResolvedValue({ pendingReview: 4 });
     const controller = await buildController({ reviewCount });
 
@@ -49,7 +49,7 @@ describe("AdminSteamGamesController", () => {
     expect(reviewCount).toHaveBeenCalledOnce();
   });
 
-  it("forwards the delete", async () => {
+  it('forwards the delete', async () => {
     const remove = vi.fn().mockResolvedValue(undefined);
     const controller = await buildController({ remove });
 

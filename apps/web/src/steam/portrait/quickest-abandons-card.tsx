@@ -1,11 +1,11 @@
-import { FactCard } from "@/steam/_shared/fact-card";
-import { FactCardData } from "@/steam/_shared/fact-card-data";
-import { Link } from "@tanstack/react-router";
-import type { SteamPortraitGameRef } from "@vyoh/shared";
+import { FactCard } from '@/steam/_shared/fact-card';
+import { FactCardData } from '@/steam/_shared/fact-card-data';
+import { Link } from '@tanstack/react-router';
+import type { SteamPortraitGameRef } from '@vyoh/shared';
 
-import { useSteamPortrait } from "./use-portrait";
+import { useSteamPortrait } from './use-portrait';
 
-const TITLE = "Quickest abandons";
+const TITLE = 'Quickest abandons';
 
 export function QuickestAbandonsCard() {
   const query = useSteamPortrait();
@@ -30,8 +30,8 @@ export function QuickestAbandonsCard() {
           <FactCard
             title={TITLE}
             metric={shortest.minutes}
-            metricLabel={{ singular: "minute", plural: "minutes" }}
-            verdict={`${shortest.name} lasted ${shortest.minutes} ${shortest.minutes === 1 ? "minute" : "minutes"}.`}
+            metricLabel={{ singular: 'minute', plural: 'minutes' }}
+            verdict={`${shortest.name} lasted ${shortest.minutes} ${shortest.minutes === 1 ? 'minute' : 'minutes'}.`}
             prescription="Steam counts a launch the moment the window opens, so some of these are a menu and a change of mind."
             evidence={<AbandonList games={quickest.slice(1)} />}
           />

@@ -1,8 +1,8 @@
-import { Module } from "@nestjs/common";
-import { AuthModule } from "../auth/auth.module";
-import { SteamModule } from "../steam/steam.module";
-import { AdminSteamGamesController } from "./admin-steam-games.controller";
-import { AdminSteamGamesService } from "./admin-steam-games.service";
+import { Module } from '@nestjs/common';
+import { AuthModule } from '../auth/auth.module';
+import { SteamModule } from '../steam/steam.module';
+import { AdminSteamGamesController } from './admin-steam-games.controller';
+import { AdminSteamGamesService } from './admin-steam-games.service';
 
 // Its own module rather than a second controller on `AdminAccountsModule`: that
 // one is a roster surface and pulls in `RiotModule` for the account-v1 check on

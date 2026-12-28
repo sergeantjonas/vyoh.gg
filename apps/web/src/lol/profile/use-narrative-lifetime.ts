@@ -1,20 +1,18 @@
-import { HttpError } from "@/lib/http-error";
-import { useQuery } from "@tanstack/react-query";
-import type { LolAccount, MatchNarrativeLifetime } from "@vyoh/shared";
+import { HttpError } from '@/lib/http-error';
+import { useQuery } from '@tanstack/react-query';
+import type { LolAccount, MatchNarrativeLifetime } from '@vyoh/shared';
 
-import { API_URL } from "@/lib/api-url";
+import { API_URL } from '@/lib/api-url';
 
-async function fetchNarrativeLifetime(
-  account: LolAccount
-): Promise<MatchNarrativeLifetime> {
+async function fetchNarrativeLifetime(account: LolAccount): Promise<MatchNarrativeLifetime> {
   const res = await fetch(
-    `${API_URL}/lol/summoners/${encodeURIComponent(account.region)}/${encodeURIComponent(account.gameName)}/${encodeURIComponent(account.tagLine)}/narrative/lifetime`
+    `${API_URL}/lol/summoners/${encodeURIComponent(account.region)}/${encodeURIComponent(account.gameName)}/${encodeURIComponent(account.tagLine)}/narrative/lifetime`,
   );
   if (!res.ok) {
     let message = `HTTP ${res.status}`;
     try {
       const body = await res.json();
-      if (typeof body?.message === "string") message = body.message;
+      if (typeof body?.message === 'string') message = body.message;
     } catch {
       // not JSON
     }
@@ -31,15 +29,15 @@ async function fetchNarrativeLifetime(
 export function useNarrativeLifetime(account: LolAccount | undefined) {
   return useQuery({
     queryKey: [
-      "lol",
-      "narrative",
-      "lifetime",
+      'lol',
+      'narrative',
+      'lifetime',
       account?.region,
       account?.gameName,
       account?.tagLine,
     ],
     queryFn: () => {
-      if (!account) throw new Error("No account");
+      if (!account) throw new Error('No account');
       return fetchNarrativeLifetime(account);
     },
     enabled: account !== undefined,

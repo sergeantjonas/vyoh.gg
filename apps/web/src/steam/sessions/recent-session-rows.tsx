@@ -1,9 +1,5 @@
-import {
-  type SteamPlaySessionDigest,
-  excludeBlipSessions,
-  formatHoursMinutes,
-} from "@vyoh/shared";
-import { sessionSlotLabel } from "./session-copy";
+import { type SteamPlaySessionDigest, excludeBlipSessions, formatHoursMinutes } from '@vyoh/shared';
+import { sessionSlotLabel } from './session-copy';
 
 // The sessions behind the landing card's headline, newest first. The headline
 // names one session; these are the ones it sits among, which is what turns a
@@ -25,18 +21,14 @@ export interface RecentSessionRowsProps {
   headlineAppid?: number | undefined;
 }
 
-export function RecentSessionRows({
-  sessions,
-  limit,
-  headlineAppid,
-}: RecentSessionRowsProps) {
+export function RecentSessionRows({ sessions, limit, headlineAppid }: RecentSessionRowsProps) {
   const rows = excludeBlipSessions(
     sessions.map((s) => ({
       digest: s,
       appid: s.game.appid,
       startedAt: new Date(s.startedAt),
       endedAt: new Date(s.endedAt),
-    }))
+    })),
   ).slice(0, limit);
   if (rows.length === 0) return null;
   // Against the longest row rather than a fixed scale, so four evenings of
@@ -66,7 +58,7 @@ export function RecentSessionRows({
           </span>
           {s.unlocks.length > 0 && (
             <span className="shrink-0 tabular-nums text-muted-foreground/60">
-              {s.unlocks.length} unlock{s.unlocks.length === 1 ? "" : "s"}
+              {s.unlocks.length} unlock{s.unlocks.length === 1 ? '' : 's'}
             </span>
           )}
           <span className="shrink-0 tabular-nums text-foreground/80">

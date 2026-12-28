@@ -2,7 +2,7 @@
 // wiki art by `tools/champion-assets` into `champion-assets.gen.ts`. Shared
 // because both renderers of the season artwork resolve colors through it: the
 // web recap band inline, and the api when it seeds an OG-card background.
-import { CHAMPION_ASSETS } from "./champion-assets.gen.ts";
+import { CHAMPION_ASSETS } from './champion-assets.gen.ts';
 
 export interface ChampionAsset {
   dominantHex: string;
@@ -17,13 +17,13 @@ export interface ChampionAssetsFile {
 }
 
 const FALLBACK: ChampionAsset = {
-  dominantHex: "#888888",
-  blurhash: "L26@7uIU00ay00ay~qj[%Mj[xufQ",
+  dominantHex: '#888888',
+  blurhash: 'L26@7uIU00ay00ay~qj[%Mj[xufQ',
 };
 
 // Swarm-mode (and similar event-mode) aliases prefix the base champion; the
 // wiki has no separate art for them, so they resolve to the base entry.
-const SWARM_PREFIX = "Strawberry_";
+const SWARM_PREFIX = 'Strawberry_';
 export function normalizeChampionAlias(alias: string): string {
   return alias.startsWith(SWARM_PREFIX) ? alias.slice(SWARM_PREFIX.length) : alias;
 }

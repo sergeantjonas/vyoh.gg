@@ -1,5 +1,5 @@
-import { useActiveScrollContainer } from "@/lib/scroll-container-context";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useActiveScrollContainer } from '@/lib/scroll-container-context';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 // Threshold for "this section is now at the top." Prefer the most-local
 // sticky chrome above the scroll content:
@@ -8,17 +8,17 @@ import { useCallback, useEffect, useRef, useState } from "react";
 //   3. The page-level account header (when scrolling <main>)
 // Falls back to a hard-coded estimate if none of the above are mounted.
 function getStickyThreshold(): number {
-  const strip = document.querySelector("[data-champion-strip]");
+  const strip = document.querySelector('[data-champion-strip]');
   if (strip) {
     const rect = strip.getBoundingClientRect();
     if (rect.height > 0) return rect.bottom;
   }
-  const panelHeader = document.querySelector("[data-panel-header]") as HTMLElement | null;
+  const panelHeader = document.querySelector('[data-panel-header]') as HTMLElement | null;
   if (panelHeader) {
     const rect = panelHeader.getBoundingClientRect();
     if (rect.height > 0) return rect.bottom;
   }
-  const header = document.querySelector("[data-account-header]") as HTMLElement | null;
+  const header = document.querySelector('[data-account-header]') as HTMLElement | null;
   return (header?.getBoundingClientRect().bottom ?? 96) + 80;
 }
 
@@ -35,8 +35,8 @@ export function useScrollspy(ids: readonly string[]): {
   refFor: (id: string) => (el: HTMLElement | null) => void;
   navigateTo: (id: string, smooth?: boolean) => void;
 } {
-  const [activeId, setActiveId] = useState<string>(ids[0] ?? "");
-  const activeRef = useRef<string>(ids[0] ?? "");
+  const [activeId, setActiveId] = useState<string>(ids[0] ?? '');
+  const activeRef = useRef<string>(ids[0] ?? '');
   const elsRef = useRef(new Map<string, HTMLElement>());
   const evaluateRef = useRef<(() => void) | null>(null);
 
@@ -55,7 +55,7 @@ export function useScrollspy(ids: readonly string[]): {
         elsRef.current.delete(id);
       }
     },
-    []
+    [],
   );
 
   const navigateTo = useCallback(
@@ -66,10 +66,10 @@ export function useScrollspy(ids: readonly string[]): {
       const rect = el.getBoundingClientRect();
       scrollEl.scrollTo({
         top: scrollEl.scrollTop + rect.top - threshold,
-        behavior: smooth ? "smooth" : "auto",
+        behavior: smooth ? 'smooth' : 'auto',
       });
     },
-    [scrollEl]
+    [scrollEl],
   );
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: ids is a module constant; elsRef/activeRef/evaluateRef are stable
@@ -78,7 +78,7 @@ export function useScrollspy(ids: readonly string[]): {
 
     const evaluate = () => {
       const threshold = getStickyThreshold();
-      let next = ids[0] ?? "";
+      let next = ids[0] ?? '';
       for (const id of ids) {
         const el = elsRef.current.get(id);
         if (!el) continue;
@@ -94,9 +94,9 @@ export function useScrollspy(ids: readonly string[]): {
 
     evaluateRef.current = evaluate;
     evaluate();
-    scrollEl.addEventListener("scroll", evaluate, { passive: true });
+    scrollEl.addEventListener('scroll', evaluate, { passive: true });
     return () => {
-      scrollEl.removeEventListener("scroll", evaluate);
+      scrollEl.removeEventListener('scroll', evaluate);
       evaluateRef.current = null;
     };
   }, [scrollEl]);

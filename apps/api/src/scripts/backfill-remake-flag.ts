@@ -12,24 +12,24 @@
 // Build first (pnpm build), then: node dist/src/scripts/backfill-remake-flag.js.
 // Lives under src/ so SWC emits decorator metadata for Nest DI.
 
-import "dotenv/config";
-import { Logger } from "@nestjs/common";
-import { NestFactory } from "@nestjs/core";
-import { REMAKE_DURATION_S } from "@vyoh/shared";
-import { AppModule } from "../app.module";
-import { IdentityService } from "../identity/identity.service";
-import { riotMatchToSummary } from "../lol/match-mapper";
-import { PrismaService } from "../prisma/prisma.service";
-import { platformToRegional } from "../riot/regions";
-import { RiotService } from "../riot/riot.service";
-import type { RiotMatch } from "../riot/types";
+import 'dotenv/config';
+import { Logger } from '@nestjs/common';
+import { NestFactory } from '@nestjs/core';
+import { REMAKE_DURATION_S } from '@vyoh/shared';
+import { AppModule } from '../app.module';
+import { IdentityService } from '../identity/identity.service';
+import { riotMatchToSummary } from '../lol/match-mapper';
+import { PrismaService } from '../prisma/prisma.service';
+import { platformToRegional } from '../riot/regions';
+import { RiotService } from '../riot/riot.service';
+import type { RiotMatch } from '../riot/types';
 
 const REMAKE_THRESHOLD_SEC = REMAKE_DURATION_S;
 
 async function main() {
-  const logger = new Logger("BackfillRemakeFlag");
+  const logger = new Logger('BackfillRemakeFlag');
   const app = await NestFactory.createApplicationContext(AppModule, {
-    logger: ["log", "warn", "error"],
+    logger: ['log', 'warn', 'error'],
   });
 
   try {
@@ -39,7 +39,7 @@ async function main() {
 
     const accounts = identity.getLolAccounts();
     logger.log(
-      `Re-deriving remake flag for ${accounts.length} accounts (rows with durationSec < ${REMAKE_THRESHOLD_SEC} and remake=false).`
+      `Re-deriving remake flag for ${accounts.length} accounts (rows with durationSec < ${REMAKE_THRESHOLD_SEC} and remake=false).`,
     );
 
     let totalCandidates = 0;
@@ -69,7 +69,7 @@ async function main() {
           remake: false,
           durationSec: { lt: REMAKE_THRESHOLD_SEC },
         },
-        orderBy: { playedAt: "desc" },
+        orderBy: { playedAt: 'desc' },
         select: { matchId: true },
       });
 
@@ -115,7 +115,7 @@ async function main() {
     }
 
     logger.log(
-      `Done. Candidates: ${totalCandidates}, flipped to remake=true: ${totalFlipped} (reused cache: ${totalReusedCache}, fetched fresh: ${totalFetched}, failed: ${totalFailed}).`
+      `Done. Candidates: ${totalCandidates}, flipped to remake=true: ${totalFlipped} (reused cache: ${totalReusedCache}, fetched fresh: ${totalFetched}, failed: ${totalFailed}).`,
     );
   } finally {
     await app.close();

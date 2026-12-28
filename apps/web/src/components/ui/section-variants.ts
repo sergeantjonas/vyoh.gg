@@ -1,4 +1,4 @@
-import type { Variants } from "motion/react";
+import type { Variants } from 'motion/react';
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 const CHILD_DURATION = 0.5;
@@ -7,7 +7,7 @@ export const SECTION_STAGGER = 0.07;
 export const SECTION_DELAY = 0.03;
 export const SECTION_REDUCED_FADE_DURATION = 0.15;
 
-export const SECTION_CHILD_WILL_CHANGE = "transform, opacity, filter";
+export const SECTION_CHILD_WILL_CHANGE = 'transform, opacity, filter';
 
 export const sectionContainerVariants: Variants = {
   hidden: {},
@@ -33,7 +33,7 @@ function child(y: number, blur: number): Variants {
     visible: {
       opacity: 1,
       y: 0,
-      filter: "blur(0px)",
+      filter: 'blur(0px)',
       transition: { duration: CHILD_DURATION, ease: EASE },
     },
   };

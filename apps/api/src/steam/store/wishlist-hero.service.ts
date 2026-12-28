@@ -1,21 +1,11 @@
-import { Injectable, Logger, NotFoundException } from "@nestjs/common";
-import type {
-  SteamCurationSets,
-  SteamGameRating,
-  SteamWishlistHeroMeta,
-} from "@vyoh/shared";
-import { UpstreamError, fetchUpstreamChain } from "../../img/upstream";
-import { PrismaService } from "../../prisma/prisma.service";
-import { SteamClientService } from "../client/steam-client.service";
-import {
-  type EnrichmentUpsert,
-  projectEnrichment,
-} from "../enrichment/enrichment.service";
-import {
-  composeHeroUrls,
-  extractDominantHex,
-} from "../enrichment/subject-anchor.service";
-import { SteamUpcomingService } from "./upcoming.service";
+import { Injectable, Logger, NotFoundException } from '@nestjs/common';
+import type { SteamCurationSets, SteamGameRating, SteamWishlistHeroMeta } from '@vyoh/shared';
+import { UpstreamError, fetchUpstreamChain } from '../../img/upstream';
+import { PrismaService } from '../../prisma/prisma.service';
+import { SteamClientService } from '../client/steam-client.service';
+import { type EnrichmentUpsert, projectEnrichment } from '../enrichment/enrichment.service';
+import { composeHeroUrls, extractDominantHex } from '../enrichment/subject-anchor.service';
+import { SteamUpcomingService } from './upcoming.service';
 
 // Metadata for the Upcoming view's imminent hero. Where it comes from depends on
 // how the owner came to be tracking the game:
@@ -44,21 +34,15 @@ const CACHE_MAX_ENTRIES = 64;
 @Injectable()
 export class SteamWishlistHeroService {
   private readonly logger = new Logger(SteamWishlistHeroService.name);
-  private readonly cache = new Map<
-    number,
-    { value: SteamWishlistHeroMeta; expiresAt: number }
-  >();
+  private readonly cache = new Map<number, { value: SteamWishlistHeroMeta; expiresAt: number }>();
 
   constructor(
     private readonly client: SteamClientService,
     private readonly upcoming: SteamUpcomingService,
-    private readonly prisma: PrismaService
+    private readonly prisma: PrismaService,
   ) {}
 
-  async getHeroMeta(
-    appid: number,
-    curation: SteamCurationSets
-  ): Promise<SteamWishlistHeroMeta> {
+  async getHeroMeta(appid: number, curation: SteamCurationSets): Promise<SteamWishlistHeroMeta> {
     // Ahead of the cache read, not after it, so an appid off the upcoming set
     // never reaches the store call, the art fetch, the Vibrant pass, or the map.
     // The web only ever asks about an appid it read out of the upcoming
@@ -76,7 +60,7 @@ export class SteamWishlistHeroService {
     // The membership check read this row to answer "owned"; reading it again for
     // the payload is two indexed lookups against a store round-trip, an image
     // fetch and a Vibrant pass over art the anchor pass has already analysed.
-    if (source === "owned") {
+    if (source === 'owned') {
       const stored = await this.storedMeta(appid);
       if (stored) return stored;
     }
@@ -103,8 +87,7 @@ export class SteamWishlistHeroService {
       platformMac: projected.platformMac,
       platformLinux: projected.platformLinux,
       gameRating: projected.gameRating,
-      assetTimestamp:
-        projected.assetTimestamp != null ? Number(projected.assetTimestamp) : null,
+      assetTimestamp: projected.assetTimestamp != null ? Number(projected.assetTimestamp) : null,
     };
     this.cache.set(appid, { value, expiresAt: now + CACHE_TTL_MS });
     this.evictExpiredAndOverflow(now);
@@ -144,8 +127,7 @@ export class SteamWishlistHeroService {
       platformLinux: row.platformLinux,
       // Cast at the boundary — the column is Json and the projection writes the
       // strict shape, same convention as the owned-games read.
-      gameRating:
-        row.gameRating != null ? (row.gameRating as unknown as SteamGameRating) : null,
+      gameRating: row.gameRating != null ? (row.gameRating as unknown as SteamGameRating) : null,
       assetTimestamp: row.assetTimestamp != null ? Number(row.assetTimestamp) : null,
     };
   }
@@ -171,14 +153,10 @@ export class SteamWishlistHeroService {
   // collapses to a null accent; the hero falls back to its neutral token.
   private async resolveDominantHex(
     appid: number,
-    projected: EnrichmentUpsert
+    projected: EnrichmentUpsert,
   ): Promise<string | null> {
     try {
-      const urls = composeHeroUrls(
-        appid,
-        projected.libraryHeroPath,
-        projected.assetTimestamp
-      );
+      const urls = composeHeroUrls(appid, projected.libraryHeroPath, projected.assetTimestamp);
       const bytes = await fetchUpstreamChain(urls);
       return await extractDominantHex(bytes);
     } catch (err) {

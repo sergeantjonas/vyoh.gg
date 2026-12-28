@@ -1,41 +1,41 @@
-import { CvSection } from "@/_shared/cv-section";
-import { SlidePanel } from "@/_shared/slide-panel";
-import { HttpError } from "@/lib/http-error";
-import { primeQuietly } from "@/lib/prime-quietly";
-import { routeMeta } from "@/lib/route-meta";
-import { toastError, toastSuccess } from "@/lib/toast";
-import { useThemeColor } from "@/lib/use-theme-color";
-import { CreditsLine } from "@/steam/_shared/credits-line";
-import { DeckCompatChip } from "@/steam/_shared/deck-compat-chip";
-import { GameRatingBadge } from "@/steam/_shared/game-rating-badge";
-import { PlatformIconRow } from "@/steam/_shared/platform-icon-row";
-import { PlaytimePill } from "@/steam/_shared/playtime-pill";
-import { ReviewSummaryChip } from "@/steam/_shared/review-summary-chip";
-import { steamPageBackgroundUrl } from "@/steam/_shared/steam-image";
-import { HideGameButton } from "@/steam/curation/hide-game-button";
-import { AchievementPanel } from "@/steam/game/achievement-panel";
-import { CompletionVerdictCard } from "@/steam/game/completion-verdict-card";
-import { GameAboutBlock } from "@/steam/game/game-about-block";
-import { GameDetailSkeleton } from "@/steam/game/game-detail-skeleton";
-import { GamePanelHero } from "@/steam/game/game-panel-hero";
-import { resolveGameRow } from "@/steam/game/game-row-state";
-import { GameScreenshotStrip } from "@/steam/game/game-screenshot-strip";
-import { GameUnlockTimeline } from "@/steam/game/game-unlock-timeline";
-import { LastProgressedCard } from "@/steam/game/last-progressed-card";
-import { RarestUnlockCard } from "@/steam/game/rarest-unlock-card";
-import { RaritySignatureCard } from "@/steam/game/rarity-signature-card";
-import { RefreshGameControl, RefreshGameResult } from "@/steam/game/refresh-game-control";
-import { TimeTo100Card } from "@/steam/game/time-to-100-card";
-import { gameAchievementsQueryOptions } from "@/steam/game/use-game-achievements";
-import { gameDescriptionQueryOptions } from "@/steam/game/use-game-description";
-import { useRefreshSteamGame } from "@/steam/game/use-refresh-steam-game";
-import { steamGameQueryOptions, useSteamGame } from "@/steam/game/use-steam-game";
-import { useActiveGame } from "@/steam/library/active-game-context";
-import { useSteamOwnedGames } from "@/steam/use-owned-games";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { formatPlaytime } from "@vyoh/shared";
-import { Share2 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { CvSection } from '@/_shared/cv-section';
+import { SlidePanel } from '@/_shared/slide-panel';
+import { HttpError } from '@/lib/http-error';
+import { primeQuietly } from '@/lib/prime-quietly';
+import { routeMeta } from '@/lib/route-meta';
+import { toastError, toastSuccess } from '@/lib/toast';
+import { useThemeColor } from '@/lib/use-theme-color';
+import { CreditsLine } from '@/steam/_shared/credits-line';
+import { DeckCompatChip } from '@/steam/_shared/deck-compat-chip';
+import { GameRatingBadge } from '@/steam/_shared/game-rating-badge';
+import { PlatformIconRow } from '@/steam/_shared/platform-icon-row';
+import { PlaytimePill } from '@/steam/_shared/playtime-pill';
+import { ReviewSummaryChip } from '@/steam/_shared/review-summary-chip';
+import { steamPageBackgroundUrl } from '@/steam/_shared/steam-image';
+import { HideGameButton } from '@/steam/curation/hide-game-button';
+import { AchievementPanel } from '@/steam/game/achievement-panel';
+import { CompletionVerdictCard } from '@/steam/game/completion-verdict-card';
+import { GameAboutBlock } from '@/steam/game/game-about-block';
+import { GameDetailSkeleton } from '@/steam/game/game-detail-skeleton';
+import { GamePanelHero } from '@/steam/game/game-panel-hero';
+import { resolveGameRow } from '@/steam/game/game-row-state';
+import { GameScreenshotStrip } from '@/steam/game/game-screenshot-strip';
+import { GameUnlockTimeline } from '@/steam/game/game-unlock-timeline';
+import { LastProgressedCard } from '@/steam/game/last-progressed-card';
+import { RarestUnlockCard } from '@/steam/game/rarest-unlock-card';
+import { RaritySignatureCard } from '@/steam/game/rarity-signature-card';
+import { RefreshGameControl, RefreshGameResult } from '@/steam/game/refresh-game-control';
+import { TimeTo100Card } from '@/steam/game/time-to-100-card';
+import { gameAchievementsQueryOptions } from '@/steam/game/use-game-achievements';
+import { gameDescriptionQueryOptions } from '@/steam/game/use-game-description';
+import { useRefreshSteamGame } from '@/steam/game/use-refresh-steam-game';
+import { steamGameQueryOptions, useSteamGame } from '@/steam/game/use-steam-game';
+import { useActiveGame } from '@/steam/library/active-game-context';
+import { useSteamOwnedGames } from '@/steam/use-owned-games';
+import { createFileRoute, useNavigate } from '@tanstack/react-router';
+import { formatPlaytime } from '@vyoh/shared';
+import { Share2 } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 
 interface SteamGameSearch {
   ach?: string | undefined;
@@ -45,12 +45,12 @@ interface SteamGameSearch {
 // re-declared: `lib/api-url` has no imports of its own, so head() keeps the
 // leaf dependency graph the local copy was protecting. The public base is the
 // right one here — a crawler resolves og:image from outside the box.
-import { API_PUBLIC_URL } from "@/lib/api-url";
+import { API_PUBLIC_URL } from '@/lib/api-url';
 
-export const Route = createFileRoute("/steam/library/$appid")({
+export const Route = createFileRoute('/steam/library/$appid')({
   component: SteamGamePanel,
   validateSearch: (search: Record<string, unknown>): SteamGameSearch => ({
-    ach: typeof search.ach === "string" ? search.ach : undefined,
+    ach: typeof search.ach === 'string' ? search.ach : undefined,
   }),
   // Server only. The panel renders in place for a server render (PanelLayer in
   // slide-panel.tsx), and the body gates on the game's library row — which the
@@ -83,11 +83,11 @@ export const Route = createFileRoute("/steam/library/$appid")({
         (error: unknown) => {
           if (error instanceof HttpError && error.status === 404) return true;
           throw error;
-        }
+        },
       ),
       primeQuietly(
         queryClient.prefetchQuery(gameDescriptionQueryOptions(appid)),
-        queryClient.prefetchQuery(gameAchievementsQueryOptions(appid))
+        queryClient.prefetchQuery(gameAchievementsQueryOptions(appid)),
       ),
     ]).then(([rowMissing]) => ({ rowMissing }));
   },
@@ -96,10 +96,10 @@ export const Route = createFileRoute("/steam/library/$appid")({
   // never run the component still get a non-numeric title.
   head: ({ params }) =>
     routeMeta({
-      title: "Steam · vyoh.gg",
+      title: 'Steam · vyoh.gg',
       description: `Steam game detail (appid ${params.appid}) on vyoh.gg`,
       ogImage: `${API_PUBLIC_URL}/og/steam-game/${params.appid}.png`,
-      ogType: "article",
+      ogType: 'article',
     }),
 });
 
@@ -123,16 +123,11 @@ function SteamGamePanel() {
   const ownedRow = owned.data?.games.find((g) => g.appid === appid);
   const single = useSteamGame(appid, { enabled: ownedRow === undefined });
   const loaderData = Route.useLoaderData();
-  const rowState = resolveGameRow(
-    ownedRow,
-    owned,
-    single,
-    loaderData?.rowMissing === true
-  );
-  const game = rowState.kind === "ready" ? rowState.game : undefined;
-  const isPending = rowState.kind === "pending";
-  const missing = rowState.kind === "missing";
-  const isError = rowState.kind === "error";
+  const rowState = resolveGameRow(ownedRow, owned, single, loaderData?.rowMissing === true);
+  const game = rowState.kind === 'ready' ? rowState.game : undefined;
+  const isPending = rowState.kind === 'pending';
+  const missing = rowState.kind === 'missing';
+  const isError = rowState.kind === 'error';
 
   // Captured at first paint — if `activeGame === appid` at mount, the user
   // clicked this row from the list (handler set it pre-navigate). Cold
@@ -198,12 +193,12 @@ function SteamGamePanel() {
     }
     clipboard
       .writeText(url)
-      .then(() => toastSuccess("Link copied to clipboard"))
+      .then(() => toastSuccess('Link copied to clipboard'))
       .catch(() => toastError("Couldn't copy link"));
   };
 
   const handleClose = () => {
-    navigate({ to: "/steam/library" });
+    navigate({ to: '/steam/library' });
   };
 
   return (
@@ -299,21 +294,21 @@ function SteamGamePanel() {
                   value={
                     game.playtimeForeverMinutes > 0
                       ? formatPlaytime(game.playtimeForeverMinutes)
-                      : "Never launched"
+                      : 'Never launched'
                   }
-                  tone={game.playtimeForeverMinutes > 0 ? "active" : "muted"}
+                  tone={game.playtimeForeverMinutes > 0 ? 'active' : 'muted'}
                 />
                 <PlaytimePill
                   label="Recent"
                   value={
                     game.playtime2WeeksMinutes !== null && game.playtime2WeeksMinutes > 0
                       ? formatPlaytime(game.playtime2WeeksMinutes)
-                      : "—"
+                      : '—'
                   }
                   tone={
                     game.playtime2WeeksMinutes && game.playtime2WeeksMinutes > 0
-                      ? "active"
-                      : "muted"
+                      ? 'active'
+                      : 'muted'
                   }
                 />
                 {/* Owner controls last in the row: these two change the page
@@ -339,19 +334,17 @@ function SteamGamePanel() {
                 visually adjacent duplication. */}
             <p className="text-sm text-muted-foreground">
               {game?.shortDescription ??
-                "Lifetime + recent playtime from the daily poller, with per-game achievement state where Steam exposes it."}
+                'Lifetime + recent playtime from the daily poller, with per-game achievement state where Steam exposes it.'}
             </p>
           </section>
         )}
 
-        {isError && (
-          <p className="text-sm text-destructive">Playtime is unavailable right now.</p>
-        )}
+        {isError && <p className="text-sm text-destructive">Playtime is unavailable right now.</p>}
 
         {missing && (
           <p className="text-sm text-muted-foreground">
-            App {appidParam} isn't in the current library snapshot. It may be unowned,
-            refunded, or hidden from the public profile.
+            App {appidParam} isn't in the current library snapshot. It may be unowned, refunded, or
+            hidden from the public profile.
           </p>
         )}
 

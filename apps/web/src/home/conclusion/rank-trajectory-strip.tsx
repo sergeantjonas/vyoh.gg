@@ -1,10 +1,10 @@
-import { SectionTitle } from "@/components/ui/section-title";
-import { Sparkline } from "@/components/ui/sparkline";
-import { SHADOW_BODY, SHADOW_LABEL } from "@/home/recap/chapter-shadows";
-import { usePrimaryAccount } from "@/home/use-primary-account";
-import { useRankHistory } from "@/lol/profile/use-rank-history";
-import type { RankHistoryPoint } from "@vyoh/shared";
-import { formatRank, normalizeLp } from "@vyoh/shared/lol/rank-history";
+import { SectionTitle } from '@/components/ui/section-title';
+import { Sparkline } from '@/components/ui/sparkline';
+import { SHADOW_BODY, SHADOW_LABEL } from '@/home/recap/chapter-shadows';
+import { usePrimaryAccount } from '@/home/use-primary-account';
+import { useRankHistory } from '@/lol/profile/use-rank-history';
+import type { RankHistoryPoint } from '@vyoh/shared';
+import { formatRank, normalizeLp } from '@vyoh/shared/lol/rank-history';
 
 interface Trajectory {
   series: number[];
@@ -15,7 +15,7 @@ interface Trajectory {
 function buildTrajectory(points: RankHistoryPoint[]): Trajectory | null {
   if (points.length < 2) return null;
   const sorted = [...points].sort(
-    (a, b) => new Date(a.capturedAt).getTime() - new Date(b.capturedAt).getTime()
+    (a, b) => new Date(a.capturedAt).getTime() - new Date(b.capturedAt).getTime(),
   );
   const series = sorted.map((p) => normalizeLp(p.tier, p.rank, p.leaguePoints));
   const firstPoint = sorted[0];
@@ -26,8 +26,8 @@ function buildTrajectory(points: RankHistoryPoint[]): Trajectory | null {
 
 function formatDelta(start: number, end: number): string {
   const delta = end - start;
-  if (delta === 0) return "±0 LP";
-  return `${delta > 0 ? "+" : ""}${delta} LP`;
+  if (delta === 0) return '±0 LP';
+  return `${delta > 0 ? '+' : ''}${delta} LP`;
 }
 
 /**
@@ -42,7 +42,7 @@ function formatDelta(start: number, end: number): string {
  */
 export function RankTrajectoryStrip() {
   const { account } = usePrimaryAccount();
-  const query = useRankHistory(account, "30d");
+  const query = useRankHistory(account, '30d');
   const trajectory = query.data ? buildTrajectory(query.data.solo) : null;
 
   if (!account || !trajectory) return null;
@@ -55,12 +55,12 @@ export function RankTrajectoryStrip() {
   const startRank = formatRank(
     trajectory.firstPoint.tier,
     trajectory.firstPoint.rank,
-    trajectory.firstPoint.leaguePoints
+    trajectory.firstPoint.leaguePoints,
   );
   const endRank = formatRank(
     trajectory.lastPoint.tier,
     trajectory.lastPoint.rank,
-    trajectory.lastPoint.leaguePoints
+    trajectory.lastPoint.leaguePoints,
   );
 
   return (
@@ -68,7 +68,7 @@ export function RankTrajectoryStrip() {
       <header className="flex flex-col items-center gap-1 text-center">
         <SectionTitle style={{ textShadow: SHADOW_LABEL }}>Trajectory</SectionTitle>
         <p className="text-sm text-foreground/65" style={{ textShadow: SHADOW_LABEL }}>
-          Solo queue · last 30 days ·{" "}
+          Solo queue · last 30 days ·{' '}
           <span
             className="font-medium tabular-nums text-foreground/85"
             style={{ textShadow: SHADOW_BODY }}

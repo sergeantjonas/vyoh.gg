@@ -6,7 +6,7 @@
 // 2-week activity (Steam omits the field entirely in that case — we keep the
 // null/0 distinction honest at the column).
 
-import type { SteamGameTrailer } from "./trailers.ts";
+import type { SteamGameTrailer } from './trailers.ts';
 
 export interface SteamOwnedGame {
   appid: number;

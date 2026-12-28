@@ -13,4 +13,4 @@
  * Those carry no time-of-day, so re-projecting them into a zone can only shift
  * them off by a day.
  */
-export const OWNER_TIME_ZONE = "Europe/Brussels";
+export const OWNER_TIME_ZONE = 'Europe/Brussels';

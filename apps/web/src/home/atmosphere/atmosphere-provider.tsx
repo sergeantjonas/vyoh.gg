@@ -1,12 +1,12 @@
-import { type ReactNode, useCallback, useMemo, useState } from "react";
-import { AtmosphereLayer } from "./atmosphere-layer";
-import type { LiveAmbience } from "./live-ambience";
+import { type ReactNode, useCallback, useMemo, useState } from 'react';
+import { AtmosphereLayer } from './atmosphere-layer';
+import type { LiveAmbience } from './live-ambience';
 import {
   type AtmosphereClaim,
   type AtmosphereClaimEntry,
   AtmosphereContext,
   type AtmosphereOwnerId,
-} from "./use-atmosphere-claim";
+} from './use-atmosphere-claim';
 
 function claimsEqual(a: AtmosphereClaim, b: AtmosphereClaim): boolean {
   return (
@@ -47,15 +47,11 @@ export function AtmosphereProvider({
   live?: LiveAmbience | null;
 }) {
   const [claims, setClaims] = useState<Map<AtmosphereOwnerId, AtmosphereClaimEntry>>(
-    () => new Map()
+    () => new Map(),
   );
 
   const setClaim = useCallback<
-    (
-      owner: AtmosphereOwnerId,
-      ref: AtmosphereClaimEntry["ref"],
-      claim: AtmosphereClaim
-    ) => void
+    (owner: AtmosphereOwnerId, ref: AtmosphereClaimEntry['ref'], claim: AtmosphereClaim) => void
   >((owner, ref, claim) => {
     setClaims((prev) => {
       const existing = prev.get(owner);

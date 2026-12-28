@@ -1,12 +1,12 @@
-import { CountUp } from "@/components/count-up";
-import { HeroLabel, HeroNumber } from "@/components/ui/hero-number";
-import { SectionTitle } from "@/components/ui/section-title";
-import { useAccountFromSlug } from "@/lol/_shared/account/use-account-from-slug";
-import { ChampionSquareIcon } from "@/lol/_shared/assets/champion-square-icon";
-import { useChampionName } from "@/lol/champions/use-champions";
-import { useAramProfile } from "@/lol/profile/use-aram-profile";
-import { formatPercent } from "@vyoh/shared";
-import { type Variants, m } from "motion/react";
+import { CountUp } from '@/components/count-up';
+import { HeroLabel, HeroNumber } from '@/components/ui/hero-number';
+import { SectionTitle } from '@/components/ui/section-title';
+import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
+import { ChampionSquareIcon } from '@/lol/_shared/assets/champion-square-icon';
+import { useChampionName } from '@/lol/champions/use-champions';
+import { useAramProfile } from '@/lol/profile/use-aram-profile';
+import { formatPercent } from '@vyoh/shared';
+import { type Variants, m } from 'motion/react';
 
 // ARAM is most-played, so a meaningful sample arrives quickly; below this the
 // section renders nothing (the Profile carries no permanent empty zone).
@@ -19,7 +19,7 @@ const container: Variants = {
 
 const item: Variants = {
   hidden: { opacity: 0, y: 6 },
-  show: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 420, damping: 32 } },
+  show: { opacity: 1, y: 0, transition: { type: 'spring', stiffness: 420, damping: 32 } },
 };
 
 // Compact thousands for the sustain/tank numbers (avg per game runs 5k–40k).
@@ -37,21 +37,15 @@ function StatTile({
   caption?: string;
 }) {
   return (
-    <m.div
-      variants={item}
-      className="flex flex-1 flex-col items-center gap-1.5 px-4 py-3"
-    >
+    <m.div variants={item} className="flex flex-1 flex-col items-center gap-1.5 px-4 py-3">
       <HeroLabel>{label}</HeroLabel>
       <HeroNumber size="md">{children}</HeroNumber>
-      {caption ? (
-        <span className="text-[11px] text-muted-foreground/70">{caption}</span>
-      ) : null}
+      {caption ? <span className="text-[11px] text-muted-foreground/70">{caption}</span> : null}
     </m.div>
   );
 }
 
-const STRIP_CLASS =
-  "flex divide-x divide-border rounded-lg border bg-card/60 backdrop-blur-sm";
+const STRIP_CLASS = 'flex divide-x divide-border rounded-lg border bg-card/60 backdrop-blur-sm';
 
 export function ProfileAramDashboard({ accountSlug }: { accountSlug: string }) {
   const account = useAccountFromSlug(accountSlug);
@@ -91,10 +85,7 @@ export function ProfileAramDashboard({ accountSlug }: { accountSlug: string }) {
         <div className="flex flex-col gap-2 rounded-lg border bg-card/60 p-3 backdrop-blur-sm">
           {data.topChampions.map((champ) => (
             <div key={champ.championName} className="flex items-center gap-2.5">
-              <ChampionSquareIcon
-                championName={champ.championName}
-                className="size-8 rounded"
-              />
+              <ChampionSquareIcon championName={champ.championName} className="size-8 rounded" />
               <span className="flex-1 truncate text-sm text-foreground/90">
                 {championName(champ.championName)}
               </span>

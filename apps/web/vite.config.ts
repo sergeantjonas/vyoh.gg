@@ -1,16 +1,16 @@
-import { execSync } from "node:child_process";
-import path from "node:path";
-import babel from "@rolldown/plugin-babel";
-import { sentryVitePlugin } from "@sentry/vite-plugin";
-import tailwindcss from "@tailwindcss/vite";
-import { tanstackStart } from "@tanstack/react-start/plugin/vite";
-import react, { reactCompilerPreset } from "@vitejs/plugin-react";
-import { Features, transform as transformCss } from "lightningcss";
-import { visualizer } from "rollup-plugin-visualizer";
-import type { Plugin } from "vite";
-import { defineConfig } from "vitest/config";
+import { execSync } from 'node:child_process';
+import path from 'node:path';
+import babel from '@rolldown/plugin-babel';
+import { sentryVitePlugin } from '@sentry/vite-plugin';
+import tailwindcss from '@tailwindcss/vite';
+import { tanstackStart } from '@tanstack/react-start/plugin/vite';
+import react, { reactCompilerPreset } from '@vitejs/plugin-react';
+import { Features, transform as transformCss } from 'lightningcss';
+import { visualizer } from 'rollup-plugin-visualizer';
+import type { Plugin } from 'vite';
+import { defineConfig } from 'vitest/config';
 
-const enableVisualizer = process.env.ANALYZE === "1";
+const enableVisualizer = process.env.ANALYZE === '1';
 
 // Dev-only: flatten native CSS nesting in served CSS.
 //
@@ -33,13 +33,13 @@ const enableVisualizer = process.env.ANALYZE === "1";
 // `oklch(80% …)`); that is serialisation, not a different colour.
 function devFlattenCssNesting(): Plugin {
   return {
-    name: "vyoh:dev-flatten-css-nesting",
-    apply: "serve",
+    name: 'vyoh:dev-flatten-css-nesting',
+    apply: 'serve',
     transform(code, id) {
       // Only raw CSS modules, and only when there's nesting to flatten. Skip
       // the JS-wrapped form (post css-post) and any non-CSS module.
       if (!/\.css(\?|$)/.test(id)) return null;
-      if (/^\s*(import|export)\s/.test(code) || !code.includes("&")) return null;
+      if (/^\s*(import|export)\s/.test(code) || !code.includes('&')) return null;
       try {
         const result = transformCss({
           filename: id,
@@ -74,14 +74,14 @@ const SHARED_D3 = /^d3-(array|interpolate|scale|shape|time)$/;
 function shareD3(): Plugin {
   let visx: string | undefined;
   return {
-    name: "vyoh:share-d3",
-    enforce: "pre",
+    name: 'vyoh:share-d3',
+    enforce: 'pre',
     async resolveId(source, importer) {
-      if (!SHARED_D3.test(source) || !importer?.includes("/victory-vendor/")) return null;
+      if (!SHARED_D3.test(source) || !importer?.includes('/victory-vendor/')) return null;
       if (visx === undefined) {
-        const scale = await this.resolve("@visx/scale");
-        visx = (await this.resolve("@visx/vendor/d3-scale", scale?.id))?.id;
-        if (visx === undefined) this.error("the d3 of @visx/vendor was not found");
+        const scale = await this.resolve('@visx/scale');
+        visx = (await this.resolve('@visx/vendor/d3-scale', scale?.id))?.id;
+        if (visx === undefined) this.error('the d3 of @visx/vendor was not found');
       }
       return this.resolve(source, visx, { skipSelf: true });
     },
@@ -94,11 +94,11 @@ const buildCommit = (() => {
   // SHA it is deploying instead.
   if (process.env.BUILD_COMMIT) return process.env.BUILD_COMMIT;
   try {
-    return execSync("git rev-parse --short HEAD", { stdio: ["ignore", "pipe", "ignore"] })
+    return execSync('git rev-parse --short HEAD', { stdio: ['ignore', 'pipe', 'ignore'] })
       .toString()
       .trim();
   } catch {
-    return "dev";
+    return 'dev';
   }
 })();
 const buildTime = new Date().toISOString();
@@ -112,7 +112,7 @@ const buildTime = new Date().toISOString();
 // public package.
 const sentryAuthToken = process.env.SENTRY_AUTH_TOKEN;
 const sentryOrg = process.env.SENTRY_ORG;
-const sentryProject = process.env.SENTRY_PROJECT ?? "vyohgg-web";
+const sentryProject = process.env.SENTRY_PROJECT ?? 'vyohgg-web';
 // Honoured if something in the environment sets it, but deliberately not
 // plumbed through the Dockerfile or CI. A DSN host of `ingest.de.sentry.io`
 // says where a project's *data* lands, not where its API lives — Sentry's
@@ -128,7 +128,7 @@ const sentryProject = process.env.SENTRY_PROJECT ?? "vyohgg-web";
 const sentryUrl = process.env.SENTRY_URL || undefined;
 // `telemetry: false` below stops the reports of the plugin. The uploader that it
 // runs sends its own to Sentry's makers, and that option does not reach it.
-process.env.SENTRY_CLI_NO_TELEMETRY = "1";
+process.env.SENTRY_CLI_NO_TELEMETRY = '1';
 
 export default defineConfig({
   define: {
@@ -137,8 +137,8 @@ export default defineConfig({
     // Tree-shake flags the Sentry SDK reads at build time. Tracing is not
     // configured (see src/instrument.ts), so its whole span/propagation stack
     // is dead weight in the bundle unless it is compiled out here.
-    __SENTRY_DEBUG__: "false",
-    __SENTRY_TRACING__: "false",
+    __SENTRY_DEBUG__: 'false',
+    __SENTRY_TRACING__: 'false',
   },
   plugins: [
     // Must precede @vitejs/plugin-react: tanstackStart injects the route/server
@@ -185,23 +185,23 @@ export default defineConfig({
       : undefined,
     enableVisualizer &&
       visualizer({
-        filename: "dist/stats.html",
-        template: "treemap",
+        filename: 'dist/stats.html',
+        template: 'treemap',
         gzipSize: true,
         brotliSize: true,
         open: false,
       }),
     enableVisualizer &&
       visualizer({
-        filename: "dist/stats.json",
-        template: "raw-data",
+        filename: 'dist/stats.json',
+        template: 'raw-data',
         gzipSize: true,
         brotliSize: true,
       }),
   ],
   resolve: {
     alias: {
-      "@": path.resolve(import.meta.dirname, "./src"),
+      '@': path.resolve(import.meta.dirname, './src'),
     },
   },
   server: {
@@ -209,7 +209,7 @@ export default defineConfig({
     strictPort: true,
   },
   build: {
-    target: "baseline-widely-available",
+    target: 'baseline-widely-available',
     // Without this every browser stack trace Sentry shows is minified, which
     // makes the whole browser half of error tracking look like it works while
     // being useless. The usual objection — shipping sourcemaps exposes your
@@ -223,7 +223,7 @@ export default defineConfig({
     // upload regardless, and anyone who wants a map can still fetch
     // `<chunk>.js.map`; the only thing given up is devtools resolving them
     // automatically. Raising the budget to buy that was declined once already.
-    sourcemap: "hidden",
+    sourcemap: 'hidden',
     // Emitted for `.size-limit.cjs`, which used to derive the initial-JS set by
     // parsing `dist/index.html`. Start renders the document per request, so
     // there is no build-time HTML left to parse and the manifest is the only
@@ -231,15 +231,15 @@ export default defineConfig({
     manifest: true,
   },
   optimizeDeps: {
-    include: ["cmdk"],
+    include: ['cmdk'],
   },
   test: {
-    environment: "happy-dom",
-    setupFiles: ["./src/test-setup.ts"],
+    environment: 'happy-dom',
+    setupFiles: ['./src/test-setup.ts'],
     // `server/` is the production Node entry, outside the Vite build graph. Its
     // tests declare `@vitest-environment node` per-file — happy-dom's fetch
     // primitives cannot carry a streamed request body.
-    include: ["src/**/*.{test,spec}.{ts,tsx}", "server/**/*.{test,spec}.ts"],
+    include: ['src/**/*.{test,spec}.{ts,tsx}', 'server/**/*.{test,spec}.ts'],
     // Vitest hands out every stylesheet empty, `?raw` included, unless it is
     // named here. A test that asserts a rule needs the text.
     css: { include: /\.css\?raw$/ },
@@ -248,23 +248,23 @@ export default defineConfig({
     // `isolate: false` is faster still with coverage, but then a file that mocks
     // a module fails whenever an earlier file in its worker has loaded it. That
     // depends on the order: eight shuffled runs failed in 52 different files.
-    pool: "vmForks",
+    pool: 'vmForks',
     // Much of what a file loaded stays in memory, so a worker is replaced once it
     // holds more than this after a file.
-    vmMemoryLimit: "1GB",
+    vmMemoryLimit: '1GB',
     // Vitest defaults `maxWorkers` to the CPU count, and one worker per core ran
     // out of memory on small hosts (ENOMEM during fork()). With 4 the whole suite
     // peaks at 4.4 GB.
     maxWorkers: 4,
     coverage: {
-      provider: "v8",
-      reporter: ["text-summary", "lcov"],
-      include: ["src/**/*.{ts,tsx}"],
+      provider: 'v8',
+      reporter: ['text-summary', 'lcov'],
+      include: ['src/**/*.{ts,tsx}'],
       exclude: [
-        "src/**/*.{test,spec}.{ts,tsx}",
-        "src/**/*.d.ts",
-        "src/routeTree.gen.ts",
-        "src/test-setup.ts",
+        'src/**/*.{test,spec}.{ts,tsx}',
+        'src/**/*.d.ts',
+        'src/routeTree.gen.ts',
+        'src/test-setup.ts',
       ],
       thresholds: { statements: 79, branches: 62, functions: 86, lines: 90 },
     },

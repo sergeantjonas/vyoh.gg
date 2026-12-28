@@ -1,6 +1,6 @@
-import * as Sentry from "@sentry/node";
-import { DATA_COLLECTION, scrubPayload } from "@vyoh/shared";
-import { isClientDisconnect } from "./client-disconnect.ts";
+import * as Sentry from '@sentry/node';
+import { DATA_COLLECTION, scrubPayload } from '@vyoh/shared';
+import { isClientDisconnect } from './client-disconnect.ts';
 
 /**
  * Error reporting for the SSR tier. Imported first in `index.ts` for its side
@@ -13,11 +13,11 @@ import { isClientDisconnect } from "./client-disconnect.ts";
 
 Sentry.init({
   dsn: process.env.SENTRY_DSN,
-  environment: process.env.NODE_ENV ?? "development",
+  environment: process.env.NODE_ENV ?? 'development',
   release: process.env.BUILD_COMMIT || undefined,
   dataCollection: DATA_COLLECTION satisfies Sentry.ExhaustiveDataCollection,
   // Repeats are sent too, for the reason in the api's `instrument.ts`.
-  integrations: (defaults) => defaults.filter(({ name }) => name !== "Dedupe"),
+  integrations: (defaults) => defaults.filter(({ name }) => name !== 'Dedupe'),
   // Tracing is omitted rather than zeroed, and `|| 1` rather than `??`, for the reasons
   // spelled out in the api's `instrument.ts`: a zero still installs the whole
   // performance stack, and a set-but-empty sample rate parses to 0 and silently

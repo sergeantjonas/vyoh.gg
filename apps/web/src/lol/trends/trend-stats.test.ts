@@ -1,12 +1,12 @@
-import type { MatchSummary } from "@vyoh/shared";
-import { describe, expect, it } from "vitest";
-import { computeKdaSeries, computeQueueCounts } from "./trend-stats";
+import type { MatchSummary } from '@vyoh/shared';
+import { describe, expect, it } from 'vitest';
+import { computeKdaSeries, computeQueueCounts } from './trend-stats';
 
 function buildMatch(overrides: Partial<MatchSummary>): MatchSummary {
   return {
-    matchId: overrides.matchId ?? "M_1",
+    matchId: overrides.matchId ?? 'M_1',
     queueId: overrides.queueId ?? 420,
-    champion: overrides.champion ?? "Ahri",
+    champion: overrides.champion ?? 'Ahri',
     kills: overrides.kills ?? 5,
     deaths: overrides.deaths ?? 3,
     assists: overrides.assists ?? 7,
@@ -14,8 +14,8 @@ function buildMatch(overrides: Partial<MatchSummary>): MatchSummary {
     durationSec: overrides.durationSec ?? 1800,
     playedAt: overrides.playedAt ?? new Date().toISOString(),
     remake: overrides.remake ?? false,
-    teamPosition: overrides.teamPosition ?? "",
-    gameVersion: overrides.gameVersion ?? "",
+    teamPosition: overrides.teamPosition ?? '',
+    gameVersion: overrides.gameVersion ?? '',
     visionScore: overrides.visionScore ?? 0,
     damageShare: overrides.damageShare ?? 0,
     firstBloodKill: overrides.firstBloodKill ?? false,
@@ -35,19 +35,19 @@ function buildMatch(overrides: Partial<MatchSummary>): MatchSummary {
   };
 }
 
-describe("computeKdaSeries", () => {
-  it("orders points by playedAt ascending and computes KDA per game", () => {
+describe('computeKdaSeries', () => {
+  it('orders points by playedAt ascending and computes KDA per game', () => {
     const points = computeKdaSeries([
       buildMatch({
-        matchId: "1",
-        playedAt: "2026-05-05T00:00:00Z",
+        matchId: '1',
+        playedAt: '2026-05-05T00:00:00Z',
         kills: 10,
         deaths: 5,
         assists: 5,
       }),
       buildMatch({
-        matchId: "2",
-        playedAt: "2026-05-04T00:00:00Z",
+        matchId: '2',
+        playedAt: '2026-05-04T00:00:00Z',
         kills: 4,
         deaths: 4,
         assists: 4,
@@ -59,28 +59,28 @@ describe("computeKdaSeries", () => {
   });
 });
 
-describe("computeQueueCounts", () => {
-  it("groups matches by queue label and sorts by count descending", () => {
+describe('computeQueueCounts', () => {
+  it('groups matches by queue label and sorts by count descending', () => {
     const counts = computeQueueCounts([
-      buildMatch({ matchId: "1", queueId: 420 }),
-      buildMatch({ matchId: "2", queueId: 450 }),
-      buildMatch({ matchId: "3", queueId: 420 }),
-      buildMatch({ matchId: "4", queueId: 420 }),
+      buildMatch({ matchId: '1', queueId: 420 }),
+      buildMatch({ matchId: '2', queueId: 450 }),
+      buildMatch({ matchId: '3', queueId: 420 }),
+      buildMatch({ matchId: '4', queueId: 420 }),
     ]);
     expect(counts).toEqual([
-      { queueId: 420, label: "Ranked Solo", count: 3 },
-      { queueId: 450, label: "ARAM", count: 1 },
+      { queueId: 420, label: 'Ranked Solo', count: 3 },
+      { queueId: 450, label: 'ARAM', count: 1 },
     ]);
   });
 
   // The legend groups by what a player reads, so the four Swarm ids collapse
   // into one row rather than four identically-named ones.
-  it("collapses ids that share a label into a single row", () => {
+  it('collapses ids that share a label into a single row', () => {
     const counts = computeQueueCounts([
-      buildMatch({ matchId: "1", queueId: 1810 }),
-      buildMatch({ matchId: "2", queueId: 1820 }),
-      buildMatch({ matchId: "3", queueId: 1840 }),
+      buildMatch({ matchId: '1', queueId: 1810 }),
+      buildMatch({ matchId: '2', queueId: 1820 }),
+      buildMatch({ matchId: '3', queueId: 1840 }),
     ]);
-    expect(counts).toEqual([{ queueId: 1810, label: "Swarm", count: 3 }]);
+    expect(counts).toEqual([{ queueId: 1810, label: 'Swarm', count: 3 }]);
   });
 });

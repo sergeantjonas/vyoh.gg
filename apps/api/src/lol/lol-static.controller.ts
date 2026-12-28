@@ -1,8 +1,8 @@
-import { Controller, Get, NotFoundException, Param, ParseIntPipe } from "@nestjs/common";
-import type { LolAbilityDescriptionDto, LolStaticBundle } from "@vyoh/shared";
-import { LolStaticSyncService } from "./lol-static-sync.service";
+import { Controller, Get, NotFoundException, Param, ParseIntPipe } from '@nestjs/common';
+import type { LolAbilityDescriptionDto, LolStaticBundle } from '@vyoh/shared';
+import { LolStaticSyncService } from './lol-static-sync.service';
 
-@Controller("lol/static")
+@Controller('lol/static')
 export class LolStaticController {
   constructor(private readonly staticSync: LolStaticSyncService) {}
 
@@ -20,21 +20,15 @@ export class LolStaticController {
   // identity (slot + abilityIndex + name); description content is fetched
   // per-ability on demand and cached via the row's `wikiSyncedPatchVersion`
   // watermark. See docs/working-notes/lol/lazy-ability-descriptions.md.
-  @Get("ability/:championId/:slot/:abilityIndex")
+  @Get('ability/:championId/:slot/:abilityIndex')
   async getAbilityDescription(
-    @Param("championId", ParseIntPipe) championId: number,
-    @Param("slot") slot: string,
-    @Param("abilityIndex", ParseIntPipe) abilityIndex: number
+    @Param('championId', ParseIntPipe) championId: number,
+    @Param('slot') slot: string,
+    @Param('abilityIndex', ParseIntPipe) abilityIndex: number,
   ): Promise<LolAbilityDescriptionDto> {
-    const dto = await this.staticSync.ensureAbilityDescription(
-      championId,
-      slot,
-      abilityIndex
-    );
+    const dto = await this.staticSync.ensureAbilityDescription(championId, slot, abilityIndex);
     if (!dto) {
-      throw new NotFoundException(
-        `Unknown ability ${championId}/${slot}/${abilityIndex}`
-      );
+      throw new NotFoundException(`Unknown ability ${championId}/${slot}/${abilityIndex}`);
     }
     return dto;
   }

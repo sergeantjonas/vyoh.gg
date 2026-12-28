@@ -11,12 +11,12 @@
 // Build first (pnpm build), then:
 //   node dist/src/scripts/backfill-cs-at-10-from-challenges.js
 
-import "dotenv/config";
-import { Logger } from "@nestjs/common";
-import { NestFactory } from "@nestjs/core";
-import { AppModule } from "../app.module";
-import { IdentityService } from "../identity/identity.service";
-import { PrismaService } from "../prisma/prisma.service";
+import 'dotenv/config';
+import { Logger } from '@nestjs/common';
+import { NestFactory } from '@nestjs/core';
+import { AppModule } from '../app.module';
+import { IdentityService } from '../identity/identity.service';
+import { PrismaService } from '../prisma/prisma.service';
 
 type StoredDetailJson = {
   info: {
@@ -28,9 +28,9 @@ type StoredDetailJson = {
 };
 
 async function main() {
-  const logger = new Logger("BackfillCsAt10FromChallenges");
+  const logger = new Logger('BackfillCsAt10FromChallenges');
   const app = await NestFactory.createApplicationContext(AppModule, {
-    logger: ["log", "warn", "error"],
+    logger: ['log', 'warn', 'error'],
   });
 
   try {
@@ -67,10 +67,10 @@ async function main() {
           hasTimeline: false,
           csAt10: 0,
           remake: false,
-          teamPosition: { in: ["TOP", "MIDDLE", "BOTTOM", "UTILITY"] },
+          teamPosition: { in: ['TOP', 'MIDDLE', 'BOTTOM', 'UTILITY'] },
         },
         select: { matchId: true },
-        orderBy: { playedAt: "desc" },
+        orderBy: { playedAt: 'desc' },
       });
 
       logger.log(`  ${account.gameName}: ${targets.length} matches to consider`);
@@ -111,7 +111,7 @@ async function main() {
     }
 
     logger.log(
-      `Done. Updated ${totalUpdated} rows. Skipped: ${totalNoChallenge} (no challenge), ${totalNoDetail} (no detail cache row).`
+      `Done. Updated ${totalUpdated} rows. Skipped: ${totalNoChallenge} (no challenge), ${totalNoDetail} (no detail cache row).`,
     );
   } finally {
     await app.close();

@@ -1,4 +1,4 @@
-import { useHydratedSync } from "@/lib/use-hydrated";
+import { useHydratedSync } from '@/lib/use-hydrated';
 
 // The server render does not know the platform and serves "Ctrl K". A Mac that
 // reads "⌘K" while hydrating disagrees with that one word, and React then
@@ -7,5 +7,5 @@ import { useHydratedSync } from "@/lib/use-hydrated";
 export function ShortcutLabel() {
   const hydrated = useHydratedSync();
   const isMac = hydrated && /Mac/i.test(navigator.platform);
-  return <span className="hidden sm:inline">{isMac ? "⌘K" : "Ctrl K"}</span>;
+  return <span className="hidden sm:inline">{isMac ? '⌘K' : 'Ctrl K'}</span>;
 }

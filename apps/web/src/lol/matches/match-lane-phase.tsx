@@ -1,18 +1,18 @@
-import { ChartTooltipShell } from "@/components/chart-tooltip";
-import { ShimmerBlock } from "@/components/shimmer-block";
-import { SectionTitle } from "@/components/ui/section-title";
+import { ChartTooltipShell } from '@/components/chart-tooltip';
+import { ShimmerBlock } from '@/components/shimmer-block';
+import { SectionTitle } from '@/components/ui/section-title';
 import {
   CHART_AXIS,
   CHART_CURSOR,
   CHART_GRID,
   CHART_NEGATIVE,
   CHART_POSITIVE,
-} from "@/lib/chart-palette";
-import { cn } from "@/lib/utils";
-import { useMatchTimeline } from "@/lol/matches/use-match-timeline";
-import { formatGold } from "@vyoh/shared";
-import type { MatchTimelineFrame, ParticipantDetail } from "@vyoh/shared";
-import { m, useReducedMotion } from "motion/react";
+} from '@/lib/chart-palette';
+import { cn } from '@/lib/utils';
+import { useMatchTimeline } from '@/lol/matches/use-match-timeline';
+import { formatGold } from '@vyoh/shared';
+import type { MatchTimelineFrame, ParticipantDetail } from '@vyoh/shared';
+import { m, useReducedMotion } from 'motion/react';
 import {
   Area,
   AreaChart,
@@ -22,12 +22,12 @@ import {
   Tooltip,
   XAxis,
   YAxis,
-} from "recharts";
+} from 'recharts';
 
 const springIn = {
   initial: { opacity: 0, y: 8 },
   animate: { opacity: 1, y: 0 },
-  transition: { type: "spring", stiffness: 280, damping: 28, delay: 0.28 },
+  transition: { type: 'spring', stiffness: 280, damping: 28, delay: 0.28 },
 } as const;
 
 const LANE_WINDOW_MINS = 20;
@@ -46,7 +46,7 @@ function buildLaneData(
   frames: MatchTimelineFrame[],
   myPid: number,
   oppPid: number,
-  durationSec: number
+  durationSec: number,
 ): LanePoint[] {
   const maxMs = Math.min(LANE_WINDOW_MINS * 60_000, durationSec * 1000);
   return frames
@@ -90,11 +90,11 @@ function LaneTooltip({
               <span className="text-muted-foreground">Gold lead</span>
               <span
                 className={cn(
-                  "font-mono font-medium",
-                  pt.goldDiff >= 0 ? "text-emerald-400" : "text-rose-400"
+                  'font-mono font-medium',
+                  pt.goldDiff >= 0 ? 'text-emerald-400' : 'text-rose-400',
                 )}
               >
-                {pt.goldDiff >= 0 ? "+" : ""}
+                {pt.goldDiff >= 0 ? '+' : ''}
                 {formatGold(pt.goldDiff)}
               </span>
             </div>
@@ -106,11 +106,11 @@ function LaneTooltip({
               <span className="text-muted-foreground">CS lead</span>
               <span
                 className={cn(
-                  "font-mono font-medium",
-                  pt.csDiff >= 0 ? "text-emerald-400" : "text-rose-400"
+                  'font-mono font-medium',
+                  pt.csDiff >= 0 ? 'text-emerald-400' : 'text-rose-400',
                 )}
               >
-                {pt.csDiff >= 0 ? "+" : ""}
+                {pt.csDiff >= 0 ? '+' : ''}
                 {pt.csDiff}
               </span>
             </div>
@@ -156,18 +156,17 @@ export function MatchLanePhase({
   if (isARAM) return null;
 
   const myParticipantId = timeline.data.participants.find(
-    (p) => p.puuid === myPuuid
+    (p) => p.puuid === myPuuid,
   )?.participantId;
   if (myParticipantId === undefined) return null;
 
   const opponent = detail.participants.find(
-    (p) =>
-      p.teamId !== myParticipant.teamId && p.teamPosition === myParticipant.teamPosition
+    (p) => p.teamId !== myParticipant.teamId && p.teamPosition === myParticipant.teamPosition,
   );
   if (!opponent) return null;
 
   const opponentParticipantId = timeline.data.participants.find(
-    (p) => p.puuid === opponent.puuid
+    (p) => p.puuid === opponent.puuid,
   )?.participantId;
   if (opponentParticipantId === undefined) return null;
 
@@ -175,7 +174,7 @@ export function MatchLanePhase({
     timeline.data.frames,
     myParticipantId,
     opponentParticipantId,
-    detail.durationSec
+    detail.durationSec,
   );
   if (data.length === 0) return null;
 
@@ -217,11 +216,7 @@ export function MatchLanePhase({
             <YAxis
               domain={[-maxAbsGold, maxAbsGold]}
               tickFormatter={(v: number) =>
-                v === 0
-                  ? "0"
-                  : v > 0
-                    ? `+${(v / 1000).toFixed(1)}k`
-                    : `${(v / 1000).toFixed(1)}k`
+                v === 0 ? '0' : v > 0 ? `+${(v / 1000).toFixed(1)}k` : `${(v / 1000).toFixed(1)}k`
               }
               tick={{ fill: CHART_AXIS, fontSize: 10 }}
               width={40}
@@ -229,16 +224,8 @@ export function MatchLanePhase({
               axisLine={false}
               tickLine={false}
             />
-            <ReferenceLine
-              y={0}
-              stroke="var(--foreground)"
-              strokeOpacity={0.2}
-              strokeWidth={1}
-            />
-            <Tooltip
-              content={<LaneTooltip />}
-              cursor={{ stroke: CHART_CURSOR, strokeWidth: 1 }}
-            />
+            <ReferenceLine y={0} stroke="var(--foreground)" strokeOpacity={0.2} strokeWidth={1} />
+            <Tooltip content={<LaneTooltip />} cursor={{ stroke: CHART_CURSOR, strokeWidth: 1 }} />
             <Area
               type="monotone"
               dataKey="goldDiff"
@@ -248,7 +235,7 @@ export function MatchLanePhase({
               dot={false}
               activeDot={{
                 r: 3,
-                fill: "var(--foreground)",
+                fill: 'var(--foreground)',
                 fillOpacity: 0.6,
                 strokeWidth: 0,
               }}

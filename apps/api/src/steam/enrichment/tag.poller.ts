@@ -1,13 +1,13 @@
-import { Injectable, Logger } from "@nestjs/common";
-import { Cron } from "@nestjs/schedule";
-import { OWNER_TIME_ZONE } from "@vyoh/shared";
-import type { OnListening } from "../../background/background-work.service";
-import { PrismaService } from "../../prisma/prisma.service";
-import { SyncJobRegistry } from "../../sync-jobs/sync-job-registry.service";
-import { SYNC_JOBS } from "../../sync-jobs/sync-jobs.catalog";
-import { SteamTagService } from "./tag.service";
+import { Injectable, Logger } from '@nestjs/common';
+import { Cron } from '@nestjs/schedule';
+import { OWNER_TIME_ZONE } from '@vyoh/shared';
+import type { OnListening } from '../../background/background-work.service';
+import { PrismaService } from '../../prisma/prisma.service';
+import { SyncJobRegistry } from '../../sync-jobs/sync-job-registry.service';
+import { SYNC_JOBS } from '../../sync-jobs/sync-jobs.catalog';
+import { SteamTagService } from './tag.service';
 
-const JOB = "steam-tag-catalog";
+const JOB = 'steam-tag-catalog';
 
 // Tag catalog cron — monthly at 04:45 Europe/Brussels, 15 min after the
 // enrichment cron so the two never overlap. The catalog rarely changes in
@@ -29,12 +29,12 @@ export class SteamTagPoller implements OnListening {
   constructor(
     private readonly prisma: PrismaService,
     private readonly service: SteamTagService,
-    private readonly jobs: SyncJobRegistry
+    private readonly jobs: SyncJobRegistry,
   ) {}
 
   async onListening(): Promise<void> {
     const newest = await this.prisma.steamTag.findFirst({
-      orderBy: { updatedAt: "desc" },
+      orderBy: { updatedAt: 'desc' },
       select: { updatedAt: true },
     });
     const age = newest ? Date.now() - newest.updatedAt.getTime() : null;
@@ -42,7 +42,7 @@ export class SteamTagPoller implements OnListening {
     this.logger.log(
       newest
         ? `tag catalog is ${Math.floor((age ?? 0) / 86_400_000)} days old at boot — refreshing`
-        : "tag catalog empty at boot — pulling initial catalog"
+        : 'tag catalog empty at boot — pulling initial catalog',
     );
     // Routed through the registry like the tick: the boot pass does the same
     // reconciliation, and it is the pass that actually runs on a machine that

@@ -1,31 +1,28 @@
-import { describe, expect, it, vi } from "vitest";
-import {
-  SteamRateLimiterService,
-  SteamRateLimiterTimeoutError,
-} from "./rate-limiter.service";
+import { describe, expect, it, vi } from 'vitest';
+import { SteamRateLimiterService, SteamRateLimiterTimeoutError } from './rate-limiter.service';
 
-describe("SteamRateLimiterService", () => {
-  it("schedules and resolves work through the limiter", async () => {
+describe('SteamRateLimiterService', () => {
+  it('schedules and resolves work through the limiter', async () => {
     const service = new SteamRateLimiterService();
-    const fn = vi.fn().mockResolvedValue("ok");
-    const result = await service.schedule("player-summaries", fn);
-    expect(result).toBe("ok");
+    const fn = vi.fn().mockResolvedValue('ok');
+    const result = await service.schedule('player-summaries', fn);
+    expect(result).toBe('ok');
     expect(fn).toHaveBeenCalledOnce();
     await service.onModuleDestroy();
   });
 
-  it("preserves errors thrown by the scheduled function", async () => {
+  it('preserves errors thrown by the scheduled function', async () => {
     const service = new SteamRateLimiterService();
-    const error = new Error("boom");
+    const error = new Error('boom');
     await expect(
-      service.schedule("player-summaries", async () => {
+      service.schedule('player-summaries', async () => {
         throw error;
-      })
+      }),
     ).rejects.toBe(error);
     await service.onModuleDestroy();
   });
 
-  it("rejects with SteamRateLimiterTimeoutError when the deadline expires", async () => {
+  it('rejects with SteamRateLimiterTimeoutError when the deadline expires', async () => {
     const service = new SteamRateLimiterService();
     service.deadlineMs = 25;
 
@@ -39,14 +36,14 @@ describe("SteamRateLimiterService", () => {
     // rejects — swallow those so they don't surface as unhandled rejections.
     const blockingJobs = Array.from({ length: 4 }, () =>
       service
-        .schedule("player-summaries", async () => {
+        .schedule('player-summaries', async () => {
           await block;
         })
-        .catch(() => {})
+        .catch(() => {}),
     );
 
-    const fn = vi.fn().mockResolvedValue("never");
-    const error = await service.schedule("player-summaries", fn).catch((e: unknown) => e);
+    const fn = vi.fn().mockResolvedValue('never');
+    const error = await service.schedule('player-summaries', fn).catch((e: unknown) => e);
 
     expect(error).toBeInstanceOf(SteamRateLimiterTimeoutError);
     expect((error as SteamRateLimiterTimeoutError).deadlineMs).toBe(25);

@@ -1,10 +1,10 @@
 // Baseline: personal — per-champion aggregates from your own match history. The
 // Champion-detail delta tiles compare these to your account-wide averages — a
 // personal baseline both directions.
-import type { ChampionRoleSplit, ChampionStats } from "./champion-stats.ts";
-import { excludeRemakes } from "./exclude-remakes.ts";
-import type { MatchSummary } from "./match.ts";
-import { type RolePosition, isRolePosition } from "./role-position.ts";
+import type { ChampionRoleSplit, ChampionStats } from './champion-stats.ts';
+import { excludeRemakes } from './exclude-remakes.ts';
+import type { MatchSummary } from './match.ts';
+import { type RolePosition, isRolePosition } from './role-position.ts';
 
 // How many recent matches the champion detail is aggregated over. Wide enough
 // to span ~6 patches at any realistic play rate, and decoupled from the
@@ -26,12 +26,10 @@ export interface ChampionDetailStats extends ChampionStats {
 
 export function computeChampionDetail(
   championKey: string,
-  allMatches: MatchSummary[]
+  allMatches: MatchSummary[],
 ): ChampionDetailStats | null {
   const key = championKey.toLowerCase();
-  const champMatches = excludeRemakes(allMatches).filter(
-    (m) => m.champion.toLowerCase() === key
-  );
+  const champMatches = excludeRemakes(allMatches).filter((m) => m.champion.toLowerCase() === key);
   if (champMatches.length === 0) return null;
 
   // Preserve original-case alias from match data for display/CDragon lookups
@@ -39,7 +37,7 @@ export function computeChampionDetail(
 
   // Oldest first for the trend line
   const sorted = [...champMatches].sort(
-    (a, b) => new Date(a.playedAt).getTime() - new Date(b.playedAt).getTime()
+    (a, b) => new Date(a.playedAt).getTime() - new Date(b.playedAt).getTime(),
   );
 
   const games = champMatches.length;
@@ -50,9 +48,7 @@ export function computeChampionDetail(
   const totalAssists = champMatches.reduce((s, m) => s + m.assists, 0);
   const totalDurationSec = champMatches.reduce((s, m) => s + m.durationSec, 0);
   const avgKda =
-    totalDeaths === 0
-      ? totalKills + totalAssists
-      : (totalKills + totalAssists) / totalDeaths;
+    totalDeaths === 0 ? totalKills + totalAssists : (totalKills + totalAssists) / totalDeaths;
 
   // Detail aggregates across roles, so `position` reports the dominant lane
   // and `roles` carries the per-lane breakdown (mirrors the consolidated list
@@ -80,7 +76,7 @@ export function computeChampionDetail(
       winRate: r.wins / r.games,
     }))
     .sort((a, b) => b.games - a.games);
-  const position: RolePosition = roles[0]?.position ?? "MIDDLE";
+  const position: RolePosition = roles[0]?.position ?? 'MIDDLE';
 
   // Mirror the per-row sparkline series the consolidated `ChampionStats` carries
   // so the detail hero and list row agree on "recent form" length. The detail
@@ -122,7 +118,7 @@ export function computeChampionDetail(
 // Rolling cumulative win rate — each point is the win rate after that many games.
 // Converges toward the true rate, more interesting than a raw W/L binary.
 export function buildWinRateSeries(
-  history: Array<{ win: boolean }>
+  history: Array<{ win: boolean }>,
 ): Array<{ game: number; winRate: number }> {
   let wins = 0;
   return history.map(({ win }, i) => {

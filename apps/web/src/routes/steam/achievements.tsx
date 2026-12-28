@@ -2,17 +2,17 @@ import {
   EMPTY_FRAME_CLASS,
   EmptyAchievementsIllustration,
   EmptyState,
-} from "@/components/empty-state";
-import { routeMeta } from "@/lib/route-meta";
-import { RecentUnlocksVirtual } from "@/steam/achievements/recent-unlocks-virtual";
-import { recentUnlocksQueryOptions, useRecentUnlocks } from "@/steam/use-recent-unlocks";
-import { Link, createFileRoute } from "@tanstack/react-router";
-import type { SteamRecentUnlock } from "@vyoh/shared";
-import { ArrowRight } from "lucide-react";
+} from '@/components/empty-state';
+import { routeMeta } from '@/lib/route-meta';
+import { RecentUnlocksVirtual } from '@/steam/achievements/recent-unlocks-virtual';
+import { recentUnlocksQueryOptions, useRecentUnlocks } from '@/steam/use-recent-unlocks';
+import { Link, createFileRoute } from '@tanstack/react-router';
+import type { SteamRecentUnlock } from '@vyoh/shared';
+import { ArrowRight } from 'lucide-react';
 
 const FEED_LIMIT = 100;
 
-export const Route = createFileRoute("/steam/achievements")({
+export const Route = createFileRoute('/steam/achievements')({
   component: AchievementsPage,
   // The unlock feed is the page. It comes out of our own achievement store
   // rather than Steam, so it answers in a few ms, and 100 unlocks is ~23 kB
@@ -26,8 +26,8 @@ export const Route = createFileRoute("/steam/achievements")({
     queryClient.ensureQueryData(recentUnlocksQueryOptions(FEED_LIMIT)),
   head: () =>
     routeMeta({
-      title: "Achievements · Steam · vyoh.gg",
-      description: "Recent Steam achievement unlocks on vyoh.gg.",
+      title: 'Achievements · Steam · vyoh.gg',
+      description: 'Recent Steam achievement unlocks on vyoh.gg.',
     }),
 });
 
@@ -49,11 +49,7 @@ function AchievementsPage() {
           <ArrowRight className="size-3.5" />
         </Link>
       </div>
-      <RecentSection
-        unlocks={data?.unlocks ?? []}
-        isPending={isPending}
-        isError={isError}
-      />
+      <RecentSection unlocks={data?.unlocks ?? []} isPending={isPending} isError={isError} />
     </div>
   );
 }
@@ -67,9 +63,7 @@ interface SectionProps {
 function RecentSection({ unlocks, isPending, isError }: SectionProps) {
   if (isPending) {
     return (
-      <p
-        className={`${EMPTY_FRAME_CLASS} px-6 py-12 text-center text-sm text-muted-foreground`}
-      >
+      <p className={`${EMPTY_FRAME_CLASS} px-6 py-12 text-center text-sm text-muted-foreground`}>
         Loading recent unlocks…
       </p>
     );
@@ -77,9 +71,7 @@ function RecentSection({ unlocks, isPending, isError }: SectionProps) {
 
   if (isError) {
     return (
-      <p
-        className={`${EMPTY_FRAME_CLASS} px-6 py-12 text-center text-sm text-destructive`}
-      >
+      <p className={`${EMPTY_FRAME_CLASS} px-6 py-12 text-center text-sm text-destructive`}>
         Recent unlocks are unavailable right now.
       </p>
     );
@@ -101,9 +93,9 @@ function RecentSection({ unlocks, isPending, isError }: SectionProps) {
     <div className="flex flex-col gap-6">
       <p className="text-sm text-muted-foreground">
         <span className="font-medium text-foreground/90">{unlocks.length}</span> unlock
-        {unlocks.length === 1 ? "" : "s"} across{" "}
+        {unlocks.length === 1 ? '' : 's'} across{' '}
         <span className="font-medium text-foreground/90">{uniqueGames}</span> game
-        {uniqueGames === 1 ? "" : "s"}.
+        {uniqueGames === 1 ? '' : 's'}.
       </p>
       <RecentUnlocksVirtual unlocks={unlocks} />
     </div>

@@ -1,10 +1,5 @@
-import {
-  type MotionValue,
-  animate,
-  useMotionValue,
-  useReducedMotion,
-} from "motion/react";
-import { useEffect, useState } from "react";
+import { type MotionValue, animate, useMotionValue, useReducedMotion } from 'motion/react';
+import { useEffect, useState } from 'react';
 
 /**
  * Auto-cycling splash rotation for subject chapters. Each entry holds for
@@ -64,7 +59,7 @@ export function useSkinRotation(skinCount: number, enabled = true): SkinRotation
       // Phase 1: blur ramps 0 → peak over FADE_HALF_MS.
       bloomAnim = animate(bloomBlurPx, BLOOM_PEAK_PX, {
         duration: FADE_HALF_MS / 1000,
-        ease: "easeInOut",
+        ease: 'easeInOut',
       });
       pendingTimer = setTimeout(() => {
         if (stopped) return;
@@ -74,7 +69,7 @@ export function useSkinRotation(skinCount: number, enabled = true): SkinRotation
         // Phase 2: blur ramps peak → 0 over FADE_HALF_MS, new splash resolves.
         bloomAnim = animate(bloomBlurPx, 0, {
           duration: FADE_HALF_MS / 1000,
-          ease: "easeInOut",
+          ease: 'easeInOut',
         });
         pendingTimer = setTimeout(() => {
           if (stopped) return;

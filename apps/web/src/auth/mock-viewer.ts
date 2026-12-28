@@ -1,5 +1,5 @@
-import type { QueryClient } from "@tanstack/react-query";
-import { viewerQueryKey } from "./use-viewer";
+import type { QueryClient } from '@tanstack/react-query';
+import { viewerQueryKey } from './use-viewer';
 
 /**
  * Seeds the viewer query so `useIsOwner()` resolves without a request.

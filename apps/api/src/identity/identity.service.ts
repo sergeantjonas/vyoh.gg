@@ -1,11 +1,11 @@
-import { Injectable, Logger, type OnModuleInit } from "@nestjs/common";
+import { Injectable, Logger, type OnModuleInit } from '@nestjs/common';
 import {
   type LolAccount,
   type LolAccountWithSummary,
   assertAccountOwnerInvariants,
   assertAccountVisibilityInvariants,
-} from "@vyoh/shared";
-import { PrismaService } from "../prisma/prisma.service";
+} from '@vyoh/shared';
+import { PrismaService } from '../prisma/prisma.service';
 
 interface AccountsCache {
   lol: LolAccount[];
@@ -39,8 +39,8 @@ export class IdentityService implements OnModuleInit {
    */
   async reload(): Promise<void> {
     const [lol, steam] = await Promise.all([
-      this.prisma.lolAccount.findMany({ orderBy: { createdAt: "asc" } }),
-      this.prisma.steamAccount.findMany({ orderBy: { createdAt: "asc" } }),
+      this.prisma.lolAccount.findMany({ orderBy: { createdAt: 'asc' } }),
+      this.prisma.steamAccount.findMany({ orderBy: { createdAt: 'asc' } }),
     ]);
     // Projected field-by-field rather than spread: `createdAt`/`updatedAt` are
     // roster bookkeeping and must not leak into the `/me` payload, and
@@ -71,7 +71,7 @@ export class IdentityService implements OnModuleInit {
       // near-impossible to trace back from the symptom — but refusing to boot
       // over it would take the whole API down for a bad flag on one row.
       this.logger.warn(
-        `roster invariant violated: ${err instanceof Error ? err.message : String(err)}`
+        `roster invariant violated: ${err instanceof Error ? err.message : String(err)}`,
       );
     }
     this.logger.log(`roster loaded — ${this.cache.lol.length} LoL account(s)`);
@@ -105,7 +105,7 @@ export class IdentityService implements OnModuleInit {
       const existing = seen.get(key);
       if (existing) {
         throw new Error(
-          `Duplicate slug "${account.slug}" — both ${existing.gameName}#${existing.tagLine} and ${account.gameName}#${account.tagLine} use it. Slugs must be unique.`
+          `Duplicate slug "${account.slug}" — both ${existing.gameName}#${existing.tagLine} and ${account.gameName}#${account.tagLine} use it. Slugs must be unique.`,
         );
       }
       seen.set(key, account);
@@ -170,9 +170,7 @@ export class IdentityService implements OnModuleInit {
       summoners_by_id.set(`${s.gameName}|${s.tagLine}|${s.region}`, s);
     }
     return accounts.map((account) => {
-      const s = summoners_by_id.get(
-        `${account.gameName}|${account.tagLine}|${account.region}`
-      );
+      const s = summoners_by_id.get(`${account.gameName}|${account.tagLine}|${account.region}`);
       if (!s) return { ...account, profileIconId: null, summary: null };
       const rank =
         s.currentRankTier && s.currentRankDivision && s.currentRankQueue
@@ -220,9 +218,9 @@ export class IdentityService implements OnModuleInit {
     const summoners = await this.prisma.summoner.findMany({
       where: {
         OR: ownerAccounts.map((a) => ({
-          gameName: { equals: a.gameName, mode: "insensitive" as const },
-          tagLine: { equals: a.tagLine, mode: "insensitive" as const },
-          region: { equals: a.region, mode: "insensitive" as const },
+          gameName: { equals: a.gameName, mode: 'insensitive' as const },
+          tagLine: { equals: a.tagLine, mode: 'insensitive' as const },
+          region: { equals: a.region, mode: 'insensitive' as const },
         })),
       },
       select: { puuid: true },
@@ -239,7 +237,7 @@ export class IdentityService implements OnModuleInit {
       (a) =>
         a.gameName.toLowerCase() === gameName.toLowerCase() &&
         a.tagLine.toLowerCase() === tagLine.toLowerCase() &&
-        a.region.toLowerCase() === region.toLowerCase()
+        a.region.toLowerCase() === region.toLowerCase(),
     );
   }
 }

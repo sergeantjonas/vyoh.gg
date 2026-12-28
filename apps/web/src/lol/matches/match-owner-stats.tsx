@@ -1,6 +1,6 @@
-import { SectionTitle } from "@/components/ui/section-title";
-import type { ParticipantDetail } from "@vyoh/shared";
-import { m, useReducedMotion } from "motion/react";
+import { SectionTitle } from '@/components/ui/section-title';
+import type { ParticipantDetail } from '@vyoh/shared';
+import { m, useReducedMotion } from 'motion/react';
 
 // Y-only entrance — no opacity animation. The section body is a frosted
 // (bg-card/60 backdrop-blur-sm) card; animating opacity on this ancestor
@@ -10,23 +10,23 @@ import { m, useReducedMotion } from "motion/react";
 const springIn = {
   initial: { y: 8 },
   animate: { y: 0 },
-  transition: { type: "spring", stiffness: 280, damping: 28, delay: 0.28 },
+  transition: { type: 'spring', stiffness: 280, damping: 28, delay: 0.28 },
 } as const;
 
 function fmtSec(s: number) {
   const total = Math.round(s);
   if (total < 60) return `${total}s`;
-  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
+  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
 }
 
 const MK_CHIPS = [
-  { key: "double" as const, label: "Double", cls: "bg-slate-400/15 text-slate-300" },
-  { key: "triple" as const, label: "Triple", cls: "bg-emerald-400/15 text-emerald-300" },
-  { key: "quadra" as const, label: "Quadra", cls: "bg-amber-400/15 text-amber-300" },
+  { key: 'double' as const, label: 'Double', cls: 'bg-slate-400/15 text-slate-300' },
+  { key: 'triple' as const, label: 'Triple', cls: 'bg-emerald-400/15 text-emerald-300' },
+  { key: 'quadra' as const, label: 'Quadra', cls: 'bg-amber-400/15 text-amber-300' },
   {
-    key: "penta" as const,
-    label: "Penta",
-    cls: "bg-red-400/15 text-red-300 font-semibold",
+    key: 'penta' as const,
+    label: 'Penta',
+    cls: 'bg-red-400/15 text-red-300 font-semibold',
   },
 ] as const;
 

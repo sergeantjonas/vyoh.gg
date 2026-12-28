@@ -5,7 +5,7 @@
  * marketing paragraph. Falls back to the empty string when nothing parses.
  */
 export function firstSentence(short: string | null | undefined): string {
-  if (!short) return "";
+  if (!short) return '';
   // Take everything up to the first paragraph break.
   const para = short.split(/\r?\n\r?\n/)[0] ?? short;
   // Then up to the first sentence terminator. Period is fine; "!" and "?"

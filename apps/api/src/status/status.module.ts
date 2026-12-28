@@ -1,9 +1,9 @@
-import { Module } from "@nestjs/common";
-import { AuthModule } from "../auth/auth.module";
-import { LolModule } from "../lol/lol.module";
-import { RiotModule } from "../riot/riot.module";
-import { SyncJobsModule } from "../sync-jobs/sync-jobs.module";
-import { StatusController } from "./status.controller";
+import { Module } from '@nestjs/common';
+import { AuthModule } from '../auth/auth.module';
+import { LolModule } from '../lol/lol.module';
+import { RiotModule } from '../riot/riot.module';
+import { SyncJobsModule } from '../sync-jobs/sync-jobs.module';
+import { StatusController } from './status.controller';
 
 // `AuthModule` for `OwnerGuard` on the sync writes — Nest resolves a
 // guard's own dependencies (here `AuthService`) from the module that declares

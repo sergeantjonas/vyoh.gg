@@ -1,11 +1,11 @@
-import { API_URL } from "@/lib/api-url";
-import { subscribeWebVitals } from "@/lib/web-vitals";
+import { API_URL } from '@/lib/api-url';
+import { subscribeWebVitals } from '@/lib/web-vitals';
 import {
   RUM_MAX_SAMPLES,
   type RumBeacon,
   type WebVitalNavigationType,
   type WebVitalSample,
-} from "@vyoh/shared";
+} from '@vyoh/shared';
 
 /**
  * Beacons field web-vitals to `POST /rum` each time the page is hidden.
@@ -20,9 +20,9 @@ import {
  */
 export function startRumReporter(route: string): () => void {
   // Headless browsers are this site's own probes, not visitors.
-  if (navigator.webdriver || typeof navigator.sendBeacon !== "function") return () => {};
+  if (navigator.webdriver || typeof navigator.sendBeacon !== 'function') return () => {};
 
-  const formFactor = window.matchMedia("(width < 48rem)").matches ? "mobile" : "desktop";
+  const formFactor = window.matchMedia('(width < 48rem)').matches ? 'mobile' : 'desktop';
   const latest = new Map<
     string,
     { sample: WebVitalSample; navigationType: WebVitalNavigationType }
@@ -60,14 +60,14 @@ export function startRumReporter(route: string): () => void {
   // web-vitals' own capturing `window` listeners have reported their final
   // values for this hide, whatever order the two were registered in.
   const onVisibilityChange = () => {
-    if (document.visibilityState === "hidden") flush();
+    if (document.visibilityState === 'hidden') flush();
   };
-  document.addEventListener("visibilitychange", onVisibilityChange);
-  window.addEventListener("pagehide", flush);
+  document.addEventListener('visibilitychange', onVisibilityChange);
+  window.addEventListener('pagehide', flush);
 
   return () => {
     unsubscribe();
-    document.removeEventListener("visibilitychange", onVisibilityChange);
-    window.removeEventListener("pagehide", flush);
+    document.removeEventListener('visibilitychange', onVisibilityChange);
+    window.removeEventListener('pagehide', flush);
   };
 }

@@ -7,7 +7,7 @@
 // by the signal and not with 0. A job that is under way is cut off here, as it is
 // by a crash. Postgres takes back what was not committed, and the next run of
 // the job does the rest.
-import type { Server, ServerResponse } from "node:http";
+import type { Server, ServerResponse } from 'node:http';
 
 /** What a request that is under way may still take. */
 const LAST_REQUESTS_MS = 5_000;
@@ -18,16 +18,16 @@ let server: Server | undefined;
 let isStopping = false;
 const streams = new Set<ServerResponse>();
 
-process.on("SIGTERM", stop);
-process.on("SIGINT", stop);
+process.on('SIGTERM', stop);
+process.on('SIGINT', stop);
 
 /** From now on, stopping waits for what this server is answering. */
 export function closeWhenStopping(started: Server): void {
   server = started;
-  started.prependListener("request", (request, response: ServerResponse) => {
-    if (!request.headers.accept?.includes("text/event-stream")) return;
+  started.prependListener('request', (request, response: ServerResponse) => {
+    if (!request.headers.accept?.includes('text/event-stream')) return;
     streams.add(response);
-    response.once("close", () => streams.delete(response));
+    response.once('close', () => streams.delete(response));
   });
 }
 
@@ -36,12 +36,12 @@ async function stop(signal: NodeJS.Signals): Promise<void> {
   isStopping = true;
   console.log(`api received ${signal}, stopping`);
   setTimeout(() => {
-    console.error("stopping took too long");
+    console.error('stopping took too long');
     process.exit(1);
   }, GIVE_UP_MS).unref();
   if (server) await closeServer(server);
   // Not at the top, where it would delay the handlers above.
-  const Sentry = await import("@sentry/nestjs");
+  const Sentry = await import('@sentry/nestjs');
   await Sentry.close(1_000);
   process.exit(0);
 }

@@ -1,6 +1,6 @@
-import { formatPercent } from "@vyoh/shared";
+import { formatPercent } from '@vyoh/shared';
 
-export type NarrativeTone = "positive" | "neutral" | "warning";
+export type NarrativeTone = 'positive' | 'neutral' | 'warning';
 
 export type NarrativeSentence = {
   text: string;
@@ -9,7 +9,7 @@ export type NarrativeSentence = {
 
 function fmtSec(s: number): string {
   if (s < 60) return `${s}s`;
-  return `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, "0")}s`;
+  return `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, '0')}s`;
 }
 
 // --- Individual sentence generators ---
@@ -17,7 +17,7 @@ function fmtSec(s: number): string {
 
 export function getTimeDeadSentence(
   thisGameSec: number,
-  baselineSec: number | undefined
+  baselineSec: number | undefined,
 ): NarrativeSentence | null {
   if (!baselineSec) return null;
   const rel = (thisGameSec - baselineSec) / baselineSec;
@@ -27,58 +27,57 @@ export function getTimeDeadSentence(
   if (rel < -0.2) {
     return {
       text: `You spent ${fmt} dead — ${pct} below your baseline. Clean on survival.`,
-      tone: "positive",
+      tone: 'positive',
     };
   }
   if (rel > 0.2) {
     return {
       text: `You spent ${fmt} dead — ${pct} above your baseline. Deaths were costly.`,
-      tone: "warning",
+      tone: 'warning',
     };
   }
-  return { text: `You spent ${fmt} dead — near your baseline.`, tone: "neutral" };
+  return { text: `You spent ${fmt} dead — near your baseline.`, tone: 'neutral' };
 }
 
 export function getSpellActivitySentence(
   spellCasts: { q: number; w: number; e: number; r: number },
-  durationSec: number
+  durationSec: number,
 ): NarrativeSentence | null {
   if (durationSec <= 0) return null;
   const durationMin = durationSec / 60;
-  const totalPerMin =
-    (spellCasts.q + spellCasts.w + spellCasts.e + spellCasts.r) / durationMin;
+  const totalPerMin = (spellCasts.q + spellCasts.w + spellCasts.e + spellCasts.r) / durationMin;
   const rPerMin = spellCasts.r / durationMin;
 
   // Low ult usage is the most actionable signal; surface it first for longer games.
   if (durationMin >= 20 && rPerMin < 0.5) {
-    const plural = spellCasts.r === 1 ? "time" : "times";
+    const plural = spellCasts.r === 1 ? 'time' : 'times';
     return {
       text: `R used ${spellCasts.r} ${plural} — ult may be underused at ${rPerMin.toFixed(1)}× per minute.`,
-      tone: "warning",
+      tone: 'warning',
     };
   }
 
   if (totalPerMin < 5) {
     return {
       text: `${totalPerMin.toFixed(1)} ability casts per minute — passive game.`,
-      tone: "warning",
+      tone: 'warning',
     };
   }
   if (totalPerMin >= 12) {
     return {
       text: `${totalPerMin.toFixed(1)} ability casts per minute — high activity.`,
-      tone: "positive",
+      tone: 'positive',
     };
   }
-  return { text: `${totalPerMin.toFixed(1)} ability casts per minute.`, tone: "neutral" };
+  return { text: `${totalPerMin.toFixed(1)} ability casts per minute.`, tone: 'neutral' };
 }
 
 export function getDeathTimingSentence(
   deathTimings: number[],
-  durationSec: number
+  durationSec: number,
 ): NarrativeSentence | null {
   if (deathTimings.length === 0) {
-    return { text: "No deaths this game.", tone: "positive" };
+    return { text: 'No deaths this game.', tone: 'positive' };
   }
   if (deathTimings.length < 2) return null;
 
@@ -89,27 +88,25 @@ export function getDeathTimingSentence(
   if (earlyDeaths >= Math.ceil(total * 0.6)) {
     return {
       text: `${earlyDeaths} of ${total} deaths came before 14 minutes — early pressure drove the game.`,
-      tone: "warning",
+      tone: 'warning',
     };
   }
   if (lateDeaths >= Math.ceil(total * 0.6) && durationSec >= 1500) {
     return {
       text: `${lateDeaths} of ${total} deaths came after 25 minutes — late-game decisions under pressure.`,
-      tone: "neutral",
+      tone: 'neutral',
     };
   }
   return null;
 }
 
-export function getCCSentence(
-  timeCCingOthers: number | undefined
-): NarrativeSentence | null {
+export function getCCSentence(timeCCingOthers: number | undefined): NarrativeSentence | null {
   if (!timeCCingOthers || timeCCingOthers < 30) return null;
   const s = Math.round(timeCCingOthers);
   if (s >= 120) {
-    return { text: `${s}s of crowd control applied — strong CC game.`, tone: "positive" };
+    return { text: `${s}s of crowd control applied — strong CC game.`, tone: 'positive' };
   }
-  return { text: `${s}s of crowd control applied.`, tone: "neutral" };
+  return { text: `${s}s of crowd control applied.`, tone: 'neutral' };
 }
 
 // --- Aggregator ---

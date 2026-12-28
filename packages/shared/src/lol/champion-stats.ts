@@ -1,4 +1,4 @@
-import type { RolePosition } from "./role-position.ts";
+import type { RolePosition } from './role-position.ts';
 
 // Per-role slice surfaced inline on the consolidated row — lets a champion
 // played in multiple lanes (e.g. Ahri mid + top) show one card with a

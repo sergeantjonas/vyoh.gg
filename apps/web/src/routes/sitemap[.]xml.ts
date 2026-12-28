@@ -1,5 +1,5 @@
-import { collectSitemapUrls, renderSitemap } from "@/lib/sitemap";
-import { createFileRoute } from "@tanstack/react-router";
+import { collectSitemapUrls, renderSitemap } from '@/lib/sitemap';
+import { createFileRoute } from '@tanstack/react-router';
 
 // `/sitemap.xml`, generated per request from live data. Replaces a
 // hand-maintained four-URL file in `public/` that had been stale since
@@ -14,17 +14,17 @@ import { createFileRoute } from "@tanstack/react-router";
 // separator in file-based routing, so `sitemap.xml.ts` would declare
 // `/sitemap/xml`. The generator rewrites the path literal below to the
 // unescaped form, which is why it reads `/sitemap.xml` while the file does not.
-export const Route = createFileRoute("/sitemap.xml")({
+export const Route = createFileRoute('/sitemap.xml')({
   server: {
     handlers: {
       GET: async () => {
         const body = renderSitemap(await collectSitemapUrls());
         return new Response(body, {
           headers: {
-            "content-type": "application/xml; charset=utf-8",
+            'content-type': 'application/xml; charset=utf-8',
             // An hour is well inside the patch cadence (roughly fortnightly)
             // and keeps a crawler that re-requests aggressively off the api.
-            "cache-control": "public, max-age=3600",
+            'cache-control': 'public, max-age=3600',
           },
         });
       },

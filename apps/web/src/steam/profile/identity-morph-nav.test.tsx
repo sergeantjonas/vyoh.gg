@@ -1,31 +1,28 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // supportsViewTransitions is gated on the engine; default it on so the VT
 // path tests exercise the active branch under happy-dom (which lacks the
 // real startViewTransition). The rect-FLIP fallback tests flip it per-test.
-vi.mock("@/lib/view-transition-nav", () => ({
+vi.mock('@/lib/view-transition-nav', () => ({
   supportsViewTransitions: vi.fn(() => true),
 }));
 // isWebKit defaults to false (non-Safari path). Tests that exercise the
 // WebKit-bail flip the mock per-test.
-vi.mock("@/lib/is-webkit", () => ({
+vi.mock('@/lib/is-webkit', () => ({
   isWebKit: vi.fn(() => false),
 }));
-vi.mock("@/lib/navigation-type", () => ({
-  getNavigationType: vi.fn(() => ["slide-left"]),
+vi.mock('@/lib/navigation-type', () => ({
+  getNavigationType: vi.fn(() => ['slide-left']),
 }));
-vi.mock("@/lib/scroll-container", () => ({
+vi.mock('@/lib/scroll-container', () => ({
   mainScrollRef: { current: null },
 }));
 
-import { isWebKit } from "@/lib/is-webkit";
-import { getNavigationType } from "@/lib/navigation-type";
-import { supportsViewTransitions } from "@/lib/view-transition-nav";
-import {
-  STEAM_IDENTITY_AVATAR_MORPH_ID,
-  STEAM_IDENTITY_NAME_MORPH_ID,
-} from "./identity-layout";
-import { runSteamIdentityMorphNav } from "./identity-morph-nav";
+import { isWebKit } from '@/lib/is-webkit';
+import { getNavigationType } from '@/lib/navigation-type';
+import { supportsViewTransitions } from '@/lib/view-transition-nav';
+import { STEAM_IDENTITY_AVATAR_MORPH_ID, STEAM_IDENTITY_NAME_MORPH_ID } from './identity-layout';
+import { runSteamIdentityMorphNav } from './identity-morph-nav';
 
 const navType = vi.mocked(getNavigationType);
 const webKit = vi.mocked(isWebKit);
@@ -56,32 +53,30 @@ function stubStartViewTransition(): void {
 // Insert the marked avatar + name; `inMain` wraps them in `[data-vt-main]`
 // (the hero lives inside <main>; the strip is portaled outside it).
 function mountIdentity(inMain: boolean): { avatar: HTMLElement; name: HTMLElement } {
-  const host = document.createElement("div");
-  if (inMain) host.setAttribute("data-vt-main", "");
-  const avatar = document.createElement("img");
-  avatar.setAttribute("data-identity-avatar", "");
-  const name = document.createElement("h2");
-  name.setAttribute("data-identity-name", "");
+  const host = document.createElement('div');
+  if (inMain) host.setAttribute('data-vt-main', '');
+  const avatar = document.createElement('img');
+  avatar.setAttribute('data-identity-avatar', '');
+  const name = document.createElement('h2');
+  name.setAttribute('data-identity-name', '');
   host.append(avatar, name);
   document.body.append(host);
   return { avatar, name };
 }
 
 function clearIdentity(): void {
-  for (const el of document.querySelectorAll(
-    "[data-identity-avatar],[data-identity-name]"
-  )) {
-    el.closest("div")?.remove();
+  for (const el of document.querySelectorAll('[data-identity-avatar],[data-identity-name]')) {
+    el.closest('div')?.remove();
   }
 }
 
 beforeEach(() => {
   capturedCallback = null;
-  navType.mockReturnValue(["slide-left"]);
+  navType.mockReturnValue(['slide-left']);
   webKit.mockReturnValue(false);
   supportsVt.mockReturnValue(true);
-  document.body.innerHTML = "";
-  document.body.dataset.vtShell = "off";
+  document.body.innerHTML = '';
+  document.body.dataset.vtShell = 'off';
   stubStartViewTransition();
 });
 
@@ -89,13 +84,13 @@ afterEach(() => {
   (document as unknown as Record<string, unknown>).startViewTransition = undefined;
 });
 
-describe("runSteamIdentityMorphNav", () => {
-  it("takes over a Profile→tab nav (hero source) and names the source for the OLD snapshot", () => {
+describe('runSteamIdentityMorphNav', () => {
+  it('takes over a Profile→tab nav (hero source) and names the source for the OLD snapshot', () => {
     const hero = mountIdentity(true);
     const navigate = vi.fn(async () => {});
     const took = runSteamIdentityMorphNav({
-      fromPathname: "/steam",
-      toPathname: "/steam/library",
+      fromPathname: '/steam',
+      toPathname: '/steam/library',
       toIsProfileIndex: false,
       navigate,
     });
@@ -103,11 +98,11 @@ describe("runSteamIdentityMorphNav", () => {
     // Source named synchronously so it's present at OLD-snapshot capture.
     expect(hero.avatar.style.viewTransitionName).toBe(STEAM_IDENTITY_AVATAR_MORPH_ID);
     expect(hero.name.style.viewTransitionName).toBe(STEAM_IDENTITY_NAME_MORPH_ID);
-    expect(document.body.dataset.vtShell).toBe("on");
-    expect(lastTypes.has("slide-left")).toBe(true);
+    expect(document.body.dataset.vtShell).toBe('on');
+    expect(lastTypes.has('slide-left')).toBe(true);
   });
 
-  it("clears the source then navigates (viewTransition:false) then names the destination", async () => {
+  it('clears the source then navigates (viewTransition:false) then names the destination', async () => {
     const hero = mountIdentity(true);
     const navigate = vi.fn(async () => {
       // Simulate the route commit: hero unmounts, strip mounts outside <main>.
@@ -115,8 +110,8 @@ describe("runSteamIdentityMorphNav", () => {
       mountIdentity(false);
     });
     runSteamIdentityMorphNav({
-      fromPathname: "/steam",
-      toPathname: "/steam/library",
+      fromPathname: '/steam',
+      toPathname: '/steam/library',
       toIsProfileIndex: false,
       navigate,
     });
@@ -124,71 +119,71 @@ describe("runSteamIdentityMorphNav", () => {
     await capturedCallback?.();
     expect(navigate).toHaveBeenCalledTimes(1);
     expect(hero.avatar.style.viewTransitionName).toBeFalsy();
-    const destAvatar = document.querySelector<HTMLElement>("[data-identity-avatar]");
+    const destAvatar = document.querySelector<HTMLElement>('[data-identity-avatar]');
     expect(destAvatar?.style.viewTransitionName).toBe(STEAM_IDENTITY_AVATAR_MORPH_ID);
   });
 
-  it("clears the shell flag and the identity names once the transition finishes", async () => {
+  it('clears the shell flag and the identity names once the transition finishes', async () => {
     const hero = mountIdentity(true);
     runSteamIdentityMorphNav({
-      fromPathname: "/steam",
-      toPathname: "/steam/library",
+      fromPathname: '/steam',
+      toPathname: '/steam/library',
       toIsProfileIndex: false,
       navigate: vi.fn(async () => {}),
     });
     await capturedCallback?.();
-    expect(document.body.dataset.vtShell).toBe("on");
+    expect(document.body.dataset.vtShell).toBe('on');
     resolveFinished();
     await new Promise((r) => setTimeout(r, 0));
-    expect(document.body.dataset.vtShell).toBe("off");
+    expect(document.body.dataset.vtShell).toBe('off');
     expect(hero.avatar.style.viewTransitionName).toBeFalsy();
     expect(hero.name.style.viewTransitionName).toBeFalsy();
   });
 
-  it("takes over a tab→Profile nav even when the source is the strip (dest is the hero)", () => {
+  it('takes over a tab→Profile nav even when the source is the strip (dest is the hero)', () => {
     mountIdentity(false); // strip source, outside <main>
     const took = runSteamIdentityMorphNav({
-      fromPathname: "/steam/library",
-      toPathname: "/steam",
+      fromPathname: '/steam/library',
+      toPathname: '/steam',
       toIsProfileIndex: true,
       navigate: vi.fn(async () => {}),
     });
     expect(took).toBe(true);
   });
 
-  it("declines a tab→tab nav (strip source, no hero on either end)", () => {
+  it('declines a tab→tab nav (strip source, no hero on either end)', () => {
     mountIdentity(false); // strip source
     const took = runSteamIdentityMorphNav({
-      fromPathname: "/steam/library",
-      toPathname: "/steam/wishlist",
+      fromPathname: '/steam/library',
+      toPathname: '/steam/wishlist',
       toIsProfileIndex: false,
       navigate: vi.fn(async () => {}),
     });
     expect(took).toBe(false);
-    expect(document.body.dataset.vtShell).toBe("off");
+    expect(document.body.dataset.vtShell).toBe('off');
   });
 
   it("declines when the navigation isn't a sibling slide (cross-section)", () => {
     mountIdentity(true);
-    navType.mockReturnValue(["cross-section"]);
+    navType.mockReturnValue(['cross-section']);
     const took = runSteamIdentityMorphNav({
-      fromPathname: "/steam",
-      toPathname: "/lol/vyoh-euw",
+      fromPathname: '/steam',
+      toPathname: '/lol/vyoh-euw',
       toIsProfileIndex: false,
       navigate: vi.fn(async () => {}),
     });
     expect(took).toBe(false);
   });
 
-  it("declines when getNavigationType returns false (e.g. library↔game-detail pair)", () => {
+  it('declines when getNavigationType returns false (e.g. library↔game-detail pair)', () => {
     mountIdentity(true);
     // navigation-type.ts returns `false` for Steam library↔game-detail to
     // skip router VT — the morph driver must also skip in that case so it
     // doesn't fight the per-element morph that owns those navs.
     navType.mockReturnValue(false as unknown as Array<string>);
     const took = runSteamIdentityMorphNav({
-      fromPathname: "/steam/library",
-      toPathname: "/steam/library/440",
+      fromPathname: '/steam/library',
+      toPathname: '/steam/library/440',
       toIsProfileIndex: false,
       navigate: vi.fn(async () => {}),
     });
@@ -197,15 +192,15 @@ describe("runSteamIdentityMorphNav", () => {
 
   it("declines when there's no marked identity in the DOM", () => {
     const took = runSteamIdentityMorphNav({
-      fromPathname: "/steam",
-      toPathname: "/steam/library",
+      fromPathname: '/steam',
+      toPathname: '/steam/library',
       toIsProfileIndex: false,
       navigate: vi.fn(async () => {}),
     });
     expect(took).toBe(false);
   });
 
-  it("declines (early-bail) on WebKit so Safari falls through to the CSS slide", () => {
+  it('declines (early-bail) on WebKit so Safari falls through to the CSS slide', () => {
     // The whole reason this driver exists is Profile↔tab morph parity with
     // LoL. But on WebKit the snapshot capture cost is what we paid the
     // Steam intra-section bypass to avoid — running a second hand-rolled VT
@@ -213,16 +208,16 @@ describe("runSteamIdentityMorphNav", () => {
     webKit.mockReturnValue(true);
     mountIdentity(true);
     const took = runSteamIdentityMorphNav({
-      fromPathname: "/steam",
-      toPathname: "/steam/library",
+      fromPathname: '/steam',
+      toPathname: '/steam/library',
       toIsProfileIndex: false,
       navigate: vi.fn(async () => {}),
     });
     expect(took).toBe(false);
-    expect(document.body.dataset.vtShell).toBe("off");
+    expect(document.body.dataset.vtShell).toBe('off');
   });
 
-  describe("rect-FLIP fallback (engine without View Transitions)", () => {
+  describe('rect-FLIP fallback (engine without View Transitions)', () => {
     let originalAnimate: typeof HTMLElement.prototype.animate;
     let animate: ReturnType<typeof vi.fn>;
 
@@ -244,7 +239,7 @@ describe("runSteamIdentityMorphNav", () => {
         ({ left: 0, top: 0, width: 0, height: 0, ...rect }) as DOMRect;
     }
 
-    it("takes over the nav and FLIP-animates the destination identity from the captured source rects", async () => {
+    it('takes over the nav and FLIP-animates the destination identity from the captured source rects', async () => {
       const hero = mountIdentity(true);
       stubRect(hero.avatar, { left: 50, top: 100, width: 64, height: 64 });
       stubRect(hero.name, { left: 130, top: 110, width: 200, height: 32 });
@@ -262,14 +257,14 @@ describe("runSteamIdentityMorphNav", () => {
       });
 
       const took = runSteamIdentityMorphNav({
-        fromPathname: "/steam",
-        toPathname: "/steam/library",
+        fromPathname: '/steam',
+        toPathname: '/steam/library',
         toIsProfileIndex: false,
         navigate,
       });
 
       expect(took).toBe(true);
-      expect(document.body.dataset.vtShell).toBe("off");
+      expect(document.body.dataset.vtShell).toBe('off');
 
       // Flush navigate.then microtask, then the RAF inside the FLIP helper.
       await Promise.resolve();
@@ -283,10 +278,8 @@ describe("runSteamIdentityMorphNav", () => {
       const avatarKeyframes = animate.mock.calls[0]?.[0] as
         | Array<Record<string, unknown>>
         | undefined;
-      expect(avatarKeyframes?.[0]?.transform).toBe(
-        "translate(-550px, 80px) scaleX(2) scaleY(2)"
-      );
-      expect(avatarKeyframes?.[1]?.transform).toBe("none");
+      expect(avatarKeyframes?.[0]?.transform).toBe('translate(-550px, 80px) scaleX(2) scaleY(2)');
+      expect(avatarKeyframes?.[1]?.transform).toBe('none');
       const avatarOpts = animate.mock.calls[0]?.[1] as KeyframeAnimationOptions;
       expect(avatarOpts.duration).toBe(350);
 
@@ -295,18 +288,18 @@ describe("runSteamIdentityMorphNav", () => {
         | Array<Record<string, unknown>>
         | undefined;
       expect(nameKeyframes?.[0]?.transform).toBe(
-        "translate(-510px, 86px) scaleX(2) scaleY(1.3333333333333333)"
+        'translate(-510px, 86px) scaleX(2) scaleY(1.3333333333333333)',
       );
 
       expect(destAvatar).not.toBeNull();
       expect(destName).not.toBeNull();
     });
 
-    it("declines a library↔detail nav even on Firefox (panel hero owns that morph)", () => {
+    it('declines a library↔detail nav even on Firefox (panel hero owns that morph)', () => {
       mountIdentity(true);
       const took = runSteamIdentityMorphNav({
-        fromPathname: "/steam/library",
-        toPathname: "/steam/library/440",
+        fromPathname: '/steam/library',
+        toPathname: '/steam/library/440',
         toIsProfileIndex: false,
         navigate: vi.fn(async () => {}),
       });
@@ -314,12 +307,12 @@ describe("runSteamIdentityMorphNav", () => {
       expect(animate).not.toHaveBeenCalled();
     });
 
-    it("still early-bails on WebKit (Safari has its own slide; no rect-FLIP either)", () => {
+    it('still early-bails on WebKit (Safari has its own slide; no rect-FLIP either)', () => {
       webKit.mockReturnValue(true);
       mountIdentity(true);
       const took = runSteamIdentityMorphNav({
-        fromPathname: "/steam",
-        toPathname: "/steam/library",
+        fromPathname: '/steam',
+        toPathname: '/steam/library',
         toIsProfileIndex: false,
         navigate: vi.fn(async () => {}),
       });

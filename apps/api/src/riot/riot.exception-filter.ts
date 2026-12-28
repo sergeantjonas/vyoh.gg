@@ -1,16 +1,14 @@
-import { type ArgumentsHost, Catch, type ExceptionFilter, Logger } from "@nestjs/common";
-import * as Sentry from "@sentry/nestjs";
-import { type ErrorResponseTarget, sendErrorBody } from "../error-response";
-import { RateLimiterTimeoutError, RiotError } from "./riot.error";
+import { type ArgumentsHost, Catch, type ExceptionFilter, Logger } from '@nestjs/common';
+import * as Sentry from '@sentry/nestjs';
+import { type ErrorResponseTarget, sendErrorBody } from '../error-response';
+import { RateLimiterTimeoutError, RiotError } from './riot.error';
 
 @Catch(RiotError)
 export class RiotExceptionFilter implements ExceptionFilter {
   private readonly logger = new Logger(RiotExceptionFilter.name);
 
   catch(exception: RiotError, host: ArgumentsHost): void {
-    this.logger.warn(
-      `Riot ${exception.status} on ${exception.path}: ${exception.message}`
-    );
+    this.logger.warn(`Riot ${exception.status} on ${exception.path}: ${exception.message}`);
 
     const ctx = host.switchToHttp();
     const response = ctx.getResponse<ErrorResponseTarget>();
@@ -42,10 +40,10 @@ function mapStatus(exception: RiotError): number {
 
 function mapMessage(exception: RiotError): string {
   if (exception instanceof RateLimiterTimeoutError) {
-    return "Upstream rate limit saturated — please retry in a moment";
+    return 'Upstream rate limit saturated — please retry in a moment';
   }
-  if (exception.status === 404) return "Summoner not found";
-  if (exception.status === 429) return "Rate limit exceeded — try again shortly";
-  if (exception.status === 504) return "Riot API timed out — please retry";
-  return "Upstream service error";
+  if (exception.status === 404) return 'Summoner not found';
+  if (exception.status === 429) return 'Rate limit exceeded — try again shortly';
+  if (exception.status === 504) return 'Riot API timed out — please retry';
+  return 'Upstream service error';
 }

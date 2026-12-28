@@ -1,55 +1,41 @@
-import { IdentityLink } from "@/_shared/section-layout/identity-link";
-import type { SectionLiveTab, SectionTab } from "@/_shared/section-layout/section-nav";
-import { SectionShell } from "@/_shared/section-layout/section-shell";
-import { useSectionShellState } from "@/_shared/section-layout/section-shell-context";
-import { NotFound } from "@/components/not-found";
-import { useMe } from "@/identity/use-me";
-import { routeMeta } from "@/lib/route-meta";
-import { toastMessage } from "@/lib/toast";
-import { useScrollResetOnNav } from "@/lib/use-scroll-reset-on-nav";
-import { RefreshAccountButton } from "@/lol/_shared/account/refresh-account-button";
-import { useAccountFromSlug } from "@/lol/_shared/account/use-account-from-slug";
-import { useSplashChampion } from "@/lol/_shared/assets/splash-backdrop";
-import { profileIconUrl } from "@/lol/_shared/assets/summoner-icon";
-import { DisclaimersLink } from "@/lol/_shared/disclaimers-link";
-import { useDDragonVersion } from "@/lol/_shared/patch/use-ddragon-version";
-import { SeriousQueuesProvider } from "@/lol/_shared/serious-queues/serious-queues";
-import { SeriousQueuesSettings } from "@/lol/_shared/serious-queues/serious-queues-settings";
-import { type AccountSearch, validateAccountSearch } from "@/lol/account/account-search";
+import { IdentityLink } from '@/_shared/section-layout/identity-link';
+import type { SectionLiveTab, SectionTab } from '@/_shared/section-layout/section-nav';
+import { SectionShell } from '@/_shared/section-layout/section-shell';
+import { useSectionShellState } from '@/_shared/section-layout/section-shell-context';
+import { NotFound } from '@/components/not-found';
+import { useMe } from '@/identity/use-me';
+import { routeMeta } from '@/lib/route-meta';
+import { toastMessage } from '@/lib/toast';
+import { useScrollResetOnNav } from '@/lib/use-scroll-reset-on-nav';
+import { RefreshAccountButton } from '@/lol/_shared/account/refresh-account-button';
+import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
+import { useSplashChampion } from '@/lol/_shared/assets/splash-backdrop';
+import { profileIconUrl } from '@/lol/_shared/assets/summoner-icon';
+import { DisclaimersLink } from '@/lol/_shared/disclaimers-link';
+import { useDDragonVersion } from '@/lol/_shared/patch/use-ddragon-version';
+import { SeriousQueuesProvider } from '@/lol/_shared/serious-queues/serious-queues';
+import { SeriousQueuesSettings } from '@/lol/_shared/serious-queues/serious-queues-settings';
+import { type AccountSearch, validateAccountSearch } from '@/lol/account/account-search';
 import {
   isInChampionsSubtree as isInChampionsSubtreeFn,
   isInMatchesSubtree as isInMatchesSubtreeFn,
   isTabActive,
-} from "@/lol/account/account-tab-helpers";
-import { LOL_PROFILE_TAB, LOL_STRIP_TABS } from "@/lol/account/strip-tabs";
-import {
-  ActiveChampionProvider,
-  useActiveChampion,
-} from "@/lol/champions/active-champion-context";
-import { ActiveMatchProvider, useActiveMatch } from "@/lol/matches/active-match-context";
-import { MatchWindowProvider } from "@/lol/matches/match-window-context";
-import { useLiveGame, useLiveGameEvents } from "@/lol/matches/use-live-match";
-import {
-  useCachedMatchesWindow,
-  useMatchEventsSubscription,
-} from "@/lol/matches/use-matches";
-import {
-  IDENTITY_AVATAR_MORPH_ID,
-  IDENTITY_NAME_MORPH_ID,
-} from "@/lol/profile/identity-layout";
-import { runIdentityMorphNav } from "@/lol/profile/identity-morph-nav";
-import { useProfileRank } from "@/lol/profile/use-profile-rank";
-import { selectChampionOfYear } from "@/lol/recap/recap-champion";
-import {
-  Outlet,
-  createFileRoute,
-  useNavigate,
-  useRouterState,
-} from "@tanstack/react-router";
-import { CHAMPION_ASSETS } from "@vyoh/shared";
-import { m, useReducedMotion } from "motion/react";
-import type { MouseEvent } from "react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+} from '@/lol/account/account-tab-helpers';
+import { LOL_PROFILE_TAB, LOL_STRIP_TABS } from '@/lol/account/strip-tabs';
+import { ActiveChampionProvider, useActiveChampion } from '@/lol/champions/active-champion-context';
+import { ActiveMatchProvider, useActiveMatch } from '@/lol/matches/active-match-context';
+import { MatchWindowProvider } from '@/lol/matches/match-window-context';
+import { useLiveGame, useLiveGameEvents } from '@/lol/matches/use-live-match';
+import { useCachedMatchesWindow, useMatchEventsSubscription } from '@/lol/matches/use-matches';
+import { IDENTITY_AVATAR_MORPH_ID, IDENTITY_NAME_MORPH_ID } from '@/lol/profile/identity-layout';
+import { runIdentityMorphNav } from '@/lol/profile/identity-morph-nav';
+import { useProfileRank } from '@/lol/profile/use-profile-rank';
+import { selectChampionOfYear } from '@/lol/recap/recap-champion';
+import { Outlet, createFileRoute, useNavigate, useRouterState } from '@tanstack/react-router';
+import { CHAMPION_ASSETS } from '@vyoh/shared';
+import { m, useReducedMotion } from 'motion/react';
+import type { MouseEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 const CHAMPION_KEYS = Object.keys(CHAMPION_ASSETS.champions);
 
@@ -76,7 +62,7 @@ function ChampionListReturnReset({ inSubtree }: { inSubtree: boolean }) {
   return null;
 }
 
-export const Route = createFileRoute("/lol/$accountSlug")({
+export const Route = createFileRoute('/lol/$accountSlug')({
   component: AccountLayout,
   notFoundComponent: NotFound,
   validateSearch: validateAccountSearch,
@@ -85,8 +71,8 @@ export const Route = createFileRoute("/lol/$accountSlug")({
   // lands on a LoL-scoped title instead of the bare root "vyoh.gg".
   head: () =>
     routeMeta({
-      title: "League of Legends · vyoh.gg",
-      description: "League of Legends matches, champions, and trends on vyoh.gg.",
+      title: 'League of Legends · vyoh.gg',
+      description: 'League of Legends matches, champions, and trends on vyoh.gg.',
     }),
 });
 
@@ -123,14 +109,14 @@ function AccountLayout() {
   const setCount = useCallback(
     (next: number) => {
       navigate({
-        to: ".",
+        to: '.',
         search: (prev: AccountSearch) => {
           const { count: _, ...rest } = prev;
           return next === DEFAULT_COUNT ? rest : { ...rest, count: next };
         },
       });
     },
-    [navigate]
+    [navigate],
   );
 
   const profile = useProfileRank(account);
@@ -147,10 +133,10 @@ function AccountLayout() {
       if (pathname === livePath) return;
       void toastMessage(`${account.gameName} is in game`, {
         action: {
-          label: "View live",
+          label: 'View live',
           onClick: () => {
             void navigate({
-              to: "/lol/$accountSlug/live",
+              to: '/lol/$accountSlug/live',
               params: { accountSlug },
             });
           },
@@ -165,8 +151,7 @@ function AccountLayout() {
   // The Profile landing is the only tab that mounts the cinematic hero, so the
   // strip's identity defers to it (and morphs with it) there. Every other tab
   // shows the plain strip identity unconditionally.
-  const isProfileIndex =
-    pathname === `/lol/${accountSlug}` || pathname === `/lol/${accountSlug}/`;
+  const isProfileIndex = pathname === `/lol/${accountSlug}` || pathname === `/lol/${accountSlug}/`;
   // Saved-scroll/active-match state is only meaningful while we're inside
   // the matches subtree (list ↔ detail). Once the user navigates to Trends
   // or Champions, that state is stale — dropping it stops the back-nav
@@ -219,7 +204,7 @@ function AccountLayout() {
   // matches/total/count are unchanged.
   const matchWindowValue = useMemo(
     () => ({ matches, isPending: matchesWindow.isPending, total, count, setCount }),
-    [matches, matchesWindow.isPending, total, count, setCount]
+    [matches, matchesWindow.isPending, total, count, setCount],
   );
 
   // Tag the header element + publish its bottom y as `--account-header-h`.
@@ -227,10 +212,10 @@ function AccountLayout() {
   // analytics hook, and `top="var(--account-header-h)"` on the match-detail
   // and champion-detail sticky sub-headers.
   const setHeaderEl = useCallback((el: HTMLElement | null) => {
-    if (el) el.setAttribute("data-account-header", "");
+    if (el) el.setAttribute('data-account-header', '');
   }, []);
   const onHeaderRect = useCallback((rect: DOMRect) => {
-    document.documentElement.style.setProperty("--account-header-h", `${rect.bottom}px`);
+    document.documentElement.style.setProperty('--account-header-h', `${rect.bottom}px`);
   }, []);
 
   // Profile↔tab navigations morph the identity between the hero and the
@@ -246,7 +231,7 @@ function AccountLayout() {
       if (reduced) return;
       const tookOver = runIdentityMorphNav({
         fromPathname: pathname,
-        toPathname: to.replace("$accountSlug", accountSlug),
+        toPathname: to.replace('$accountSlug', accountSlug),
         toIsProfileIndex,
         navigate: () =>
           navigate({
@@ -261,7 +246,7 @@ function AccountLayout() {
 
   const toSectionTab = (
     { to, label, Icon, exact }: (typeof LOL_STRIP_TABS)[number] | typeof LOL_PROFILE_TAB,
-    toIsProfileIndex: boolean
+    toIsProfileIndex: boolean,
   ): SectionTab => ({
     to,
     params: { accountSlug },
@@ -271,13 +256,11 @@ function AccountLayout() {
     active: isTabActive({ to, exact }, pathname, accountSlug),
     onSelect: morphSelect(to, toIsProfileIndex),
   });
-  const lolSectionTabs: SectionTab[] = LOL_STRIP_TABS.map((tab) =>
-    toSectionTab(tab, false)
-  );
+  const lolSectionTabs: SectionTab[] = LOL_STRIP_TABS.map((tab) => toSectionTab(tab, false));
   const lolIndexTab = toSectionTab(LOL_PROFILE_TAB, true);
   const lolLive: SectionLiveTab | undefined = liveData
     ? {
-        to: "/lol/$accountSlug/live",
+        to: '/lol/$accountSlug/live',
         params: { accountSlug },
         preserveSearch: true,
         active: pathname === `/lol/${accountSlug}/live`,
@@ -319,7 +302,7 @@ function AccountLayout() {
                 <LolIdentity
                   account={account}
                   accountSlug={accountSlug}
-                  onProfileClick={morphSelect("/lol/$accountSlug", true)}
+                  onProfileClick={morphSelect('/lol/$accountSlug', true)}
                   iconId={iconId}
                   level={level}
                   ddVersion={ddVersion}
@@ -391,9 +374,7 @@ function LolIdentity({
       params={{ accountSlug }}
       preserveSearch
       label={
-        account
-          ? `${account.gameName}#${account.tagLine} — account profile`
-          : "Account profile"
+        account ? `${account.gameName}#${account.tagLine} — account profile` : 'Account profile'
       }
       onClick={onProfileClick}
     >

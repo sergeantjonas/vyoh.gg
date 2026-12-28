@@ -1,18 +1,13 @@
-import { ChapterLabel } from "@/components/ui/chapter-label";
-import { championCardSplashUrl } from "@/lol/_shared/assets/champion-icon";
-import { ChampionSquareIcon } from "@/lol/_shared/assets/champion-square-icon";
-import { useDDragonVersion } from "@/lol/_shared/patch/use-ddragon-version";
-import { useChampionName } from "@/lol/champions/use-champions";
-import { ChapterShell } from "@/lol/recap/chapter-shell";
-import { Link } from "@tanstack/react-router";
-import {
-  type MatchSummary,
-  formatKda,
-  formatPercent,
-  selectChampionOfYear,
-} from "@vyoh/shared";
-import { m } from "motion/react";
-import { useMemo } from "react";
+import { ChapterLabel } from '@/components/ui/chapter-label';
+import { championCardSplashUrl } from '@/lol/_shared/assets/champion-icon';
+import { ChampionSquareIcon } from '@/lol/_shared/assets/champion-square-icon';
+import { useDDragonVersion } from '@/lol/_shared/patch/use-ddragon-version';
+import { useChampionName } from '@/lol/champions/use-champions';
+import { ChapterShell } from '@/lol/recap/chapter-shell';
+import { Link } from '@tanstack/react-router';
+import { type MatchSummary, formatKda, formatPercent, selectChampionOfYear } from '@vyoh/shared';
+import { m } from 'motion/react';
+import { useMemo } from 'react';
 
 // Re-exported so existing call sites (`selectChampionOfYear`) keep working
 // without churn. The canonical definition lives in `@vyoh/shared/lol` so the
@@ -60,9 +55,8 @@ export function RecapChampion({
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 -z-20 overflow-hidden"
         style={{
-          maskImage: "linear-gradient(to right, transparent 0%, black 40%, black 100%)",
-          WebkitMaskImage:
-            "linear-gradient(to right, transparent 0%, black 40%, black 100%)",
+          maskImage: 'linear-gradient(to right, transparent 0%, black 40%, black 100%)',
+          WebkitMaskImage: 'linear-gradient(to right, transparent 0%, black 40%, black 100%)',
         }}
       >
         <img
@@ -72,17 +66,15 @@ export function RecapChampion({
           loading="eager"
           decoding="async"
           className="size-full object-cover opacity-60"
-          style={{ objectPosition: "center 30%" }}
+          style={{ objectPosition: 'center 30%' }}
         />
       </div>
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 -z-10 bg-card/40"
         style={{
-          maskImage:
-            "linear-gradient(to right, black 0%, transparent 40%, transparent 100%)",
-          WebkitMaskImage:
-            "linear-gradient(to right, black 0%, transparent 40%, transparent 100%)",
+          maskImage: 'linear-gradient(to right, black 0%, transparent 40%, transparent 100%)',
+          WebkitMaskImage: 'linear-gradient(to right, black 0%, transparent 40%, transparent 100%)',
         }}
       />
       <ChapterLabel>Champion of the year</ChapterLabel>
@@ -125,9 +117,7 @@ function Stat({ label, value }: { label: string; value: string }) {
   // because the parent section is bare, not frosted.
   return (
     <div className="rounded-lg border border-border/50 bg-card/60 px-4 py-3 backdrop-blur-sm">
-      <div className="text-[10px] uppercase tracking-wide text-muted-foreground/60">
-        {label}
-      </div>
+      <div className="text-[10px] uppercase tracking-wide text-muted-foreground/60">{label}</div>
       <div className="text-xl font-semibold tabular-nums text-foreground/90">{value}</div>
     </div>
   );

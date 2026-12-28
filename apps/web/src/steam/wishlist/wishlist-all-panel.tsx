@@ -1,16 +1,13 @@
-import { EmptyState, EmptyWishlistIllustration } from "@/components/empty-state";
-import { cn } from "@/lib/utils";
-import { SteamGameRowShell } from "@/steam/_shared/steam-game-row";
-import { HideGameButton } from "@/steam/curation/hide-game-button";
-import { useSteamWishlist } from "@/steam/use-wishlist";
-import {
-  formatWishlistDateAdded,
-  formatWishlistReleaseLabel,
-} from "@/steam/wishlist/format";
-import { WishlistSkeleton } from "@/steam/wishlist/wishlist-skeleton";
-import type { SteamWishlistItem } from "@vyoh/shared";
-import { ExternalLink } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { EmptyState, EmptyWishlistIllustration } from '@/components/empty-state';
+import { cn } from '@/lib/utils';
+import { SteamGameRowShell } from '@/steam/_shared/steam-game-row';
+import { HideGameButton } from '@/steam/curation/hide-game-button';
+import { useSteamWishlist } from '@/steam/use-wishlist';
+import { formatWishlistDateAdded, formatWishlistReleaseLabel } from '@/steam/wishlist/format';
+import { WishlistSkeleton } from '@/steam/wishlist/wishlist-skeleton';
+import type { SteamWishlistItem } from '@vyoh/shared';
+import { ExternalLink } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 interface WishlistAllPanelProps {
   // Deep-link target from the profile chip (?appid=<id>). When present the
@@ -41,12 +38,10 @@ export function WishlistAllPanel({ focusAppid }: WishlistAllPanelProps) {
 
   useEffect(() => {
     if (highlighted === null || !listRef.current) return;
-    const el = listRef.current.querySelector<HTMLElement>(
-      `[data-appid="${highlighted}"]`
-    );
+    const el = listRef.current.querySelector<HTMLElement>(`[data-appid="${highlighted}"]`);
     if (!el) return;
     const raf = requestAnimationFrame(() => {
-      el.scrollIntoView({ behavior: "smooth", block: "center" });
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
     const timeout = window.setTimeout(() => setHighlighted(null), 2500);
     return () => {
@@ -111,8 +106,8 @@ function WishlistRow({ item, isHighlighted, priority }: WishlistRowProps) {
         // Steam store, not a /steam/library route). The whole row is the click
         // target; the trailing icon is a visual external-link affordance.
         className={cn(
-          "group/row min-w-0 flex-1 rounded-lg outline-none transition focus-visible:ring-3 focus-visible:ring-ring/50",
-          isHighlighted && "ring-2 ring-amber-300 ring-offset-2 ring-offset-background"
+          'group/row min-w-0 flex-1 rounded-lg outline-none transition focus-visible:ring-3 focus-visible:ring-ring/50',
+          isHighlighted && 'ring-2 ring-amber-300 ring-offset-2 ring-offset-background',
         )}
         aria-label={`${item.name ?? `App ${item.appid}`} on Steam`}
       >
@@ -125,8 +120,8 @@ function WishlistRow({ item, isHighlighted, priority }: WishlistRowProps) {
               Added {formatWishlistDateAdded(item.dateAdded)}
               {release ? (
                 <>
-                  {" · "}
-                  <span className={item.comingSoon ? "text-amber-200/80" : undefined}>
+                  {' · '}
+                  <span className={item.comingSoon ? 'text-amber-200/80' : undefined}>
                     {release}
                   </span>
                 </>

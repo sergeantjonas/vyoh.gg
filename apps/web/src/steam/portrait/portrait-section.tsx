@@ -1,10 +1,10 @@
-import { SectionTitle } from "@/components/ui/section-title";
-import { ChipBand } from "./chip-band";
-import { CompletionistCard } from "./completionist-card";
-import { LibraryPostureCard } from "./library-posture-card";
-import { PlatformIdentityCard } from "./platform-identity-card";
-import { PortraitHero } from "./portrait-hero";
-import { RecentDriftCard } from "./recent-drift-card";
+import { SectionTitle } from '@/components/ui/section-title';
+import { ChipBand } from './chip-band';
+import { CompletionistCard } from './completionist-card';
+import { LibraryPostureCard } from './library-posture-card';
+import { PlatformIdentityCard } from './platform-identity-card';
+import { PortraitHero } from './portrait-hero';
+import { RecentDriftCard } from './recent-drift-card';
 
 // Bare wrapper, chromed children: each card carries its own frosted shell, so
 // wrapping the band would nest chrome inside chrome. The header does the
@@ -18,9 +18,7 @@ export function PortraitSection() {
         {/* Steam's Web API exposes no publisher genre, so the whole genre half
             of this section is inferred. Saying so is load-bearing for a page
             whose pitch is being honest about its own data. */}
-        <p className="text-muted-foreground/70 text-xs">
-          Genres derived from community tags
-        </p>
+        <p className="text-muted-foreground/70 text-xs">Genres derived from community tags</p>
       </div>
       <PortraitHero />
       <ChipBand columns={2}>

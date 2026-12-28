@@ -1,8 +1,8 @@
-import { useIsOwner } from "@/auth/use-viewer";
-import { StatusCard } from "@/status/status-primitives";
-import { AddLolAccountDialog } from "./add-lol-account-dialog";
-import { LolAccountsTable } from "./lol-accounts-table";
-import { useAdminLolAccounts } from "./use-admin-accounts";
+import { useIsOwner } from '@/auth/use-viewer';
+import { StatusCard } from '@/status/status-primitives';
+import { AddLolAccountDialog } from './add-lol-account-dialog';
+import { LolAccountsTable } from './lol-accounts-table';
+import { useAdminLolAccounts } from './use-admin-accounts';
 
 /**
  * Roster management.

@@ -1,14 +1,14 @@
 export function formatDuration(sec: number): string {
   const mins = Math.floor(sec / 60);
   const secs = sec % 60;
-  return `${mins}m ${secs.toString().padStart(2, "0")}s`;
+  return `${mins}m ${secs.toString().padStart(2, '0')}s`;
 }
 
 export function formatGameTime(ms: number): string {
   const totalSecs = Math.floor(ms / 1000);
   const mins = Math.floor(totalSecs / 60);
   const secs = totalSecs % 60;
-  return `${mins}:${String(secs).padStart(2, "0")}`;
+  return `${mins}:${String(secs).padStart(2, '0')}`;
 }
 
 // Formats gold as "1.2k" for ≥1000 or "800g" for <1000.
@@ -22,7 +22,7 @@ export function formatGold(g: number): string {
 export function formatPlaytime(minutes: number): string {
   if (minutes < 60) return `${minutes}m`;
   const hours = Math.round(minutes / 60);
-  return `${hours.toLocaleString("en-US")}h`;
+  return `${hours.toLocaleString('en-US')}h`;
 }
 
 // Verbose Steam-client-style "TIME PLAYED" playtime (minutes input). Sub-hour
@@ -31,11 +31,11 @@ export function formatPlaytime(minutes: number): string {
 // to mirror Steam's never-played fallback. Used in library hovercards where
 // the Steam-UI parity matters; everywhere else uses the compact formatPlaytime.
 export function formatPlaytimeVerbose(minutes: number): string {
-  if (minutes <= 0) return "0 min";
+  if (minutes <= 0) return '0 min';
   if (minutes < 60) return `${minutes} min`;
   const hours = minutes / 60;
   if (hours < 10) return `${hours.toFixed(1)} hrs`;
-  return `${Math.round(hours).toLocaleString("en-US")} hrs`;
+  return `${Math.round(hours).toLocaleString('en-US')} hrs`;
 }
 
 // Compact playtime for LoL surfaces (seconds input) — one-decimal hours
@@ -49,7 +49,7 @@ export function formatPlaytimeFromSeconds(sec: number): string {
 }
 
 export function formatHoursMinutes(minutes: number): string {
-  if (minutes <= 0) return "0m";
+  if (minutes <= 0) return '0m';
   const h = Math.floor(minutes / 60);
   const m = minutes % 60;
   if (h === 0) return `${m}m`;
@@ -88,7 +88,7 @@ export function formatPercent(ratio: number, decimals = 0): string {
 export function formatTimeAgo(iso: string, now: number = Date.now()): string {
   const diff = now - new Date(iso).getTime();
   const mins = Math.floor(diff / 60_000);
-  if (mins < 1) return "just now";
+  if (mins < 1) return 'just now';
   if (mins < 60) return `${mins}m ago`;
   const hours = Math.floor(mins / 60);
   if (hours < 24) return `${hours}h ago`;
@@ -108,7 +108,7 @@ export function formatTimeAgo(iso: string, now: number = Date.now()): string {
 // future or unparsable timestamp as "just now" rather than a negative count.
 export function formatElapsedCompact(iso: string): string {
   const ms = Date.now() - new Date(iso).getTime();
-  if (!Number.isFinite(ms) || ms < 0) return "just now";
+  if (!Number.isFinite(ms) || ms < 0) return 'just now';
   const minutes = Math.floor(ms / 60_000);
   if (minutes < 60) return `${Math.max(1, minutes)}m`;
   const hours = Math.floor(minutes / 60);
@@ -123,18 +123,18 @@ export function formatElapsedCompact(iso: string): string {
 // suffix-style form ("5m ago") preferred where horizontal space is tight.
 // Used by Steam library/game surfaces where the long Intl form reads
 // naturally in evidence rows and hovercard meta lines.
-const relativeTimeFormatter = new Intl.RelativeTimeFormat("en-US", { numeric: "auto" });
+const relativeTimeFormatter = new Intl.RelativeTimeFormat('en-US', { numeric: 'auto' });
 
 export function relativeTimeAgo(iso: string): string {
   const diffMs = new Date(iso).getTime() - Date.now();
   const minutes = Math.round(diffMs / 60_000);
-  if (Math.abs(minutes) < 60) return relativeTimeFormatter.format(minutes, "minute");
+  if (Math.abs(minutes) < 60) return relativeTimeFormatter.format(minutes, 'minute');
   const hours = Math.round(minutes / 60);
-  if (Math.abs(hours) < 24) return relativeTimeFormatter.format(hours, "hour");
+  if (Math.abs(hours) < 24) return relativeTimeFormatter.format(hours, 'hour');
   const days = Math.round(hours / 24);
-  if (Math.abs(days) < 30) return relativeTimeFormatter.format(days, "day");
+  if (Math.abs(days) < 30) return relativeTimeFormatter.format(days, 'day');
   const months = Math.round(days / 30);
-  if (Math.abs(months) < 24) return relativeTimeFormatter.format(months, "month");
+  if (Math.abs(months) < 24) return relativeTimeFormatter.format(months, 'month');
   const years = Math.round(days / 365);
-  return relativeTimeFormatter.format(years, "year");
+  return relativeTimeFormatter.format(years, 'year');
 }

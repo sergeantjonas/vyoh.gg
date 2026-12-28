@@ -6,7 +6,7 @@
 // title exists *only* in the library while it is still unreleased. Surviving
 // that deletion is the reason this route is separate from /steam/wishlist.
 
-export type SteamUpcomingSource = "wishlist" | "owned";
+export type SteamUpcomingSource = 'wishlist' | 'owned';
 
 // Field names deliberately mirror SteamWishlistItem so this stays a structural
 // superset of it: `classifyReleasePrecision` and the bucketing/tile renderers

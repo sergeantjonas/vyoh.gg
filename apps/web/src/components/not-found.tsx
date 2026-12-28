@@ -1,9 +1,9 @@
-import { OrbGlyph } from "@/components/orb-glyph";
-import { Button } from "@/components/ui/button";
-import { EditorialHeading } from "@/components/ui/editorial-heading";
-import { HeroLabel } from "@/components/ui/hero-number";
-import { Link } from "@tanstack/react-router";
-import { m } from "motion/react";
+import { OrbGlyph } from '@/components/orb-glyph';
+import { Button } from '@/components/ui/button';
+import { EditorialHeading } from '@/components/ui/editorial-heading';
+import { HeroLabel } from '@/components/ui/hero-number';
+import { Link } from '@tanstack/react-router';
+import { m } from 'motion/react';
 
 // Editorial treatment, not a dashboard tile: a 404 is a read-once statement,
 // so it gets the magazine-spread vocabulary (eyebrow → masthead → body →
@@ -29,11 +29,11 @@ export function NotFound() {
           magnitude="large"
           className="font-[680] text-[clamp(2rem,5vw,3.25rem)] leading-[0.95] tracking-[-0.02em] text-balance"
         >
-          {["No such page.", "Not yet, anyway."]}
+          {['No such page.', 'Not yet, anyway.']}
         </EditorialHeading>
         <p className="max-w-sm text-pretty text-sm text-muted-foreground">
-          Wherever you were heading, vyoh.gg hasn't been there yet — this dashboard only
-          knows the games that have actually been played.
+          Wherever you were heading, vyoh.gg hasn't been there yet — this dashboard only knows the
+          games that have actually been played.
         </p>
       </div>
 

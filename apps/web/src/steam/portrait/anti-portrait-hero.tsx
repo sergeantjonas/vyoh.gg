@@ -1,14 +1,14 @@
-import { EditorialHeading } from "@/components/ui/editorial-heading";
+import { EditorialHeading } from '@/components/ui/editorial-heading';
 import {
   SECTION_CHILD_WILL_CHANGE,
   sectionChildVariants,
   sectionContainerVariants,
   sectionReducedContainerVariants,
-} from "@/components/ui/section-variants";
-import type { GenreExample, SteamPortrait } from "@vyoh/shared";
-import { m, useReducedMotion } from "motion/react";
-import { ExampleGames, StatRow } from "./stat-row";
-import { useSteamPortrait } from "./use-portrait";
+} from '@/components/ui/section-variants';
+import type { GenreExample, SteamPortrait } from '@vyoh/shared';
+import { m, useReducedMotion } from 'motion/react';
+import { ExampleGames, StatRow } from './stat-row';
+import { useSteamPortrait } from './use-portrait';
 
 // The Anti-Portrait's opening statement, and the page's sharpest number: the
 // shelf collapses from owned to played to finished, and the funnel below draws
@@ -22,9 +22,7 @@ export function AntiPortraitHero() {
   return (
     <m.div
       className="flex flex-col gap-4"
-      variants={
-        reducedMotion ? sectionReducedContainerVariants : sectionContainerVariants
-      }
+      variants={reducedMotion ? sectionReducedContainerVariants : sectionContainerVariants}
       initial="hidden"
       animate="visible"
     >
@@ -61,7 +59,7 @@ export function AntiPortraitHero() {
           {/* "Finished" is the narrowest word on the page, so it says which
               games it was allowed to count rather than implying 18 of 186. */}
           <p className="text-muted-foreground/70 text-xs">
-            Finished means past 80% of the achievements, counted over the{" "}
+            Finished means past 80% of the achievements, counted over the{' '}
             {data.completion.cohortCount} games with a schema and ten hours in them.
           </p>
         </m.div>
@@ -88,42 +86,43 @@ interface FunnelStep {
 function funnelSteps(data: SteamPortrait): FunnelStep[] {
   const owned = data.posture.ownedCount;
   if (owned === 0) return [];
-  const step = (
-    label: string,
-    count: number,
-    examples: GenreExample[] = []
-  ): FunnelStep => ({ label, count, share: count / owned, examples });
+  const step = (label: string, count: number, examples: GenreExample[] = []): FunnelStep => ({
+    label,
+    count,
+    share: count / owned,
+    examples,
+  });
 
   return [
-    step("Owned", owned),
-    step("Played past an hour", data.posture.meaningfulCount),
+    step('Owned', owned),
+    step('Played past an hour', data.posture.meaningfulCount),
     step(
-      "Finished",
+      'Finished',
       data.completion.finishedCount,
       data.completion.finished.map((game) => ({
         appid: game.appid,
         name: game.name,
         minutes: game.playtimeForeverMinutes,
-      }))
+      })),
     ),
   ];
 }
 
 function headlineFor(
   data: SteamPortrait | undefined,
-  { isPending, isError }: { isPending: boolean; isError: boolean }
+  { isPending, isError }: { isPending: boolean; isError: boolean },
 ): string {
-  if (isPending) return "Counting the shelf";
-  if (isError || data === undefined) return "Unavailable";
-  if (data.posture.ownedCount === 0) return "Nothing owned yet";
-  if (data.posture.ghostCount === 0) return "Everything opened";
+  if (isPending) return 'Counting the shelf';
+  if (isError || data === undefined) return 'Unavailable';
+  if (data.posture.ownedCount === 0) return 'Nothing owned yet';
+  if (data.posture.ghostCount === 0) return 'Everything opened';
   return `${data.posture.ghostCount} never opened`;
 }
 
 function proseFor({ isPending, isError }: { isPending: boolean; isError: boolean }) {
-  if (isPending) return "Adding up what was bought against what was played…";
-  if (isError) return "The verdict is unavailable right now.";
-  return "Nothing to add up until the library syncs.";
+  if (isPending) return 'Adding up what was bought against what was played…';
+  if (isError) return 'The verdict is unavailable right now.';
+  return 'Nothing to add up until the library syncs.';
 }
 
 function FunnelRow({ step, owned }: { step: FunnelStep; owned: number }) {
@@ -136,13 +135,9 @@ function FunnelRow({ step, owned }: { step: FunnelStep; owned: number }) {
         <>
           <p className="font-medium text-foreground">{step.label}</p>
           <p className="mt-1 text-muted-foreground text-xs leading-relaxed">
-            {step.count} of the {owned} games you own — {owned - step.count} did not get
-            this far.
+            {step.count} of the {owned} games you own — {owned - step.count} did not get this far.
           </p>
-          <ExampleGames
-            examples={step.examples}
-            trailing={step.count - step.examples.length}
-          />
+          <ExampleGames examples={step.examples} trailing={step.count - step.examples.length} />
         </>
       }
     />

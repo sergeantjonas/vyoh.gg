@@ -4,12 +4,12 @@ import {
   Injectable,
   Logger,
   type NestInterceptor,
-} from "@nestjs/common";
-import { type Observable, tap } from "rxjs";
+} from '@nestjs/common';
+import { type Observable, tap } from 'rxjs';
 
 @Injectable()
 export class HttpLoggingInterceptor implements NestInterceptor {
-  private readonly logger = new Logger("HTTP");
+  private readonly logger = new Logger('HTTP');
 
   intercept(context: ExecutionContext, next: CallHandler): Observable<unknown> {
     const ctx = context.switchToHttp();
@@ -26,11 +26,9 @@ export class HttpLoggingInterceptor implements NestInterceptor {
         error: (error: unknown) => {
           const duration = Date.now() - start;
           const message = error instanceof Error ? error.message : String(error);
-          this.logger.warn(
-            `${req.method} ${req.url} → ERROR (${duration}ms): ${message}`
-          );
+          this.logger.warn(`${req.method} ${req.url} → ERROR (${duration}ms): ${message}`);
         },
-      })
+      }),
     );
   }
 }

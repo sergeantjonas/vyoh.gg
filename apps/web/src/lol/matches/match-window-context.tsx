@@ -1,5 +1,5 @@
-import type { MatchSummary } from "@vyoh/shared";
-import { type ReactNode, createContext, useContext } from "react";
+import type { MatchSummary } from '@vyoh/shared';
+import { type ReactNode, createContext, useContext } from 'react';
 
 type MatchWindowValue = {
   matches: MatchSummary[] | undefined;
@@ -18,15 +18,13 @@ export function MatchWindowProvider({
   value: MatchWindowValue;
   children: ReactNode;
 }) {
-  return (
-    <MatchWindowContext.Provider value={value}>{children}</MatchWindowContext.Provider>
-  );
+  return <MatchWindowContext.Provider value={value}>{children}</MatchWindowContext.Provider>;
 }
 
 export function useMatchWindow(): MatchWindowValue {
   const ctx = useContext(MatchWindowContext);
   if (!ctx) {
-    throw new Error("useMatchWindow must be used within a MatchWindowProvider");
+    throw new Error('useMatchWindow must be used within a MatchWindowProvider');
   }
   return ctx;
 }

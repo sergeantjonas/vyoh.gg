@@ -1,9 +1,9 @@
-import { CardTitle } from "@/components/ui/card-title";
-import { TOOLTIP_CONTENT_COMPACT } from "@/lib/tooltip";
-import { cn } from "@/lib/utils";
-import { useGameUnlockTimeline } from "@/steam/game/use-game-unlock-timeline";
-import * as TooltipPrimitive from "@radix-ui/react-tooltip";
-import { OWNER_TIME_ZONE } from "@vyoh/shared";
+import { CardTitle } from '@/components/ui/card-title';
+import { TOOLTIP_CONTENT_COMPACT } from '@/lib/tooltip';
+import { cn } from '@/lib/utils';
+import { useGameUnlockTimeline } from '@/steam/game/use-game-unlock-timeline';
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import { OWNER_TIME_ZONE } from '@vyoh/shared';
 
 // Inter-unlock gap that closes a session. 4h matches typical play-session
 // length — long enough that a quick AFK doesn't split a run, short enough
@@ -36,18 +36,18 @@ function detectSessions(unlocks: Date[]): Session[] {
   return sessions;
 }
 
-const DATE_FMT_FULL = new Intl.DateTimeFormat("en-US", {
-  weekday: "short",
-  month: "short",
-  day: "numeric",
-  year: "numeric",
+const DATE_FMT_FULL = new Intl.DateTimeFormat('en-US', {
+  weekday: 'short',
+  month: 'short',
+  day: 'numeric',
+  year: 'numeric',
   timeZone: OWNER_TIME_ZONE,
 });
 
-const DATE_FMT_BOOKEND = new Intl.DateTimeFormat("en-US", {
-  month: "short",
-  day: "numeric",
-  year: "numeric",
+const DATE_FMT_BOOKEND = new Intl.DateTimeFormat('en-US', {
+  month: 'short',
+  day: 'numeric',
+  year: 'numeric',
   timeZone: OWNER_TIME_ZONE,
 });
 
@@ -74,7 +74,7 @@ type SparkPoint = { x: number; y: number; s: Session; i: number; cumulative: num
 // otherwise the first session has no rise-over-run to read.
 function buildSparkline(
   sessions: Session[],
-  ceiling: number
+  ceiling: number,
 ): {
   points: SparkPoint[];
   linePath: string;
@@ -89,8 +89,7 @@ function buildSparkline(
   // Sessions occupy columns 1..N out of N+1 slots; column 0 is the synthetic
   // baseline anchor. Equal column widths keep slope = session intensity.
   const xFor = (i: number): number => PAD_X + ((i + 1) / N) * (100 - 2 * PAD_X);
-  const yFor = (cumulative: number): number =>
-    baselineY - (cumulative / safeCeiling) * usableH;
+  const yFor = (cumulative: number): number => baselineY - (cumulative / safeCeiling) * usableH;
 
   let running = 0;
   const points: SparkPoint[] = sessions.map((s, i) => {
@@ -99,9 +98,9 @@ function buildSparkline(
   });
 
   const lastPoint = points[points.length - 1];
-  if (!lastPoint) return { points, linePath: "", areaPath: "" };
+  if (!lastPoint) return { points, linePath: '', areaPath: '' };
 
-  const pointsPath = points.map((p) => `L${p.x.toFixed(2)},${p.y.toFixed(2)}`).join(" ");
+  const pointsPath = points.map((p) => `L${p.x.toFixed(2)},${p.y.toFixed(2)}`).join(' ');
   const linePath = `M${PAD_X.toFixed(2)},${baselineY.toFixed(2)} ${pointsPath}`;
   const areaPath = `M${PAD_X.toFixed(2)},${baselineY.toFixed(2)} ${pointsPath} L${lastPoint.x.toFixed(2)},${baselineY.toFixed(2)} Z`;
 
@@ -129,14 +128,13 @@ export function GameUnlockTimeline({
   const { points, linePath, areaPath } = buildSparkline(sessions, ceiling);
   const firstSession = sessions[0];
   const lastSession = sessions[sessions.length - 1];
-  const isComplete =
-    achievementCount !== null && achievementCount > 0 && total >= achievementCount;
+  const isComplete = achievementCount !== null && achievementCount > 0 && total >= achievementCount;
 
   return (
     <div
       className={cn(
-        "flex flex-col gap-3 rounded-lg border px-4 py-4",
-        frosted ? "bg-card/60 backdrop-blur-sm" : "bg-card/50"
+        'flex flex-col gap-3 rounded-lg border px-4 py-4',
+        frosted ? 'bg-card/60 backdrop-blur-sm' : 'bg-card/50',
       )}
     >
       <div className="flex items-center justify-between gap-2">
@@ -168,7 +166,7 @@ export function GameUnlockTimeline({
                 strokeWidth={1}
                 strokeDasharray="3 3"
                 vectorEffect="non-scaling-stroke"
-                className={isComplete ? "text-amber-400/60" : "text-muted-foreground/35"}
+                className={isComplete ? 'text-amber-400/60' : 'text-muted-foreground/35'}
               />
             )}
             {areaPath && <path d={areaPath} className="fill-sky-500/15" />}
@@ -187,7 +185,7 @@ export function GameUnlockTimeline({
           {achievementCount !== null && achievementCount > 0 && (
             <span
               className={`pointer-events-none absolute right-0 top-0 text-[9px] uppercase tracking-wide tabular-nums ${
-                isComplete ? "text-amber-300" : "text-muted-foreground/60"
+                isComplete ? 'text-amber-300' : 'text-muted-foreground/60'
               }`}
             >
               100%
@@ -197,14 +195,11 @@ export function GameUnlockTimeline({
             const duration = sessionDuration(p.s);
             const cumulativeLabel = `${p.cumulative} of ${ceiling}`;
             return (
-              <TooltipPrimitive.Root
-                key={`${p.s.start.toISOString()}-${p.i}`}
-                delayDuration={80}
-              >
+              <TooltipPrimitive.Root key={`${p.s.start.toISOString()}-${p.i}`} delayDuration={80}>
                 <TooltipPrimitive.Trigger asChild>
                   <button
                     type="button"
-                    aria-label={`${sessionDate(p.s)}: +${p.s.count} ${p.s.count === 1 ? "unlock" : "unlocks"} (${cumulativeLabel})`}
+                    aria-label={`${sessionDate(p.s)}: +${p.s.count} ${p.s.count === 1 ? 'unlock' : 'unlocks'} (${cumulativeLabel})`}
                     className="absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded-full border border-sky-300/60 bg-sky-400 transition-transform hover:scale-[1.8] focus-visible:scale-[1.8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/40"
                     style={{
                       left: `${p.x}%`,
@@ -224,7 +219,7 @@ export function GameUnlockTimeline({
                     <div className="flex flex-col gap-0.5">
                       <span className="font-medium">{sessionDate(p.s)}</span>
                       <span className="tabular-nums text-muted-foreground">
-                        +{p.s.count} {p.s.count === 1 ? "unlock" : "unlocks"}
+                        +{p.s.count} {p.s.count === 1 ? 'unlock' : 'unlocks'}
                         {duration && (
                           <span className="text-muted-foreground/60"> · {duration}</span>
                         )}
@@ -242,18 +237,16 @@ export function GameUnlockTimeline({
         {firstSession && lastSession && (
           <div className="mt-1 flex justify-between text-[10px] uppercase tracking-wide text-muted-foreground/70">
             <span>{DATE_FMT_BOOKEND.format(firstSession.start)}</span>
-            {sessions.length > 1 && (
-              <span>{DATE_FMT_BOOKEND.format(lastSession.start)}</span>
-            )}
+            {sessions.length > 1 && <span>{DATE_FMT_BOOKEND.format(lastSession.start)}</span>}
           </div>
         )}
       </div>
       <p className="mt-auto border-t border-border/40 pt-2.5 text-xs text-muted-foreground">
         {achievementCount !== null && achievementCount > 0
           ? `${total} of ${achievementCount}`
-          : total}{" "}
-        {Math.max(total, achievementCount ?? 0) === 1 ? "unlock" : "unlocks"} across{" "}
-        {sessions.length} {sessions.length === 1 ? "session" : "sessions"}
+          : total}{' '}
+        {Math.max(total, achievementCount ?? 0) === 1 ? 'unlock' : 'unlocks'} across{' '}
+        {sessions.length} {sessions.length === 1 ? 'session' : 'sessions'}
       </p>
     </div>
   );

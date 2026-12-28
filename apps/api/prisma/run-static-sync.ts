@@ -4,19 +4,19 @@
 // against a fresh dev DB, so the bundle endpoint serves something instead of
 // erroring with TableDoesNotExist or returning an empty payload.
 
-import "dotenv/config";
-import { Logger } from "@nestjs/common";
-import { LolStaticSyncService } from "../src/lol/lol-static-sync.service";
-import { PrismaService } from "../src/prisma/prisma.service";
-import { SyncJobRegistry } from "../src/sync-jobs/sync-job-registry.service";
+import 'dotenv/config';
+import { Logger } from '@nestjs/common';
+import { LolStaticSyncService } from '../src/lol/lol-static-sync.service';
+import { PrismaService } from '../src/prisma/prisma.service';
+import { SyncJobRegistry } from '../src/sync-jobs/sync-job-registry.service';
 
 async function main() {
   const prisma = new PrismaService();
   await prisma.$connect();
-  Logger.overrideLogger(["log", "warn", "error"]);
+  Logger.overrideLogger(['log', 'warn', 'error']);
   const service = new LolStaticSyncService(prisma, new SyncJobRegistry());
   const summary = await service.syncAll();
-  console.log("syncAll done:", summary);
+  console.log('syncAll done:', summary);
   await prisma.$disconnect();
 }
 

@@ -1,5 +1,5 @@
-import { useReducedMotion } from "motion/react";
-import type { ReactNode } from "react";
+import { useReducedMotion } from 'motion/react';
+import type { ReactNode } from 'react';
 
 type Props = {
   /**
@@ -47,20 +47,16 @@ export function ChapterContainer({
 }: Props) {
   const reducedMotion = useReducedMotion();
 
-  const outerStyle = reducedMotion
-    ? undefined
-    : { height: `calc(${pinViewports} * 100dvh)` };
-  const outerClass = ["relative w-full", className].filter(Boolean).join(" ");
+  const outerStyle = reducedMotion ? undefined : { height: `calc(${pinViewports} * 100dvh)` };
+  const outerClass = ['relative w-full', className].filter(Boolean).join(' ');
   const pinClass = reducedMotion
-    ? ["flex w-full flex-col gap-6", pinClassName].filter(Boolean).join(" ")
-    : ["sticky top-0 flex h-dvh w-full flex-col gap-6", pinClassName]
-        .filter(Boolean)
-        .join(" ");
+    ? ['flex w-full flex-col gap-6', pinClassName].filter(Boolean).join(' ')
+    : ['sticky top-0 flex h-dvh w-full flex-col gap-6', pinClassName].filter(Boolean).join(' ');
 
   return (
     <section
       data-chapter={slug}
-      data-pin={reducedMotion ? "off" : "on"}
+      data-pin={reducedMotion ? 'off' : 'on'}
       aria-label={ariaLabel}
       className={outerClass}
       style={outerStyle}

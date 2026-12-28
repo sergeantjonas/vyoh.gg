@@ -1,8 +1,8 @@
-import { ChapterLabel } from "@/components/ui/chapter-label";
-import { TOOLTIP_CONTENT_RICH } from "@/lib/tooltip";
-import { useSteamChronotype } from "@/steam/use-steam-chronotype";
-import * as TooltipPrimitive from "@radix-ui/react-tooltip";
-import type { SteamChronotypeHour } from "@vyoh/shared";
+import { ChapterLabel } from '@/components/ui/chapter-label';
+import { TOOLTIP_CONTENT_RICH } from '@/lib/tooltip';
+import { useSteamChronotype } from '@/steam/use-steam-chronotype';
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import type { SteamChronotypeHour } from '@vyoh/shared';
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
@@ -16,33 +16,25 @@ function Empty({ verdict }: { verdict: string }) {
   return (
     <Shell>
       <ChapterLabel as="h3">Chronotype</ChapterLabel>
-      <p className="text-base font-semibold leading-snug text-muted-foreground/70">
-        {verdict}
-      </p>
+      <p className="text-base font-semibold leading-snug text-muted-foreground/70">{verdict}</p>
     </Shell>
   );
 }
 
 // Single-ramp density encoding: no win-rate axis on Steam unlocks.
 function barClass(count: number, maxCount: number): string {
-  if (count === 0) return "bg-muted/30";
+  if (count === 0) return 'bg-muted/30';
   const density = count / maxCount;
-  if (density < 0.25) return "bg-sky-500/30";
-  if (density < 0.5) return "bg-sky-500/55";
-  if (density < 0.75) return "bg-sky-500/75";
-  return "bg-sky-500/90";
+  if (density < 0.25) return 'bg-sky-500/30';
+  if (density < 0.5) return 'bg-sky-500/55';
+  if (density < 0.75) return 'bg-sky-500/75';
+  return 'bg-sky-500/90';
 }
 
-function HourBar({
-  bucket,
-  maxCount,
-}: {
-  bucket: SteamChronotypeHour;
-  maxCount: number;
-}) {
+function HourBar({ bucket, maxCount }: { bucket: SteamChronotypeHour; maxCount: number }) {
   const heightPct = (bucket.count / maxCount) * 100;
-  const hourLabel = String(bucket.hour).padStart(2, "0");
-  const label = `${hourLabel}:00 · ${bucket.count} ${bucket.count === 1 ? "unlock" : "unlocks"}`;
+  const hourLabel = String(bucket.hour).padStart(2, '0');
+  const label = `${hourLabel}:00 · ${bucket.count} ${bucket.count === 1 ? 'unlock' : 'unlocks'}`;
   return (
     <TooltipPrimitive.Root>
       <TooltipPrimitive.Trigger asChild>
@@ -54,11 +46,7 @@ function HourBar({
         </div>
       </TooltipPrimitive.Trigger>
       <TooltipPrimitive.Portal>
-        <TooltipPrimitive.Content
-          side="top"
-          sideOffset={4}
-          className={TOOLTIP_CONTENT_RICH}
-        >
+        <TooltipPrimitive.Content side="top" sideOffset={4} className={TOOLTIP_CONTENT_RICH}>
           {label}
         </TooltipPrimitive.Content>
       </TooltipPrimitive.Portal>
@@ -73,7 +61,7 @@ export function SteamChronotypeTile() {
 
   const { hours, totalCount, timeZone } = query.data;
   const maxCount = Math.max(...hours.map((h) => h.count), 1);
-  const tzLabel = timeZone.split("/").pop() ?? timeZone;
+  const tzLabel = timeZone.split('/').pop() ?? timeZone;
 
   return (
     <Shell>

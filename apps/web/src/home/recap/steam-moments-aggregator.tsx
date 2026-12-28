@@ -1,27 +1,27 @@
-import { Link } from "@tanstack/react-router";
-import type { SteamMomentChapterDescriptor } from "@vyoh/shared";
-import { motion } from "motion/react";
-import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { Link } from '@tanstack/react-router';
+import type { SteamMomentChapterDescriptor } from '@vyoh/shared';
+import { motion } from 'motion/react';
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 
-import { currentBrusselsHour, paletteForHour } from "@/home/ambient-hero";
-import type { AtmosphereClaim } from "@/home/atmosphere/use-atmosphere-claim";
-import { steamLibraryHeroLargeUrl } from "@/steam/_shared/steam-image";
+import { currentBrusselsHour, paletteForHour } from '@/home/ambient-hero';
+import type { AtmosphereClaim } from '@/home/atmosphere/use-atmosphere-claim';
+import { steamLibraryHeroLargeUrl } from '@/steam/_shared/steam-image';
 
-import { ChapterMultiBeat } from "./chapter-multi-beat";
-import { useChapterGroupNudge } from "./chapter-nudge-contexts";
-import { ChapterReveal } from "./chapter-reveal";
+import { ChapterMultiBeat } from './chapter-multi-beat';
+import { useChapterGroupNudge } from './chapter-nudge-contexts';
+import { ChapterReveal } from './chapter-reveal';
 import {
   SHADOW_ACCENT,
   SHADOW_LABEL,
   SHADOW_MASTHEAD,
   STROKE_ACCENT,
   STROKE_LABEL,
-} from "./chapter-shadows";
-import { MultiBeat } from "./multi-beat";
-import { preloadLinkAsImage } from "./preload-link";
-import { SteamMomentBeat } from "./steam-moment-beat";
-import { useAssetPreload } from "./use-asset-preload";
-import { FocalBeatAtmosphereClaim } from "./use-focal-beat-claim";
+} from './chapter-shadows';
+import { MultiBeat } from './multi-beat';
+import { preloadLinkAsImage } from './preload-link';
+import { SteamMomentBeat } from './steam-moment-beat';
+import { useAssetPreload } from './use-asset-preload';
+import { FocalBeatAtmosphereClaim } from './use-focal-beat-claim';
 
 /**
  * Aggregator masthead — same shape as `LolMomentsAggregatorMasthead` but
@@ -34,11 +34,7 @@ import { FocalBeatAtmosphereClaim } from "./use-focal-beat-claim";
  * `nudged` drives outer opacity for chapter transitions, `hasEntered`
  * latches the inner blur-rise cascade so it plays once per page session.
  */
-function SteamMomentsAggregatorMasthead({
-  momentCount,
-}: {
-  momentCount: number;
-}) {
+function SteamMomentsAggregatorMasthead({ momentCount }: { momentCount: number }) {
   const nudged = useChapterGroupNudge();
   const [hasEntered, setHasEntered] = useState(false);
   useEffect(() => {
@@ -55,8 +51,8 @@ function SteamMomentsAggregatorMasthead({
         <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-medium uppercase tracking-[0.18em]">
           <span
             style={{
-              color: "var(--accent, currentColor)",
-              paintOrder: "stroke",
+              color: 'var(--accent, currentColor)',
+              paintOrder: 'stroke',
               WebkitTextStroke: STROKE_ACCENT,
               textShadow: SHADOW_ACCENT,
             }}
@@ -67,7 +63,7 @@ function SteamMomentsAggregatorMasthead({
             aria-hidden="true"
             className="text-foreground/40"
             style={{
-              paintOrder: "stroke",
+              paintOrder: 'stroke',
               WebkitTextStroke: STROKE_LABEL,
               textShadow: SHADOW_LABEL,
             }}
@@ -77,12 +73,12 @@ function SteamMomentsAggregatorMasthead({
           <span
             className="text-foreground/75"
             style={{
-              paintOrder: "stroke",
+              paintOrder: 'stroke',
               WebkitTextStroke: STROKE_LABEL,
               textShadow: SHADOW_LABEL,
             }}
           >
-            {momentCount === 1 ? "1 highlight" : `${momentCount} highlights`}
+            {momentCount === 1 ? '1 highlight' : `${momentCount} highlights`}
           </span>
         </p>
       </ChapterReveal>
@@ -134,11 +130,7 @@ function SteamMomentsAggregatorMasthead({
  * The component renders `null` for an empty `moments` array; callers
  * (`routes/index.tsx`) gate on `moments.length > 0` before mounting.
  */
-export function SteamMomentsAggregator({
-  moments,
-}: {
-  moments: SteamMomentChapterDescriptor[];
-}) {
+export function SteamMomentsAggregator({ moments }: { moments: SteamMomentChapterDescriptor[] }) {
   const outerRef = useRef<HTMLDivElement | null>(null);
   const palette = useMemo(() => paletteForHour(currentBrusselsHour()), []);
   // Per-beat atmosphere: each beat publishes the focal game's library
@@ -162,10 +154,10 @@ export function SteamMomentsAggregator({
       moments.map((m) => ({
         image: steamLibraryHeroLargeUrl(m.appid),
         palette,
-        accentHex: "#66c0f4",
+        accentHex: '#66c0f4',
         intensity: 0.9,
       })),
-    [moments, palette]
+    [moments, palette],
   );
   useEffect(() => {
     const firstUrl = beatClaims[0]?.image;
@@ -173,12 +165,12 @@ export function SteamMomentsAggregator({
   }, [beatClaims]);
   const allUrls = useMemo(
     () => beatClaims.map((c) => c.image).filter((u): u is string => Boolean(u)),
-    [beatClaims]
+    [beatClaims],
   );
   useAssetPreload(outerRef, allUrls);
 
   const BEAT_LAYOUT =
-    "flex flex-col items-center justify-start [&>[data-band]]:!max-w-4xl [&>[data-band]]:!w-full [&>[data-band]]:!px-6 sm:[&>[data-band]]:!px-10 [&>[data-band]]:!pt-8 [&>[data-band]]:!pb-6";
+    'flex flex-col items-center justify-start [&>[data-band]]:!max-w-4xl [&>[data-band]]:!w-full [&>[data-band]]:!px-6 sm:[&>[data-band]]:!px-10 [&>[data-band]]:!pt-8 [&>[data-band]]:!pb-6';
 
   if (moments.length === 0) return null;
 
@@ -215,9 +207,7 @@ export function SteamMomentsAggregator({
         slug="steam-moments"
         ariaLabel="Steam highlights"
         identity={masthead}
-        contextEffect={
-          <FocalBeatAtmosphereClaim outerRef={outerRef} claims={beatClaims} />
-        }
+        contextEffect={<FocalBeatAtmosphereClaim outerRef={outerRef} claims={beatClaims} />}
       >
         {beatBodies.map((body, index) => (
           <MultiBeat

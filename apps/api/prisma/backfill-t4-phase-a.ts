@@ -4,9 +4,9 @@
 // so we compute it client-side from the cached participants array. Skips
 // rows where the cache is in the old projected shape (no `info` block).
 
-import "dotenv/config";
-import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient } from "@prisma/client";
+import 'dotenv/config';
+import { PrismaPg } from '@prisma/adapter-pg';
+import { PrismaClient } from '@prisma/client';
 
 interface RawParticipant {
   puuid: string;
@@ -59,8 +59,7 @@ async function main() {
     for (const p of participants) {
       if (p.teamId === me.teamId) teamTotalDamage += p.totalDamageDealtToChampions;
     }
-    const damageShare =
-      teamTotalDamage > 0 ? me.totalDamageDealtToChampions / teamTotalDamage : 0;
+    const damageShare = teamTotalDamage > 0 ? me.totalDamageDealtToChampions / teamTotalDamage : 0;
 
     await prisma.match.update({
       where: { matchId_puuid: { matchId: row.matchId, puuid: row.puuid } },

@@ -1,23 +1,16 @@
-import {
-  mkdtempSync,
-  readFileSync,
-  readdirSync,
-  rmSync,
-  statSync,
-  writeFileSync,
-} from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
-import { describe, expect, it } from "vitest";
+import { mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { describe, expect, it } from 'vitest';
 
 // vitest runs from apps/api/ (this package); workspace root is two levels up.
-const WORKSPACE_ROOT = path.resolve(process.cwd(), "../..");
+const WORKSPACE_ROOT = path.resolve(process.cwd(), '../..');
 
-const REMAKE_SCAN_ROOTS = ["apps/web/src", "apps/api/src", "packages/shared/src"];
+const REMAKE_SCAN_ROOTS = ['apps/web/src', 'apps/api/src', 'packages/shared/src'];
 
-const TITLE_SCAN_ROOTS = ["apps/web/src"];
+const TITLE_SCAN_ROOTS = ['apps/web/src'];
 
-const TIMEZONE_SCAN_ROOTS = ["apps/web/src"];
+const TIMEZONE_SCAN_ROOTS = ['apps/web/src'];
 
 // Date/time fields that mark a `.toLocaleString` options object as formatting a
 // date rather than a number. `.toLocaleString` is the overloaded one: it is
@@ -45,10 +38,10 @@ function dateFormatterCalls(text: string): FormatterCall[] {
   for (const m of text.matchAll(CALL)) {
     const open = m.index + m[0].length - 1;
     let depth = 0;
-    let args = "";
+    let args = '';
     for (let i = open; i < text.length; i++) {
-      if (text[i] === "(") depth++;
-      else if (text[i] === ")") {
+      if (text[i] === '(') depth++;
+      else if (text[i] === ')') {
         depth--;
         if (depth === 0) {
           args = text.slice(open + 1, i);
@@ -57,10 +50,10 @@ function dateFormatterCalls(text: string): FormatterCall[] {
       }
     }
     // `.toLocaleString` only counts when its options say it means a date.
-    const ambiguous = m[0].startsWith(".toLocaleString");
+    const ambiguous = m[0].startsWith('.toLocaleString');
     if (ambiguous && !DATE_FIELDS.test(args)) continue;
     out.push({
-      line: text.slice(0, m.index).split("\n").length,
+      line: text.slice(0, m.index).split('\n').length,
       snippet: m[0].slice(0, -1).trim(),
       args,
     });
@@ -82,24 +75,24 @@ function engineWordedFormatters(text: string): FormatterCall[] {
   return dateFormatterCalls(text).filter(
     ({ args }) =>
       /\b(?:month\s*:\s*["']short|dateStyle\s*:\s*["']medium)["']/.test(args) &&
-      (/["']en-GB["']/.test(args) || /\b(?:hour|timeStyle)\s*:/.test(args))
+      (/["']en-GB["']/.test(args) || /\b(?:hour|timeStyle)\s*:/.test(args)),
   );
 }
 
 // excludeRemakes() itself is allowed to inline the filter — it *is* the helper.
 const REMAKE_ALLOWLIST = new Set([
-  path.join(WORKSPACE_ROOT, "packages/shared/src/lol/exclude-remakes.ts"),
+  path.join(WORKSPACE_ROOT, 'packages/shared/src/lol/exclude-remakes.ts'),
 ]);
 
-const CURATION_SCAN_ROOTS = ["apps/web/src", "apps/api/src", "packages/shared/src"];
+const CURATION_SCAN_ROOTS = ['apps/web/src', 'apps/api/src', 'packages/shared/src'];
 
 // Same reasoning: curation.ts defines the helpers, so it is the one file that
 // has to touch the Sets.
 const CURATION_ALLOWLIST = new Set([
-  path.join(WORKSPACE_ROOT, "packages/shared/src/steam/curation.ts"),
+  path.join(WORKSPACE_ROOT, 'packages/shared/src/steam/curation.ts'),
 ]);
 
-const VIEWER_SCAN_ROOTS = ["apps/api/src"];
+const VIEWER_SCAN_ROOTS = ['apps/api/src'];
 
 /**
  * Routes taking `@ViewerIsOwner()` without `@WithViewer()` above them.
@@ -110,7 +103,7 @@ const VIEWER_SCAN_ROOTS = ["apps/api/src"];
  * route, which is precisely the defect shape.
  */
 function unpairedViewerParams(text: string): string[] {
-  const ROUTE_DECORATORS = ["@Get(", "@Post(", "@Patch(", "@Put(", "@Delete("];
+  const ROUTE_DECORATORS = ['@Get(', '@Post(', '@Patch(', '@Put(', '@Delete('];
   const out: string[] = [];
   const regex = /@ViewerIsOwner\(/g;
   let m: RegExpExecArray | null;
@@ -119,9 +112,9 @@ function unpairedViewerParams(text: string): string[] {
     const before = text.slice(0, m.index);
     const routeAt = Math.max(...ROUTE_DECORATORS.map((d) => before.lastIndexOf(d)));
     if (routeAt === -1) continue;
-    if (before.slice(routeAt).includes("@WithViewer()")) continue;
-    const line = before.split("\n").length;
-    out.push(`L${line}: ${before.slice(routeAt).split("\n")[0]?.trim()}`);
+    if (before.slice(routeAt).includes('@WithViewer()')) continue;
+    const line = before.split('\n').length;
+    out.push(`L${line}: ${before.slice(routeAt).split('\n')[0]?.trim()}`);
   }
   return out;
 }
@@ -131,7 +124,7 @@ function walk(root: string, onFile: (abs: string) => void): void {
     const abs = path.join(root, entry);
     const stat = statSync(abs);
     if (stat.isDirectory()) {
-      if (entry === "node_modules" || entry === "dist") continue;
+      if (entry === 'node_modules' || entry === 'dist') continue;
       walk(abs, onFile);
     } else if (
       stat.isFile() &&
@@ -146,14 +139,14 @@ function walk(root: string, onFile: (abs: string) => void): void {
 function collect(
   roots: string[],
   match: (text: string) => string[],
-  allow: ReadonlySet<string> = new Set()
+  allow: ReadonlySet<string> = new Set(),
 ): string[] {
   const hits: string[] = [];
   for (const root of roots) {
     const abs = path.join(WORKSPACE_ROOT, root);
     walk(abs, (file) => {
       if (allow.has(file)) return;
-      const text = readFileSync(file, "utf8");
+      const text = readFileSync(file, 'utf8');
       for (const snippet of match(text)) {
         hits.push(`${path.relative(WORKSPACE_ROOT, file)} — ${snippet}`);
       }
@@ -179,20 +172,18 @@ function methodBody(text: string, name: string): string | null {
 // verb changed under it surfaces as a failing lint rather than a silently
 // unguarded endpoint.
 const GUARDED_ROUTES: Record<string, string[]> = {
-  "apps/api/src/status/status.controller.ts": [
+  'apps/api/src/status/status.controller.ts': [
     'Post("sync")',
     'Post("sync/pause")',
     'Post("sync/resume")',
     'Post("sync/patches")',
   ],
   // The duo LP split is the owner's own ladder movement, not the public duo list.
-  "apps/api/src/lol/lol.controller.ts": ['Post("matches/sync")', 'Get("duos/lp")'],
-  "apps/api/src/steam/library/game-refresh.controller.ts": [
-    'Post("game/:appid/refresh")',
-  ],
+  'apps/api/src/lol/lol.controller.ts': ['Post("matches/sync")', 'Get("duos/lp")'],
+  'apps/api/src/steam/library/game-refresh.controller.ts': ['Post("game/:appid/refresh")'],
   // The admin reads are gated too, unlike every other read in the api: they
   // carry `hiddenAt`/`syncPausedAt`, which `/me` deliberately withholds.
-  "apps/api/src/admin/admin-accounts.controller.ts": [
+  'apps/api/src/admin/admin-accounts.controller.ts': [
     'Get("lol-accounts")',
     'Post("lol-accounts")',
     'Patch("lol-accounts/:slug")',
@@ -204,8 +195,8 @@ const GUARDED_ROUTES: Record<string, string[]> = {
   // the games the owner hid is precisely the secret the hiding exists to keep,
   // so an ungated read here doesn't merely leak ops detail — it defeats the
   // feature outright while every public surface keeps filtering correctly.
-  "apps/api/src/admin/admin-steam-games.controller.ts": [
-    "Get()",
+  'apps/api/src/admin/admin-steam-games.controller.ts': [
+    'Get()',
     'Get("review-count")',
     'Patch(":appid")',
     'Delete(":appid")',
@@ -231,14 +222,14 @@ function moduleField(text: string, name: string): string[] | null {
   const open = m.index + m[0].length - 1;
   let depth = 0;
   for (let i = open; i < text.length; i++) {
-    if (text[i] === "[") depth++;
-    else if (text[i] === "]") {
+    if (text[i] === '[') depth++;
+    else if (text[i] === ']') {
       depth--;
       if (depth === 0) {
         return text
           .slice(open + 1, i)
-          .replace(/\/\/[^\n]*/g, "")
-          .split(",")
+          .replace(/\/\/[^\n]*/g, '')
+          .split(',')
           .map((s) => s.trim())
           .filter((s) => /^[A-Z][\w$]*$/.test(s));
       }
@@ -252,9 +243,7 @@ function moduleField(text: string, name: string): string[] | null {
  * either quote: with only one, the lint finds no controller and passes on all.
  */
 function importPathFor(text: string, symbol: string): string | null {
-  const re = new RegExp(
-    `import\\s*\\{[^}]*\\b${symbol}\\b[^}]*\\}\\s*from\\s*["']([^"']+)["']`
-  );
+  const re = new RegExp(`import\\s*\\{[^}]*\\b${symbol}\\b[^}]*\\}\\s*from\\s*["']([^"']+)["']`);
   return re.exec(text)?.[1] ?? null;
 }
 
@@ -265,17 +254,17 @@ function importPathFor(text: string, symbol: string): string | null {
 function guardedModulesMissingAuth(moduleFiles: readonly string[]): string[] {
   const out: string[] = [];
   for (const abs of moduleFiles) {
-    const text = readFileSync(abs, "utf8");
+    const text = readFileSync(abs, 'utf8');
     // AuthModule itself provides the guards, so it needs no self-import.
-    if ((moduleField(text, "providers") ?? []).includes("AuthService")) continue;
-    const imports = moduleField(text, "imports") ?? [];
-    if (imports.includes("AuthModule")) continue;
-    for (const controller of moduleField(text, "controllers") ?? []) {
+    if ((moduleField(text, 'providers') ?? []).includes('AuthService')) continue;
+    const imports = moduleField(text, 'imports') ?? [];
+    if (imports.includes('AuthModule')) continue;
+    for (const controller of moduleField(text, 'controllers') ?? []) {
       const rel = importPathFor(text, controller);
-      if (rel === null || !rel.startsWith(".")) continue;
+      if (rel === null || !rel.startsWith('.')) continue;
       let src: string;
       try {
-        src = readFileSync(path.resolve(path.dirname(abs), `${rel}.ts`), "utf8");
+        src = readFileSync(path.resolve(path.dirname(abs), `${rel}.ts`), 'utf8');
       } catch {
         continue;
       }
@@ -295,9 +284,9 @@ function decoratorsFor(text: string, route: string): string[] {
   const start = text.replaceAll("'", '"').indexOf(`@${route}`);
   if (start === -1) return [];
   const out: string[] = [];
-  for (const raw of text.slice(start).split("\n")) {
+  for (const raw of text.slice(start).split('\n')) {
     const line = raw.trim();
-    if (!line.startsWith("@")) break;
+    if (!line.startsWith('@')) break;
     out.push(line);
   }
   return out;
@@ -305,16 +294,16 @@ function decoratorsFor(text: string, route: string): string[] {
 
 function matchLines(text: string, test: (line: string) => string | null): string[] {
   const out: string[] = [];
-  const lines = text.split("\n");
+  const lines = text.split('\n');
   for (let i = 0; i < lines.length; i++) {
-    const line = lines[i] ?? "";
+    const line = lines[i] ?? '';
     const note = test(line);
     if (note !== null) out.push(`L${i + 1}: ${line.trim()}${note}`);
   }
   return out;
 }
 
-describe("project conventions (structural lints)", () => {
+describe('project conventions (structural lints)', () => {
   // repo-conventions.md: "Centralise domain invariants" — every LoL aggregation
   // must go through excludeRemakes() so the must-hold precondition can't be
   // silently dropped from a future call site.
@@ -327,53 +316,51 @@ describe("project conventions (structural lints)", () => {
   // loop guards, block-bodied arrows, `m.remake === false`, destructured
   // params, or a helper that never spells the token. The post-game streak bug
   // fixed on 2026-07-25 was that last kind.
-  it("no inline remake filter outside the helper", () => {
+  it('no inline remake filter outside the helper', () => {
     const METHODS =
-      "filter|find|findLast|findIndex|findLastIndex|some|every|reduce|reduceRight|flatMap";
+      'filter|find|findLast|findIndex|findLastIndex|some|every|reduce|reduceRight|flatMap';
     const hits = collect(
       REMAKE_SCAN_ROOTS,
       (text) => {
         // Built per file so the `g` flag's lastIndex cannot leak between files.
         const regex = new RegExp(
           String.raw`\.(?:${METHODS})\(\s*(?:\([^()]{0,80}\)|[A-Za-z_$][\w$]*)\s*=>[^;{}]{0,200}?!\s*[A-Za-z_$][\w$]*\.remake\b`,
-          "g"
+          'g',
         );
         const out: string[] = [];
         let m: RegExpExecArray | null;
         // biome-ignore lint/suspicious/noAssignInExpressions: standard exec loop
         while ((m = regex.exec(text)) !== null) {
-          const line = text.slice(0, m.index).split("\n").length;
-          out.push(`L${line}: ${m[0].split("\n")[0]?.trim()}`);
+          const line = text.slice(0, m.index).split('\n').length;
+          out.push(`L${line}: ${m[0].split('\n')[0]?.trim()}`);
         }
         return out;
       },
-      REMAKE_ALLOWLIST
+      REMAKE_ALLOWLIST,
     );
-    expect(hits, "Use excludeRemakes(matches) instead of inline remake filter").toEqual(
-      []
-    );
+    expect(hits, 'Use excludeRemakes(matches) instead of inline remake filter').toEqual([]);
   });
 
   // Guards the guard. The `[^;{}]` gap is load-bearing: it spans newlines so a
   // wrapped call is still caught, but stops at a statement boundary so an
   // unrelated `.map()` earlier in a file cannot pair with a JSX display
   // conditional further down. Do not "simplify" it to `[\s\S]`.
-  it("the remake lint flags wrapped aggregations without flagging display guards", () => {
+  it('the remake lint flags wrapped aggregations without flagging display guards', () => {
     const METHODS =
-      "filter|find|findLast|findIndex|findLastIndex|some|every|reduce|reduceRight|flatMap";
+      'filter|find|findLast|findIndex|findLastIndex|some|every|reduce|reduceRight|flatMap';
     const build = () =>
       new RegExp(
         String.raw`\.(?:${METHODS})\(\s*(?:\([^()]{0,80}\)|[A-Za-z_$][\w$]*)\s*=>[^;{}]{0,200}?!\s*[A-Za-z_$][\w$]*\.remake\b`,
-        "g"
+        'g',
       );
 
     // Real shapes that regressed in the past — all must be caught.
     const mustFlag = [
-      "const a = matches.filter((m) => !m.remake);",
+      'const a = matches.filter((m) => !m.remake);',
       // The wrapped form that evaded the line-based lint.
-      "const recent = matches.filter(\n  (m) => !m.remake && new Date(m.playedAt).getTime() >= cutoff\n);",
-      "const last = ordered.find((m) => !m.remake);",
-      "const any = matches.some((m) => !m.remake);",
+      'const recent = matches.filter(\n  (m) => !m.remake && new Date(m.playedAt).getTime() >= cutoff\n);',
+      'const last = ordered.find((m) => !m.remake);',
+      'const any = matches.some((m) => !m.remake);',
     ];
     for (const src of mustFlag) {
       expect(build().test(src), `should flag: ${src}`).toBe(true);
@@ -381,13 +368,13 @@ describe("project conventions (structural lints)", () => {
 
     // JSX display conditionals gate one row's badge; they are not aggregations.
     const mustNotFlag = [
-      "{!match.remake && lpDelta !== undefined && <LpBadge delta={lpDelta} />}",
-      "{accountSlug && summary.win && !summary.remake ? <A /> : <B />}",
-      "{!summary.remake && lpDelta !== undefined && <LpBadge delta={lpDelta} />}",
-      "if (m.remake) continue;",
-      "const played = excludeRemakes(matches);",
+      '{!match.remake && lpDelta !== undefined && <LpBadge delta={lpDelta} />}',
+      '{accountSlug && summary.win && !summary.remake ? <A /> : <B />}',
+      '{!summary.remake && lpDelta !== undefined && <LpBadge delta={lpDelta} />}',
+      'if (m.remake) continue;',
+      'const played = excludeRemakes(matches);',
       // A map early in a file must not pair with a display guard far below.
-      "const names = matches.map((m) => m.champion);\nreturn <span>{!match.remake && 1}</span>;",
+      'const names = matches.map((m) => m.champion);\nreturn <span>{!match.remake && 1}</span>;',
     ];
     for (const src of mustNotFlag) {
       expect(build().test(src), `should NOT flag: ${src}`).toBe(false);
@@ -407,37 +394,37 @@ describe("project conventions (structural lints)", () => {
   const REMAKE_CONTINUE =
     /if\s*\([^;{}]{0,160}?\b[A-Za-z_$][\w$]*\.remake\b[^;{}]{0,160}?\)\s*continue\b/;
 
-  it("no remake loop-guard outside the helper", () => {
+  it('no remake loop-guard outside the helper', () => {
     const hits = collect(
       REMAKE_SCAN_ROOTS,
       (text) => {
-        const regex = new RegExp(REMAKE_CONTINUE.source, "g");
+        const regex = new RegExp(REMAKE_CONTINUE.source, 'g');
         const out: string[] = [];
         let m: RegExpExecArray | null;
         // biome-ignore lint/suspicious/noAssignInExpressions: standard exec loop
         while ((m = regex.exec(text)) !== null) {
-          const line = text.slice(0, m.index).split("\n").length;
-          out.push(`L${line}: ${m[0].split("\n")[0]?.trim()}`);
+          const line = text.slice(0, m.index).split('\n').length;
+          out.push(`L${line}: ${m[0].split('\n')[0]?.trim()}`);
         }
         return out;
       },
-      REMAKE_ALLOWLIST
+      REMAKE_ALLOWLIST,
     );
     expect(
       hits,
-      "Iterate excludeRemakes(matches) instead of guarding with `if (m.remake) continue`"
+      'Iterate excludeRemakes(matches) instead of guarding with `if (m.remake) continue`',
     ).toEqual([]);
   });
 
-  it("the remake loop-guard lint spares display guards and compound conditions", () => {
-    const build = () => new RegExp(REMAKE_CONTINUE.source, "g");
+  it('the remake loop-guard lint spares display guards and compound conditions', () => {
+    const build = () => new RegExp(REMAKE_CONTINUE.source, 'g');
 
     const mustFlag = [
-      "for (const m of matches) {\n    if (m.remake) continue;\n",
-      "if (match.remake) continue;",
+      'for (const m of matches) {\n    if (m.remake) continue;\n',
+      'if (match.remake) continue;',
       // The compound form from trend-death-matchup-heatmap.
-      "if (m.remake || !m.laneOpponent || !m.hasTimeline) continue;",
-      "if (!isRole(m.teamPosition) && m.remake) continue;",
+      'if (m.remake || !m.laneOpponent || !m.hasTimeline) continue;',
+      'if (!isRole(m.teamPosition) && m.remake) continue;',
     ];
     for (const src of mustFlag) {
       expect(build().test(src), `should flag: ${src}`).toBe(true);
@@ -445,13 +432,13 @@ describe("project conventions (structural lints)", () => {
 
     const mustNotFlag = [
       // match-hero: suppresses a result chime for one match, not an aggregation.
-      "if (summary.remake) return;",
+      'if (summary.remake) return;',
       // backfill-remake-flag: the script that sets the flag.
-      "if (summary.remake) {\n  updated += 1;\n}",
-      "const played = excludeRemakes(matches);",
-      "{!match.remake && lpDelta !== undefined && <LpBadge delta={lpDelta} />}",
+      'if (summary.remake) {\n  updated += 1;\n}',
+      'const played = excludeRemakes(matches);',
+      '{!match.remake && lpDelta !== undefined && <LpBadge delta={lpDelta} />}',
       // A `continue` far below an unrelated remake read must not pair with it.
-      "if (m.remake) return null;\nfor (const x of xs) {\n  if (!x) continue;\n}",
+      'if (m.remake) return null;\nfor (const x of xs) {\n  if (!x) continue;\n}',
     ];
     for (const src of mustNotFlag) {
       expect(build().test(src), `should NOT flag: ${src}`).toBe(false);
@@ -469,41 +456,39 @@ describe("project conventions (structural lints)", () => {
   // Same backstop caveat as the remake lints: this cannot see an aggregation
   // that forgot to filter at all. If you cannot point at the exclude call, the
   // aggregation is wrong whether or not this lint is quiet.
-  it("no raw curation-set access outside the shared helper", () => {
+  it('no raw curation-set access outside the shared helper', () => {
     const hits = collect(
       CURATION_SCAN_ROOTS,
       (text) =>
-        matchLines(text, (line) =>
-          /\.(?:hidden|unfeatured)\.has\(/.test(line) ? "" : null
-        ),
-      CURATION_ALLOWLIST
+        matchLines(text, (line) => (/\.(?:hidden|unfeatured)\.has\(/.test(line) ? '' : null)),
+      CURATION_ALLOWLIST,
     );
     expect(
       hits,
-      "Use excludeHiddenGames / excludeUnfeaturedGames / isHiddenGame from @vyoh/shared instead of reading the curation Set directly"
+      'Use excludeHiddenGames / excludeUnfeaturedGames / isHiddenGame from @vyoh/shared instead of reading the curation Set directly',
     ).toEqual([]);
   });
 
-  it("the curation lint catches both the filter and the loop-guard shape", () => {
+  it('the curation lint catches both the filter and the loop-guard shape', () => {
     const flags = (src: string) => /\.(?:hidden|unfeatured)\.has\(/.test(src);
 
     const mustFlag = [
-      "const visible = games.filter((g) => !curation.hidden.has(g.appid));",
-      "for (const g of games) {\n  if (curation.hidden.has(g.appid)) continue;",
-      "if (sets.unfeatured.has(appid)) continue;",
-      "const n = games.reduce((acc, g) => (curation.hidden.has(g.appid) ? acc : acc + 1), 0);",
+      'const visible = games.filter((g) => !curation.hidden.has(g.appid));',
+      'for (const g of games) {\n  if (curation.hidden.has(g.appid)) continue;',
+      'if (sets.unfeatured.has(appid)) continue;',
+      'const n = games.reduce((acc, g) => (curation.hidden.has(g.appid) ? acc : acc + 1), 0);',
     ];
     for (const src of mustFlag) {
       expect(flags(src), `should flag: ${src}`).toBe(true);
     }
 
     const mustNotFlag = [
-      "const visible = excludeHiddenGames(games, curation);",
-      "for (const g of excludeUnfeaturedGames(games, curation)) {",
+      'const visible = excludeHiddenGames(games, curation);',
+      'for (const g of excludeUnfeaturedGames(games, curation)) {',
       // The single-appid predicate is the blessed way to ask about one game.
-      "if (isHiddenGame(appid, curation)) throw new NotFoundException();",
-      "where: { appid: visibleAppidFilter(curation) },",
-      "const hidden = new Set<number>();",
+      'if (isHiddenGame(appid, curation)) throw new NotFoundException();',
+      'where: { appid: visibleAppidFilter(curation) },',
+      'const hidden = new Set<number>();',
     ];
     for (const src of mustNotFlag) {
       expect(flags(src), `should NOT flag: ${src}`).toBe(false);
@@ -516,11 +501,11 @@ describe("project conventions (structural lints)", () => {
   // the same as correct: the owner would watch their own hidden games vanish
   // from one surface with nothing to explain it, and the handler still
   // type-checks. So the pairing is structural.
-  it("every route reading the viewer declares @WithViewer()", () => {
+  it('every route reading the viewer declares @WithViewer()', () => {
     const hits = collect(VIEWER_SCAN_ROOTS, unpairedViewerParams);
     expect(
       hits,
-      "@ViewerIsOwner() without @WithViewer() on the same route always resolves to the public projection"
+      '@ViewerIsOwner() without @WithViewer() on the same route always resolves to the public projection',
     ).toEqual([]);
   });
 
@@ -554,21 +539,19 @@ describe("project conventions (structural lints)", () => {
   // repo-conventions.md: "Use TooltipPrimitive for all tooltip surfaces;
   // never use title=". Catches native HTML `title=` on intrinsic JSX tags;
   // capitalized component props (e.g. <CardShell title=...>) are allowed.
-  it("no native `title=` on intrinsic JSX elements", () => {
+  it('no native `title=` on intrinsic JSX elements', () => {
     const hits = collect(TITLE_SCAN_ROOTS, (text) => {
       const regex = /<([a-z][a-zA-Z0-9-]*)\b[^<>]*?\stitle=/g;
       const out: string[] = [];
       let m: RegExpExecArray | null;
       // biome-ignore lint/suspicious/noAssignInExpressions: standard exec loop
       while ((m = regex.exec(text)) !== null) {
-        const line = text.slice(0, m.index).split("\n").length;
+        const line = text.slice(0, m.index).split('\n').length;
         out.push(`L${line}: <${m[1]} … title=…> (use TooltipPrimitive instead)`);
       }
       return out;
     });
-    expect(hits, "Wrap the trigger in TooltipPrimitive instead of using title=").toEqual(
-      []
-    );
+    expect(hits, 'Wrap the trigger in TooltipPrimitive instead of using title=').toEqual([]);
   });
 
   // repo-conventions.md "Header primitives" + the ChapterLabel third recipe:
@@ -576,27 +559,17 @@ describe("project conventions (structural lints)", () => {
   // Token-based (not exact-string) so Tailwind class reordering can't dodge
   // the check; editorial variants with different tracking (0.18em, -wider)
   // are deliberately NOT flagged — they're a different role, not a re-type.
-  it("no re-typed header recipes outside the blessed primitives", () => {
+  it('no re-typed header recipes outside the blessed primitives', () => {
     const recipes = [
       {
-        tokens: [
-          /\bfont-semibold\b/,
-          /\btext-sm\b/,
-          /\buppercase\b/,
-          /\btracking-\[0\.2em\]/,
-        ],
-        allow: "apps/web/src/components/ui/section-title.tsx",
-        use: "SectionTitle",
+        tokens: [/\bfont-semibold\b/, /\btext-sm\b/, /\buppercase\b/, /\btracking-\[0\.2em\]/],
+        allow: 'apps/web/src/components/ui/section-title.tsx',
+        use: 'SectionTitle',
       },
       {
-        tokens: [
-          /\bfont-medium\b/,
-          /\btext-sm\b/,
-          /\buppercase\b/,
-          /\btracking-\[0\.2em\]/,
-        ],
-        allow: "apps/web/src/components/ui/card-title.tsx",
-        use: "CardTitle",
+        tokens: [/\bfont-medium\b/, /\btext-sm\b/, /\buppercase\b/, /\btracking-\[0\.2em\]/],
+        allow: 'apps/web/src/components/ui/card-title.tsx',
+        use: 'CardTitle',
       },
       {
         tokens: [
@@ -605,8 +578,8 @@ describe("project conventions (structural lints)", () => {
           /\btracking-wide\b/,
           /\btext-muted-foreground\/70\b/,
         ],
-        allow: "apps/web/src/components/ui/chapter-label.tsx",
-        use: "ChapterLabel (or CHAPTER_LABEL_CLASS)",
+        allow: 'apps/web/src/components/ui/chapter-label.tsx',
+        use: 'ChapterLabel (or CHAPTER_LABEL_CLASS)',
       },
     ];
     const hits = recipes.flatMap((recipe) =>
@@ -614,12 +587,12 @@ describe("project conventions (structural lints)", () => {
         TITLE_SCAN_ROOTS,
         (text) =>
           matchLines(text, (line) =>
-            recipe.tokens.every((t) => t.test(line)) ? ` → use ${recipe.use}` : null
+            recipe.tokens.every((t) => t.test(line)) ? ` → use ${recipe.use}` : null,
           ),
-        new Set([path.join(WORKSPACE_ROOT, recipe.allow)])
-      )
+        new Set([path.join(WORKSPACE_ROOT, recipe.allow)]),
+      ),
     );
-    expect(hits, "Use the header primitive instead of re-typing its recipe").toEqual([]);
+    expect(hits, 'Use the header primitive instead of re-typing its recipe').toEqual([]);
   });
 
   // repo-conventions.md "Tile background" rule 4: /20, /30, /70 are retired
@@ -628,30 +601,27 @@ describe("project conventions (structural lints)", () => {
   // tone-branch bg-card/60 (match-review-view, champion matchup card), so the
   // /60 check scans a ±12-line window. Lines without a string delimiter are
   // prose comments, not class strings — skipped.
-  it("no retired bg-card opacity rungs", () => {
+  it('no retired bg-card opacity rungs', () => {
     const hits = collect(TITLE_SCAN_ROOTS, (text) => {
-      const lines = text.split("\n");
+      const lines = text.split('\n');
       const out: string[] = [];
       for (let i = 0; i < lines.length; i++) {
-        const line = lines[i] ?? "";
+        const line = lines[i] ?? '';
         if (!/["'`]/.test(line)) continue;
         if (/\bbg-card\/(20|30|70)\b/.test(line)) {
           out.push(`L${i + 1}: ${line.trim()} → use /50 (bare) or /60+blur (frosted)`);
           continue;
         }
         if (/\bbg-card\/60\b/.test(line)) {
-          const window = lines.slice(Math.max(0, i - 12), i + 13).join("\n");
-          if (!window.includes("backdrop-blur")) {
+          const window = lines.slice(Math.max(0, i - 12), i + 13).join('\n');
+          if (!window.includes('backdrop-blur')) {
             out.push(`L${i + 1}: ${line.trim()} → bg-card/60 without backdrop-blur`);
           }
         }
       }
       return out;
     });
-    expect(
-      hits,
-      "Retired tile opacity rung — see repo-conventions § tile background"
-    ).toEqual([]);
+    expect(hits, 'Retired tile opacity rung — see repo-conventions § tile background').toEqual([]);
   });
 
   // The api origin belongs to `lib/api-url.ts` and nowhere else. 65 files had
@@ -665,30 +635,27 @@ describe("project conventions (structural lints)", () => {
   // catches a re-declared literal, not the subtler error of reaching for
   // API_URL where a rendered URL needs API_PUBLIC_URL.
   const HARDCODED_ORIGIN = /["'`]https?:\/\/localhost:\d+/;
-  const API_URL_ALLOWLIST = new Set([
-    path.join(WORKSPACE_ROOT, "apps/web/src/lib/api-url.ts"),
-  ]);
+  const API_URL_ALLOWLIST = new Set([path.join(WORKSPACE_ROOT, 'apps/web/src/lib/api-url.ts')]);
 
   const scanForHardcodedOrigin = (text: string): string[] =>
     matchLines(text, (line) => {
       const trimmed = line.trim();
-      if (trimmed.startsWith("//") || trimmed.startsWith("*")) return null;
-      return HARDCODED_ORIGIN.test(line) ? " → import from @/lib/api-url" : null;
+      if (trimmed.startsWith('//') || trimmed.startsWith('*')) return null;
+      return HARDCODED_ORIGIN.test(line) ? ' → import from @/lib/api-url' : null;
     });
 
-  it("no hardcoded api origin outside lib/api-url.ts", () => {
+  it('no hardcoded api origin outside lib/api-url.ts', () => {
     const hits = collect(TITLE_SCAN_ROOTS, scanForHardcodedOrigin, API_URL_ALLOWLIST);
-    expect(
-      hits,
-      "Import API_URL (fetch) or API_PUBLIC_URL (rendered) from @/lib/api-url"
-    ).toEqual([]);
+    expect(hits, 'Import API_URL (fetch) or API_PUBLIC_URL (rendered) from @/lib/api-url').toEqual(
+      [],
+    );
   });
 
-  it("the api-origin lint reads code but not prose", () => {
+  it('the api-origin lint reads code but not prose', () => {
     const mustFlag = [
       'const API_URL = "http://localhost:2010";',
       'await fetch("http://localhost:2010/steam/tags");',
-      "const url = `http://localhost:2010/og/home.png`;",
+      'const url = `http://localhost:2010/og/home.png`;',
       "new EventSource('http://localhost:2010/status/stream')",
     ];
     for (const src of mustFlag) {
@@ -697,11 +664,11 @@ describe("project conventions (structural lints)", () => {
 
     const mustNotFlag = [
       // test-setup.ts names the origin while explaining the fetch stub.
-      "// components were hitting `http://localhost:2010` for real",
-      " * the api dev server at http://localhost:2010",
+      '// components were hitting `http://localhost:2010` for real',
+      ' * the api dev server at http://localhost:2010',
       // Paths composed onto the helper are the whole point.
-      "await fetch(`${API_URL}/steam/tags`);",
-      "return `${API_PUBLIC_URL}/img/lol/map/${mapId}.webp`;",
+      'await fetch(`${API_URL}/steam/tags`);',
+      'return `${API_PUBLIC_URL}/img/lol/map/${mapId}.webp`;',
       // A different host that happens to be absolute is not this invariant.
       'const DDRAGON = "https://ddragon.leagueoflegends.com";',
     ];
@@ -723,39 +690,32 @@ describe("project conventions (structural lints)", () => {
   // Deliberately narrow. It pins one guard in one method rather than trying to
   // infer which methods "should" be gated, because the general version is the
   // kind of fuzzy rule that gets disabled the first time it misfires.
-  it("resolveSummoner enforces the owner allowlist", () => {
-    const text = readFileSync(
-      path.join(WORKSPACE_ROOT, "apps/api/src/lol/lol.service.ts"),
-      "utf8"
-    );
-    const body = methodBody(text, "resolveSummoner");
-    expect(body, "resolveSummoner not found in lol.service.ts").not.toBeNull();
+  it('resolveSummoner enforces the owner allowlist', () => {
+    const text = readFileSync(path.join(WORKSPACE_ROOT, 'apps/api/src/lol/lol.service.ts'), 'utf8');
+    const body = methodBody(text, 'resolveSummoner');
+    expect(body, 'resolveSummoner not found in lol.service.ts').not.toBeNull();
     expect(
-      body?.includes("isLolAccountAllowed"),
-      "resolveSummoner must call isLolAccountAllowed before reaching Riot or writing a Summoner row"
+      body?.includes('isLolAccountAllowed'),
+      'resolveSummoner must call isLolAccountAllowed before reaching Riot or writing a Summoner row',
     ).toBe(true);
   });
 
-  it("the allowlist lint reads the right method body", () => {
+  it('the allowlist lint reads the right method body', () => {
     const guarded = [
-      "  async resolveSummoner(a: string): Promise<void> {\n    if (!this.identity.isLolAccountAllowed(a)) throw new ForbiddenException();\n  }\n",
+      '  async resolveSummoner(a: string): Promise<void> {\n    if (!this.identity.isLolAccountAllowed(a)) throw new ForbiddenException();\n  }\n',
     ];
     for (const src of guarded) {
-      expect(methodBody(src, "resolveSummoner")?.includes("isLolAccountAllowed")).toBe(
-        true
-      );
+      expect(methodBody(src, 'resolveSummoner')?.includes('isLolAccountAllowed')).toBe(true);
     }
 
     // The guard sitting in a *neighbouring* method must not count — that is
     // precisely the shape of the bug (checked at the caller, not the choke
     // point), so a lint that accepted it would pass against the defect.
     const unguarded =
-      "  async other(): Promise<void> {\n    this.identity.isLolAccountAllowed(x);\n  }\n\n  async resolveSummoner(a: string): Promise<void> {\n    return this.prisma.summoner.upsert(a);\n  }\n";
-    expect(
-      methodBody(unguarded, "resolveSummoner")?.includes("isLolAccountAllowed")
-    ).toBe(false);
+      '  async other(): Promise<void> {\n    this.identity.isLolAccountAllowed(x);\n  }\n\n  async resolveSummoner(a: string): Promise<void> {\n    return this.prisma.summoner.upsert(a);\n  }\n';
+    expect(methodBody(unguarded, 'resolveSummoner')?.includes('isLolAccountAllowed')).toBe(false);
 
-    expect(methodBody("class X {}", "resolveSummoner")).toBeNull();
+    expect(methodBody('class X {}', 'resolveSummoner')).toBeNull();
   });
 
   // owner-auth.md: `OwnerGuard` is applied per route, which is the right shape
@@ -770,48 +730,43 @@ describe("project conventions (structural lints)", () => {
   // that must stay open, so the general version would need an allowlist and the
   // allowlist would grow. The admin module is also why the rule can't key off
   // the verb at all — two of its gated routes are `@Get`.
-  it("every owner-only route carries OwnerGuard", () => {
+  it('every owner-only route carries OwnerGuard', () => {
     for (const [file, routes] of Object.entries(GUARDED_ROUTES)) {
-      const text = readFileSync(path.join(WORKSPACE_ROOT, file), "utf8");
+      const text = readFileSync(path.join(WORKSPACE_ROOT, file), 'utf8');
       for (const route of routes) {
         expect(
           decoratorsFor(text, route),
-          `${file} — @${route} must be decorated with @UseGuards(OwnerGuard)`
-        ).toContain("@UseGuards(OwnerGuard)");
+          `${file} — @${route} must be decorated with @UseGuards(OwnerGuard)`,
+        ).toContain('@UseGuards(OwnerGuard)');
       }
     }
   });
 
-  it("the guard lint reads decorators on the annotated route only", () => {
+  it('the guard lint reads decorators on the annotated route only', () => {
     const guarded = '  @Post("sync")\n  @UseGuards(OwnerGuard)\n  triggerSync() {}\n';
-    expect(decoratorsFor(guarded, 'Post("sync")')).toContain("@UseGuards(OwnerGuard)");
+    expect(decoratorsFor(guarded, 'Post("sync")')).toContain('@UseGuards(OwnerGuard)');
     expect(decoratorsFor(guarded.replaceAll('"', "'"), 'Post("sync")')).toContain(
-      "@UseGuards(OwnerGuard)"
+      '@UseGuards(OwnerGuard)',
     );
 
     // Order-independent: `@HttpCode` sits between the two on lol.controller.
     const interleaved =
       '  @Post("matches/sync")\n  @UseGuards(OwnerGuard)\n  @HttpCode(200)\n  async syncMatches() {}\n';
-    expect(decoratorsFor(interleaved, 'Post("matches/sync")')).toContain(
-      "@UseGuards(OwnerGuard)"
-    );
+    expect(decoratorsFor(interleaved, 'Post("matches/sync")')).toContain('@UseGuards(OwnerGuard)');
 
     // A guard on the *neighbouring* route must not count — that is the shape of
     // the regression, so a lint that accepted it would pass against the defect.
     const misplaced =
       '  @Post("other")\n  @UseGuards(OwnerGuard)\n  other() {}\n\n  @Post("sync")\n  triggerSync() {}\n';
-    expect(decoratorsFor(misplaced, 'Post("sync")')).not.toContain(
-      "@UseGuards(OwnerGuard)"
-    );
+    expect(decoratorsFor(misplaced, 'Post("sync")')).not.toContain('@UseGuards(OwnerGuard)');
 
     // The verb is part of the key: swapping `@Delete` for `@Post` under the same
     // path is a different route, and the lint must not accept the substitution.
-    const wrongVerb =
-      '  @Post("lol-accounts/:slug")\n  @UseGuards(OwnerGuard)\n  x() {}\n';
+    const wrongVerb = '  @Post("lol-accounts/:slug")\n  @UseGuards(OwnerGuard)\n  x() {}\n';
     expect(decoratorsFor(wrongVerb, 'Delete("lol-accounts/:slug")')).toEqual([]);
 
     // A renamed or deleted route fails loudly rather than vacuously passing.
-    expect(decoratorsFor("class X {}", 'Post("sync")')).toEqual([]);
+    expect(decoratorsFor('class X {}', 'Post("sync")')).toEqual([]);
   });
 
   // Nest resolves a guard's own dependencies from the module that declares the
@@ -825,16 +780,16 @@ describe("project conventions (structural lints)", () => {
   // there makes the spec pass against a module wiring that cannot boot. That is
   // exactly how SteamModule shipped without the import — four sibling modules
   // already had it, each with a comment explaining why.
-  it("every module declaring a guarded controller imports AuthModule", () => {
+  it('every module declaring a guarded controller imports AuthModule', () => {
     const moduleFiles: string[] = [];
-    walk(path.join(WORKSPACE_ROOT, "apps/api/src"), (abs) => {
-      if (abs.endsWith(".module.ts")) moduleFiles.push(abs);
+    walk(path.join(WORKSPACE_ROOT, 'apps/api/src'), (abs) => {
+      if (abs.endsWith('.module.ts')) moduleFiles.push(abs);
     });
     // Guards the guard: a vacuous pass if the walk ever stops finding modules.
     expect(moduleFiles.length).toBeGreaterThan(5);
     expect(
       guardedModulesMissingAuth(moduleFiles),
-      "add `imports: [AuthModule]` — the guard's AuthService resolves from the controller's module"
+      "add `imports: [AuthModule]` — the guard's AuthService resolves from the controller's module",
     ).toEqual([]);
   });
 
@@ -845,76 +800,63 @@ describe("project conventions (structural lints)", () => {
       import { AuthModule } from "../auth/auth.module";
       @Module({ imports: [RiotModule], controllers: [SteamController] })
       export class SteamModule {}`;
-    expect(moduleField(missing, "imports")).toEqual(["RiotModule"]);
-    expect(moduleField(missing, "controllers")).toEqual(["SteamController"]);
+    expect(moduleField(missing, 'imports')).toEqual(['RiotModule']);
+    expect(moduleField(missing, 'controllers')).toEqual(['SteamController']);
 
     // An *imported but unlisted* AuthModule is the real defect shape: the import
     // statement is present, so a naive `text.includes("AuthModule")` passes.
-    expect(moduleField(missing, "imports")).not.toContain("AuthModule");
+    expect(moduleField(missing, 'imports')).not.toContain('AuthModule');
 
     // A module with no `imports` key at all — SteamModule's actual state.
-    const noImports = "@Module({ controllers: [SteamController] })";
-    expect(moduleField(noImports, "imports")).toBeNull();
-    expect(moduleField(noImports, "controllers")).toEqual(["SteamController"]);
+    const noImports = '@Module({ controllers: [SteamController] })';
+    expect(moduleField(noImports, 'imports')).toBeNull();
+    expect(moduleField(noImports, 'controllers')).toEqual(['SteamController']);
 
     // `providers` must survive the object-literal commas inside it.
     const withFactory = `@Module({
       providers: [AuthService, OwnerGuard, { provide: AUTH_CONFIG, useFactory: () => resolveAuthConfig(process.env, origin) }],
     })`;
-    expect(moduleField(withFactory, "providers")).toEqual(["AuthService", "OwnerGuard"]);
+    expect(moduleField(withFactory, 'providers')).toEqual(['AuthService', 'OwnerGuard']);
 
     // A commented-out entry must not count as present.
-    const commented = "@Module({ imports: [\n  // AuthModule,\n  RiotModule,\n] })";
-    expect(moduleField(commented, "imports")).toEqual(["RiotModule"]);
+    const commented = '@Module({ imports: [\n  // AuthModule,\n  RiotModule,\n] })';
+    expect(moduleField(commented, 'imports')).toEqual(['RiotModule']);
 
     // Import-path resolution, including the multi-symbol and aliased forms.
     expect(
-      importPathFor(
-        'import { SteamController } from "./steam.controller";',
-        "SteamController"
-      )
-    ).toBe("./steam.controller");
+      importPathFor('import { SteamController } from "./steam.controller";', 'SteamController'),
+    ).toBe('./steam.controller');
     expect(
       importPathFor(
         'import { A, SteamController, B } from "./steam.controller";',
-        "SteamController"
-      )
-    ).toBe("./steam.controller");
+        'SteamController',
+      ),
+    ).toBe('./steam.controller');
     expect(
-      importPathFor(
-        "import { SteamController } from './steam.controller';",
-        "SteamController"
-      )
-    ).toBe("./steam.controller");
-    expect(
-      importPathFor('import { Other } from "./other";', "SteamController")
-    ).toBeNull();
+      importPathFor("import { SteamController } from './steam.controller';", 'SteamController'),
+    ).toBe('./steam.controller');
+    expect(importPathFor('import { Other } from "./other";', 'SteamController')).toBeNull();
 
     // And the guard detection itself, on both the direct and bundled forms.
-    expect(AUTH_GUARD_REF.test('import { OwnerGuard } from "../auth/owner.guard";')).toBe(
-      true
-    );
-    expect(AUTH_GUARD_REF.test("@WithViewer()")).toBe(true);
-    expect(AUTH_GUARD_REF.test("export class OpenController {}")).toBe(false);
+    expect(AUTH_GUARD_REF.test('import { OwnerGuard } from "../auth/owner.guard";')).toBe(true);
+    expect(AUTH_GUARD_REF.test('@WithViewer()')).toBe(true);
+    expect(AUTH_GUARD_REF.test('export class OpenController {}')).toBe(false);
   });
 
   // End-to-end over real files, because the assertions above prove the parsing
   // but not that the lint wires it together — and a lint that cannot fail is
   // indistinguishable from one that passes.
-  it("the AuthModule lint fails on the wiring that shipped broken", () => {
-    const dir = mkdtempSync(path.join(tmpdir(), "vyoh-authmodule-lint-"));
+  it('the AuthModule lint fails on the wiring that shipped broken', () => {
+    const dir = mkdtempSync(path.join(tmpdir(), 'vyoh-authmodule-lint-'));
     try {
       writeFileSync(
-        path.join(dir, "steam.controller.ts"),
-        'import { WithViewer } from "../auth/viewer";\nexport class SteamController {}\n'
+        path.join(dir, 'steam.controller.ts'),
+        'import { WithViewer } from "../auth/viewer";\nexport class SteamController {}\n',
       );
-      writeFileSync(
-        path.join(dir, "open.controller.ts"),
-        "export class OpenController {}\n"
-      );
-      const moduleFile = path.join(dir, "steam.module.ts");
+      writeFileSync(path.join(dir, 'open.controller.ts'), 'export class OpenController {}\n');
+      const moduleFile = path.join(dir, 'steam.module.ts');
       const declare = (imports: string, controller: string) => {
-        const file = controller === "SteamController" ? "steam" : "open";
+        const file = controller === 'SteamController' ? 'steam' : 'open';
         return `import { ${controller} } from "./${file}.controller";
 @Module({ imports: [${imports}], controllers: [${controller}] })
 export class SteamModule {}
@@ -922,15 +864,15 @@ export class SteamModule {}
       };
 
       // The defect: guarded controller, no AuthModule in the declaring module.
-      writeFileSync(moduleFile, declare("RiotModule", "SteamController"));
+      writeFileSync(moduleFile, declare('RiotModule', 'SteamController'));
       expect(guardedModulesMissingAuth([moduleFile])).toHaveLength(1);
 
       // Fixed by the import that was missing.
-      writeFileSync(moduleFile, declare("RiotModule, AuthModule", "SteamController"));
+      writeFileSync(moduleFile, declare('RiotModule, AuthModule', 'SteamController'));
       expect(guardedModulesMissingAuth([moduleFile])).toEqual([]);
 
       // An unguarded controller is not required to import it.
-      writeFileSync(moduleFile, declare("RiotModule", "OpenController"));
+      writeFileSync(moduleFile, declare('RiotModule', 'OpenController'));
       expect(guardedModulesMissingAuth([moduleFile])).toEqual([]);
     } finally {
       rmSync(dir, { recursive: true, force: true });
@@ -946,14 +888,13 @@ export class SteamModule {}
   // Balanced-paren scanning, not a regex: the options object nests, and the
   // 2026-08-07 sweep had formatters spanning six lines. A line-oriented rule
   // reads every one of those as unpinned.
-  it("no unpinned date formatter in web", () => {
+  it('no unpinned date formatter in web', () => {
     const hits = collect(TIMEZONE_SCAN_ROOTS, (text) =>
-      unpinnedFormatters(text).map((f) => `L${f.line}: ${f.snippet}`)
+      unpinnedFormatters(text).map((f) => `L${f.line}: ${f.snippet}`),
     );
-    expect(
-      hits,
-      "Pass timeZone (OWNER_TIME_ZONE, or UTC for upstream date-only values)"
-    ).toEqual([]);
+    expect(hits, 'Pass timeZone (OWNER_TIME_ZONE, or UTC for upstream date-only values)').toEqual(
+      [],
+    );
   });
 
   // Guards the guard. `.toLocaleString` is the ambiguous one — it formats
@@ -961,11 +902,11 @@ export class SteamModule {}
   // `count.toLocaleString("en-GB")` would get the lint disabled within a week.
   // So it counts only when the options carry a date/time field, while
   // toLocaleDateString / toLocaleTimeString / Intl.DateTimeFormat always do.
-  it("the timezone lint spares number formatting and multi-line pinned formatters", () => {
+  it('the timezone lint spares number formatting and multi-line pinned formatters', () => {
     const flagged = [
       'new Intl.DateTimeFormat("en-GB", { month: "short" })',
-      "d.toLocaleDateString()",
-      "new Date(iso).toLocaleDateString()",
+      'd.toLocaleDateString()',
+      'new Date(iso).toLocaleDateString()',
       'd.toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })',
     ];
     for (const src of flagged) expect(unpinnedFormatters(src)).toHaveLength(1);
@@ -988,14 +929,14 @@ export class SteamModule {}
   // repo-conventions-web.md, same section: a pinned zone and locale still leave
   // the words to the engine's language data, so the server's "3 Sept 2026" met
   // WebKit's "3 Sep 2026" and React discarded the tree on every load there.
-  it("no date formatter in web whose words depend on the engine", () => {
+  it('no date formatter in web whose words depend on the engine', () => {
     const hits = collect(TIMEZONE_SCAN_ROOTS, (text) =>
-      engineWordedFormatters(text).map((f) => `L${f.line}: ${f.snippet}`)
+      engineWordedFormatters(text).map((f) => `L${f.line}: ${f.snippet}`),
     );
-    expect(hits, "Use fixedDateFormat() from @/lib/fixed-date-format").toEqual([]);
+    expect(hits, 'Use fixedDateFormat() from @/lib/fixed-date-format').toEqual([]);
   });
 
-  it("the engine-wording lint spares the shapes every engine writes alike", () => {
+  it('the engine-wording lint spares the shapes every engine writes alike', () => {
     const flagged = [
       'new Intl.DateTimeFormat("en-GB", {\n  month: "short",\n  timeZone: "UTC",\n})',
       'new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short" })',
@@ -1016,34 +957,34 @@ export class SteamModule {}
   });
 });
 
-describe("work that starts by itself", () => {
+describe('work that starts by itself', () => {
   // Nest waits for these hooks before it listens, and calls them in a check of a
   // new version too. A job in one of them kept the api away for six seconds of
   // every deploy, and would run beside the live version. The two that are left
   // only read what the first request needs.
-  it("waits until the api listens, through OnListening", () => {
+  it('waits until the api listens, through OnListening', () => {
     const found: string[] = [];
-    walk(path.join(WORKSPACE_ROOT, "apps/api/src"), (abs) => {
-      const text = readFileSync(abs, "utf8");
+    walk(path.join(WORKSPACE_ROOT, 'apps/api/src'), (abs) => {
+      const text = readFileSync(abs, 'utf8');
       if (/\b(?:onModuleInit|onApplicationBootstrap)\(/.test(text)) {
         found.push(path.basename(abs));
       }
     });
-    expect(found.sort()).toEqual(["identity.service.ts", "prisma.service.ts"]);
+    expect(found.sort()).toEqual(['identity.service.ts', 'prisma.service.ts']);
   });
 });
 
-describe("global exception filters", () => {
+describe('global exception filters', () => {
   // Nest reverses the registered list and stops at the first match, so the
   // catch-all only leaves `RiotError` to the Riot filter if it is registered
   // first. Swapping the two arguments would disable the Riot filter with no
   // test failing anywhere else.
-  it("register the catch-all before the Riot filter", () => {
-    const main = readFileSync(path.join(WORKSPACE_ROOT, "apps/api/src/main.ts"), "utf8");
-    const call = main.match(/useGlobalFilters\(([\s\S]*?)\);/)?.[1] ?? "";
-    expect(call).toContain("FallbackExceptionFilter");
-    expect(call.indexOf("FallbackExceptionFilter")).toBeLessThan(
-      call.indexOf("RiotExceptionFilter")
+  it('register the catch-all before the Riot filter', () => {
+    const main = readFileSync(path.join(WORKSPACE_ROOT, 'apps/api/src/main.ts'), 'utf8');
+    const call = main.match(/useGlobalFilters\(([\s\S]*?)\);/)?.[1] ?? '';
+    expect(call).toContain('FallbackExceptionFilter');
+    expect(call.indexOf('FallbackExceptionFilter')).toBeLessThan(
+      call.indexOf('RiotExceptionFilter'),
     );
   });
 });

@@ -2,12 +2,12 @@ import {
   useAdminSteamGames,
   useSteamReviewCount,
   useUpdateSteamCuration,
-} from "@/admin/use-admin-steam-games";
-import { useIsOwner } from "@/auth/use-viewer";
-import { Button } from "@/components/ui/button";
-import { Link } from "@tanstack/react-router";
-import { formatPlaytime } from "@vyoh/shared";
-import { Eye, EyeOff, PackagePlus } from "lucide-react";
+} from '@/admin/use-admin-steam-games';
+import { useIsOwner } from '@/auth/use-viewer';
+import { Button } from '@/components/ui/button';
+import { Link } from '@tanstack/react-router';
+import { formatPlaytime } from '@vyoh/shared';
+import { Eye, EyeOff, PackagePlus } from 'lucide-react';
 
 // Beyond a handful the card stops being a question and becomes a table. A bulk
 // arrival — a bundle, a family-share flip, a first sync against a fresh DB —
@@ -61,22 +61,16 @@ export function NewPurchasePrompt() {
       className="mb-6 flex flex-col gap-3 rounded-lg border border-amber-400/35 bg-amber-400/[0.06] p-4"
     >
       <div className="flex items-start gap-3">
-        <PackagePlus
-          aria-hidden="true"
-          className="mt-0.5 size-4 shrink-0 text-amber-300/90"
-        />
+        <PackagePlus aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-amber-300/90" />
         <div className="flex flex-col gap-0.5">
-          <h2
-            id="new-purchase-prompt-title"
-            className="text-sm font-semibold text-foreground"
-          >
+          <h2 id="new-purchase-prompt-title" className="text-sm font-semibold text-foreground">
             {waiting.length === 1
-              ? "A new game showed up in your library"
+              ? 'A new game showed up in your library'
               : `${waiting.length} new games showed up in your library`}
           </h2>
           <p className="text-xs text-muted-foreground">
-            {waiting.length === 1 ? "It is" : "They are"} hidden from visitors until you
-            say otherwise.
+            {waiting.length === 1 ? 'It is' : 'They are'} hidden from visitors until you say
+            otherwise.
           </p>
         </div>
       </div>
@@ -89,13 +83,12 @@ export function NewPurchasePrompt() {
           >
             <span className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">
               {entry.name ?? `App ${entry.appid}`}
-              {entry.recentPlaytimeMinutes !== null &&
-                entry.recentPlaytimeMinutes > 0 && (
-                  // The number that makes the decision urgent, said plainly.
-                  <span className="ml-2 font-normal text-xs text-muted-foreground">
-                    {formatPlaytime(entry.recentPlaytimeMinutes)} in two weeks
-                  </span>
-                )}
+              {entry.recentPlaytimeMinutes !== null && entry.recentPlaytimeMinutes > 0 && (
+                // The number that makes the decision urgent, said plainly.
+                <span className="ml-2 font-normal text-xs text-muted-foreground">
+                  {formatPlaytime(entry.recentPlaytimeMinutes)} in two weeks
+                </span>
+              )}
             </span>
             <Button
               variant="outline"
@@ -115,9 +108,7 @@ export function NewPurchasePrompt() {
               variant="ghost"
               size="xs"
               disabled={update.isPending}
-              onClick={() =>
-                update.mutate({ appid: entry.appid, patch: { reviewed: true } })
-              }
+              onClick={() => update.mutate({ appid: entry.appid, patch: { reviewed: true } })}
             >
               <EyeOff aria-hidden="true" className="size-3.5" />
               Keep hidden

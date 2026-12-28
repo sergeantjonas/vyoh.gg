@@ -1,6 +1,6 @@
-import type { SteamUpcomingItem } from "@vyoh/shared";
+import type { SteamUpcomingItem } from '@vyoh/shared';
 
-import { type CivilDate, groupUpcoming, isPreOrdered } from "@/steam/upcoming/bucketing";
+import { type CivilDate, groupUpcoming, isPreOrdered } from '@/steam/upcoming/bucketing';
 
 // The Steam profile's "On the radar" chip leads with a forward-looking *fact*,
 // not a count (§ Profile tile reframe). `pickUpcomingFact` resolves the single
@@ -29,17 +29,14 @@ import { type CivilDate, groupUpcoming, isPreOrdered } from "@/steam/upcoming/bu
 // framing on the oldest entry.
 
 export type UpcomingFact =
-  | { kind: "imminent"; item: SteamUpcomingItem; daysUntil: number }
-  | { kind: "dated"; item: SteamUpcomingItem; date: CivilDate }
-  | { kind: "waiting"; item: SteamUpcomingItem };
+  | { kind: 'imminent'; item: SteamUpcomingItem; daysUntil: number }
+  | { kind: 'dated'; item: SteamUpcomingItem; date: CivilDate }
+  | { kind: 'waiting'; item: SteamUpcomingItem };
 
 const IMMINENT_HORIZON_DAYS = 30;
 const DATED_HORIZON_DAYS = 90;
 
-export function pickUpcomingFact(
-  items: SteamUpcomingItem[],
-  now: Date
-): UpcomingFact | null {
+export function pickUpcomingFact(items: SteamUpcomingItem[], now: Date): UpcomingFact | null {
   const { dayReleases, tba } = groupUpcoming(items, now);
 
   // dayReleases is sorted ascending by releaseDate, so the first non-past entry
@@ -47,10 +44,10 @@ export function pickUpcomingFact(
   const nearest = dayReleases.find((release) => !release.isPast) ?? null;
   if (nearest) {
     if (nearest.daysUntil <= IMMINENT_HORIZON_DAYS) {
-      return { kind: "imminent", item: nearest.item, daysUntil: nearest.daysUntil };
+      return { kind: 'imminent', item: nearest.item, daysUntil: nearest.daysUntil };
     }
     if (nearest.daysUntil <= DATED_HORIZON_DAYS) {
-      return { kind: "dated", item: nearest.item, date: nearest.date };
+      return { kind: 'dated', item: nearest.item, date: nearest.date };
     }
   }
 
@@ -59,7 +56,7 @@ export function pickUpcomingFact(
   // nothing is dated within the horizon.
   if (tba.length > 0) {
     const oldest = tba.reduce((a, b) => (b.dateAdded < a.dateAdded ? b : a));
-    return { kind: "waiting", item: oldest };
+    return { kind: 'waiting', item: oldest };
   }
 
   return null;
@@ -67,10 +64,10 @@ export function pickUpcomingFact(
 
 // Month + day only (no year), UTC-framed to match the release-date classifier —
 // a near-term release reads "Coming Aug 3", the year implied by proximity.
-const RELEASE_MONTH_DAY_FORMATTER = new Intl.DateTimeFormat("en-US", {
-  month: "short",
-  day: "numeric",
-  timeZone: "UTC",
+const RELEASE_MONTH_DAY_FORMATTER = new Intl.DateTimeFormat('en-US', {
+  month: 'short',
+  day: 'numeric',
+  timeZone: 'UTC',
 });
 
 /**
@@ -80,24 +77,24 @@ const RELEASE_MONTH_DAY_FORMATTER = new Intl.DateTimeFormat("en-US", {
  * the chip is the one surface that knows which it is looking at.
  */
 export function formatUpcomingFact(fact: UpcomingFact): string {
-  const name = fact.item.name ?? "an untitled game";
+  const name = fact.item.name ?? 'an untitled game';
   const owned = isPreOrdered(fact.item);
   switch (fact.kind) {
-    case "imminent": {
+    case 'imminent': {
       const lead = owned ? `Already yours: ${name}` : `Next up: ${name}`;
       if (fact.daysUntil <= 0) return `${lead}, out today.`;
       if (fact.daysUntil === 1) return `${lead}, out tomorrow.`;
       return `${lead}, in ${fact.daysUntil} days.`;
     }
-    case "dated": {
+    case 'dated': {
       const when = RELEASE_MONTH_DAY_FORMATTER.format(
-        new Date(Date.UTC(fact.date.year, fact.date.month, fact.date.day))
+        new Date(Date.UTC(fact.date.year, fact.date.month, fact.date.day)),
       );
       return owned ? `Bought, lands ${when}: ${name}.` : `Coming ${when}: ${name}.`;
     }
     // No provenance split: Steam has never yet reported a pre-order with no
     // date at all, so there is no phrasing here to test against a real shape.
-    case "waiting":
+    case 'waiting':
       return `Still waiting on ${name}.`;
   }
 }

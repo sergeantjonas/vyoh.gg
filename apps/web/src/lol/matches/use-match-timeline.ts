@@ -1,18 +1,16 @@
-import { HttpError } from "@/lib/http-error";
-import { useQuery } from "@tanstack/react-query";
-import type { MatchTimelineProjection } from "@vyoh/shared";
+import { HttpError } from '@/lib/http-error';
+import { useQuery } from '@tanstack/react-query';
+import type { MatchTimelineProjection } from '@vyoh/shared';
 
-import { API_URL } from "@/lib/api-url";
+import { API_URL } from '@/lib/api-url';
 
 async function fetchMatchTimeline(matchId: string): Promise<MatchTimelineProjection> {
-  const res = await fetch(
-    `${API_URL}/lol/matches/${encodeURIComponent(matchId)}/timeline`
-  );
+  const res = await fetch(`${API_URL}/lol/matches/${encodeURIComponent(matchId)}/timeline`);
   if (!res.ok) {
     let message = `HTTP ${res.status}`;
     try {
       const body = await res.json();
-      if (typeof body?.message === "string") message = body.message;
+      if (typeof body?.message === 'string') message = body.message;
     } catch {
       // not JSON — keep fallback
     }
@@ -23,7 +21,7 @@ async function fetchMatchTimeline(matchId: string): Promise<MatchTimelineProject
 
 export function useMatchTimeline(matchId: string) {
   return useQuery({
-    queryKey: ["lol", "match", matchId, "timeline"],
+    queryKey: ['lol', 'match', matchId, 'timeline'],
     queryFn: () => fetchMatchTimeline(matchId),
     enabled: matchId.length > 0,
     staleTime: Number.POSITIVE_INFINITY,

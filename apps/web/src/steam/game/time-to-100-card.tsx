@@ -1,8 +1,8 @@
-import { CardShell } from "@/components/card-shell";
-import { useHydrated } from "@/lib/use-hydrated";
-import type { SteamAchievement } from "@vyoh/shared";
-import { relativeTimeAgo } from "@vyoh/shared";
-import { useGameAchievements } from "./use-game-achievements";
+import { CardShell } from '@/components/card-shell';
+import { useHydrated } from '@/lib/use-hydrated';
+import type { SteamAchievement } from '@vyoh/shared';
+import { relativeTimeAgo } from '@vyoh/shared';
+import { useGameAchievements } from './use-game-achievements';
 
 interface TimeTo100CardProps {
   appid: number;
@@ -18,7 +18,7 @@ const DAY_MS = 86_400_000;
 // "4.2 years" beats "1,540 days" at the long end. Crossover points chosen
 // to match how a person would describe the duration aloud.
 function formatSpan(days: number): string {
-  if (days <= 1) return "a single session";
+  if (days <= 1) return 'a single session';
   if (days < 14) return `${days} days`;
   if (days < 60) return `${Math.round(days / 7)} weeks`;
   if (days < 730) return `${Math.round(days / 30)} months`;
@@ -27,7 +27,7 @@ function formatSpan(days: number): string {
 
 function computeVerdict(
   unlockedRows: SteamAchievement[],
-  total: number
+  total: number,
 ): {
   verdict: string;
   indicator: string;

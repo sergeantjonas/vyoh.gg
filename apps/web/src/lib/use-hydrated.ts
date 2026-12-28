@@ -1,4 +1,4 @@
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from 'react';
 
 // False during the server render AND during the client render that hydrates it;
 // true from the first effect onwards.
@@ -47,6 +47,6 @@ export function useHydratedValue<T>(value: T, served: T): T {
   return useSyncExternalStore(
     NEVER_CHANGES,
     () => value,
-    () => served
+    () => served,
   );
 }

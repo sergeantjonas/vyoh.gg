@@ -1,15 +1,12 @@
-import { useHeaderDockPx } from "@/_shared/section-layout/section-shell-context";
-import { mainScrollRef } from "@/lib/scroll-container";
-import {
-  ScrollContainerProvider,
-  registerOpenDetailPanel,
-} from "@/lib/scroll-container-context";
-import { useHydratedSync } from "@/lib/use-hydrated";
-import { cn } from "@/lib/utils";
-import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { X } from "lucide-react";
-import { type MotionStyle, m, useReducedMotion } from "motion/react";
-import { type ReactNode, useEffect, useState } from "react";
+import { useHeaderDockPx } from '@/_shared/section-layout/section-shell-context';
+import { mainScrollRef } from '@/lib/scroll-container';
+import { ScrollContainerProvider, registerOpenDetailPanel } from '@/lib/scroll-container-context';
+import { useHydratedSync } from '@/lib/use-hydrated';
+import { cn } from '@/lib/utils';
+import * as DialogPrimitive from '@radix-ui/react-dialog';
+import { X } from 'lucide-react';
+import { type MotionStyle, m, useReducedMotion } from 'motion/react';
+import { type ReactNode, useEffect, useState } from 'react';
 
 interface SlidePanelProps {
   open: boolean;
@@ -110,7 +107,7 @@ export function SlidePanel({
     const el = mainScrollRef.current;
     if (!el) return;
     const previous = el.style.overflow;
-    el.style.overflow = "hidden";
+    el.style.overflow = 'hidden';
     return () => {
       el.style.overflow = previous;
     };
@@ -176,8 +173,8 @@ export function SlidePanel({
               // measurement exists (see SectionShell `headerDockPx`). Carried
               // inline on the panel itself rather than on the shell root so it
               // survives the post-hydration portal.
-              "fixed top-[var(--account-header-h,var(--account-header-h-fallback,0px))] bottom-0 right-0 z-40",
-              "w-full max-w-4xl",
+              'fixed top-[var(--account-header-h,var(--account-header-h-fallback,0px))] bottom-0 right-0 z-40',
+              'w-full max-w-4xl',
               // Solid bg-card base — earlier rounds tried bg-card/50 +
               // backdrop-blur-2xl for a frosted look but the cost was
               // uneven across engines (Firefox refused to paint backdrop-
@@ -188,18 +185,18 @@ export function SlidePanel({
               // the same splash atmosphere as the global nav — no live
               // backdrop-filter needed, the image is just baked into the
               // panel's static background.
-              "border-l border-white/10 bg-card shadow-2xl"
+              'border-l border-white/10 bg-card shadow-2xl',
             )}
             style={{
               ...(headerDockPx !== undefined
-                ? ({ "--account-header-h-fallback": `${headerDockPx}px` } as MotionStyle)
+                ? ({ '--account-header-h-fallback': `${headerDockPx}px` } as MotionStyle)
                 : {}),
               ...(chromeBackdropUrl
                 ? {
                     backgroundImage: `linear-gradient(to right, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.78) 40%, rgba(0,0,0,0.65) 100%), url(${chromeBackdropUrl})`,
-                    backgroundSize: "cover, cover",
-                    backgroundPosition: "center, center",
-                    backgroundRepeat: "no-repeat, no-repeat",
+                    backgroundSize: 'cover, cover',
+                    backgroundPosition: 'center, center',
+                    backgroundRepeat: 'no-repeat, no-repeat',
                   }
                 : {}),
             }}
@@ -207,10 +204,7 @@ export function SlidePanel({
             <DialogPrimitive.Title className="sr-only">{title}</DialogPrimitive.Title>
             {/* Inner scroll surface — separate element so backdrop-filter
                 on the outer chrome actually paints in Firefox. */}
-            <div
-              ref={setScrollEl}
-              className="absolute inset-0 flex flex-col overflow-y-auto"
-            >
+            <div ref={setScrollEl} className="absolute inset-0 flex flex-col overflow-y-auto">
               {/* Wrap header + stickyBelowHeader in a single sticky
                   container so the whole chrome moves together and the strip
                   animates in without overlapping the tab nav.
@@ -233,17 +227,15 @@ export function SlidePanel({
                 <div
                   data-panel-header=""
                   className={cn(
-                    "flex items-center gap-2 border-b border-white/10 bg-card px-3 py-2 sm:px-4 sm:gap-3",
+                    'flex items-center gap-2 border-b border-white/10 bg-card px-3 py-2 sm:px-4 sm:gap-3',
                     // Narrow viewports: hide tab labels (SectionTabLink
                     // wraps them in [data-tab-label]) so four icon+label
                     // tabs + share + close still fit without horizontal
                     // scroll.
-                    "[&_[data-tab-label]]:hidden md:[&_[data-tab-label]]:inline"
+                    '[&_[data-tab-label]]:hidden md:[&_[data-tab-label]]:inline',
                   )}
                 >
-                  <div className="flex flex-1 items-center gap-1 overflow-x-auto">
-                    {header}
-                  </div>
+                  <div className="flex flex-1 items-center gap-1 overflow-x-auto">{header}</div>
                   <DialogPrimitive.Close
                     aria-label="Close panel"
                     className="cursor-pointer rounded-sm p-1 text-muted-foreground opacity-70 transition-opacity hover:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"

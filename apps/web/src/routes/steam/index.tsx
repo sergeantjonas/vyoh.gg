@@ -1,14 +1,14 @@
-import { routeMeta } from "@/lib/route-meta";
-import { LastSessionChip } from "@/steam/last-session-chip";
-import { OwnedGamesChip } from "@/steam/owned-games-chip";
-import { SteamIdentityHero } from "@/steam/profile/steam-identity-hero";
-import { TrophyCaseStrip } from "@/steam/profile/trophy-case-strip";
-import { RecentUnlocksChip } from "@/steam/recent-unlocks-chip";
-import { UpcomingChip } from "@/steam/upcoming-chip";
-import { WishlistChip } from "@/steam/wishlist-chip";
-import { createFileRoute } from "@tanstack/react-router";
+import { routeMeta } from '@/lib/route-meta';
+import { LastSessionChip } from '@/steam/last-session-chip';
+import { OwnedGamesChip } from '@/steam/owned-games-chip';
+import { SteamIdentityHero } from '@/steam/profile/steam-identity-hero';
+import { TrophyCaseStrip } from '@/steam/profile/trophy-case-strip';
+import { RecentUnlocksChip } from '@/steam/recent-unlocks-chip';
+import { UpcomingChip } from '@/steam/upcoming-chip';
+import { WishlistChip } from '@/steam/wishlist-chip';
+import { createFileRoute } from '@tanstack/react-router';
 
-export const Route = createFileRoute("/steam/")({
+export const Route = createFileRoute('/steam/')({
   component: SteamPage,
   // No loader. What is left on this page is identity and counts, each chip
   // owning its own query and its own pending state; the two endpoints that
@@ -17,9 +17,8 @@ export const Route = createFileRoute("/steam/")({
   // warm a cache the page never touches.
   head: () =>
     routeMeta({
-      title: "Steam profile · vyoh.gg",
-      description:
-        "Steam identity, trophy case, recent unlocks, and library mix on vyoh.gg.",
+      title: 'Steam profile · vyoh.gg',
+      description: 'Steam identity, trophy case, recent unlocks, and library mix on vyoh.gg.',
     }),
 });
 

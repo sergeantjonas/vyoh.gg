@@ -6,23 +6,19 @@ export interface LolTabDescriptor {
 // Strip a single trailing slash so /lol/jonas-euw/ and /lol/jonas-euw resolve
 // to the same tab.
 export function normalizePath(s: string): string {
-  return s.replace(/\/$/, "");
+  return s.replace(/\/$/, '');
 }
 
 // Substitute the `$accountSlug` placeholder in a tab `to` template against an
 // actual slug, then normalize the trailing slash.
 export function resolveTabPath(to: string, accountSlug: string): string {
-  return normalizePath(to.replace("$accountSlug", accountSlug));
+  return normalizePath(to.replace('$accountSlug', accountSlug));
 }
 
 // Exact tabs match only the literal substituted path. Prefix tabs match either
 // the literal path or any subpath. Used both for active-tab styling and slide
 // direction indexing.
-export function isTabActive(
-  tab: LolTabDescriptor,
-  pathname: string,
-  accountSlug: string
-): boolean {
+export function isTabActive(tab: LolTabDescriptor, pathname: string, accountSlug: string): boolean {
   const tabPath = resolveTabPath(tab.to, accountSlug);
   if (tab.exact) return pathname === tabPath;
   return pathname === tabPath || pathname.startsWith(`${tabPath}/`);
@@ -34,7 +30,7 @@ export function isTabActive(
 export function tabIndexFromPath(
   tabs: readonly LolTabDescriptor[],
   pathname: string,
-  accountSlug: string
+  accountSlug: string,
 ): number {
   const norm = normalizePath(pathname);
   return tabs.findIndex(({ to }) => norm === resolveTabPath(to, accountSlug));
@@ -63,7 +59,7 @@ export function isMatchDetail(pathname: string, accountSlug: string): boolean {
 export function matchIdFromPath(pathname: string, accountSlug: string): string | null {
   const prefix = `/lol/${accountSlug}/matches/`;
   if (!pathname.startsWith(prefix)) return null;
-  const id = pathname.slice(prefix.length).split("/")[0];
+  const id = pathname.slice(prefix.length).split('/')[0];
   return id || null;
 }
 
@@ -88,8 +84,8 @@ export function isChampionDetail(pathname: string, accountSlug: string): boolean
 // that each label gets a distinct pop so swapping tabs reads as intentional
 // rather than a generic shimmer.
 export function iconPop(label: string): { scale: number; rotate?: number; y?: number } {
-  if (label === "Matches") return { scale: 0.75, rotate: -12 };
-  if (label === "Trends") return { scale: 0.75, y: 5 };
-  if (label === "Live") return { scale: 0.75, y: -4 };
+  if (label === 'Matches') return { scale: 0.75, rotate: -12 };
+  if (label === 'Trends') return { scale: 0.75, y: 5 };
+  if (label === 'Live') return { scale: 0.75, y: -4 };
   return { scale: 0.65, rotate: 8 };
 }

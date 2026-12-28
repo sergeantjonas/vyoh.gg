@@ -14,13 +14,13 @@ export interface SteamPlayerState {
   personaName: string;
   avatarUrl: string;
   personaState:
-    | "offline"
-    | "online"
-    | "busy"
-    | "away"
-    | "snooze"
-    | "looking-to-trade"
-    | "looking-to-play";
+    | 'offline'
+    | 'online'
+    | 'busy'
+    | 'away'
+    | 'snooze'
+    | 'looking-to-trade'
+    | 'looking-to-play';
   // 1 = private, 2 = friends-only, 3 = public. Mirrors
   // `communityvisibilitystate` so a future "presence is private" surface can
   // tell the difference between "offline" and "the owner has locked their

@@ -8,9 +8,9 @@
  * Nothing here is derived from the current clock, deliberately: "13 years ago"
  * would be computed at two different instants on the two sides of hydration.
  */
-export const MONTH_FORMAT = new Intl.DateTimeFormat("en-US", {
-  month: "long",
-  timeZone: "UTC",
+export const MONTH_FORMAT = new Intl.DateTimeFormat('en-US', {
+  month: 'long',
+  timeZone: 'UTC',
 });
 
 export function monthAndYear(iso: string): string {

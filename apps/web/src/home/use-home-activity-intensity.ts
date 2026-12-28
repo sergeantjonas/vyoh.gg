@@ -1,8 +1,8 @@
-import { HttpError } from "@/lib/http-error";
-import { useQuery } from "@tanstack/react-query";
-import type { HomeActivityIntensity } from "@vyoh/shared";
+import { HttpError } from '@/lib/http-error';
+import { useQuery } from '@tanstack/react-query';
+import type { HomeActivityIntensity } from '@vyoh/shared';
 
-import { API_URL } from "@/lib/api-url";
+import { API_URL } from '@/lib/api-url';
 
 async function fetchHomeActivityIntensity(): Promise<HomeActivityIntensity> {
   const res = await fetch(`${API_URL}/home/activity-intensity`);
@@ -10,7 +10,7 @@ async function fetchHomeActivityIntensity(): Promise<HomeActivityIntensity> {
     let message = `HTTP ${res.status}`;
     try {
       const body = (await res.json()) as { message?: string };
-      if (typeof body?.message === "string") message = body.message;
+      if (typeof body?.message === 'string') message = body.message;
     } catch {
       // not JSON — keep fallback
     }
@@ -21,7 +21,7 @@ async function fetchHomeActivityIntensity(): Promise<HomeActivityIntensity> {
 
 export function useHomeActivityIntensity() {
   return useQuery({
-    queryKey: ["home", "activity-intensity"],
+    queryKey: ['home', 'activity-intensity'],
     queryFn: fetchHomeActivityIntensity,
     // Intensity is reactive to ongoing play; refresh every 5 min so a session
     // that starts after the page loads still shifts the hero within the hour.

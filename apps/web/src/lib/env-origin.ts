@@ -15,5 +15,5 @@
  */
 export function envOrigin(value: string | undefined, fallback: string): string {
   const trimmed = value?.trim();
-  return (trimmed ? trimmed : fallback).replace(/\/+$/, "");
+  return (trimmed ? trimmed : fallback).replace(/\/+$/, '');
 }

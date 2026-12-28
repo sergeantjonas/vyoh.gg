@@ -1,11 +1,11 @@
-import { CardTitle } from "@/components/ui/card-title";
-import { useHydrated } from "@/lib/use-hydrated";
-import { cn } from "@/lib/utils";
-import { bbcodeToHtml, sanitizeRichHtml } from "@vyoh/shared";
-import { useReducedMotion } from "motion/react";
-import { useMemo } from "react";
-import { rewriteSteamDescriptionAssetUrl } from "../_shared/steam-image";
-import { useGameDescription } from "./use-game-description";
+import { CardTitle } from '@/components/ui/card-title';
+import { useHydrated } from '@/lib/use-hydrated';
+import { cn } from '@/lib/utils';
+import { bbcodeToHtml, sanitizeRichHtml } from '@vyoh/shared';
+import { useReducedMotion } from 'motion/react';
+import { useMemo } from 'react';
+import { rewriteSteamDescriptionAssetUrl } from '../_shared/steam-image';
+import { useGameDescription } from './use-game-description';
 
 // Editorial cap on rendered media (videos + standalone images, combined).
 // Some publishers staple 6–8 gameplay clips into about-the-game; rendering
@@ -42,10 +42,10 @@ const ATTR_RE = /([a-zA-Z-]+)="([^"]*)"/g;
 // with its comments stripped. The colon may sit behind the clip's own
 // `</span></p>` and the next `<p>`; requiring whitespace after it spares a
 // decorative `:: Features ::` or a `:)`.
-const DROPPED_MEDIA = "<!--dropped-->";
+const DROPPED_MEDIA = '<!--dropped-->';
 const ORPHAN_COLON_RE = new RegExp(
   `${DROPPED_MEDIA}((?:\\s*<\\/?(?:p|span)\\b[^>]*>)*\\s*):\\s+`,
-  "g"
+  'g',
 );
 
 function attrsOf(raw: string): Map<string, string> {
@@ -55,51 +55,48 @@ function attrsOf(raw: string): Map<string, string> {
 }
 
 function serializeAttrs(attrs: Map<string, string>): string {
-  return Array.from(attrs, ([k, v]) => ` ${k}="${v}"`).join("");
+  return Array.from(attrs, ([k, v]) => ` ${k}="${v}"`).join('');
 }
 
 function postProcessAboutHtml(
   html: string,
-  opts: { reduceMotion: boolean; maxMedia: number }
+  opts: { reduceMotion: boolean; maxMedia: number },
 ): string {
   // Only media that survives counts toward the cap: a poster-less video
   // dropped under reduce-motion should not cost a later clip its slot.
   let seen = 0;
-  const out = html.replace(
-    ABOUT_MEDIA_RE,
-    (full, videoAttrs?: string, imgAttrs?: string) => {
-      if (seen >= opts.maxMedia) return DROPPED_MEDIA;
-      if (imgAttrs !== undefined) {
-        seen += 1;
-        const attrs = attrsOf(imgAttrs);
-        attrs.set("loading", "lazy");
-        attrs.set("decoding", "async");
-        return `<img${serializeAttrs(attrs)}>`;
-      }
-      const attrs = attrsOf(videoAttrs ?? "");
-      if (opts.reduceMotion) {
-        const poster = attrs.get("poster");
-        if (!poster) return DROPPED_MEDIA;
-        seen += 1;
-        const img = new Map<string, string>([
-          ["src", poster],
-          ["alt", ""],
-        ]);
-        const w = attrs.get("width");
-        const h = attrs.get("height");
-        if (w) img.set("width", w);
-        if (h) img.set("height", h);
-        img.set("loading", "lazy");
-        img.set("decoding", "async");
-        return `<img${serializeAttrs(img)}>`;
-      }
+  const out = html.replace(ABOUT_MEDIA_RE, (full, videoAttrs?: string, imgAttrs?: string) => {
+    if (seen >= opts.maxMedia) return DROPPED_MEDIA;
+    if (imgAttrs !== undefined) {
       seen += 1;
-      attrs.set("preload", "metadata");
-      const open = full.indexOf(">") + 1;
-      return `<video${serializeAttrs(attrs)}>${full.slice(open)}`;
+      const attrs = attrsOf(imgAttrs);
+      attrs.set('loading', 'lazy');
+      attrs.set('decoding', 'async');
+      return `<img${serializeAttrs(attrs)}>`;
     }
-  );
-  return out.replace(ORPHAN_COLON_RE, "$1").replaceAll(DROPPED_MEDIA, "");
+    const attrs = attrsOf(videoAttrs ?? '');
+    if (opts.reduceMotion) {
+      const poster = attrs.get('poster');
+      if (!poster) return DROPPED_MEDIA;
+      seen += 1;
+      const img = new Map<string, string>([
+        ['src', poster],
+        ['alt', ''],
+      ]);
+      const w = attrs.get('width');
+      const h = attrs.get('height');
+      if (w) img.set('width', w);
+      if (h) img.set('height', h);
+      img.set('loading', 'lazy');
+      img.set('decoding', 'async');
+      return `<img${serializeAttrs(img)}>`;
+    }
+    seen += 1;
+    attrs.set('preload', 'metadata');
+    const open = full.indexOf('>') + 1;
+    return `<video${serializeAttrs(attrs)}>${full.slice(open)}`;
+  });
+  return out.replace(ORPHAN_COLON_RE, '$1').replaceAll(DROPPED_MEDIA, '');
 }
 
 // Render order, preferred path: rendered `about_the_game` HTML from Steam's
@@ -118,7 +115,7 @@ function postProcessAboutHtml(
 function useRenderedDescription(
   html: string | null,
   bbcode: string | null,
-  reduceMotion: boolean
+  reduceMotion: boolean,
 ): string | null {
   return useMemo(() => {
     if (html && html.length > 0) {
@@ -173,19 +170,15 @@ export function GameAboutBlock({
   const prefersReduced = useReducedMotion() === true;
   const hydrated = useHydrated();
   const reduceMotion = hydrated && prefersReduced;
-  const html = useRenderedDescription(
-    data?.html ?? null,
-    data?.bbcode ?? null,
-    reduceMotion
-  );
+  const html = useRenderedDescription(data?.html ?? null, data?.bbcode ?? null, reduceMotion);
 
   if (isPending) {
     return (
       <section
         aria-busy
         className={cn(
-          "flex flex-col gap-3 rounded-lg border p-4",
-          frosted ? "bg-card/60 backdrop-blur-sm" : "bg-card/50"
+          'flex flex-col gap-3 rounded-lg border p-4',
+          frosted ? 'bg-card/60 backdrop-blur-sm' : 'bg-card/50',
         )}
       >
         <div className="h-3 w-28 animate-pulse rounded bg-muted" />
@@ -206,8 +199,8 @@ export function GameAboutBlock({
   return (
     <section
       className={cn(
-        "flex flex-col gap-3 rounded-lg border p-4",
-        frosted ? "bg-card/60 backdrop-blur-sm" : "bg-card/50"
+        'flex flex-col gap-3 rounded-lg border p-4',
+        frosted ? 'bg-card/60 backdrop-blur-sm' : 'bg-card/50',
       )}
     >
       <CardTitle as="h2">About this game</CardTitle>

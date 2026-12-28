@@ -1,13 +1,13 @@
-import * as Sentry from "@sentry/nestjs";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { SteamRateLimiterTimeoutError } from "../steam/client/rate-limiter.service";
-import { SteamClientError } from "../steam/client/steam-client.service";
-import { SyncJobRegistry } from "./sync-job-registry.service";
+import * as Sentry from '@sentry/nestjs';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { SteamRateLimiterTimeoutError } from '../steam/client/rate-limiter.service';
+import { SteamClientError } from '../steam/client/steam-client.service';
+import { SyncJobRegistry } from './sync-job-registry.service';
 
-vi.mock("@sentry/nestjs", () => ({ captureException: vi.fn() }));
-import { SYNC_JOBS } from "./sync-jobs.catalog";
+vi.mock('@sentry/nestjs', () => ({ captureException: vi.fn() }));
+import { SYNC_JOBS } from './sync-jobs.catalog';
 
-const JOB = "steam-owned-games";
+const JOB = 'steam-owned-games';
 
 function deferred(): { promise: Promise<void>; resolve: () => void } {
   let resolve!: () => void;
@@ -17,8 +17,8 @@ function deferred(): { promise: Promise<void>; resolve: () => void } {
   return { promise, resolve };
 }
 
-describe("SyncJobRegistry", () => {
-  it("reports every catalogued job as pending before anything has run", () => {
+describe('SyncJobRegistry', () => {
+  it('reports every catalogued job as pending before anything has run', () => {
     const status = new SyncJobRegistry().getStatus();
 
     expect(status).toHaveLength(Object.keys(SYNC_JOBS).length);
@@ -26,7 +26,7 @@ describe("SyncJobRegistry", () => {
     expect(status.map((job) => job.name)).toEqual(Object.keys(SYNC_JOBS));
   });
 
-  it("carries the catalogued label, stream and cron onto the status row", () => {
+  it('carries the catalogued label, stream and cron onto the status row', () => {
     const job = new SyncJobRegistry().getStatus().find((j) => j.name === JOB);
 
     expect(job).toMatchObject({
@@ -36,53 +36,51 @@ describe("SyncJobRegistry", () => {
     });
   });
 
-  it("records a successful run with its duration", async () => {
+  it('records a successful run with its duration', async () => {
     const registry = new SyncJobRegistry();
 
     await expect(registry.run(JOB, async () => {})).resolves.toBe(true);
 
     const { lastRun, running } = statusFor(registry, JOB);
     expect(running).toBe(false);
-    expect(lastRun?.outcome).toBe("ok");
+    expect(lastRun?.outcome).toBe('ok');
     expect(lastRun?.error).toBeUndefined();
     expect(lastRun?.durationMs).toBeGreaterThanOrEqual(0);
-    expect(Date.parse(lastRun?.finishedAt ?? "")).toBeGreaterThanOrEqual(
-      Date.parse(lastRun?.startedAt ?? "")
+    expect(Date.parse(lastRun?.finishedAt ?? '')).toBeGreaterThanOrEqual(
+      Date.parse(lastRun?.startedAt ?? ''),
     );
   });
 
   // The cron handler must not see the rejection: `@nestjs/schedule` has nowhere
   // to put it, and a job whose failures escape is exactly the job the board is
   // supposed to be reporting on.
-  it("swallows a failure and records it as the last outcome", async () => {
+  it('swallows a failure and records it as the last outcome', async () => {
     const registry = new SyncJobRegistry();
 
-    await expect(
-      registry.run(JOB, () => Promise.reject(new Error("steam down")))
-    ).resolves.toBe(true);
+    await expect(registry.run(JOB, () => Promise.reject(new Error('steam down')))).resolves.toBe(
+      true,
+    );
 
     expect(statusFor(registry, JOB).lastRun).toMatchObject({
-      outcome: "error",
-      error: "steam down",
+      outcome: 'error',
+      error: 'steam down',
     });
   });
 
-  it("redacts credentials out of an error message", async () => {
+  it('redacts credentials out of an error message', async () => {
     const registry = new SyncJobRegistry();
 
     await registry.run(JOB, () =>
-      Promise.reject(
-        new Error("GET https://api.steampowered.com/x?key=DEADBEEF&steamid=7 → 403")
-      )
+      Promise.reject(new Error('GET https://api.steampowered.com/x?key=DEADBEEF&steamid=7 → 403')),
     );
 
-    const message = statusFor(registry, JOB).lastRun?.error ?? "";
-    expect(message).not.toContain("DEADBEEF");
-    expect(message).toContain("key=***");
-    expect(message).toContain("steamid=7");
+    const message = statusFor(registry, JOB).lastRun?.error ?? '';
+    expect(message).not.toContain('DEADBEEF');
+    expect(message).toContain('key=***');
+    expect(message).toContain('steamid=7');
   });
 
-  it("reports a job as running for the duration of its work", async () => {
+  it('reports a job as running for the duration of its work', async () => {
     const registry = new SyncJobRegistry();
     const gate = deferred();
 
@@ -94,7 +92,7 @@ describe("SyncJobRegistry", () => {
     expect(statusFor(registry, JOB).running).toBe(false);
   });
 
-  it("skips a second run while the first is still in flight", async () => {
+  it('skips a second run while the first is still in flight', async () => {
     const registry = new SyncJobRegistry();
     const gate = deferred();
     const work = vi.fn().mockReturnValueOnce(gate.promise);
@@ -110,7 +108,7 @@ describe("SyncJobRegistry", () => {
     await expect(registry.run(JOB, async () => {})).resolves.toBe(true);
   });
 
-  it("trigger() starts the work and reports the job as already running", () => {
+  it('trigger() starts the work and reports the job as already running', () => {
     const registry = new SyncJobRegistry();
     const gate = deferred();
     const work = vi.fn().mockReturnValue(gate.promise);
@@ -127,7 +125,7 @@ describe("SyncJobRegistry", () => {
     gate.resolve();
   });
 
-  it("trigger() refuses rather than queueing when the job is mid-run", () => {
+  it('trigger() refuses rather than queueing when the job is mid-run', () => {
     const registry = new SyncJobRegistry();
     const gate = deferred();
     const work = vi.fn().mockReturnValue(gate.promise);
@@ -135,7 +133,7 @@ describe("SyncJobRegistry", () => {
     registry.trigger(JOB, work);
     const second = registry.trigger(JOB, work);
 
-    expect(second).toMatchObject({ triggered: false, reason: "already running" });
+    expect(second).toMatchObject({ triggered: false, reason: 'already running' });
     expect(work).toHaveBeenCalledOnce();
 
     gate.resolve();
@@ -143,23 +141,23 @@ describe("SyncJobRegistry", () => {
 
   // A manual trigger reaches the registry from an HTTP handler that returns
   // before the work finishes, so a rejection has nothing to catch it.
-  it("trigger() does not reject when the work fails", async () => {
+  it('trigger() does not reject when the work fails', async () => {
     const registry = new SyncJobRegistry();
 
-    expect(registry.trigger(JOB, () => Promise.reject(new Error("boom")))).toMatchObject({
+    expect(registry.trigger(JOB, () => Promise.reject(new Error('boom')))).toMatchObject({
       triggered: true,
     });
     await vi.waitFor(() => {
-      expect(statusFor(registry, JOB).lastRun).toMatchObject({ outcome: "error" });
+      expect(statusFor(registry, JOB).lastRun).toMatchObject({ outcome: 'error' });
     });
   });
 
-  it("records a triggered run the same way a scheduled one is recorded", async () => {
+  it('records a triggered run the same way a scheduled one is recorded', async () => {
     const registry = new SyncJobRegistry();
 
     registry.trigger(JOB, async () => {});
     await vi.waitFor(() => {
-      expect(statusFor(registry, JOB).lastRun?.outcome).toBe("ok");
+      expect(statusFor(registry, JOB).lastRun?.outcome).toBe('ok');
     });
     expect(statusFor(registry, JOB).running).toBe(false);
   });
@@ -172,18 +170,18 @@ describe("SyncJobRegistry", () => {
     expect(outcome).toEqual({ ran: true, result: { rows: 3 } });
     expect(statusFor(registry, JOB)).toMatchObject({
       running: false,
-      lastRun: { outcome: "ok" },
+      lastRun: { outcome: 'ok' },
     });
   });
 
-  it("execute() refuses while the job is mid-run, without touching the record", async () => {
+  it('execute() refuses while the job is mid-run, without touching the record', async () => {
     const registry = new SyncJobRegistry();
     const gate = deferred();
     const first = registry.execute(JOB, () => gate.promise);
 
     await expect(registry.execute(JOB, async () => 1)).resolves.toEqual({
       ran: false,
-      reason: "already running",
+      reason: 'already running',
     });
     expect(statusFor(registry, JOB).running).toBe(true);
 
@@ -193,16 +191,16 @@ describe("SyncJobRegistry", () => {
 
   // Unlike run(), execute() has a caller waiting: the failure is recorded for
   // the board and still reaches whoever asked.
-  it("execute() rethrows a failure after recording it", async () => {
+  it('execute() rethrows a failure after recording it', async () => {
     const registry = new SyncJobRegistry();
 
     await expect(
-      registry.execute(JOB, () => Promise.reject(new Error("steam down")))
-    ).rejects.toThrow("steam down");
+      registry.execute(JOB, () => Promise.reject(new Error('steam down'))),
+    ).rejects.toThrow('steam down');
 
     expect(statusFor(registry, JOB)).toMatchObject({
       running: false,
-      lastRun: { outcome: "error", error: "steam down" },
+      lastRun: { outcome: 'error', error: 'steam down' },
     });
   });
 
@@ -211,7 +209,7 @@ describe("SyncJobRegistry", () => {
     const gate = deferred();
 
     const first = registry.run(JOB, () => gate.promise);
-    await expect(registry.run("steam-player-state", async () => {})).resolves.toBe(true);
+    await expect(registry.run('steam-player-state', async () => {})).resolves.toBe(true);
 
     gate.resolve();
     await first;
@@ -224,14 +222,14 @@ function statusFor(registry: SyncJobRegistry, name: string) {
   return job;
 }
 
-describe("SyncJobRegistry error reporting", () => {
+describe('SyncJobRegistry error reporting', () => {
   const captureException = vi.mocked(Sentry.captureException);
 
-  it("reports a background failure, which nothing else is watching", () => {
+  it('reports a background failure, which nothing else is watching', () => {
     captureException.mockClear();
     const registry = new SyncJobRegistry();
     return registry
-      .run(JOB, () => Promise.reject(new Error("steam said no")))
+      .run(JOB, () => Promise.reject(new Error('steam said no')))
       .then(() => {
         expect(captureException).toHaveBeenCalledOnce();
         expect(captureException.mock.calls[0]?.[1]).toMatchObject({
@@ -240,32 +238,30 @@ describe("SyncJobRegistry error reporting", () => {
       });
   });
 
-  it("does not report from execute(), whose caller is told instead", async () => {
+  it('does not report from execute(), whose caller is told instead', async () => {
     captureException.mockClear();
     const registry = new SyncJobRegistry();
-    await expect(
-      registry.execute(JOB, () => Promise.reject(new Error("nope")))
-    ).rejects.toThrow();
+    await expect(registry.execute(JOB, () => Promise.reject(new Error('nope')))).rejects.toThrow();
     // `execute` rethrows to a controller, where the exception filter reports it.
     // Capturing here as well would double-count every manual trigger.
     expect(captureException).not.toHaveBeenCalled();
   });
 
-  describe("a transient upstream failure", () => {
+  describe('a transient upstream failure', () => {
     const timeout = () =>
-      Promise.reject(new SteamClientError("Steam Web API fetch timeout", 504, "/x"));
+      Promise.reject(new SteamClientError('Steam Web API fetch timeout', 504, '/x'));
     const at = (minutes: number) => vi.setSystemTime(minutes * 60_000);
 
     beforeEach(() => {
       captureException.mockClear();
-      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.useFakeTimers({ toFake: ['Date'] });
     });
 
     afterEach(() => {
       vi.useRealTimers();
     });
 
-    it("is held back until the failing streak outlasts the grace", async () => {
+    it('is held back until the failing streak outlasts the grace', async () => {
       const registry = new SyncJobRegistry();
 
       at(0);
@@ -280,9 +276,9 @@ describe("SyncJobRegistry error reporting", () => {
     });
 
     it.each([
-      ["a Steam rate limit", new SteamClientError("Steam Web API 429", 429, "/x")],
-      ["the Steam limiter's own timeout", new SteamRateLimiterTimeoutError("x", 15_000)],
-    ])("covers %s", async (_, error) => {
+      ['a Steam rate limit', new SteamClientError('Steam Web API 429', 429, '/x')],
+      ["the Steam limiter's own timeout", new SteamRateLimiterTimeoutError('x', 15_000)],
+    ])('covers %s', async (_, error) => {
       const registry = new SyncJobRegistry();
 
       at(0);
@@ -291,7 +287,7 @@ describe("SyncJobRegistry error reporting", () => {
       expect(captureException).not.toHaveBeenCalled();
     });
 
-    it("starts its grace over after a success", async () => {
+    it('starts its grace over after a success', async () => {
       const registry = new SyncJobRegistry();
 
       at(0);
@@ -304,12 +300,12 @@ describe("SyncJobRegistry error reporting", () => {
       expect(captureException).not.toHaveBeenCalled();
     });
 
-    it("does not cover an upstream refusing the request itself", async () => {
+    it('does not cover an upstream refusing the request itself', async () => {
       const registry = new SyncJobRegistry();
 
       at(0);
       await registry.run(JOB, () =>
-        Promise.reject(new SteamClientError("Steam Web API 403 Forbidden", 403, "/x"))
+        Promise.reject(new SteamClientError('Steam Web API 403 Forbidden', 403, '/x')),
       );
 
       expect(captureException).toHaveBeenCalledOnce();

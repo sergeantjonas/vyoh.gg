@@ -1,14 +1,14 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { renderHook, waitFor } from "@testing-library/react";
-import type { AdminLolAccount } from "@vyoh/shared";
-import { type ReactNode, createElement } from "react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { renderHook, waitFor } from '@testing-library/react';
+import type { AdminLolAccount } from '@vyoh/shared';
+import { type ReactNode, createElement } from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   adminLolAccountsQueryKey,
   useAdminLolAccounts,
   useDeleteLolAccount,
   useUpdateLolAccount,
-} from "./use-admin-accounts";
+} from './use-admin-accounts';
 
 function freshClient() {
   return new QueryClient({
@@ -22,28 +22,28 @@ function makeWrapper(client: QueryClient) {
 }
 
 const detail = (over: Partial<AdminLolAccount> = {}): AdminLolAccount => ({
-  slug: "ahri",
-  gameName: "Vyoh",
-  tagLine: "Ahri",
-  region: "euw1",
+  slug: 'ahri',
+  gameName: 'Vyoh',
+  tagLine: 'Ahri',
+  region: 'euw1',
   isOwner: true,
   isPrimary: true,
   hiddenAt: null,
   syncPausedAt: null,
-  createdAt: "2026-08-13T23:01:17.000Z",
+  createdAt: '2026-08-13T23:01:17.000Z',
   ...over,
 });
 
 beforeEach(() => {
-  vi.stubGlobal("fetch", vi.fn());
+  vi.stubGlobal('fetch', vi.fn());
 });
 
 afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("useAdminLolAccounts", () => {
-  it("sends the session cookie — the read is owner-gated", async () => {
+describe('useAdminLolAccounts', () => {
+  it('sends the session cookie — the read is owner-gated', async () => {
     vi.mocked(fetch).mockResolvedValue(new Response(JSON.stringify([detail()])));
     const { result } = renderHook(() => useAdminLolAccounts(true), {
       wrapper: makeWrapper(freshClient()),
@@ -51,8 +51,8 @@ describe("useAdminLolAccounts", () => {
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(fetch).toHaveBeenCalledWith(
-      "http://localhost:2010/admin/lol-accounts",
-      expect.objectContaining({ method: "GET", credentials: "include" })
+      'http://localhost:2010/admin/lol-accounts',
+      expect.objectContaining({ method: 'GET', credentials: 'include' }),
     );
   });
 
@@ -66,22 +66,22 @@ describe("useAdminLolAccounts", () => {
   });
 });
 
-describe("roster mutations", () => {
-  it("patches only the flags it was given", async () => {
+describe('roster mutations', () => {
+  it('patches only the flags it was given', async () => {
     vi.mocked(fetch).mockResolvedValue(new Response(JSON.stringify(detail())));
     const { result } = renderHook(() => useUpdateLolAccount(), {
       wrapper: makeWrapper(freshClient()),
     });
 
-    result.current.mutate({ slug: "twix", patch: { hidden: true } });
+    result.current.mutate({ slug: 'twix', patch: { hidden: true } });
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(fetch).toHaveBeenCalledWith(
-      "http://localhost:2010/admin/lol-accounts/twix",
+      'http://localhost:2010/admin/lol-accounts/twix',
       expect.objectContaining({
-        method: "PATCH",
+        method: 'PATCH',
         body: JSON.stringify({ hidden: true }),
-      })
+      }),
     );
   });
 
@@ -90,17 +90,17 @@ describe("roster mutations", () => {
     // write that refreshed only the admin table would leave the account it just
     // hid still listed in the dropdown.
     const client = freshClient();
-    client.setQueryData(["me"], { lol: [], steam: [] });
+    client.setQueryData(['me'], { lol: [], steam: [] });
     client.setQueryData(adminLolAccountsQueryKey, [detail()]);
     vi.mocked(fetch).mockResolvedValue(new Response(JSON.stringify(detail())));
 
     const { result } = renderHook(() => useUpdateLolAccount(), {
       wrapper: makeWrapper(client),
     });
-    result.current.mutate({ slug: "twix", patch: { syncPaused: true } });
+    result.current.mutate({ slug: 'twix', patch: { syncPaused: true } });
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    expect(client.getQueryState(["me"])?.isInvalidated).toBe(true);
+    expect(client.getQueryState(['me'])?.isInvalidated).toBe(true);
     expect(client.getQueryState(adminLolAccountsQueryKey)?.isInvalidated).toBe(true);
   });
 
@@ -109,30 +109,30 @@ describe("roster mutations", () => {
     // match rows would be stranded and what to do instead.
     const message = '"twix" still has 1153 match row(s).';
     vi.mocked(fetch).mockResolvedValue(
-      new Response(JSON.stringify({ statusCode: 409, message }), { status: 409 })
+      new Response(JSON.stringify({ statusCode: 409, message }), { status: 409 }),
     );
     const { result } = renderHook(() => useDeleteLolAccount(), {
       wrapper: makeWrapper(freshClient()),
     });
 
-    result.current.mutate("twix");
+    result.current.mutate('twix');
 
     await waitFor(() => expect(result.current.isError).toBe(true));
     expect(result.current.error?.message).toBe(message);
   });
 
-  it("rewrites a 401 into something the owner can act on", async () => {
+  it('rewrites a 401 into something the owner can act on', async () => {
     vi.mocked(fetch).mockResolvedValue(
-      new Response(JSON.stringify({ message: "Owner session required" }), { status: 401 })
+      new Response(JSON.stringify({ message: 'Owner session required' }), { status: 401 }),
     );
     const { result } = renderHook(() => useDeleteLolAccount(), {
       wrapper: makeWrapper(freshClient()),
     });
 
-    result.current.mutate("twix");
+    result.current.mutate('twix');
 
     await waitFor(() => expect(result.current.isError).toBe(true));
-    expect(result.current.error?.message).toBe("Session expired — sign in again");
+    expect(result.current.error?.message).toBe('Session expired — sign in again');
   });
 
   it("joins a validation error's field list into one line", async () => {
@@ -140,19 +140,17 @@ describe("roster mutations", () => {
     // the form has one place to put it.
     vi.mocked(fetch).mockResolvedValue(
       new Response(
-        JSON.stringify({ message: ["slug must match pattern", "region must be one of"] }),
-        { status: 400 }
-      )
+        JSON.stringify({ message: ['slug must match pattern', 'region must be one of'] }),
+        { status: 400 },
+      ),
     );
     const { result } = renderHook(() => useDeleteLolAccount(), {
       wrapper: makeWrapper(freshClient()),
     });
 
-    result.current.mutate("BadSlug");
+    result.current.mutate('BadSlug');
 
     await waitFor(() => expect(result.current.isError).toBe(true));
-    expect(result.current.error?.message).toBe(
-      "slug must match pattern. region must be one of"
-    );
+    expect(result.current.error?.message).toBe('slug must match pattern. region must be one of');
   });
 });

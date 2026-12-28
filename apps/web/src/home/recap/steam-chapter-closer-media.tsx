@@ -1,14 +1,11 @@
-import { usePrefersReducedMotion } from "@/lib/use-prefers-reduced-motion";
-import { useEffect, useRef } from "react";
+import { usePrefersReducedMotion } from '@/lib/use-prefers-reduced-motion';
+import { useEffect, useRef } from 'react';
 
-import type { SteamScreenshotEntry } from "@vyoh/shared";
+import type { SteamScreenshotEntry } from '@vyoh/shared';
 
-import {
-  steamMicrotrailerPosterUrl,
-  steamMicrotrailerUrl,
-} from "@/steam/_shared/steam-image";
+import { steamMicrotrailerPosterUrl, steamMicrotrailerUrl } from '@/steam/_shared/steam-image';
 
-import { ScreenshotLightboxStrip } from "./screenshot-lightbox";
+import { ScreenshotLightboxStrip } from './screenshot-lightbox';
 
 /**
  * Swappable visual slot for the Steam subject chapter's closer beat.
@@ -92,7 +89,7 @@ export function SteamChapterCloserMedia({
     <div className="flex w-full flex-col gap-4">
       {showTrailer ? (
         <TrailerLoop
-          webmUrl={trailerWebmUrl ?? ""}
+          webmUrl={trailerWebmUrl ?? ''}
           mp4Url={trailerMp4Url}
           posterUrl={trailerPosterUrl}
           name={microtrailerName}
@@ -169,7 +166,7 @@ function TrailerLoop({
           playsInline
           preload="metadata"
           poster={posterUrl ?? undefined}
-          aria-label={name ?? ""}
+          aria-label={name ?? ''}
           className="h-full w-full object-cover"
         >
           <source src={webmUrl} type="video/webm" />
@@ -190,13 +187,13 @@ function TrailerLoop({
  * users on the absence of a heuristic).
  */
 function isDataSaver(): boolean {
-  if (typeof navigator === "undefined") return false;
+  if (typeof navigator === 'undefined') return false;
   const conn = (navigator as Navigator & { connection?: NetworkInformation }).connection;
   if (!conn) return false;
   if (conn.saveData === true) return true;
-  if (conn.effectiveType === "slow-2g") return true;
-  if (conn.effectiveType === "2g") return true;
-  if (conn.effectiveType === "3g") return true;
+  if (conn.effectiveType === 'slow-2g') return true;
+  if (conn.effectiveType === '2g') return true;
+  if (conn.effectiveType === '3g') return true;
   return false;
 }
 
@@ -205,5 +202,5 @@ function isDataSaver(): boolean {
 // dependency just for one property check.
 interface NetworkInformation {
   saveData?: boolean;
-  effectiveType?: "slow-2g" | "2g" | "3g" | "4g";
+  effectiveType?: 'slow-2g' | '2g' | '3g' | '4g';
 }

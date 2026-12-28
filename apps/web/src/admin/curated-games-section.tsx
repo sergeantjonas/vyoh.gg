@@ -1,7 +1,7 @@
-import { useIsOwner } from "@/auth/use-viewer";
-import { Badge, StatusCard } from "@/status/status-primitives";
-import { CuratedGamesTable } from "./curated-games-table";
-import { useAdminSteamGames } from "./use-admin-steam-games";
+import { useIsOwner } from '@/auth/use-viewer';
+import { Badge, StatusCard } from '@/status/status-primitives';
+import { CuratedGamesTable } from './curated-games-table';
+import { useAdminSteamGames } from './use-admin-steam-games';
 
 /**
  * The Steam curation overlay.

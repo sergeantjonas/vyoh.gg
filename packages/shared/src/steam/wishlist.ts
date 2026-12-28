@@ -1,4 +1,4 @@
-import type { SteamGameRating } from "./owned-games.ts";
+import type { SteamGameRating } from './owned-games.ts';
 
 // Public-profile wishlist surface. Returned by GET /api/steam/wishlist.
 //
@@ -38,7 +38,7 @@ export interface SteamWishlist {
 // calendar cell + imminent-hero candidate; `month`/`quarter` → quarter band;
 // `year` → year band; `tba` → the watching pile. See
 // docs/working-notes/steam/wishlist-upcoming.md § Precision tier model.
-export type ReleasePrecision = "day" | "month" | "quarter" | "year" | "tba";
+export type ReleasePrecision = 'day' | 'month' | 'quarter' | 'year' | 'tba';
 
 /**
  * Classify a wishlist item's release-date precision for the Upcoming view.
@@ -62,24 +62,20 @@ export type ReleasePrecision = "day" | "month" | "quarter" | "year" | "tba";
  * retains `month` for that future case.
  */
 export function classifyReleasePrecision(
-  item: Pick<SteamWishlistItem, "releaseDate" | "comingSoon">
+  item: Pick<SteamWishlistItem, 'releaseDate' | 'comingSoon'>,
 ): ReleasePrecision | null {
   if (!item.comingSoon) return null;
-  if (item.releaseDate === null) return "tba";
+  if (item.releaseDate === null) return 'tba';
 
   const date = new Date(item.releaseDate * 1_000);
   const month = date.getUTCMonth(); // 0 = January
   const day = date.getUTCDate();
 
-  if (month === 11 && day === 31) return "year";
-  if (
-    (month === 2 && day === 31) ||
-    (month === 5 && day === 30) ||
-    (month === 8 && day === 30)
-  ) {
-    return "quarter";
+  if (month === 11 && day === 31) return 'year';
+  if ((month === 2 && day === 31) || (month === 5 && day === 30) || (month === 8 && day === 30)) {
+    return 'quarter';
   }
-  return "day";
+  return 'day';
 }
 
 // Metadata for the Upcoming view's imminent hero, returned by GET

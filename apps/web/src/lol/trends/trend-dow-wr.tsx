@@ -1,10 +1,10 @@
 // Baseline: personal — your WR by day-of-week; weakest day is flagged against your other days.
-import { cn } from "@/lib/utils";
-import { ConclusionCard } from "@/lol/_shared/ui/conclusion-card";
-import { type MatchSummary, excludeRemakes, formatPercent } from "@vyoh/shared";
-import { useMemo } from "react";
+import { cn } from '@/lib/utils';
+import { ConclusionCard } from '@/lol/_shared/ui/conclusion-card';
+import { type MatchSummary, excludeRemakes, formatPercent } from '@vyoh/shared';
+import { useMemo } from 'react';
 
-const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
+const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const;
 const MIN_GAMES_PER_DAY = 3;
 const MIN_TOTAL = 7;
 
@@ -14,13 +14,7 @@ interface DayBucket {
   games: number;
 }
 
-function DowBars({
-  days,
-  weakestIdx,
-}: {
-  days: DayBucket[];
-  weakestIdx: number;
-}) {
+function DowBars({ days, weakestIdx }: { days: DayBucket[]; weakestIdx: number }) {
   return (
     <div className="flex flex-col gap-1.5 text-xs">
       {days.map((d, i) => {
@@ -30,8 +24,8 @@ function DowBars({
           <div key={d.label} className="flex items-center gap-2">
             <span
               className={cn(
-                "w-8 shrink-0",
-                isWeakest ? "font-medium text-foreground/80" : "text-muted-foreground"
+                'w-8 shrink-0',
+                isWeakest ? 'font-medium text-foreground/80' : 'text-muted-foreground',
               )}
             >
               {d.label}
@@ -41,8 +35,8 @@ function DowBars({
                 {d.games > 0 && (
                   <div
                     className={cn(
-                      "h-full rounded-full transition-[width] duration-500",
-                      isWeakest ? "bg-rose-500/70" : "bg-zinc-500/50"
+                      'h-full rounded-full transition-[width] duration-500',
+                      isWeakest ? 'bg-rose-500/70' : 'bg-zinc-500/50',
                     )}
                     style={{ width: pct }}
                   />
@@ -50,15 +44,15 @@ function DowBars({
               </div>
               <span
                 className={cn(
-                  "w-8 tabular-nums text-right",
-                  isWeakest ? "text-foreground/80" : "text-muted-foreground",
-                  d.games === 0 && "opacity-30"
+                  'w-8 tabular-nums text-right',
+                  isWeakest ? 'text-foreground/80' : 'text-muted-foreground',
+                  d.games === 0 && 'opacity-30',
                 )}
               >
-                {d.games > 0 ? pct : "—"}
+                {d.games > 0 ? pct : '—'}
               </span>
               <span className="w-6 tabular-nums text-right text-[10px] text-muted-foreground/60">
-                {d.games > 0 ? `${d.games}g` : ""}
+                {d.games > 0 ? `${d.games}g` : ''}
               </span>
             </div>
           </div>

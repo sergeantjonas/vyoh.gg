@@ -1,9 +1,9 @@
-import { HiddenNote } from "@/steam/curation/hidden-mark";
-import { useGameCuration } from "@/steam/curation/use-game-curation";
-import { isPreOrdered } from "@/steam/upcoming/bucketing";
-import { PreOrderedNote } from "@/steam/upcoming/pre-ordered-mark";
-import type { SteamUpcomingItem } from "@vyoh/shared";
-import { BandHeader } from "./band-header";
+import { HiddenNote } from '@/steam/curation/hidden-mark';
+import { useGameCuration } from '@/steam/curation/use-game-curation';
+import { isPreOrdered } from '@/steam/upcoming/bucketing';
+import { PreOrderedNote } from '@/steam/upcoming/pre-ordered-mark';
+import type { SteamUpcomingItem } from '@vyoh/shared';
+import { BandHeader } from './band-header';
 
 // The watching pile — titles with no committed date. Smallest tier, text-first
 // frosted chips rather than art (§ Band size ramp): bare text directly over the

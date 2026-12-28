@@ -1,15 +1,15 @@
-import { Injectable, Logger } from "@nestjs/common";
-import { Cron } from "@nestjs/schedule";
-import { NO_CURATION, OWNER_TIME_ZONE } from "@vyoh/shared";
-import type { OnListening } from "../../background/background-work.service";
-import { PrismaService } from "../../prisma/prisma.service";
-import { SyncJobRegistry } from "../../sync-jobs/sync-job-registry.service";
-import { SYNC_JOBS } from "../../sync-jobs/sync-jobs.catalog";
-import { SteamService } from "../steam.service";
-import { SteamEnrichmentService } from "./enrichment.service";
-import { SteamSubjectAnchorService } from "./subject-anchor.service";
+import { Injectable, Logger } from '@nestjs/common';
+import { Cron } from '@nestjs/schedule';
+import { NO_CURATION, OWNER_TIME_ZONE } from '@vyoh/shared';
+import type { OnListening } from '../../background/background-work.service';
+import { PrismaService } from '../../prisma/prisma.service';
+import { SyncJobRegistry } from '../../sync-jobs/sync-job-registry.service';
+import { SYNC_JOBS } from '../../sync-jobs/sync-jobs.catalog';
+import { SteamService } from '../steam.service';
+import { SteamEnrichmentService } from './enrichment.service';
+import { SteamSubjectAnchorService } from './subject-anchor.service';
 
-const JOB = "steam-enrichment";
+const JOB = 'steam-enrichment';
 
 // Enrichment data (asset hashes, type, release date, tags) shifts only when a
 // publisher updates store art or metadata, so each row wants revisiting about
@@ -45,7 +45,7 @@ export class SteamEnrichmentPoller implements OnListening {
     private readonly service: SteamEnrichmentService,
     private readonly steam: SteamService,
     private readonly anchors: SteamSubjectAnchorService,
-    private readonly jobs: SyncJobRegistry
+    private readonly jobs: SyncJobRegistry,
   ) {}
 
   async onListening(): Promise<void> {
@@ -55,7 +55,7 @@ export class SteamEnrichmentPoller implements OnListening {
     // Routed through the registry like the tick: the boot pass does the same
     // reconciliation, and it is the pass that actually runs on a machine that
     // is not alive at the cron's wall-clock hour.
-    await this.jobs.run(JOB, () => this.refreshDue(candidates, "boot"));
+    await this.jobs.run(JOB, () => this.refreshDue(candidates, 'boot'));
 
     // Saliency anchors are a newer column than enrichment itself, so
     // already-enriched rows can still have null `subjectXPercent`. Run the
@@ -75,7 +75,7 @@ export class SteamEnrichmentPoller implements OnListening {
       // Full refresh — re-pulls every owned + wishlisted appid. Lets us detect
       // publisher art swaps via assetTimestamp without per-row diff logic.
       const candidates = await this.candidateAppids();
-      await this.refreshDue(candidates, "tick");
+      await this.refreshDue(candidates, 'tick');
     });
   }
 
@@ -102,8 +102,7 @@ export class SteamEnrichmentPoller implements OnListening {
     const now = Date.now();
     const cutoff = now - ENRICHMENT_MAX_AGE_MS;
     const comingSoonCutoff = now - COMING_SOON_MAX_AGE_MS;
-    const stamp = (appid: number): number =>
-      byAppid.get(appid)?.enrichedAt.getTime() ?? 0;
+    const stamp = (appid: number): number => byAppid.get(appid)?.enrichedAt.getTime() ?? 0;
 
     return candidates
       .filter((appid) => {
@@ -132,9 +131,7 @@ export class SteamEnrichmentPoller implements OnListening {
       const w = await this.steam.getOwnerWishlist(NO_CURATION);
       wishlist = w.items.map((i) => i.appid);
     } catch (err) {
-      this.logger.warn(
-        `wishlist fetch failed (${String(err)}); proceeding with owned only`
-      );
+      this.logger.warn(`wishlist fetch failed (${String(err)}); proceeding with owned only`);
     }
     return Array.from(new Set([...owned.map((g) => g.appid), ...wishlist]));
   }

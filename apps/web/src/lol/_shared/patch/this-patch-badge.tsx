@@ -1,8 +1,8 @@
-import { TOOLTIP_CONTENT_COMPACT } from "@/lib/tooltip";
-import * as TooltipPrimitive from "@radix-ui/react-tooltip";
-import type { MatchSummary } from "@vyoh/shared";
-import { useMemo } from "react";
-import { truncatePatch } from "./patch-version";
+import { TOOLTIP_CONTENT_COMPACT } from '@/lib/tooltip';
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import type { MatchSummary } from '@vyoh/shared';
+import { useMemo } from 'react';
+import { truncatePatch } from './patch-version';
 
 // Returns the most recently played match's gameVersion (full 4-part string),
 // or null when no match has a non-empty gameVersion. Empty-string defaults
@@ -27,8 +27,8 @@ export function ThisPatchBadge({
   // it's clear the patch is the most-recent on this champion (the strip
   // below shows the rest), not a claim that all the games span one patch.
   // Profile-style usage can pass a different label if it ever lands there.
-  label = "Patch",
-  buildLabel = "Build",
+  label = 'Patch',
+  buildLabel = 'Build',
 }: {
   matches: readonly MatchSummary[];
   label?: string;
@@ -46,11 +46,7 @@ export function ThisPatchBadge({
         </span>
       </TooltipPrimitive.Trigger>
       <TooltipPrimitive.Portal>
-        <TooltipPrimitive.Content
-          side="top"
-          sideOffset={4}
-          className={TOOLTIP_CONTENT_COMPACT}
-        >
+        <TooltipPrimitive.Content side="top" sideOffset={4} className={TOOLTIP_CONTENT_COMPACT}>
           {buildLabel} {latest}
         </TooltipPrimitive.Content>
       </TooltipPrimitive.Portal>

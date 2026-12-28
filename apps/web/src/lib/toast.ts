@@ -1,9 +1,9 @@
-import type { ExternalToast } from "sonner";
+import type { ExternalToast } from 'sonner';
 
-let cached: typeof import("sonner") | null = null;
+let cached: typeof import('sonner') | null = null;
 
 async function load() {
-  if (!cached) cached = await import("sonner");
+  if (!cached) cached = await import('sonner');
   return cached;
 }
 

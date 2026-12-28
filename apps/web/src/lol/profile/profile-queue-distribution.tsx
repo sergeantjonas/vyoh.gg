@@ -1,7 +1,7 @@
-import { SectionTitle } from "@/components/ui/section-title";
-import { queueColor } from "@/lol/_shared/queue/queue-color";
-import { useMatchWindow } from "@/lol/matches/match-window-context";
-import { computeQueueCounts } from "@/lol/trends/trend-stats";
+import { SectionTitle } from '@/components/ui/section-title';
+import { queueColor } from '@/lol/_shared/queue/queue-color';
+import { useMatchWindow } from '@/lol/matches/match-window-context';
+import { computeQueueCounts } from '@/lol/trends/trend-stats';
 
 export function ProfileQueueDistribution() {
   const { matches } = useMatchWindow();

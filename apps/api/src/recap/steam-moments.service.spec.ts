@@ -3,14 +3,14 @@ import {
   RECAP_SCORE_FLOOR,
   type SteamPlaySessionDigest,
   recapScore,
-} from "@vyoh/shared";
-import { describe, expect, it, vi } from "vitest";
+} from '@vyoh/shared';
+import { describe, expect, it, vi } from 'vitest';
 
-import type { PrismaService } from "../prisma/prisma.service";
-import type { SteamSessionsService } from "../steam/presence/sessions.service";
-import { SteamMomentsService } from "./steam-moments.service";
+import type { PrismaService } from '../prisma/prisma.service';
+import type { SteamSessionsService } from '../steam/presence/sessions.service';
+import { SteamMomentsService } from './steam-moments.service';
 
-const NOW = new Date("2026-06-02T12:00:00Z");
+const NOW = new Date('2026-06-02T12:00:00Z');
 
 interface OwnedGameRow {
   appid: number;
@@ -83,17 +83,15 @@ function makeService(opts: {
   /** Closed session digests the sessions endpoint would answer with. */
   sessionDigests?: SteamPlaySessionDigest[];
 }) {
-  const ownedFindMany = vi
-    .fn()
-    .mockImplementation((args: { where?: object } | undefined) => {
-      // Bootstrap-detection call: no `where` filter (selects all owned games
-      // to bucket by firstSeenAt day). Eligible-games call: `where` carries
-      // the `firstSeenAt: { gte: cutoff }` + `removedAt: null` filter.
-      if (!args?.where) {
-        return Promise.resolve(opts.allOwnedGames ?? opts.eligibleGames ?? []);
-      }
-      return Promise.resolve(opts.eligibleGames ?? []);
-    });
+  const ownedFindMany = vi.fn().mockImplementation((args: { where?: object } | undefined) => {
+    // Bootstrap-detection call: no `where` filter (selects all owned games
+    // to bucket by firstSeenAt day). Eligible-games call: `where` carries
+    // the `firstSeenAt: { gte: cutoff }` + `removedAt: null` filter.
+    if (!args?.where) {
+      return Promise.resolve(opts.allOwnedGames ?? opts.eligibleGames ?? []);
+    }
+    return Promise.resolve(opts.eligibleGames ?? []);
+  });
   const unlockFindMany = vi
     .fn()
     .mockImplementation((args: { where?: { unlockedAt?: unknown } } | undefined) => {
@@ -114,9 +112,7 @@ function makeService(opts: {
       // from the real row.
       findMany: vi
         .fn()
-        .mockResolvedValue(
-          (opts.enrichments ?? []).map((e) => ({ releaseDate: null, ...e }))
-        ),
+        .mockResolvedValue((opts.enrichments ?? []).map((e) => ({ releaseDate: null, ...e }))),
     },
     steamPlaySession: {
       findMany: vi.fn().mockResolvedValue(opts.sessions ?? []),
@@ -139,8 +135,8 @@ function makeService(opts: {
 function unlockAt({
   appid,
   hoursBefore,
-  displayName = "Achievement",
-  gameName = "Game",
+  displayName = 'Achievement',
+  gameName = 'Game',
   removedAt = null,
 }: {
   appid: number;
@@ -156,31 +152,31 @@ function unlockAt({
   };
 }
 
-describe("SteamMomentsService.detectFirstTimeGames", () => {
-  it("does not let a session under the two-minute floor become the first sit-down", async () => {
-    const addedAt = new Date("2026-05-26T10:00:00Z");
-    const realStart = new Date("2026-05-28T20:00:00Z");
+describe('SteamMomentsService.detectFirstTimeGames', () => {
+  it('does not let a session under the two-minute floor become the first sit-down', async () => {
+    const addedAt = new Date('2026-05-26T10:00:00Z');
+    const realStart = new Date('2026-05-28T20:00:00Z');
     const { service } = makeService({
-      eligibleGames: [{ appid: 130, name: "Flicker", firstSeenAt: addedAt }],
-      allOwnedGames: [{ appid: 130, name: "Flicker", firstSeenAt: addedAt }],
+      eligibleGames: [{ appid: 130, name: 'Flicker', firstSeenAt: addedAt }],
+      allOwnedGames: [{ appid: 130, name: 'Flicker', firstSeenAt: addedAt }],
       enrichments: [{ appid: 130, appType: 0 }],
       sessions: [
         {
           appid: 130,
-          startedAt: new Date("2026-05-27T09:00:00Z"),
-          endedAt: new Date("2026-05-27T09:01:00Z"),
+          startedAt: new Date('2026-05-27T09:00:00Z'),
+          endedAt: new Date('2026-05-27T09:01:00Z'),
         },
-        { appid: 130, startedAt: realStart, endedAt: new Date("2026-05-28T21:30:00Z") },
+        { appid: 130, startedAt: realStart, endedAt: new Date('2026-05-28T21:30:00Z') },
       ],
     });
     const [candidate] = await service.detectFirstTimeGames(NOW, NO_CURATION);
-    if (candidate?.kind !== "steam-moment") throw new Error("expected steam-moment");
+    if (candidate?.kind !== 'steam-moment') throw new Error('expected steam-moment');
     expect(candidate.firstTime?.firstPlayedAt).toBe(realStart.toISOString());
     expect(candidate.firstTime?.firstSessionMinutes).toBe(90);
     expect(candidate.firstTime?.sessionCount).toBe(1);
   });
 
-  it("returns no candidates when no games were added inside the recency window", async () => {
+  it('returns no candidates when no games were added inside the recency window', async () => {
     const { service } = makeService({ eligibleGames: [] });
     const result = await service.detectFirstTimeGames(NOW, NO_CURATION);
     expect(result).toEqual([]);
@@ -189,17 +185,17 @@ describe("SteamMomentsService.detectFirstTimeGames", () => {
   // Paired with the test below, which is the same fixture minus the overlay:
   // together they prove the drop comes from the curation and not from the
   // fixture failing some other eligibility rule.
-  it("drops an unfeatured game that would otherwise be a first-time candidate", async () => {
-    const firstSeenAt = new Date("2026-05-28T10:00:00Z");
+  it('drops an unfeatured game that would otherwise be a first-time candidate', async () => {
+    const firstSeenAt = new Date('2026-05-28T10:00:00Z');
     const { service } = makeService({
-      eligibleGames: [{ appid: 100, name: "Pragmata", firstSeenAt }],
-      allOwnedGames: [{ appid: 100, name: "Pragmata", firstSeenAt }],
+      eligibleGames: [{ appid: 100, name: 'Pragmata', firstSeenAt }],
+      allOwnedGames: [{ appid: 100, name: 'Pragmata', firstSeenAt }],
       enrichments: [{ appid: 100, appType: 0 }],
       sessions: [
         {
           appid: 100,
-          startedAt: new Date("2026-05-28T11:00:00Z"),
-          endedAt: new Date("2026-05-28T13:30:00Z"),
+          startedAt: new Date('2026-05-28T11:00:00Z'),
+          endedAt: new Date('2026-05-28T13:30:00Z'),
         },
       ],
     });
@@ -210,17 +206,17 @@ describe("SteamMomentsService.detectFirstTimeGames", () => {
     expect(result).toEqual([]);
   });
 
-  it("surfaces a first-time candidate when a fresh game has ≥30 min of in-window play", async () => {
-    const firstSeenAt = new Date("2026-05-28T10:00:00Z");
+  it('surfaces a first-time candidate when a fresh game has ≥30 min of in-window play', async () => {
+    const firstSeenAt = new Date('2026-05-28T10:00:00Z');
     const { service } = makeService({
-      eligibleGames: [{ appid: 100, name: "Pragmata", firstSeenAt }],
-      allOwnedGames: [{ appid: 100, name: "Pragmata", firstSeenAt }],
+      eligibleGames: [{ appid: 100, name: 'Pragmata', firstSeenAt }],
+      allOwnedGames: [{ appid: 100, name: 'Pragmata', firstSeenAt }],
       enrichments: [{ appid: 100, appType: 0 }],
       sessions: [
         {
           appid: 100,
-          startedAt: new Date("2026-05-28T11:00:00Z"),
-          endedAt: new Date("2026-05-28T13:30:00Z"), // 150 min
+          startedAt: new Date('2026-05-28T11:00:00Z'),
+          endedAt: new Date('2026-05-28T13:30:00Z'), // 150 min
         },
       ],
     });
@@ -228,109 +224,109 @@ describe("SteamMomentsService.detectFirstTimeGames", () => {
     expect(result).toHaveLength(1);
     const [candidate] = result;
     expect(candidate).toMatchObject({
-      kind: "steam-moment",
-      momentType: "FIRST_TIME_GAME",
+      kind: 'steam-moment',
+      momentType: 'FIRST_TIME_GAME',
       appid: 100,
-      name: "Pragmata",
-      slug: "steam-moment-first-100",
+      name: 'Pragmata',
+      slug: 'steam-moment-first-100',
       firstTime: {
         windowPlayMinutes: 150,
         sessionCount: 1,
         firstSessionMinutes: 150,
-        addedAt: "2026-05-28T10:00:00.000Z",
-        firstPlayedAt: "2026-05-28T11:00:00.000Z",
+        addedAt: '2026-05-28T10:00:00.000Z',
+        firstPlayedAt: '2026-05-28T11:00:00.000Z',
       },
     });
     expect(candidate?.daysSince).toBe(5);
-    if (candidate?.kind === "steam-moment") {
+    if (candidate?.kind === 'steam-moment') {
       // 150 / 15 = 10
       expect(candidate.baseSignal).toBeCloseTo(10);
     }
   });
 
-  it("counts each post-firstSeenAt closed session toward the sessionCount receipt", async () => {
+  it('counts each post-firstSeenAt closed session toward the sessionCount receipt', async () => {
     // Three distinct same-appid sessions spread across the window. Sums
     // playtime as expected AND the receipt carries the session count so
     // the chapter can render "Xh across N sessions".
-    const firstSeenAt = new Date("2026-05-26T10:00:00Z");
+    const firstSeenAt = new Date('2026-05-26T10:00:00Z');
     const { service } = makeService({
-      eligibleGames: [{ appid: 110, name: "Pragmata", firstSeenAt }],
-      allOwnedGames: [{ appid: 110, name: "Pragmata", firstSeenAt }],
+      eligibleGames: [{ appid: 110, name: 'Pragmata', firstSeenAt }],
+      allOwnedGames: [{ appid: 110, name: 'Pragmata', firstSeenAt }],
       enrichments: [{ appid: 110, appType: 0 }],
       sessions: [
         {
           appid: 110,
-          startedAt: new Date("2026-05-26T11:00:00Z"),
-          endedAt: new Date("2026-05-26T12:30:00Z"), // 90 min
+          startedAt: new Date('2026-05-26T11:00:00Z'),
+          endedAt: new Date('2026-05-26T12:30:00Z'), // 90 min
         },
         {
           appid: 110,
-          startedAt: new Date("2026-05-29T20:00:00Z"),
-          endedAt: new Date("2026-05-29T21:00:00Z"), // 60 min
+          startedAt: new Date('2026-05-29T20:00:00Z'),
+          endedAt: new Date('2026-05-29T21:00:00Z'), // 60 min
         },
         {
           appid: 110,
-          startedAt: new Date("2026-06-01T19:00:00Z"),
-          endedAt: new Date("2026-06-01T20:30:00Z"), // 90 min
+          startedAt: new Date('2026-06-01T19:00:00Z'),
+          endedAt: new Date('2026-06-01T20:30:00Z'), // 90 min
         },
       ],
     });
     const result = await service.detectFirstTimeGames(NOW, NO_CURATION);
     expect(result).toHaveLength(1);
     const [candidate] = result;
-    if (candidate?.kind !== "steam-moment") throw new Error("expected steam-moment");
+    if (candidate?.kind !== 'steam-moment') throw new Error('expected steam-moment');
     expect(candidate.firstTime).toMatchObject({
       windowPlayMinutes: 240,
       sessionCount: 3,
     });
   });
 
-  it("emits addedAt + firstPlayedAt + firstSessionMinutes — picks the earliest session start, not the longest", async () => {
+  it('emits addedAt + firstPlayedAt + firstSessionMinutes — picks the earliest session start, not the longest', async () => {
     // Game added Tue, played first on Thu — the chapter renders the
     // (added → first played) pair as the narrative seed. firstSession*
     // tracks the EARLIEST session by start time, even when a later session
     // is longer. (Editorially: "your first sit-down was 90min" should mean
     // what you actually did *first*, not your longest engagement.)
-    const addedAt = new Date("2026-05-26T10:00:00Z");
-    const earliestStart = new Date("2026-05-28T20:00:00Z");
-    const longestStart = new Date("2026-05-30T19:00:00Z");
+    const addedAt = new Date('2026-05-26T10:00:00Z');
+    const earliestStart = new Date('2026-05-28T20:00:00Z');
+    const longestStart = new Date('2026-05-30T19:00:00Z');
     const { service } = makeService({
-      eligibleGames: [{ appid: 120, name: "Pragmata", firstSeenAt: addedAt }],
-      allOwnedGames: [{ appid: 120, name: "Pragmata", firstSeenAt: addedAt }],
+      eligibleGames: [{ appid: 120, name: 'Pragmata', firstSeenAt: addedAt }],
+      allOwnedGames: [{ appid: 120, name: 'Pragmata', firstSeenAt: addedAt }],
       enrichments: [{ appid: 120, appType: 0 }],
       sessions: [
         {
           appid: 120,
           startedAt: longestStart,
-          endedAt: new Date("2026-05-30T22:30:00Z"), // 150 min — longest
+          endedAt: new Date('2026-05-30T22:30:00Z'), // 150 min — longest
         },
         {
           appid: 120,
           startedAt: earliestStart,
-          endedAt: new Date("2026-05-28T21:30:00Z"), // 90 min — earliest
+          endedAt: new Date('2026-05-28T21:30:00Z'), // 90 min — earliest
         },
       ],
     });
     const result = await service.detectFirstTimeGames(NOW, NO_CURATION);
     expect(result).toHaveLength(1);
     const [candidate] = result;
-    if (candidate?.kind !== "steam-moment") throw new Error("expected steam-moment");
+    if (candidate?.kind !== 'steam-moment') throw new Error('expected steam-moment');
     expect(candidate.firstTime?.addedAt).toBe(addedAt.toISOString());
     expect(candidate.firstTime?.firstPlayedAt).toBe(earliestStart.toISOString());
     expect(candidate.firstTime?.firstSessionMinutes).toBe(90);
   });
 
-  it("drops a candidate whose total in-window playtime is below the 30 min floor", async () => {
-    const firstSeenAt = new Date("2026-05-30T10:00:00Z");
+  it('drops a candidate whose total in-window playtime is below the 30 min floor', async () => {
+    const firstSeenAt = new Date('2026-05-30T10:00:00Z');
     const { service } = makeService({
-      eligibleGames: [{ appid: 101, name: "Brief Demo", firstSeenAt }],
-      allOwnedGames: [{ appid: 101, name: "Brief Demo", firstSeenAt }],
+      eligibleGames: [{ appid: 101, name: 'Brief Demo', firstSeenAt }],
+      allOwnedGames: [{ appid: 101, name: 'Brief Demo', firstSeenAt }],
       enrichments: [{ appid: 101, appType: 0 }],
       sessions: [
         {
           appid: 101,
-          startedAt: new Date("2026-05-30T11:00:00Z"),
-          endedAt: new Date("2026-05-30T11:25:00Z"), // 25 min — below floor
+          startedAt: new Date('2026-05-30T11:00:00Z'),
+          endedAt: new Date('2026-05-30T11:25:00Z'), // 25 min — below floor
         },
       ],
     });
@@ -338,17 +334,17 @@ describe("SteamMomentsService.detectFirstTimeGames", () => {
     expect(result).toEqual([]);
   });
 
-  it("excludes non-game appTypes (Wallpaper Engine, 3DMark, …)", async () => {
-    const firstSeenAt = new Date("2026-05-28T10:00:00Z");
+  it('excludes non-game appTypes (Wallpaper Engine, 3DMark, …)', async () => {
+    const firstSeenAt = new Date('2026-05-28T10:00:00Z');
     const { service } = makeService({
-      eligibleGames: [{ appid: 431960, name: "Wallpaper Engine", firstSeenAt }],
-      allOwnedGames: [{ appid: 431960, name: "Wallpaper Engine", firstSeenAt }],
+      eligibleGames: [{ appid: 431960, name: 'Wallpaper Engine', firstSeenAt }],
+      allOwnedGames: [{ appid: 431960, name: 'Wallpaper Engine', firstSeenAt }],
       enrichments: [{ appid: 431960, appType: 6 }],
       sessions: [
         {
           appid: 431960,
-          startedAt: new Date("2026-05-28T11:00:00Z"),
-          endedAt: new Date("2026-05-28T13:00:00Z"),
+          startedAt: new Date('2026-05-28T11:00:00Z'),
+          endedAt: new Date('2026-05-28T13:00:00Z'),
         },
       ],
     });
@@ -356,12 +352,12 @@ describe("SteamMomentsService.detectFirstTimeGames", () => {
     expect(result).toEqual([]);
   });
 
-  it("excludes appids whose firstSeenAt day was a bootstrap day (≥4 rows)", async () => {
+  it('excludes appids whose firstSeenAt day was a bootstrap day (≥4 rows)', async () => {
     // Bootstrap day: 2026-05-15 with 4 games seeded by the owned-games
     // sync's first run. Even though all four are inside the 30d window
     // and have enough play minutes, they're a tracking artefact, not
     // editorial first-time events.
-    const bootstrapDay = new Date("2026-05-15T08:00:00Z");
+    const bootstrapDay = new Date('2026-05-15T08:00:00Z');
     const bootstrapGames = [101, 102, 103, 104].map((appid) => ({
       appid,
       name: `Legacy ${appid}`,
@@ -371,8 +367,8 @@ describe("SteamMomentsService.detectFirstTimeGames", () => {
     // survive the bootstrap filter.
     const freshGame = {
       appid: 200,
-      name: "Pragmata",
-      firstSeenAt: new Date("2026-05-28T10:00:00Z"),
+      name: 'Pragmata',
+      firstSeenAt: new Date('2026-05-28T10:00:00Z'),
     };
     const { service } = makeService({
       eligibleGames: [...bootstrapGames, freshGame],
@@ -380,148 +376,148 @@ describe("SteamMomentsService.detectFirstTimeGames", () => {
       enrichments: [101, 102, 103, 104, 200].map((appid) => ({ appid, appType: 0 })),
       sessions: [101, 102, 103, 104, 200].map((appid) => ({
         appid,
-        startedAt: new Date("2026-05-29T10:00:00Z"),
-        endedAt: new Date("2026-05-29T12:00:00Z"),
+        startedAt: new Date('2026-05-29T10:00:00Z'),
+        endedAt: new Date('2026-05-29T12:00:00Z'),
       })),
     });
     const result = await service.detectFirstTimeGames(NOW, NO_CURATION);
     expect(result).toHaveLength(1);
-    expect(result[0]?.kind === "steam-moment" && result[0].appid).toBe(200);
+    expect(result[0]?.kind === 'steam-moment' && result[0].appid).toBe(200);
   });
 
   it("ignores sessions that started before the game's firstSeenAt timestamp", async () => {
     // Out-of-order data: a session row predates the game's own
     // firstSeenAt (shouldn't happen by construction but stays correct
     // under data mutation). The pre-firstSeenAt session is dropped.
-    const firstSeenAt = new Date("2026-05-28T10:00:00Z");
+    const firstSeenAt = new Date('2026-05-28T10:00:00Z');
     const { service } = makeService({
-      eligibleGames: [{ appid: 300, name: "Re-added", firstSeenAt }],
-      allOwnedGames: [{ appid: 300, name: "Re-added", firstSeenAt }],
+      eligibleGames: [{ appid: 300, name: 'Re-added', firstSeenAt }],
+      allOwnedGames: [{ appid: 300, name: 'Re-added', firstSeenAt }],
       enrichments: [{ appid: 300, appType: 0 }],
       sessions: [
         {
           appid: 300,
-          startedAt: new Date("2026-01-01T10:00:00Z"),
-          endedAt: new Date("2026-01-01T14:00:00Z"), // 240 min, but pre-firstSeenAt
+          startedAt: new Date('2026-01-01T10:00:00Z'),
+          endedAt: new Date('2026-01-01T14:00:00Z'), // 240 min, but pre-firstSeenAt
         },
         {
           appid: 300,
-          startedAt: new Date("2026-05-29T10:00:00Z"),
-          endedAt: new Date("2026-05-29T10:45:00Z"), // 45 min, post-firstSeenAt
+          startedAt: new Date('2026-05-29T10:00:00Z'),
+          endedAt: new Date('2026-05-29T10:45:00Z'), // 45 min, post-firstSeenAt
         },
       ],
     });
     const result = await service.detectFirstTimeGames(NOW, NO_CURATION);
     expect(result).toHaveLength(1);
-    expect(
-      result[0]?.kind === "steam-moment" ? result[0].firstTime?.windowPlayMinutes : null
-    ).toBe(45);
+    expect(result[0]?.kind === 'steam-moment' ? result[0].firstTime?.windowPlayMinutes : null).toBe(
+      45,
+    );
   });
 
-  it("ignores sessions without an endedAt (in-flight rows)", async () => {
-    const firstSeenAt = new Date("2026-05-28T10:00:00Z");
+  it('ignores sessions without an endedAt (in-flight rows)', async () => {
+    const firstSeenAt = new Date('2026-05-28T10:00:00Z');
     const { service } = makeService({
-      eligibleGames: [{ appid: 400, name: "Mid-session", firstSeenAt }],
-      allOwnedGames: [{ appid: 400, name: "Mid-session", firstSeenAt }],
+      eligibleGames: [{ appid: 400, name: 'Mid-session', firstSeenAt }],
+      allOwnedGames: [{ appid: 400, name: 'Mid-session', firstSeenAt }],
       enrichments: [{ appid: 400, appType: 0 }],
       sessions: [
         {
           appid: 400,
-          startedAt: new Date("2026-05-28T11:00:00Z"),
+          startedAt: new Date('2026-05-28T11:00:00Z'),
           endedAt: null,
         },
         {
           appid: 400,
-          startedAt: new Date("2026-05-28T15:00:00Z"),
-          endedAt: new Date("2026-05-28T16:30:00Z"), // 90 min, complete
+          startedAt: new Date('2026-05-28T15:00:00Z'),
+          endedAt: new Date('2026-05-28T16:30:00Z'), // 90 min, complete
         },
       ],
     });
     const result = await service.detectFirstTimeGames(NOW, NO_CURATION);
     expect(result).toHaveLength(1);
-    expect(
-      result[0]?.kind === "steam-moment" ? result[0].firstTime?.windowPlayMinutes : null
-    ).toBe(90);
+    expect(result[0]?.kind === 'steam-moment' ? result[0].firstTime?.windowPlayMinutes : null).toBe(
+      90,
+    );
   });
 });
 
-describe("SteamMomentsService.detectAchievementClusters", () => {
-  it("returns no candidates when there are no unlocks in the window", async () => {
+describe('SteamMomentsService.detectAchievementClusters', () => {
+  it('returns no candidates when there are no unlocks in the window', async () => {
     const { service } = makeService({ unlocks: [] });
     const result = await service.detectAchievementClusters(NOW, NO_CURATION);
     expect(result).toEqual([]);
   });
 
-  it("returns no candidates when an appid has fewer than 5 unlocks in any 24h window", async () => {
+  it('returns no candidates when an appid has fewer than 5 unlocks in any 24h window', async () => {
     // 4 unlocks spread across 6h — close in time but below the threshold.
     const { service } = makeService({
       enrichments: [{ appid: 100, appType: 0 }],
       unlocks: [
-        unlockAt({ appid: 100, hoursBefore: 6, displayName: "A" }),
-        unlockAt({ appid: 100, hoursBefore: 4, displayName: "B" }),
-        unlockAt({ appid: 100, hoursBefore: 2, displayName: "C" }),
-        unlockAt({ appid: 100, hoursBefore: 1, displayName: "D" }),
+        unlockAt({ appid: 100, hoursBefore: 6, displayName: 'A' }),
+        unlockAt({ appid: 100, hoursBefore: 4, displayName: 'B' }),
+        unlockAt({ appid: 100, hoursBefore: 2, displayName: 'C' }),
+        unlockAt({ appid: 100, hoursBefore: 1, displayName: 'D' }),
       ],
     });
     const result = await service.detectAchievementClusters(NOW, NO_CURATION);
     expect(result).toEqual([]);
   });
 
-  it("surfaces a cluster when 5+ unlocks fall inside a 24h window", async () => {
+  it('surfaces a cluster when 5+ unlocks fall inside a 24h window', async () => {
     // 5 unlocks across ~3.5h — tight cluster, well inside 24h.
     const { service } = makeService({
       enrichments: [{ appid: 100, appType: 0 }],
       unlocks: [
-        unlockAt({ appid: 100, hoursBefore: 5, gameName: "Pragmata", displayName: "A" }),
-        unlockAt({ appid: 100, hoursBefore: 4, gameName: "Pragmata", displayName: "B" }),
-        unlockAt({ appid: 100, hoursBefore: 3, gameName: "Pragmata", displayName: "C" }),
-        unlockAt({ appid: 100, hoursBefore: 2, gameName: "Pragmata", displayName: "D" }),
+        unlockAt({ appid: 100, hoursBefore: 5, gameName: 'Pragmata', displayName: 'A' }),
+        unlockAt({ appid: 100, hoursBefore: 4, gameName: 'Pragmata', displayName: 'B' }),
+        unlockAt({ appid: 100, hoursBefore: 3, gameName: 'Pragmata', displayName: 'C' }),
+        unlockAt({ appid: 100, hoursBefore: 2, gameName: 'Pragmata', displayName: 'D' }),
         unlockAt({
           appid: 100,
           hoursBefore: 1.5,
-          gameName: "Pragmata",
-          displayName: "E",
+          gameName: 'Pragmata',
+          displayName: 'E',
         }),
       ],
     });
     const result = await service.detectAchievementClusters(NOW, NO_CURATION);
     expect(result).toHaveLength(1);
     const [candidate] = result;
-    if (candidate?.kind !== "steam-moment") throw new Error("expected steam-moment");
-    expect(candidate.momentType).toBe("ACHIEVEMENT_CLUSTER");
+    if (candidate?.kind !== 'steam-moment') throw new Error('expected steam-moment');
+    expect(candidate.momentType).toBe('ACHIEVEMENT_CLUSTER');
     expect(candidate.appid).toBe(100);
-    expect(candidate.name).toBe("Pragmata");
-    expect(candidate.slug).toBe("steam-moment-cluster-100");
+    expect(candidate.name).toBe('Pragmata');
+    expect(candidate.slug).toBe('steam-moment-cluster-100');
     expect(candidate.cluster?.unlockCount).toBe(5);
-    expect(candidate.cluster?.unlockNames).toEqual(["A", "B", "C", "D", "E"]);
+    expect(candidate.cluster?.unlockNames).toEqual(['A', 'B', 'C', 'D', 'E']);
     // Span is 5h - 1.5h = 3.5h, rounded to 1 decimal.
     expect(candidate.cluster?.spanHours).toBeCloseTo(3.5, 1);
   });
 
-  it("drops unlocks spread beyond 24h apart from the cluster", async () => {
+  it('drops unlocks spread beyond 24h apart from the cluster', async () => {
     // 7 unlocks: 5 cluster + 2 outliers a week apart. Cluster qualifies on
     // its 5; the outliers don't expand it.
     const { service } = makeService({
       enrichments: [{ appid: 100, appType: 0 }],
       unlocks: [
-        unlockAt({ appid: 100, hoursBefore: 7 * 24, displayName: "Outlier-A" }),
-        unlockAt({ appid: 100, hoursBefore: 5, displayName: "A" }),
-        unlockAt({ appid: 100, hoursBefore: 4, displayName: "B" }),
-        unlockAt({ appid: 100, hoursBefore: 3, displayName: "C" }),
-        unlockAt({ appid: 100, hoursBefore: 2, displayName: "D" }),
-        unlockAt({ appid: 100, hoursBefore: 1, displayName: "E" }),
-        unlockAt({ appid: 100, hoursBefore: 0.1, displayName: "F" }),
+        unlockAt({ appid: 100, hoursBefore: 7 * 24, displayName: 'Outlier-A' }),
+        unlockAt({ appid: 100, hoursBefore: 5, displayName: 'A' }),
+        unlockAt({ appid: 100, hoursBefore: 4, displayName: 'B' }),
+        unlockAt({ appid: 100, hoursBefore: 3, displayName: 'C' }),
+        unlockAt({ appid: 100, hoursBefore: 2, displayName: 'D' }),
+        unlockAt({ appid: 100, hoursBefore: 1, displayName: 'E' }),
+        unlockAt({ appid: 100, hoursBefore: 0.1, displayName: 'F' }),
       ],
     });
     const result = await service.detectAchievementClusters(NOW, NO_CURATION);
     expect(result).toHaveLength(1);
     const [candidate] = result;
-    if (candidate?.kind !== "steam-moment") throw new Error("expected steam-moment");
+    if (candidate?.kind !== 'steam-moment') throw new Error('expected steam-moment');
     // Best window is the 6-row tail (A..F, all inside 5h). Outlier excluded.
     expect(candidate.cluster?.unlockCount).toBe(6);
   });
 
-  it("caps the unlockNames receipt at 5 names (the front of the cluster)", async () => {
+  it('caps the unlockNames receipt at 5 names (the front of the cluster)', async () => {
     // 8-unlock cluster; only the first 5 names ride along on the descriptor.
     const { service } = makeService({
       enrichments: [{ appid: 100, appType: 0 }],
@@ -530,36 +526,36 @@ describe("SteamMomentsService.detectAchievementClusters", () => {
           appid: 100,
           hoursBefore: 8 - idx, // 8,7,6,5,4,3,2,1 hours before NOW
           displayName: `Unlock-${idx + 1}`,
-        })
+        }),
       ),
     });
     const result = await service.detectAchievementClusters(NOW, NO_CURATION);
     expect(result).toHaveLength(1);
     const [candidate] = result;
-    if (candidate?.kind !== "steam-moment") throw new Error("expected steam-moment");
+    if (candidate?.kind !== 'steam-moment') throw new Error('expected steam-moment');
     expect(candidate.cluster?.unlockCount).toBe(8);
     expect(candidate.cluster?.unlockNames).toHaveLength(5);
     expect(candidate.cluster?.unlockNames).toEqual([
-      "Unlock-1",
-      "Unlock-2",
-      "Unlock-3",
-      "Unlock-4",
-      "Unlock-5",
+      'Unlock-1',
+      'Unlock-2',
+      'Unlock-3',
+      'Unlock-4',
+      'Unlock-5',
     ]);
   });
 
-  it("excludes non-game appTypes (Wallpaper Engine, 3DMark, …)", async () => {
+  it('excludes non-game appTypes (Wallpaper Engine, 3DMark, …)', async () => {
     const { service } = makeService({
       enrichments: [{ appid: 431960, appType: 6 }],
       unlocks: Array.from({ length: 5 }, (_, idx) =>
-        unlockAt({ appid: 431960, hoursBefore: 5 - idx, displayName: `U-${idx}` })
+        unlockAt({ appid: 431960, hoursBefore: 5 - idx, displayName: `U-${idx}` }),
       ),
     });
     const result = await service.detectAchievementClusters(NOW, NO_CURATION);
     expect(result).toEqual([]);
   });
 
-  it("excludes appids whose owning game has been refunded (removedAt non-null)", async () => {
+  it('excludes appids whose owning game has been refunded (removedAt non-null)', async () => {
     // 5 unlocks on a refunded game — the achievements survive in DB for
     // historical accuracy but the game shouldn't surface as a moment.
     const { service } = makeService({
@@ -569,15 +565,15 @@ describe("SteamMomentsService.detectAchievementClusters", () => {
           appid: 200,
           hoursBefore: 5 - idx,
           displayName: `U-${idx}`,
-          removedAt: new Date("2026-05-10T00:00:00Z"),
-        })
+          removedAt: new Date('2026-05-10T00:00:00Z'),
+        }),
       ),
     });
     const result = await service.detectAchievementClusters(NOW, NO_CURATION);
     expect(result).toEqual([]);
   });
 
-  it("picks the LATER cap when two equal-sized windows exist (recency tiebreak)", async () => {
+  it('picks the LATER cap when two equal-sized windows exist (recency tiebreak)', async () => {
     // Two disjoint 5-unlock clusters: one ~20d ago, one fresh. Tiebreak
     // prefers the fresh one — recency decay would surface it anyway, but
     // the explicit tie-rule keeps the receipt aligned with the score.
@@ -590,23 +586,23 @@ describe("SteamMomentsService.detectAchievementClusters", () => {
             appid: 100,
             hoursBefore: 20 * 24 + (5 - idx),
             displayName: `Old-${idx}`,
-          })
+          }),
         ),
         // Recent cluster, today
         ...Array.from({ length: 5 }, (_, idx) =>
-          unlockAt({ appid: 100, hoursBefore: 5 - idx, displayName: `New-${idx}` })
+          unlockAt({ appid: 100, hoursBefore: 5 - idx, displayName: `New-${idx}` }),
         ),
       ],
     });
     const result = await service.detectAchievementClusters(NOW, NO_CURATION);
     expect(result).toHaveLength(1);
     const [candidate] = result;
-    if (candidate?.kind !== "steam-moment") throw new Error("expected steam-moment");
-    expect(candidate.cluster?.unlockNames[0]).toBe("New-0");
+    if (candidate?.kind !== 'steam-moment') throw new Error('expected steam-moment');
+    expect(candidate.cluster?.unlockNames[0]).toBe('New-0');
     expect(candidate.daysSince).toBe(0);
   });
 
-  it("emits independent candidates for clusters on different appids", async () => {
+  it('emits independent candidates for clusters on different appids', async () => {
     const { service } = makeService({
       enrichments: [
         { appid: 100, appType: 0 },
@@ -618,22 +614,22 @@ describe("SteamMomentsService.detectAchievementClusters", () => {
             appid: 100,
             hoursBefore: 10 - idx,
             displayName: `A-${idx}`,
-            gameName: "Game-A",
-          })
+            gameName: 'Game-A',
+          }),
         ),
         ...Array.from({ length: 5 }, (_, idx) =>
           unlockAt({
             appid: 200,
             hoursBefore: 5 - idx,
             displayName: `B-${idx}`,
-            gameName: "Game-B",
-          })
+            gameName: 'Game-B',
+          }),
         ),
       ],
     });
     const result = await service.detectAchievementClusters(NOW, NO_CURATION);
     expect(result).toHaveLength(2);
-    const appids = new Set(result.map((c) => (c.kind === "steam-moment" ? c.appid : -1)));
+    const appids = new Set(result.map((c) => (c.kind === 'steam-moment' ? c.appid : -1)));
     expect(appids).toEqual(new Set([100, 200]));
   });
 });
@@ -645,7 +641,7 @@ function daysBefore(days: number): Date {
 }
 
 const LAUNCH_APPID = 300;
-const LAUNCH_GAME = "Beast of Reincarnation";
+const LAUNCH_GAME = 'Beast of Reincarnation';
 
 interface LaunchSeries {
   apiName: string;
@@ -665,28 +661,26 @@ interface LaunchSeries {
  */
 const LAUNCH_SERIES: LaunchSeries[] = [
   {
-    apiName: "corvus_end",
+    apiName: 'corvus_end',
     displayName: "Corvus's End",
     percents: [0.7, 9.4, 24.1, 38.3],
     unlockDaysAgo: 37,
   },
   {
-    apiName: "bestie",
-    displayName: "Bestie",
+    apiName: 'bestie',
+    displayName: 'Bestie',
     percents: [1.4, 11.2, 26.0, 34.3],
     unlockDaysAgo: 37,
   },
   {
-    apiName: "munitions_master",
-    displayName: "Munitions Master",
+    apiName: 'munitions_master',
+    displayName: 'Munitions Master',
     percents: [0.1, 1.2, 3.4, 5.7],
     unlockDaysAgo: 9,
   },
 ];
 
-function launchFixture(
-  overrides: { releaseDaysAgo?: number; firstObservedDaysAgo?: number } = {}
-) {
+function launchFixture(overrides: { releaseDaysAgo?: number; firstObservedDaysAgo?: number } = {}) {
   const releaseDaysAgo = overrides.releaseDaysAgo ?? 40;
   const observedDaysAgo = [overrides.firstObservedDaysAgo ?? 38, 30, 10, 2];
   const history: HistoryRow[] = observedDaysAgo.flatMap((daysAgo, index) =>
@@ -702,7 +696,7 @@ function launchFixture(
               observedAt: daysBefore(daysAgo),
             },
           ];
-    })
+    }),
   );
   const rarityUnlocks: LaunchUnlockRow[] = LAUNCH_SERIES.map((series) => ({
     appid: LAUNCH_APPID,
@@ -720,8 +714,8 @@ function launchFixture(
   return { enrichments, history, rarityUnlocks };
 }
 
-describe("SteamMomentsService.detectLaunchRarityDrift", () => {
-  it("returns no candidates and issues no history query when no release date is in range", async () => {
+describe('SteamMomentsService.detectLaunchRarityDrift', () => {
+  it('returns no candidates and issues no history query when no release date is in range', async () => {
     const { service, prisma } = makeService({ enrichments: [] });
     const result = await service.detectLaunchRarityDrift(NOW, NO_CURATION);
     expect(result).toEqual([]);
@@ -734,35 +728,35 @@ describe("SteamMomentsService.detectLaunchRarityDrift", () => {
     });
   });
 
-  it("returns no candidates when the history starts outside the launch window", async () => {
+  it('returns no candidates when the history starts outside the launch window', async () => {
     // Released 100 days ago, first observed 39 days ago — 61 days after
     // release, so the curve we hold is a mature-library curve.
     const { service } = makeService(
-      launchFixture({ releaseDaysAgo: 100, firstObservedDaysAgo: 39 })
+      launchFixture({ releaseDaysAgo: 100, firstObservedDaysAgo: 39 }),
     );
     const result = await service.detectLaunchRarityDrift(NOW, NO_CURATION);
     expect(result).toEqual([]);
   });
 
-  it("surfaces a candidate for a title observed inside its launch window", async () => {
+  it('surfaces a candidate for a title observed inside its launch window', async () => {
     const { service } = makeService(launchFixture());
     const result = await service.detectLaunchRarityDrift(NOW, NO_CURATION);
     expect(result).toHaveLength(1);
     const [candidate] = result;
-    if (candidate?.kind !== "steam-moment") throw new Error("expected steam-moment");
-    expect(candidate.momentType).toBe("LAUNCH_RARITY_DRIFT");
+    if (candidate?.kind !== 'steam-moment') throw new Error('expected steam-moment');
+    expect(candidate.momentType).toBe('LAUNCH_RARITY_DRIFT');
     expect(candidate.appid).toBe(LAUNCH_APPID);
     expect(candidate.name).toBe(LAUNCH_GAME);
-    expect(candidate.slug).toBe("steam-moment-launch-drift-300");
+    expect(candidate.slug).toBe('steam-moment-launch-drift-300');
     expect(candidate.baseSignal).toBe(40);
     // Freshest bracketed unlock is Munitions Master, 9 days ago.
     expect(candidate.daysSince).toBe(9);
-    expect(candidate.launchDrift?.headline.apiName).toBe("corvus_end");
+    expect(candidate.launchDrift?.headline.apiName).toBe('corvus_end');
     expect(candidate.launchDrift?.receipt).toHaveLength(3);
     expect(candidate.launchDrift?.observationCount).toBe(4);
   });
 
-  it("drops a candidate the owner curated out of the landing page", async () => {
+  it('drops a candidate the owner curated out of the landing page', async () => {
     const { service } = makeService(launchFixture());
     const result = await service.detectLaunchRarityDrift(NOW, {
       hidden: new Set(),
@@ -771,7 +765,7 @@ describe("SteamMomentsService.detectLaunchRarityDrift", () => {
     expect(result).toEqual([]);
   });
 
-  it("drops a candidate whose game is no longer in the library", async () => {
+  it('drops a candidate whose game is no longer in the library', async () => {
     const fixture = launchFixture();
     const { service } = makeService({
       ...fixture,
@@ -787,7 +781,7 @@ describe("SteamMomentsService.detectLaunchRarityDrift", () => {
     expect(result).toEqual([]);
   });
 
-  it("drops a non-game appid", async () => {
+  it('drops a non-game appid', async () => {
     const fixture = launchFixture();
     const { service } = makeService({
       ...fixture,
@@ -798,26 +792,22 @@ describe("SteamMomentsService.detectLaunchRarityDrift", () => {
   });
 });
 
-describe("SteamMomentsService.detectAll", () => {
-  it("aggregates from each per-momentType detector", async () => {
+describe('SteamMomentsService.detectAll', () => {
+  it('aggregates from each per-momentType detector', async () => {
     // Verifies every detector fans in: FIRST_TIME_GAME + ACHIEVEMENT_CLUSTER
     // + LAUNCH_RARITY_DRIFT rows land in the same RecapCandidate[] result.
-    const firstSeenAt = new Date("2026-05-28T10:00:00Z");
+    const firstSeenAt = new Date('2026-05-28T10:00:00Z');
     const launch = launchFixture();
     const { service } = makeService({
-      eligibleGames: [{ appid: 100, name: "Pragmata", firstSeenAt }],
-      enrichments: [
-        { appid: 100, appType: 0 },
-        { appid: 200, appType: 0 },
-        ...launch.enrichments,
-      ],
+      eligibleGames: [{ appid: 100, name: 'Pragmata', firstSeenAt }],
+      enrichments: [{ appid: 100, appType: 0 }, { appid: 200, appType: 0 }, ...launch.enrichments],
       history: launch.history,
       rarityUnlocks: launch.rarityUnlocks,
       sessions: [
         {
           appid: 100,
-          startedAt: new Date("2026-05-28T11:00:00Z"),
-          endedAt: new Date("2026-05-28T13:00:00Z"),
+          startedAt: new Date('2026-05-28T11:00:00Z'),
+          endedAt: new Date('2026-05-28T13:00:00Z'),
         },
       ],
       unlocks: Array.from({ length: 5 }, (_, idx) =>
@@ -825,30 +815,30 @@ describe("SteamMomentsService.detectAll", () => {
           appid: 200,
           hoursBefore: 5 - idx,
           displayName: `C-${idx}`,
-          gameName: "Game-Cluster",
-        })
+          gameName: 'Game-Cluster',
+        }),
       ),
     });
     const result = await service.detectAll(NOW, NO_CURATION);
     expect(result).toHaveLength(3);
     const momentTypes = new Set(
-      result.map((c) => (c.kind === "steam-moment" ? c.momentType : null))
+      result.map((c) => (c.kind === 'steam-moment' ? c.momentType : null)),
     );
     expect(momentTypes).toEqual(
-      new Set(["FIRST_TIME_GAME", "ACHIEVEMENT_CLUSTER", "LAUNCH_RARITY_DRIFT"])
+      new Set(['FIRST_TIME_GAME', 'ACHIEVEMENT_CLUSTER', 'LAUNCH_RARITY_DRIFT']),
     );
   });
 });
 
-describe("SteamMomentsService.detectNotableSessions", () => {
-  const NOW = new Date("2026-09-15T10:00:00.000Z");
+describe('SteamMomentsService.detectNotableSessions', () => {
+  const NOW = new Date('2026-09-15T10:00:00.000Z');
   function digest(
     id: string,
     appid: number,
     minutes: number,
-    lead: SteamPlaySessionDigest["beats"][number],
+    lead: SteamPlaySessionDigest['beats'][number],
     unlocks = 0,
-    endedAt = "2026-09-13T15:00:00.000Z"
+    endedAt = '2026-09-13T15:00:00.000Z',
   ): SteamPlaySessionDigest {
     return {
       id,
@@ -859,7 +849,7 @@ describe("SteamMomentsService.detectNotableSessions", () => {
       beats: [
         lead,
         {
-          kind: "shape",
+          kind: 'shape',
           strength: 0.1,
           slot: { weekday: 5, hour: 11 },
           durationMinutes: minutes,
@@ -874,32 +864,32 @@ describe("SteamMomentsService.detectNotableSessions", () => {
       })),
     };
   }
-  const marathon = { kind: "longest-in-game" as const, strength: 0.86, rank: 1, of: 14 };
+  const marathon = { kind: 'longest-in-game' as const, strength: 0.86, rank: 1, of: 14 };
   const weak = {
-    kind: "usual-slot" as const,
+    kind: 'usual-slot' as const,
     strength: 0.25,
     slot: { weekday: 5, hour: 11 },
     rank: 2,
   };
 
-  it("asks the sessions endpoint for the window and carries the beats through", async () => {
+  it('asks the sessions endpoint for the window and carries the beats through', async () => {
     const { service, sessions } = makeService({
-      sessionDigests: [digest("s1", 1, 260, marathon, 4)],
+      sessionDigests: [digest('s1', 1, 260, marathon, 4)],
     });
     const out = await service.detectNotableSessions(NOW, NO_CURATION);
     expect(vi.mocked(sessions.getSessions)).toHaveBeenCalledWith(5, NO_CURATION, NOW);
     expect(out).toHaveLength(1);
     expect(out[0]).toMatchObject({
-      kind: "steam-moment",
-      momentType: "STEAM_SESSION",
-      slug: "steam-moment-session-s1",
+      kind: 'steam-moment',
+      momentType: 'STEAM_SESSION',
+      slug: 'steam-moment-session-s1',
       appid: 1,
       // 260 min → 4.33 h, plus four unlocks at half an hour each, times the
       // moment-scale factor.
       baseSignal: (260 / 60 + 2) * 4,
       daysSince: 1,
       session: {
-        sessionId: "s1",
+        sessionId: 's1',
         durationMinutes: 260,
         unlockCount: 4,
         beats: [marathon, expect.anything()],
@@ -907,29 +897,29 @@ describe("SteamMomentsService.detectNotableSessions", () => {
     });
   });
 
-  it("scores a plain four-hour evening past the selector floor the day after, and caps a marathon", async () => {
+  it('scores a plain four-hour evening past the selector floor the day after, and caps a marathon', async () => {
     const { service } = makeService({
       sessionDigests: [
-        digest("evening", 1, 240, marathon, 0),
-        digest("day", 2, 12 * 60, marathon, 6),
+        digest('evening', 1, 240, marathon, 0),
+        digest('day', 2, 12 * 60, marathon, 6),
       ],
     });
     const out = await service.detectNotableSessions(NOW, NO_CURATION);
-    const evening = out.find((c) => c.slug === "steam-moment-session-evening");
-    const day = out.find((c) => c.slug === "steam-moment-session-day");
+    const evening = out.find((c) => c.slug === 'steam-moment-session-evening');
+    const day = out.find((c) => c.slug === 'steam-moment-session-day');
     expect(evening && recapScore(evening.baseSignal, evening.daysSince)).toBeGreaterThan(
-      RECAP_SCORE_FLOOR
+      RECAP_SCORE_FLOOR,
     );
     expect(day?.baseSignal).toBe(40);
   });
 
-  it("leaves out sessions whose lead beat is a chip, not a claim, and short ones", async () => {
+  it('leaves out sessions whose lead beat is a chip, not a claim, and short ones', async () => {
     const { service } = makeService({
       sessionDigests: [
-        digest("quiet", 1, 200, weak),
-        digest("short", 2, 45, marathon),
-        digest("shape", 3, 200, {
-          kind: "shape",
+        digest('quiet', 1, 200, weak),
+        digest('short', 2, 45, marathon),
+        digest('shape', 3, 200, {
+          kind: 'shape',
           strength: 0.1,
           slot: { weekday: 5, hour: 11 },
           durationMinutes: 200,
@@ -939,19 +929,19 @@ describe("SteamMomentsService.detectNotableSessions", () => {
     expect(await service.detectNotableSessions(NOW, NO_CURATION)).toEqual([]);
   });
 
-  it("keeps one session per game, the one that scores highest after decay", async () => {
+  it('keeps one session per game, the one that scores highest after decay', async () => {
     const { service } = makeService({
       sessionDigests: [
-        digest("older-longer", 1, 300, marathon, 0, "2026-08-20T15:00:00.000Z"),
-        digest("recent", 1, 150, { kind: "return", strength: 0.8, daysSince: 90 }, 1),
+        digest('older-longer', 1, 300, marathon, 0, '2026-08-20T15:00:00.000Z'),
+        digest('recent', 1, 150, { kind: 'return', strength: 0.8, daysSince: 90 }, 1),
       ],
     });
     const out = await service.detectNotableSessions(NOW, NO_CURATION);
-    expect(out.map((c) => c.slug)).toEqual(["steam-moment-session-recent"]);
+    expect(out.map((c) => c.slug)).toEqual(['steam-moment-session-recent']);
   });
 
-  it("drops a game the owner unfeatured from the recap", async () => {
-    const { service } = makeService({ sessionDigests: [digest("s1", 7, 260, marathon)] });
+  it('drops a game the owner unfeatured from the recap', async () => {
+    const { service } = makeService({ sessionDigests: [digest('s1', 7, 260, marathon)] });
     const out = await service.detectNotableSessions(NOW, {
       hidden: new Set(),
       unfeatured: new Set([7]),

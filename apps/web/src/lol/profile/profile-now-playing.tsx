@@ -1,10 +1,10 @@
-import { SectionTitle } from "@/components/ui/section-title";
-import { ChampionSquareIcon } from "@/lol/_shared/assets/champion-square-icon";
-import { useChampionName } from "@/lol/champions/use-champions";
-import { useMatchWindow } from "@/lol/matches/match-window-context";
-import { Link } from "@tanstack/react-router";
-import { type MatchSummary, formatKda, formatPercent } from "@vyoh/shared";
-import { type Variants, m } from "motion/react";
+import { SectionTitle } from '@/components/ui/section-title';
+import { ChampionSquareIcon } from '@/lol/_shared/assets/champion-square-icon';
+import { useChampionName } from '@/lol/champions/use-champions';
+import { useMatchWindow } from '@/lol/matches/match-window-context';
+import { Link } from '@tanstack/react-router';
+import { type MatchSummary, formatKda, formatPercent } from '@vyoh/shared';
+import { type Variants, m } from 'motion/react';
 
 const DAYS = 7;
 const MAX_CHAMPS = 3;
@@ -50,7 +50,7 @@ const container: Variants = {
 
 const row: Variants = {
   hidden: { opacity: 0, x: -8 },
-  show: { opacity: 1, x: 0, transition: { type: "spring", stiffness: 380, damping: 30 } },
+  show: { opacity: 1, x: 0, transition: { type: 'spring', stiffness: 380, damping: 30 } },
 };
 
 export function ProfileNowPlaying({ accountSlug }: { accountSlug: string }) {
@@ -64,12 +64,7 @@ export function ProfileNowPlaying({ accountSlug }: { accountSlug: string }) {
   return (
     <div className="flex flex-col gap-2">
       <SectionTitle>Now Playing · last {DAYS} days</SectionTitle>
-      <m.div
-        initial="hidden"
-        animate="show"
-        variants={container}
-        className="flex flex-col gap-2"
-      >
+      <m.div initial="hidden" animate="show" variants={container} className="flex flex-col gap-2">
         {champs.map((c) => {
           const winPct = formatPercent(c.wins / c.games);
           const kda =
@@ -91,13 +86,13 @@ export function ProfileNowPlaying({ accountSlug }: { accountSlug: string }) {
                 <div className="min-w-0 flex-1">
                   <div className="truncate font-medium">{championName(c.champion)}</div>
                   <div className="text-xs text-muted-foreground">
-                    {c.games} {c.games === 1 ? "game" : "games"} · {winPct} WR
+                    {c.games} {c.games === 1 ? 'game' : 'games'} · {winPct} WR
                   </div>
                 </div>
                 <div className="text-right text-sm tabular-nums text-muted-foreground">
                   <div>{kda} KDA</div>
                   <div className="text-xs">
-                    {(c.kills / c.games).toFixed(1)} / {(c.deaths / c.games).toFixed(1)} /{" "}
+                    {(c.kills / c.games).toFixed(1)} / {(c.deaths / c.games).toFixed(1)} /{' '}
                     {(c.assists / c.games).toFixed(1)}
                   </div>
                 </div>

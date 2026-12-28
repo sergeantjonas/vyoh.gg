@@ -1,8 +1,8 @@
-import { HttpError } from "@/lib/http-error";
-import { queryOptions, useQuery } from "@tanstack/react-query";
-import type { Me } from "@vyoh/shared";
+import { HttpError } from '@/lib/http-error';
+import { queryOptions, useQuery } from '@tanstack/react-query';
+import type { Me } from '@vyoh/shared';
 
-import { API_URL } from "@/lib/api-url";
+import { API_URL } from '@/lib/api-url';
 
 async function fetchMe(): Promise<Me> {
   const res = await fetch(`${API_URL}/me`);
@@ -10,7 +10,7 @@ async function fetchMe(): Promise<Me> {
     let message = `HTTP ${res.status}`;
     try {
       const body = await res.json();
-      if (typeof body?.message === "string") message = body.message;
+      if (typeof body?.message === 'string') message = body.message;
     } catch {
       // not JSON — keep fallback
     }
@@ -27,7 +27,7 @@ async function fetchMe(): Promise<Me> {
 // different cache keys.
 export function meQueryOptions() {
   return queryOptions({
-    queryKey: ["me"],
+    queryKey: ['me'],
     queryFn: fetchMe,
     staleTime: 30_000,
   });

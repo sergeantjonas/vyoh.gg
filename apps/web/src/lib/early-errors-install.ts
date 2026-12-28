@@ -1,4 +1,4 @@
-import { bufferEarlyErrors } from "./early-errors";
+import { bufferEarlyErrors } from './early-errors';
 
 /**
  * Installs the early-error listeners as a module side effect.

@@ -1,23 +1,23 @@
-import { ShimmerBlock } from "@/components/shimmer-block";
-import { SectionTitle } from "@/components/ui/section-title";
-import { TOOLTIP_CONTENT_RICH } from "@/lib/tooltip";
-import { cn } from "@/lib/utils";
-import { ChampionSquareIcon } from "@/lol/_shared/assets/champion-square-icon";
-import { ItemIcon } from "@/lol/_shared/assets/item-icon";
-import { useChampionName } from "@/lol/champions/use-champions";
-import { useItems } from "@/lol/matches/use-items";
-import { useMatchTimeline } from "@/lol/matches/use-match-timeline";
-import * as TooltipPrimitive from "@radix-ui/react-tooltip";
-import { RANKED_QUEUE_IDS, formatGameTime } from "@vyoh/shared";
+import { ShimmerBlock } from '@/components/shimmer-block';
+import { SectionTitle } from '@/components/ui/section-title';
+import { TOOLTIP_CONTENT_RICH } from '@/lib/tooltip';
+import { cn } from '@/lib/utils';
+import { ChampionSquareIcon } from '@/lol/_shared/assets/champion-square-icon';
+import { ItemIcon } from '@/lol/_shared/assets/item-icon';
+import { useChampionName } from '@/lol/champions/use-champions';
+import { useItems } from '@/lol/matches/use-items';
+import { useMatchTimeline } from '@/lol/matches/use-match-timeline';
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import { RANKED_QUEUE_IDS, formatGameTime } from '@vyoh/shared';
 import type {
   MatchTimelineBuildEvent,
   MatchTimelineProjection,
   ParticipantDetail,
-} from "@vyoh/shared";
-import { m, useReducedMotion } from "motion/react";
-import { useState } from "react";
+} from '@vyoh/shared';
+import { m, useReducedMotion } from 'motion/react';
+import { useState } from 'react';
 
-const NOISE_CATEGORIES = new Set(["Consumable", "Trinket"]);
+const NOISE_CATEGORIES = new Set(['Consumable', 'Trinket']);
 
 function isNoise(categories: string[]): boolean {
   return categories.some((c) => NOISE_CATEGORIES.has(c));
@@ -26,21 +26,21 @@ function isNoise(categories: string[]): boolean {
 interface DisplayEntry {
   itemId: number;
   ts: number;
-  type: "PURCHASED" | "SOLD";
+  type: 'PURCHASED' | 'SOLD';
 }
 
 function resolveDisplayEntries(
   events: MatchTimelineBuildEvent[],
   itemData: Map<number, { categories: string[] }> | undefined,
-  showConsumables: boolean
+  showConsumables: boolean,
 ): DisplayEntry[] {
   const result: DisplayEntry[] = [];
 
   for (const ev of events) {
-    if (ev.type === "UNDO") {
+    if (ev.type === 'UNDO') {
       // Remove the most recent matching purchase
       for (let i = result.length - 1; i >= 0; i--) {
-        if (result[i]?.itemId === ev.itemId && result[i]?.type === "PURCHASED") {
+        if (result[i]?.itemId === ev.itemId && result[i]?.type === 'PURCHASED') {
           result.splice(i, 1);
           break;
         }
@@ -48,14 +48,14 @@ function resolveDisplayEntries(
       continue;
     }
 
-    if (ev.type === "SOLD") {
+    if (ev.type === 'SOLD') {
       // Mark the most recent matching purchase as sold (in-place update)
       for (let i = result.length - 1; i >= 0; i--) {
-        if (result[i]?.itemId === ev.itemId && result[i]?.type === "PURCHASED") {
+        if (result[i]?.itemId === ev.itemId && result[i]?.type === 'PURCHASED') {
           result.splice(i, 1, {
             itemId: ev.itemId,
             ts: result[i]?.ts ?? ev.ts,
-            type: "SOLD",
+            type: 'SOLD',
           });
           break;
         }
@@ -67,19 +67,13 @@ function resolveDisplayEntries(
     const item = itemData?.get(ev.itemId);
     if (!showConsumables && item && isNoise(item.categories)) continue;
 
-    result.push({ itemId: ev.itemId, ts: ev.ts, type: "PURCHASED" });
+    result.push({ itemId: ev.itemId, ts: ev.ts, type: 'PURCHASED' });
   }
 
   return result;
 }
 
-function BuildItemSlot({
-  entry,
-  delay,
-}: {
-  entry: DisplayEntry;
-  delay: number;
-}) {
+function BuildItemSlot({ entry, delay }: { entry: DisplayEntry; delay: number }) {
   const items = useItems();
   const item = entry.itemId !== 0 ? items.data?.get(entry.itemId) : undefined;
   const reduced = useReducedMotion();
@@ -89,7 +83,7 @@ function BuildItemSlot({
       initial={reduced ? {} : { opacity: 0, scale: 0.6 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={
-        reduced ? { duration: 0 } : { type: "spring", stiffness: 480, damping: 26, delay }
+        reduced ? { duration: 0 } : { type: 'spring', stiffness: 480, damping: 26, delay }
       }
       className="flex flex-col items-center gap-0.5"
     >
@@ -97,21 +91,17 @@ function BuildItemSlot({
         <TooltipPrimitive.Trigger asChild>
           <span
             className={cn(
-              "relative inline-block cursor-default",
-              entry.type === "SOLD" && "opacity-40"
+              'relative inline-block cursor-default',
+              entry.type === 'SOLD' && 'opacity-40',
             )}
           >
-            {entry.type === "SOLD" && (
+            {entry.type === 'SOLD' && (
               <span className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
                 <span className="h-px w-full rotate-45 bg-red-400/80" />
               </span>
             )}
             {item ? (
-              <ItemIcon
-                iconUrl={item.iconUrl}
-                alt={item.name}
-                className="size-7 rounded-sm"
-              />
+              <ItemIcon iconUrl={item.iconUrl} alt={item.name} className="size-7 rounded-sm" />
             ) : (
               <span className="inline-block size-7 rounded-sm bg-muted/40" />
             )}
@@ -122,7 +112,7 @@ function BuildItemSlot({
             side="top"
             sideOffset={6}
             collisionPadding={8}
-            className={cn(TOOLTIP_CONTENT_RICH, "max-w-sm")}
+            className={cn(TOOLTIP_CONTENT_RICH, 'max-w-sm')}
           >
             {item ? (
               <>
@@ -136,9 +126,7 @@ function BuildItemSlot({
                   <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                     <div className="text-sm font-semibold leading-tight">{item.name}</div>
                     {item.priceTotal ? (
-                      <div className="font-mono text-xs text-amber-400">
-                        {item.priceTotal}g
-                      </div>
+                      <div className="font-mono text-xs text-amber-400">{item.priceTotal}g</div>
                     ) : null}
                   </div>
                 </div>
@@ -162,8 +150,8 @@ function BuildItemSlot({
       </TooltipPrimitive.Root>
       <span
         className={cn(
-          "font-mono text-[9px] tabular-nums",
-          entry.type === "SOLD" ? "text-red-400/50" : "text-muted-foreground/50"
+          'font-mono text-[9px] tabular-nums',
+          entry.type === 'SOLD' ? 'text-red-400/50' : 'text-muted-foreground/50',
         )}
       >
         {formatGameTime(entry.ts)}
@@ -195,16 +183,13 @@ function BuildRow({
   return (
     <div
       className={cn(
-        "flex items-center gap-3 rounded-md border bg-card/60 px-3 py-2 backdrop-blur-sm",
-        isMe && "border-foreground/30 bg-card/80"
+        'flex items-center gap-3 rounded-md border bg-card/60 px-3 py-2 backdrop-blur-sm',
+        isMe && 'border-foreground/30 bg-card/80',
       )}
     >
       {/* participant label */}
       <div className="flex w-28 shrink-0 items-center gap-2">
-        <ChampionSquareIcon
-          championName={participant.championName}
-          className="size-6 rounded-sm"
-        />
+        <ChampionSquareIcon championName={participant.championName} className="size-6 rounded-sm" />
         <div className="min-w-0">
           <div className="truncate text-xs font-medium">
             {championName(participant.championName)}
@@ -250,9 +235,7 @@ export function MatchBuildOrder({
   const opponent =
     !isARAM && myParticipant
       ? detail.participants.find(
-          (p) =>
-            p.teamId !== myParticipant.teamId &&
-            p.teamPosition === myParticipant.teamPosition
+          (p) => p.teamId !== myParticipant.teamId && p.teamPosition === myParticipant.teamPosition,
         )
       : undefined;
 
@@ -271,7 +254,7 @@ export function MatchBuildOrder({
   if (timeline.isError) return null;
 
   const myParticipantId = timeline.data.participants.find(
-    (p) => p.puuid === myPuuid
+    (p) => p.puuid === myPuuid,
   )?.participantId;
   const opponentParticipantId =
     opponent && showOpponent
@@ -284,7 +267,7 @@ export function MatchBuildOrder({
     <m.section
       initial={reduced ? {} : { opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ type: "spring", stiffness: 280, damping: 28, delay: 0.15 }}
+      transition={{ type: 'spring', stiffness: 280, damping: 28, delay: 0.15 }}
       className="flex flex-col gap-3"
     >
       <div className="flex items-center justify-between">
@@ -295,26 +278,26 @@ export function MatchBuildOrder({
               type="button"
               onClick={() => setShowOpponent((v) => !v)}
               className={cn(
-                "cursor-pointer rounded px-2 py-0.5 font-mono text-xs transition-colors",
+                'cursor-pointer rounded px-2 py-0.5 font-mono text-xs transition-colors',
                 showOpponent
-                  ? "bg-foreground/10 text-foreground"
-                  : "text-muted-foreground hover:text-foreground"
+                  ? 'bg-foreground/10 text-foreground'
+                  : 'text-muted-foreground hover:text-foreground',
               )}
             >
-              {showOpponent ? "Hide opponent" : "Show opponent"}
+              {showOpponent ? 'Hide opponent' : 'Show opponent'}
             </button>
           )}
           <button
             type="button"
             onClick={() => setShowConsumables((v) => !v)}
             className={cn(
-              "cursor-pointer rounded px-2 py-0.5 font-mono text-xs transition-colors",
+              'cursor-pointer rounded px-2 py-0.5 font-mono text-xs transition-colors',
               showConsumables
-                ? "bg-foreground/10 text-foreground"
-                : "text-muted-foreground hover:text-foreground"
+                ? 'bg-foreground/10 text-foreground'
+                : 'text-muted-foreground hover:text-foreground',
             )}
           >
-            {showConsumables ? "Hide consumables" : "Show consumables"}
+            {showConsumables ? 'Hide consumables' : 'Show consumables'}
           </button>
         </div>
       </div>

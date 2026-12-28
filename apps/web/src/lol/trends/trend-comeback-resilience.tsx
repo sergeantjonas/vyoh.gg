@@ -1,7 +1,7 @@
 // Baseline: fixed-reference — your behind-5k WR vs a fixed POPULATION_BEHIND_WR (~30%).
-import { ConclusionCard } from "@/lol/_shared/ui/conclusion-card";
-import { type MatchSummary, excludeRemakes } from "@vyoh/shared";
-import { useMemo } from "react";
+import { ConclusionCard } from '@/lol/_shared/ui/conclusion-card';
+import { type MatchSummary, excludeRemakes } from '@vyoh/shared';
+import { useMemo } from 'react';
 
 // "Behind early" threshold: the user's team is down at least 5k gold by the
 // 15-minute frame. That's a substantial deficit — equivalent to several
@@ -19,13 +19,7 @@ const MIN_BEHIND_SAMPLE = 3;
 // around 25-30% — we anchor at 30% as the "you're average" line.
 const POPULATION_BEHIND_WR = 0.3;
 
-function ResilienceBars({
-  behindWR,
-  population,
-}: {
-  behindWR: number;
-  population: number;
-}) {
+function ResilienceBars({ behindWR, population }: { behindWR: number; population: number }) {
   const userPct = Math.round(behindWR * 100);
   const popPct = Math.round(population * 100);
   return (
@@ -35,7 +29,7 @@ function ResilienceBars({
         <div className="relative h-2 flex-1 overflow-hidden rounded-full bg-muted/30">
           <div
             className={`h-full rounded-full transition-[width] duration-500 ${
-              behindWR >= population ? "bg-emerald-500/70" : "bg-rose-500/70"
+              behindWR >= population ? 'bg-emerald-500/70' : 'bg-rose-500/70'
             }`}
             style={{ width: `${userPct}%` }}
           />
@@ -115,7 +109,7 @@ export function TrendComebackResilience({
 
   const prescription =
     stats.behindWR < 0.2
-      ? "Practice playing from behind — focus on safety, scaling, single picks."
+      ? 'Practice playing from behind — focus on safety, scaling, single picks.'
       : undefined;
 
   return (
@@ -126,9 +120,7 @@ export function TrendComebackResilience({
       verdictMarkdown={verdict}
       prescription={prescription}
       prescriptionMarkdown={prescription}
-      evidence={
-        <ResilienceBars behindWR={stats.behindWR} population={POPULATION_BEHIND_WR} />
-      }
+      evidence={<ResilienceBars behindWR={stats.behindWR} population={POPULATION_BEHIND_WR} />}
     />
   );
 }

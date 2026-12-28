@@ -1,40 +1,40 @@
-import { DeferredMount } from "@/_shared/deferred-mount";
-import { EmptyMatchesIllustration, EmptyState } from "@/components/empty-state";
-import { ChartBoundary } from "@/components/error-boundary";
-import { SectionTitle } from "@/components/ui/section-title";
-import { routeMeta } from "@/lib/route-meta";
-import { cn } from "@/lib/utils";
-import { useAccountFromSlug } from "@/lol/_shared/account/use-account-from-slug";
-import { TrendChampionFocus } from "@/lol/trends/trend-champion-focus";
-import { TrendComebackResilience } from "@/lol/trends/trend-comeback-resilience";
-import { TrendDamageRoleConsistency } from "@/lol/trends/trend-damage-role-consistency";
-import { TrendDeathTiming } from "@/lol/trends/trend-death-timing";
-import { TrendDowWr } from "@/lol/trends/trend-dow-wr";
-import { TrendFirstBloodConversion } from "@/lol/trends/trend-first-blood-conversion";
-import { TrendGameLength } from "@/lol/trends/trend-game-length";
-import { TrendHighlightReel } from "@/lol/trends/trend-highlight-reel";
-import { TrendKda } from "@/lol/trends/trend-kda";
-import { TrendLanePhasePrognosis } from "@/lol/trends/trend-lane-phase-prognosis";
-import { TrendLpEconomy } from "@/lol/trends/trend-lp-economy";
-import { TrendRolePerformance } from "@/lol/trends/trend-role-performance";
-import { TrendSessionFatigue } from "@/lol/trends/trend-session-fatigue";
-import { TrendTiltIndicator } from "@/lol/trends/trend-tilt-indicator";
-import { TrendTimeHeatmap } from "@/lol/trends/trend-time-heatmap";
-import { TrendVisionInvestment } from "@/lol/trends/trend-vision-investment";
-import { TrendWeeklyReview } from "@/lol/trends/trend-weekly-review";
-import { TrendWorstMatchup } from "@/lol/trends/trend-worst-matchup";
-import { TrendWrTrajectory } from "@/lol/trends/trend-wr-trajectory";
-import { TrendsRangeSelector } from "@/lol/trends/trends-range-selector";
-import type { TrendsRangeId } from "@/lol/trends/trends-range-selector";
-import { TrendsSkeleton } from "@/lol/trends/trends-skeleton";
-import { useTrendsWindows } from "@/lol/trends/use-trends-windows";
-import { createFileRoute } from "@tanstack/react-router";
-import { type LolAccount, type MatchSummary, excludeRemakes } from "@vyoh/shared";
-import { m, useReducedMotion } from "motion/react";
-import { useEffect, useMemo, useState } from "react";
-import type { ReactNode } from "react";
+import { DeferredMount } from '@/_shared/deferred-mount';
+import { EmptyMatchesIllustration, EmptyState } from '@/components/empty-state';
+import { ChartBoundary } from '@/components/error-boundary';
+import { SectionTitle } from '@/components/ui/section-title';
+import { routeMeta } from '@/lib/route-meta';
+import { cn } from '@/lib/utils';
+import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
+import { TrendChampionFocus } from '@/lol/trends/trend-champion-focus';
+import { TrendComebackResilience } from '@/lol/trends/trend-comeback-resilience';
+import { TrendDamageRoleConsistency } from '@/lol/trends/trend-damage-role-consistency';
+import { TrendDeathTiming } from '@/lol/trends/trend-death-timing';
+import { TrendDowWr } from '@/lol/trends/trend-dow-wr';
+import { TrendFirstBloodConversion } from '@/lol/trends/trend-first-blood-conversion';
+import { TrendGameLength } from '@/lol/trends/trend-game-length';
+import { TrendHighlightReel } from '@/lol/trends/trend-highlight-reel';
+import { TrendKda } from '@/lol/trends/trend-kda';
+import { TrendLanePhasePrognosis } from '@/lol/trends/trend-lane-phase-prognosis';
+import { TrendLpEconomy } from '@/lol/trends/trend-lp-economy';
+import { TrendRolePerformance } from '@/lol/trends/trend-role-performance';
+import { TrendSessionFatigue } from '@/lol/trends/trend-session-fatigue';
+import { TrendTiltIndicator } from '@/lol/trends/trend-tilt-indicator';
+import { TrendTimeHeatmap } from '@/lol/trends/trend-time-heatmap';
+import { TrendVisionInvestment } from '@/lol/trends/trend-vision-investment';
+import { TrendWeeklyReview } from '@/lol/trends/trend-weekly-review';
+import { TrendWorstMatchup } from '@/lol/trends/trend-worst-matchup';
+import { TrendWrTrajectory } from '@/lol/trends/trend-wr-trajectory';
+import { TrendsRangeSelector } from '@/lol/trends/trends-range-selector';
+import type { TrendsRangeId } from '@/lol/trends/trends-range-selector';
+import { TrendsSkeleton } from '@/lol/trends/trends-skeleton';
+import { useTrendsWindows } from '@/lol/trends/use-trends-windows';
+import { createFileRoute } from '@tanstack/react-router';
+import { type LolAccount, type MatchSummary, excludeRemakes } from '@vyoh/shared';
+import { m, useReducedMotion } from 'motion/react';
+import { useEffect, useMemo, useState } from 'react';
+import type { ReactNode } from 'react';
 
-export const Route = createFileRoute("/lol/$accountSlug/trends")({
+export const Route = createFileRoute('/lol/$accountSlug/trends')({
   component: TrendsPage,
   head: ({ params }) =>
     routeMeta({
@@ -44,24 +44,18 @@ export const Route = createFileRoute("/lol/$accountSlug/trends")({
 });
 
 // Grid cell wrapper: handles scroll-reveal entrance + layout reflow.
-function Cell({
-  children,
-  span,
-}: {
-  children: ReactNode;
-  span?: 3 | 2 | 1;
-}) {
+function Cell({ children, span }: { children: ReactNode; span?: 3 | 2 | 1 }) {
   const reduced = useReducedMotion();
   return (
     <m.div
       layout
       // `grid` makes the single child fill the cell. The dense flow wants each
       // tile to fill its row, and CardShell no longer claims that height itself.
-      className={cn("grid", span === 3 && "md:col-span-3", span === 2 && "md:col-span-2")}
+      className={cn('grid', span === 3 && 'md:col-span-3', span === 2 && 'md:col-span-2')}
       initial={reduced ? {} : { opacity: 0, y: 16 }}
       whileInView={reduced ? {} : { opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.05 }}
-      transition={{ duration: 0.4, ease: "easeOut" }}
+      transition={{ duration: 0.4, ease: 'easeOut' }}
     >
       {children}
     </m.div>
@@ -98,23 +92,23 @@ function buildTiles(
   current: MatchSummary[],
   previous: MatchSummary[],
   accountSlug: string,
-  account: LolAccount | undefined
+  account: LolAccount | undefined,
 ): Tile[] {
   const played = excludeRemakes(current);
-  const playedRift = played.filter((m) => m.teamPosition !== "");
+  const playedRift = played.filter((m) => m.teamPosition !== '');
   const playedWithOpponent = played.filter((m) => m.laneOpponent !== null);
   const playedWithLp = played.filter((m) => m.snapshotLp !== undefined);
 
   return [
     {
-      id: "weekly",
+      id: 'weekly',
       span: 3,
       designPriority: 1000,
       active: played.length >= 1,
       node: <TrendWeeklyReview current={current} />,
     },
     {
-      id: "highlight-reel",
+      id: 'highlight-reel',
       span: 2,
       // Narrative tile — surfaces clutch-moment counts the user couldn't
       // derive themselves. Slots between weekly review (3-wide story) and
@@ -125,117 +119,105 @@ function buildTiles(
       node: <TrendHighlightReel current={current} account={account} />,
     },
     {
-      id: "time-heatmap",
+      id: 'time-heatmap',
       span: 3,
       designPriority: 800,
       active: played.length >= 5,
       node: <TrendTimeHeatmap current={current} />,
     },
     {
-      id: "wr-trajectory",
+      id: 'wr-trajectory',
       span: 2,
       designPriority: 720,
       active: played.length >= 20,
       node: <TrendWrTrajectory current={current} previous={previous} />,
     },
     {
-      id: "dow-wr",
+      id: 'dow-wr',
       span: 2,
       designPriority: 710,
       active: played.length >= 7,
       node: <TrendDowWr current={current} previous={previous} />,
     },
     {
-      id: "role-performance",
+      id: 'role-performance',
       span: 2,
       designPriority: 700,
       active: playedRift.length >= 3,
       node: <TrendRolePerformance current={current} previous={previous} />,
     },
     {
-      id: "tilt",
+      id: 'tilt',
       span: 1,
       designPriority: 600,
       active: played.length >= 10,
       node: <TrendTiltIndicator current={current} previous={previous} />,
     },
     {
-      id: "game-length",
+      id: 'game-length',
       span: 1,
       designPriority: 590,
       active: played.length >= 5,
       node: <TrendGameLength current={current} previous={previous} />,
     },
     {
-      id: "champion-focus",
+      id: 'champion-focus',
       span: 1,
       designPriority: 580,
       active: played.length >= 1,
-      node: (
-        <TrendChampionFocus
-          current={current}
-          previous={previous}
-          accountSlug={accountSlug}
-        />
-      ),
+      node: <TrendChampionFocus current={current} previous={previous} accountSlug={accountSlug} />,
     },
     {
-      id: "lp-economy",
+      id: 'lp-economy',
       span: 1,
       designPriority: 570,
       active: playedWithLp.length >= 1,
       node: <TrendLpEconomy current={current} previous={previous} />,
     },
     {
-      id: "session-fatigue",
+      id: 'session-fatigue',
       span: 1,
       designPriority: 510,
       active: played.length >= 5,
       node: <TrendSessionFatigue current={current} previous={previous} />,
     },
     {
-      id: "worst-matchup",
+      id: 'worst-matchup',
       span: 1,
       designPriority: 500,
       active: playedWithOpponent.length >= 3,
-      node: (
-        <TrendWorstMatchup
-          current={current}
-          previous={previous}
-          accountSlug={accountSlug}
-        />
-      ),
+      node: <TrendWorstMatchup current={current} previous={previous} accountSlug={accountSlug} />,
     },
     {
-      id: "damage-role-consistency",
+      id: 'damage-role-consistency',
       span: 1,
       designPriority: 460,
       active: playedRift.length >= 5,
       node: <TrendDamageRoleConsistency current={current} previous={previous} />,
     },
     {
-      id: "vision-investment",
+      id: 'vision-investment',
       span: 1,
       designPriority: 450,
       active: playedRift.length >= 5,
       node: <TrendVisionInvestment current={current} previous={previous} />,
     },
     {
-      id: "first-blood-conversion",
+      id: 'first-blood-conversion',
       span: 1,
       designPriority: 440,
       active: played.length >= 5,
       node: <TrendFirstBloodConversion current={current} previous={previous} />,
     },
     {
-      id: "lane-phase-prognosis",
+      id: 'lane-phase-prognosis',
       span: 1,
       designPriority: 430,
       active: playedRift.filter((m) => m.csAt10 > 0).length >= 5,
       node: <TrendLanePhasePrognosis current={current} previous={previous} />,
     },
     {
-      id: "death-timing",
+      id: 'death-timing',
       span: 2,
       designPriority: 420,
       // Death-timing needs timeline data — see trend-death-timing.tsx for the
@@ -244,7 +226,7 @@ function buildTiles(
       node: <TrendDeathTiming current={current} previous={previous} />,
     },
     {
-      id: "comeback-resilience",
+      id: 'comeback-resilience',
       span: 1,
       designPriority: 410,
       // Mirror the tile's internal gate: 3 behind-5k games is enough for a
@@ -254,7 +236,7 @@ function buildTiles(
       node: <TrendComebackResilience current={current} previous={previous} />,
     },
     {
-      id: "kda",
+      id: 'kda',
       span: 3,
       designPriority: 400,
       active: played.length >= 1,
@@ -270,7 +252,7 @@ function buildTiles(
 function TrendsPage() {
   const { accountSlug } = Route.useParams();
   const account = useAccountFromSlug(accountSlug);
-  const [rangeId, setRangeId] = useState<TrendsRangeId>("30d");
+  const [rangeId, setRangeId] = useState<TrendsRangeId>('30d');
   const { current, previous, isPending, livePatch } = useTrendsWindows(rangeId, account);
 
   useEffect(() => {
@@ -293,11 +275,7 @@ function TrendsPage() {
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between gap-3">
         <SectionTitle as="h2">Trends</SectionTitle>
-        <TrendsRangeSelector
-          value={rangeId}
-          onChange={setRangeId}
-          livePatch={livePatch}
-        />
+        <TrendsRangeSelector value={rangeId} onChange={setRangeId} livePatch={livePatch} />
       </div>
 
       {isPending && current.length === 0 ? (
@@ -306,21 +284,18 @@ function TrendsPage() {
         <EmptyState
           illustration={<EmptyMatchesIllustration />}
           title={
-            rangeId === "patch" && livePatch
+            rangeId === 'patch' && livePatch
               ? `No games on Patch ${livePatch} yet`
-              : "No matches in this window yet"
+              : 'No matches in this window yet'
           }
           hint={
-            rangeId === "patch" && livePatch
+            rangeId === 'patch' && livePatch
               ? "Switch to a wider range, or check back once you've played a few games on the new patch."
-              : "Try a wider range, or check back once the next sync runs."
+              : 'Try a wider range, or check back once the next sync runs.'
           }
         />
       ) : (
-        <m.div
-          layout
-          className="grid grid-cols-1 gap-4 md:grid-flow-row-dense md:grid-cols-3"
-        >
+        <m.div layout className="grid grid-cols-1 gap-4 md:grid-flow-row-dense md:grid-cols-3">
           {sortedTiles.map((tile, index) => (
             <Cell key={tile.id} span={tile.span}>
               <DeferredMount

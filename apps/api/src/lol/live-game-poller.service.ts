@@ -1,24 +1,20 @@
-import { Injectable, Logger, type OnModuleDestroy } from "@nestjs/common";
-import {
-  RANKED_QUEUE_KEYS,
-  RANKED_QUEUE_KEY_TO_TYPE,
-  RANKED_QUEUE_MAP,
-} from "@vyoh/shared";
-import type { LolAccount } from "@vyoh/shared";
-import type { LiveBan, LiveGameParticipant, LiveMatch } from "@vyoh/shared";
-import type { OnListening } from "../background/background-work.service";
-import { IdentityService } from "../identity/identity.service";
-import { PrismaService } from "../prisma/prisma.service";
-import type { Platform } from "../riot/regions";
-import { RiotService } from "../riot/riot.service";
-import type { RiotActiveGame, RiotActiveGameParticipant } from "../riot/types";
-import { MatchEventsService } from "./match-events.service";
+import { Injectable, Logger, type OnModuleDestroy } from '@nestjs/common';
+import { RANKED_QUEUE_KEYS, RANKED_QUEUE_KEY_TO_TYPE, RANKED_QUEUE_MAP } from '@vyoh/shared';
+import type { LolAccount } from '@vyoh/shared';
+import type { LiveBan, LiveGameParticipant, LiveMatch } from '@vyoh/shared';
+import type { OnListening } from '../background/background-work.service';
+import { IdentityService } from '../identity/identity.service';
+import { PrismaService } from '../prisma/prisma.service';
+import type { Platform } from '../riot/regions';
+import { RiotService } from '../riot/riot.service';
+import type { RiotActiveGame, RiotActiveGameParticipant } from '../riot/types';
+import { MatchEventsService } from './match-events.service';
 
 const POLL_INTERVAL_MS = 60_000;
 
 type PlayerEnrichment = {
-  rank: LiveGameParticipant["rank"];
-  mastery: LiveGameParticipant["mastery"];
+  rank: LiveGameParticipant['rank'];
+  mastery: LiveGameParticipant['mastery'];
   recentForm: boolean[] | null;
 };
 
@@ -39,13 +35,13 @@ export function parseRiotId(riotId: string | null | undefined): {
   gameName: string;
   tagLine: string;
 } {
-  if (!riotId) return { gameName: "", tagLine: "" };
-  const idx = riotId.lastIndexOf("#");
-  if (idx === -1) return { gameName: riotId, tagLine: "" };
+  if (!riotId) return { gameName: '', tagLine: '' };
+  const idx = riotId.lastIndexOf('#');
+  if (idx === -1) return { gameName: riotId, tagLine: '' };
   return { gameName: riotId.slice(0, idx), tagLine: riotId.slice(idx + 1) };
 }
 
-export function keystoneFromPerks(perks: RiotActiveGameParticipant["perks"]): number {
+export function keystoneFromPerks(perks: RiotActiveGameParticipant['perks']): number {
   return perks.perkIds[0] ?? 0;
 }
 
@@ -59,7 +55,7 @@ export class LiveGamePollerService implements OnListening, OnModuleDestroy {
     private readonly prisma: PrismaService,
     private readonly riot: RiotService,
     private readonly identity: IdentityService,
-    private readonly events: MatchEventsService
+    private readonly events: MatchEventsService,
   ) {}
 
   onListening(): void {
@@ -84,7 +80,7 @@ export class LiveGamePollerService implements OnListening, OnModuleDestroy {
         await this.pollAccount(account);
       } catch (err) {
         this.logger.warn(
-          `poll failed for ${account.gameName}#${account.tagLine}: ${err instanceof Error ? err.message : String(err)}`
+          `poll failed for ${account.gameName}#${account.tagLine}: ${err instanceof Error ? err.message : String(err)}`,
         );
       }
     }
@@ -120,17 +116,17 @@ export class LiveGamePollerService implements OnListening, OnModuleDestroy {
       enrichment = new Map();
       this.cache.set(puuid, { game, gameId: game.gameId, enrichment, polledAt });
       this.logger.log(
-        `game-started ${account.gameName}#${account.tagLine} gameId=${game.gameId} queueId=${game.gameQueueConfigId}`
+        `game-started ${account.gameName}#${account.tagLine} gameId=${game.gameId} queueId=${game.gameQueueConfigId}`,
       );
-      this.events.emitLiveGame({ type: "game-started", puuid });
+      this.events.emitLiveGame({ type: 'game-started', puuid });
       // Kick off enrichment fire-and-forget; updates cache as results arrive
       void this.enrichGame(game, platform, puuid);
     } else if (isEnded) {
       this.cache.set(puuid, { game: null, gameId: null, enrichment, polledAt });
       this.logger.log(
-        `game-ended ${account.gameName}#${account.tagLine} gameId=${prev?.gameId ?? "?"}`
+        `game-ended ${account.gameName}#${account.tagLine} gameId=${prev?.gameId ?? '?'}`,
       );
-      this.events.emitLiveGame({ type: "game-ended", puuid });
+      this.events.emitLiveGame({ type: 'game-ended', puuid });
     } else {
       // Same game or still no game — update polledAt so the timer stays accurate
       this.cache.set(puuid, { game, gameId: game?.gameId ?? null, enrichment, polledAt });
@@ -157,7 +153,7 @@ export class LiveGamePollerService implements OnListening, OnModuleDestroy {
     const dropped = game.participants.length - cleaned.length;
     if (dropped > 0) {
       this.logger.warn(
-        `dropped ${dropped} duplicate participant row(s) from gameId=${game.gameId} for ${account.gameName}#${account.tagLine}`
+        `dropped ${dropped} duplicate participant row(s) from gameId=${game.gameId} for ${account.gameName}#${account.tagLine}`,
       );
     }
     return dropped > 0 ? { ...game, participants: cleaned } : game;
@@ -166,7 +162,7 @@ export class LiveGamePollerService implements OnListening, OnModuleDestroy {
   private async enrichGame(
     game: RiotActiveGame,
     platform: Platform,
-    ownerPuuid: string
+    ownerPuuid: string,
   ): Promise<void> {
     const entry = this.cache.get(ownerPuuid);
     if (!entry || entry.gameId !== game.gameId) return;
@@ -201,7 +197,7 @@ export class LiveGamePollerService implements OnListening, OnModuleDestroy {
           whitelistedSet.has(p.puuid)
             ? this.prisma.match.findMany({
                 where: { puuid: p.puuid, remake: false },
-                orderBy: { playedAt: "desc" },
+                orderBy: { playedAt: 'desc' },
                 take: 5,
                 select: { win: true },
               })
@@ -216,7 +212,7 @@ export class LiveGamePollerService implements OnListening, OnModuleDestroy {
         // premade-5s lobby doesn't label everyone with their solo rank. Falls
         // back to RANKED_QUEUE_KEYS order for unranked queues, where any
         // standing the participant has is better than none.
-        const entries = rankEntries.status === "fulfilled" ? rankEntries.value : [];
+        const entries = rankEntries.status === 'fulfilled' ? rankEntries.value : [];
         const preferred = [
           RANKED_QUEUE_MAP[game.gameQueueConfigId],
           ...RANKED_QUEUE_KEYS.map((key) => RANKED_QUEUE_KEY_TO_TYPE[key]),
@@ -237,10 +233,10 @@ export class LiveGamePollerService implements OnListening, OnModuleDestroy {
             }
           : null;
 
-        const masteryData = mastery.status === "fulfilled" ? mastery.value : null;
+        const masteryData = mastery.status === 'fulfilled' ? mastery.value : null;
 
         const recentForm =
-          recentFormRows.status === "fulfilled" && recentFormRows.value !== null
+          recentFormRows.status === 'fulfilled' && recentFormRows.value !== null
             ? (recentFormRows.value as { win: boolean }[]).map((r) => r.win)
             : null;
 
@@ -251,14 +247,14 @@ export class LiveGamePollerService implements OnListening, OnModuleDestroy {
             : null,
           recentForm,
         });
-      })
+      }),
     );
   }
 
   private projectLiveMatch(
     game: RiotActiveGame,
     enrichment: Map<string, PlayerEnrichment>,
-    polledAt: number
+    polledAt: number,
   ): LiveMatch {
     const participants: LiveGameParticipant[] = game.participants.map((p) => {
       const anonymous = !p.puuid;
@@ -266,7 +262,7 @@ export class LiveGamePollerService implements OnListening, OnModuleDestroy {
       // placeholder — discard it so the frontend can render "Hidden" instead
       // of leaking the champion name into the player-name field.
       const { gameName, tagLine } = anonymous
-        ? { gameName: "", tagLine: "" }
+        ? { gameName: '', tagLine: '' }
         : parseRiotId(p.riotId);
       const e = anonymous ? undefined : enrichment.get(p.puuid);
       return {

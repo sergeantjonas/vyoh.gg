@@ -1,12 +1,12 @@
 /** The owner's session. Opaque random value; the DB stores only its hash. */
-export const SESSION_COOKIE = "vyoh_session";
+export const SESSION_COOKIE = 'vyoh_session';
 
 /** Short-lived nonce that pins an OAuth callback to the browser that started it. */
-export const STATE_COOKIE = "vyoh_oauth_state";
+export const STATE_COOKIE = 'vyoh_oauth_state';
 
 export type CookieOptions = {
   httpOnly: boolean;
-  sameSite: "lax";
+  sameSite: 'lax';
   secure: boolean;
   path: string;
   maxAge: number;
@@ -23,14 +23,14 @@ export function parseCookieHeader(header: string | undefined): Record<string, st
   const cookies: Record<string, string> = {};
   if (!header) return cookies;
 
-  for (const pair of header.split(";")) {
-    const eq = pair.indexOf("=");
+  for (const pair of header.split(';')) {
+    const eq = pair.indexOf('=');
     if (eq <= 0) continue;
     const name = pair.slice(0, eq).trim();
     // First occurrence wins, matching how browsers resolve a duplicate name:
     // a cookie set on a narrower path is sent first, and a later duplicate is
     // the one an attacker could have tossed from a sibling subdomain.
-    if (name === "" || name in cookies) continue;
+    if (name === '' || name in cookies) continue;
     const raw = pair.slice(eq + 1).trim();
     cookies[name] = decodeValue(raw);
   }
@@ -50,16 +50,16 @@ function decodeValue(raw: string): string {
 export function cookieOptions(
   maxAgeMs: number,
   secure: boolean,
-  domain: string | undefined
+  domain: string | undefined,
 ): CookieOptions {
   return {
     httpOnly: true,
     // Lax is what makes CSRF a non-issue here: the cookie rides top-level
     // navigations (so the OAuth redirect back from GitHub carries it) but not
     // cross-site POSTs, and every state-changing route is a POST.
-    sameSite: "lax",
+    sameSite: 'lax',
     secure,
-    path: "/",
+    path: '/',
     maxAge: maxAgeMs,
     ...(domain ? { domain } : {}),
   };

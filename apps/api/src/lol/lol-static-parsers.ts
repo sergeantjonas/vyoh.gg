@@ -16,7 +16,7 @@ export interface ParsedItem {
 }
 
 export interface ParsedAbility {
-  slot: "Passive" | "Q" | "W" | "E" | "R";
+  slot: 'Passive' | 'Q' | 'W' | 'E' | 'R';
   name: string;
 }
 
@@ -37,12 +37,12 @@ export interface ParsedProfileIcon {
   release: number | null;
 }
 
-const SKILL_SLOT: Record<string, ParsedAbility["slot"]> = {
-  i: "Passive",
-  q: "Q",
-  w: "W",
-  e: "E",
-  r: "R",
+const SKILL_SLOT: Record<string, ParsedAbility['slot']> = {
+  i: 'Passive',
+  q: 'Q',
+  w: 'W',
+  e: 'E',
+  r: 'R',
 };
 
 // Find the matching close-brace for an open-brace at `openIdx`. Tracks
@@ -51,13 +51,13 @@ const SKILL_SLOT: Record<string, ParsedAbility["slot"]> = {
 // braces; empty string when unbalanced — caller treats that as "field
 // absent" rather than erroring on a malformed module.
 function extractBracedValue(lua: string, openIdx: number): string {
-  if (lua[openIdx] !== "{") return "";
+  if (lua[openIdx] !== '{') return '';
   let depth = 0;
   let inString = false;
   for (let i = openIdx; i < lua.length; i++) {
     const c = lua[i];
     if (inString) {
-      if (c === "\\" && i + 1 < lua.length) {
+      if (c === '\\' && i + 1 < lua.length) {
         i++;
         continue;
       }
@@ -68,18 +68,18 @@ function extractBracedValue(lua: string, openIdx: number): string {
       inString = true;
       continue;
     }
-    if (c === "{") depth++;
-    else if (c === "}") {
+    if (c === '{') depth++;
+    else if (c === '}') {
       depth--;
       if (depth === 0) return lua.slice(openIdx, i + 1);
     }
   }
-  return "";
+  return '';
 }
 
 function findFieldValueStart(block: string, key: string): number {
   // Match `["key"]    = ` (any whitespace between key and =, any after =).
-  const re = new RegExp(`\\["${key}"\\]\\s*=\\s*`, "g");
+  const re = new RegExp(`\\["${key}"\\]\\s*=\\s*`, 'g');
   const m = re.exec(block);
   if (!m) return -1;
   return m.index + m[0].length;
@@ -90,7 +90,7 @@ function parseStringField(block: string, key: string): string | null {
   if (start < 0) return null;
   const m = block.slice(start).match(/^"((?:[^"\\]|\\.)*)"/);
   if (!m || m[1] === undefined) return null;
-  return m[1].replaceAll('\\"', '"').replaceAll("\\\\", "\\");
+  return m[1].replaceAll('\\"', '"').replaceAll('\\\\', '\\');
 }
 
 function parseIntField(block: string, key: string): number | null {
@@ -147,13 +147,13 @@ function parseRecordKeys(block: string, key: string): string[] {
 // `["pass2"] = { ... }` for stacked passives; we take whichever is first
 // (typically the headline passive). Empty when absent or malformed.
 function parseFirstDescription(block: string): string | null {
-  const start = findFieldValueStart(block, "effects");
+  const start = findFieldValueStart(block, 'effects');
   if (start < 0) return null;
   const effects = extractBracedValue(block, start);
   if (!effects) return null;
   const m = effects.match(/\["description"\]\s*=\s*"((?:[^"\\]|\\.)*)"/);
   if (!m || m[1] === undefined) return null;
-  return m[1].replaceAll('\\"', '"').replaceAll("\\\\", "\\");
+  return m[1].replaceAll('\\"', '"').replaceAll('\\\\', '\\');
 }
 
 // Parses `Module:ItemData/data` (~410KB Lua) into one record per item.
@@ -163,16 +163,14 @@ function parseFirstDescription(block: string): string | null {
 // uses 4 with tabs inside), so a regex split on indent over-matches every
 // nested key. Instead, walk the string with brace-aware depth tracking and
 // only emit entries seen at depth 1.
-function* enumerateTopLevelEntries(
-  lua: string
-): Generator<{ name: string; block: string }> {
+function* enumerateTopLevelEntries(lua: string): Generator<{ name: string; block: string }> {
   let depth = 0;
   let inString = false;
   let i = 0;
   while (i < lua.length) {
     const c = lua[i];
     if (inString) {
-      if (c === "\\" && i + 1 < lua.length) {
+      if (c === '\\' && i + 1 < lua.length) {
         i += 2;
         continue;
       }
@@ -189,7 +187,7 @@ function* enumerateTopLevelEntries(
         if (closeQuote < 0) break;
         const after = lua.slice(closeQuote + 1, closeQuote + 32);
         const m = after.match(/^\]\s*=\s*\{/);
-        if (lua[i - 1] === "[" && m) {
+        if (lua[i - 1] === '[' && m) {
           const name = lua.slice(i + 1, closeQuote);
           const braceIdx = closeQuote + 1 + m[0].length - 1;
           const block = extractBracedValue(lua, braceIdx);
@@ -202,8 +200,8 @@ function* enumerateTopLevelEntries(
       i += 1;
       continue;
     }
-    if (c === "{") depth += 1;
-    else if (c === "}") depth -= 1;
+    if (c === '{') depth += 1;
+    else if (c === '}') depth -= 1;
     i += 1;
   }
 }
@@ -213,17 +211,17 @@ function* enumerateTopLevelEntries(
 export function parseItemDataModule(lua: string): ParsedItem[] {
   const results: ParsedItem[] = [];
   for (const { name, block } of enumerateTopLevelEntries(lua)) {
-    const id = parseIntField(block, "id");
+    const id = parseIntField(block, 'id');
     if (id === null) continue;
     results.push({
       id,
       name,
-      tier: parseIntField(block, "tier"),
-      itemType: parseStringList(block, "type"),
-      priceTotal: parseIntField(block, "buy"),
-      recipe: parseStringList(block, "recipe"),
-      categories: parseRecordKeys(block, "menu"),
-      stats: parseNumericRecord(block, "stats"),
+      tier: parseIntField(block, 'tier'),
+      itemType: parseStringList(block, 'type'),
+      priceTotal: parseIntField(block, 'buy'),
+      recipe: parseStringList(block, 'recipe'),
+      categories: parseRecordKeys(block, 'menu'),
+      stats: parseNumericRecord(block, 'stats'),
       descriptionWikitext: parseFirstDescription(block),
     });
   }
@@ -239,13 +237,13 @@ export function parseItemDataModule(lua: string): ParsedItem[] {
 export function parseIconDataModule(lua: string): ParsedProfileIcon[] {
   const results: ParsedProfileIcon[] = [];
   for (const { name, block } of enumerateTopLevelEntries(lua)) {
-    const id = parseIntField(block, "id");
+    const id = parseIntField(block, 'id');
     if (id === null) continue;
     results.push({
       id,
       title: name,
-      availability: parseStringField(block, "availability"),
-      release: parseIntField(block, "release"),
+      availability: parseStringField(block, 'availability'),
+      release: parseIntField(block, 'release'),
     });
   }
   return results;
@@ -292,12 +290,12 @@ function extractTemplateField(wikitext: string, field: string): string | null {
   let depth = 0;
   let i = start;
   while (i < wikitext.length) {
-    if (wikitext[i] === "{" && wikitext[i + 1] === "{") {
+    if (wikitext[i] === '{' && wikitext[i + 1] === '{') {
       depth += 1;
       i += 2;
       continue;
     }
-    if (wikitext[i] === "}" && wikitext[i + 1] === "}") {
+    if (wikitext[i] === '}' && wikitext[i + 1] === '}') {
       if (depth === 0) {
         const v = wikitext.slice(start, i).trim();
         return v.length > 0 ? v : null;
@@ -306,7 +304,7 @@ function extractTemplateField(wikitext: string, field: string): string | null {
       i += 2;
       continue;
     }
-    if (depth === 0 && wikitext[i] === "\n" && wikitext[i + 1] === "|") {
+    if (depth === 0 && wikitext[i] === '\n' && wikitext[i + 1] === '|') {
       const v = wikitext.slice(start, i).trim();
       return v.length > 0 ? v : null;
     }
@@ -323,7 +321,7 @@ function extractTemplateField(wikitext: string, field: string): string | null {
 // in unused fields doesn't break the parser.
 export function parseAbilityTemplate(wikitext: string): ParsedAbilityTemplate {
   return {
-    description: extractTemplateField(wikitext, "description"),
-    icon: extractTemplateField(wikitext, "icon"),
+    description: extractTemplateField(wikitext, 'description'),
+    icon: extractTemplateField(wikitext, 'icon'),
   };
 }

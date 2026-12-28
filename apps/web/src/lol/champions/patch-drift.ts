@@ -1,6 +1,6 @@
 // Baseline: personal — this champion's share of your games this patch vs last patch.
-import { groupByPatch } from "@/lol/_shared/patch/patch-version";
-import { type MatchSummary, excludeRemakes } from "@vyoh/shared";
+import { groupByPatch } from '@/lol/_shared/patch/patch-version';
+import { type MatchSummary, excludeRemakes } from '@vyoh/shared';
 
 const MIN_PATCH_GAMES = 5;
 const MIN_CURRENT_CHAMP_GAMES = 1;
@@ -15,13 +15,13 @@ export interface PatchDrift {
   previousShare: number;
   currentChampGames: number;
   currentTotalGames: number;
-  direction: "up" | "down";
+  direction: 'up' | 'down';
   relativeChangePct: number;
 }
 
 export function buildPatchDrift(
   matches: readonly MatchSummary[],
-  championAlias: string
+  championAlias: string,
 ): PatchDrift | null {
   const real = excludeRemakes(matches);
   const buckets = groupByPatch(real, (m) => m.gameVersion);
@@ -36,12 +36,8 @@ export function buildPatchDrift(
   if (currentTotal < MIN_PATCH_GAMES || previousTotal < MIN_PATCH_GAMES) return null;
 
   const alias = championAlias.toLowerCase();
-  const currentChamp = current.items.filter(
-    (m) => m.champion.toLowerCase() === alias
-  ).length;
-  const previousChamp = previous.items.filter(
-    (m) => m.champion.toLowerCase() === alias
-  ).length;
+  const currentChamp = current.items.filter((m) => m.champion.toLowerCase() === alias).length;
+  const previousChamp = previous.items.filter((m) => m.champion.toLowerCase() === alias).length;
 
   // Suppress when this patch hasn't seen the champion yet ("0 games this patch"
   // reads as noise — the user just hasn't picked them yet). Also require a
@@ -66,7 +62,7 @@ export function buildPatchDrift(
     previousShare,
     currentChampGames: currentChamp,
     currentTotalGames: currentTotal,
-    direction: currentShare > previousShare ? "up" : "down",
+    direction: currentShare > previousShare ? 'up' : 'down',
     relativeChangePct: Math.round(relativeChange * 100),
   };
 }

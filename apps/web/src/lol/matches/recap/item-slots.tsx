@@ -1,10 +1,10 @@
-import { TOOLTIP_CONTENT_RICH } from "@/lib/tooltip";
-import { cn } from "@/lib/utils";
-import { ItemIcon } from "@/lol/_shared/assets/item-icon";
-import { useItems } from "@/lol/matches/use-items";
-import * as TooltipPrimitive from "@radix-ui/react-tooltip";
-import { m, useReducedMotion } from "motion/react";
-import { itemReveal, itemsContainer } from "./recap-motion";
+import { TOOLTIP_CONTENT_RICH } from '@/lib/tooltip';
+import { cn } from '@/lib/utils';
+import { ItemIcon } from '@/lol/_shared/assets/item-icon';
+import { useItems } from '@/lol/matches/use-items';
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import { m, useReducedMotion } from 'motion/react';
+import { itemReveal, itemsContainer } from './recap-motion';
 
 function ItemSlot({ id }: { id: number }) {
   const items = useItems();
@@ -18,11 +18,7 @@ function ItemSlot({ id }: { id: number }) {
     <TooltipPrimitive.Root delayDuration={150}>
       <TooltipPrimitive.Trigger asChild>
         <span className="inline-block cursor-default">
-          <ItemIcon
-            iconUrl={item.iconUrl}
-            alt={item.name}
-            className="size-5 rounded-sm"
-          />
+          <ItemIcon iconUrl={item.iconUrl} alt={item.name} className="size-5 rounded-sm" />
         </span>
       </TooltipPrimitive.Trigger>
       <TooltipPrimitive.Portal>
@@ -31,7 +27,7 @@ function ItemSlot({ id }: { id: number }) {
           align="end"
           sideOffset={6}
           collisionPadding={8}
-          className={cn(TOOLTIP_CONTENT_RICH, "max-w-sm")}
+          className={cn(TOOLTIP_CONTENT_RICH, 'max-w-sm')}
         >
           <div className="flex items-start gap-3">
             <img
@@ -67,12 +63,15 @@ function ItemSlot({ id }: { id: number }) {
 export function ItemSlots({
   items,
   skipAnimation,
-}: { items: number[]; skipAnimation?: boolean | undefined }) {
+}: {
+  items: number[];
+  skipAnimation?: boolean | undefined;
+}) {
   const reduced = useReducedMotion();
   return (
     <m.div
       variants={itemsContainer}
-      initial={reduced || skipAnimation ? "show" : "hidden"}
+      initial={reduced || skipAnimation ? 'show' : 'hidden'}
       animate="show"
       className="flex gap-0.5"
     >

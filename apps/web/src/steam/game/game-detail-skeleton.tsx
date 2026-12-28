@@ -1,5 +1,5 @@
-import { ShimmerBlock } from "@/components/shimmer-block";
-import { type Variants, m } from "motion/react";
+import { ShimmerBlock } from '@/components/shimmer-block';
+import { type Variants, m } from 'motion/react';
 
 const container: Variants = {
   hidden: { opacity: 0 },
@@ -11,7 +11,7 @@ const item: Variants = {
   show: {
     opacity: 1,
     y: 0,
-    transition: { type: "spring", stiffness: 380, damping: 28 },
+    transition: { type: 'spring', stiffness: 380, damping: 28 },
   },
 };
 
@@ -84,12 +84,7 @@ function AchievementPanelSkeleton() {
 
 export function GameDetailSkeleton() {
   return (
-    <m.div
-      initial="hidden"
-      animate="show"
-      variants={container}
-      className="flex flex-col gap-6"
-    >
+    <m.div initial="hidden" animate="show" variants={container} className="flex flex-col gap-6">
       <m.div variants={item}>
         <TitleSkeleton />
       </m.div>

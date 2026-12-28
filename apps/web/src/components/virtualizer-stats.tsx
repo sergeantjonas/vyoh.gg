@@ -1,4 +1,4 @@
-import { usePerfFlag } from "@/lib/use-perf-flag";
+import { usePerfFlag } from '@/lib/use-perf-flag';
 
 type Props = {
   rendered: number;
@@ -16,7 +16,7 @@ type Props = {
 export function VirtualizerStats({ rendered, total, lanes }: Props) {
   const enabled = usePerfFlag();
   if (!enabled) return null;
-  const saved = total === 0 ? "—" : `${Math.round(((total - rendered) / total) * 100)}%`;
+  const saved = total === 0 ? '—' : `${Math.round(((total - rendered) / total) * 100)}%`;
   return (
     <div className="pointer-events-none fixed bottom-4 left-44 z-50 rounded-lg border border-border bg-background/85 px-3 py-2 font-mono text-xs shadow-lg backdrop-blur">
       <div className="mb-1 text-[10px] uppercase tracking-wider text-muted-foreground">

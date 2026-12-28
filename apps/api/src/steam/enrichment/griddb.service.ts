@@ -1,7 +1,7 @@
-import { Injectable, Logger } from "@nestjs/common";
-import { PrismaService } from "../../prisma/prisma.service";
+import { Injectable, Logger } from '@nestjs/common';
+import { PrismaService } from '../../prisma/prisma.service';
 
-const SGDB_BASE = "https://www.steamgriddb.com/api/v2";
+const SGDB_BASE = 'https://www.steamgriddb.com/api/v2';
 const FETCH_TIMEOUT_MS = 5_000;
 
 // Minimum width we'll accept from SGDB. Steam's own 1x hero is 1920×620, so
@@ -66,7 +66,7 @@ export class SteamGridDbService {
     this.apiKey = process.env.STEAM_GRIDDB_API_KEY;
     if (!this.apiKey) {
       this.logger.warn(
-        "STEAM_GRIDDB_API_KEY missing — SteamGridDb fallback disabled, heroes for publishers without library_hero_2x.jpg will use 1x"
+        'STEAM_GRIDDB_API_KEY missing — SteamGridDb fallback disabled, heroes for publishers without library_hero_2x.jpg will use 1x',
       );
     }
   }
@@ -90,14 +90,14 @@ export class SteamGridDbService {
    */
   async backfillMissingHeroes(
     appids: number[],
-    target: "owned" | "wishlist" = "owned"
+    target: 'owned' | 'wishlist' = 'owned',
   ): Promise<number> {
     if (appids.length === 0) return 0;
     if (!this.apiKey) return 0;
 
     const cutoff = new Date(Date.now() - SGDB_RECHECK_DAYS * 24 * 60 * 60 * 1000);
     const rows =
-      target === "owned"
+      target === 'owned'
         ? await this.prisma.steamGameEnrichment.findMany({
             where: {
               appid: { in: appids },
@@ -124,7 +124,7 @@ export class SteamGridDbService {
         batch.map(async (row) => ({
           appid: row.appid,
           hero: await this.findHero(row.appid),
-        }))
+        })),
       );
       for (const { appid, hero } of results) {
         // The watermark advances regardless of result — a null is a signal
@@ -136,7 +136,7 @@ export class SteamGridDbService {
           sgdbHeroHeight: hero?.height ?? null,
           sgdbEnrichedAt: new Date(),
         };
-        if (target === "owned") {
+        if (target === 'owned') {
           await this.prisma.steamGameEnrichment.update({ where: { appid }, data });
         } else {
           await this.prisma.steamWishlistAsset.update({ where: { appid }, data });
@@ -147,7 +147,7 @@ export class SteamGridDbService {
 
     const duration = Date.now() - start;
     this.logger.log(
-      `SteamGridDb backfill (${target}): ${updated}/${rows.length} apps got a hero in ${duration}ms`
+      `SteamGridDb backfill (${target}): ${updated}/${rows.length} apps got a hero in ${duration}ms`,
     );
     return updated;
   }
@@ -163,10 +163,10 @@ export class SteamGridDbService {
     // since the API filter is documented as "all|true|false" and some
     // mirror nodes ignore it.
     const params = new URLSearchParams({
-      types: "static",
-      nsfw: "false",
-      humor: "false",
-      epilepsy: "false",
+      types: 'static',
+      nsfw: 'false',
+      humor: 'false',
+      epilepsy: 'false',
     });
     const url = `${SGDB_BASE}/heroes/steam/${appid}?${params.toString()}`;
 
@@ -197,9 +197,7 @@ export class SteamGridDbService {
     try {
       body = (await res.json()) as SgdbHeroResponse;
     } catch (err) {
-      this.logger.warn(
-        `SteamGridDb JSON parse failed for appid=${appid}: ${String(err)}`
-      );
+      this.logger.warn(`SteamGridDb JSON parse failed for appid=${appid}: ${String(err)}`);
       return null;
     }
 
@@ -207,12 +205,7 @@ export class SteamGridDbService {
 
     // Defensive client-side filter — see comment above on the URL params.
     const usable = body.data.filter(
-      (row) =>
-        !row.nsfw &&
-        !row.humor &&
-        !row.epilepsy &&
-        row.width >= MIN_HERO_WIDTH &&
-        !!row.url
+      (row) => !row.nsfw && !row.humor && !row.epilepsy && row.width >= MIN_HERO_WIDTH && !!row.url,
     );
     if (usable.length === 0) return null;
 

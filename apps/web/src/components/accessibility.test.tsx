@@ -1,18 +1,18 @@
-import { LandingHeading } from "@/home/landing-heading";
-import { mockFetchRoutes } from "@/lol/_shared/static/mock-lol-static";
-import { ActiveMatchProvider } from "@/lol/matches/active-match-context";
-import { MatchRow } from "@/lol/matches/match-row";
-import * as TooltipPrimitive from "@radix-ui/react-tooltip";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render } from "@testing-library/react";
-import type { MatchSummary } from "@vyoh/shared";
-import { configureAxe } from "jest-axe";
-import { MotionConfig } from "motion/react";
-import type { ReactNode } from "react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { CommandPaletteProvider } from "./command-palette-context";
-import CommandPaletteDialog from "./command-palette-dialog";
-import { Nav } from "./nav";
+import { LandingHeading } from '@/home/landing-heading';
+import { mockFetchRoutes } from '@/lol/_shared/static/mock-lol-static';
+import { ActiveMatchProvider } from '@/lol/matches/active-match-context';
+import { MatchRow } from '@/lol/matches/match-row';
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { render } from '@testing-library/react';
+import type { MatchSummary } from '@vyoh/shared';
+import { configureAxe } from 'jest-axe';
+import { MotionConfig } from 'motion/react';
+import type { ReactNode } from 'react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { CommandPaletteProvider } from './command-palette-context';
+import CommandPaletteDialog from './command-palette-dialog';
+import { Nav } from './nav';
 
 // This component tree mounts hooks that fetch (useDDragonVersion at minimum).
 // None of them are what these tests assert on, so stub them rather than let
@@ -21,7 +21,7 @@ beforeEach(() => {
   mockFetchRoutes();
 });
 
-vi.mock("@tanstack/react-router", () => ({
+vi.mock('@tanstack/react-router', () => ({
   Link: ({
     children,
     to,
@@ -39,28 +39,25 @@ vi.mock("@tanstack/react-router", () => ({
       {children}
     </a>
   ),
-  useRouterState: ({
-    select,
-  }: {
-    select: (s: { location: { pathname: string } }) => unknown;
-  }) => select({ location: { pathname: "/" } }),
+  useRouterState: ({ select }: { select: (s: { location: { pathname: string } }) => unknown }) =>
+    select({ location: { pathname: '/' } }),
   useNavigate: () => vi.fn(),
 }));
 
-vi.mock("@/identity/use-me", () => ({
+vi.mock('@/identity/use-me', () => ({
   useMe: () => ({ data: undefined }),
 }));
 
-vi.mock("@/lol/champions/use-champions", () => ({
+vi.mock('@/lol/champions/use-champions', () => ({
   useChampionName: () => (key: string) => key,
   useChampions: () => ({ data: new Map() }),
 }));
 
-vi.mock("@/lol/_shared/assets/champion-square-icon", () => ({
+vi.mock('@/lol/_shared/assets/champion-square-icon', () => ({
   ChampionSquareIcon: () => null,
 }));
 
-vi.mock("@/lol/matches/use-matches", () => ({
+vi.mock('@/lol/matches/use-matches', () => ({
   prefetchCachedMatches: vi.fn(),
 }));
 
@@ -70,8 +67,8 @@ vi.mock("@/lol/matches/use-matches", () => ({
 //   simulation triggers false violations against the (correctly visible) dialog portal
 const axe = configureAxe({
   rules: {
-    "color-contrast": { enabled: false },
-    "aria-hidden-focus": { enabled: false },
+    'color-contrast': { enabled: false },
+    'aria-hidden-focus': { enabled: false },
   },
 });
 
@@ -82,14 +79,14 @@ function wrap(ui: ReactNode) {
       <QueryClientProvider client={client}>
         <MotionConfig reducedMotion="always">{ui}</MotionConfig>
       </QueryClientProvider>
-    </TooltipPrimitive.Provider>
+    </TooltipPrimitive.Provider>,
   );
 }
 
 const sampleMatch: MatchSummary = {
-  matchId: "EUW1_1",
+  matchId: 'EUW1_1',
   queueId: 420,
-  champion: "Ahri",
+  champion: 'Ahri',
   kills: 8,
   deaths: 3,
   assists: 12,
@@ -97,8 +94,8 @@ const sampleMatch: MatchSummary = {
   durationSec: 1834,
   playedAt: new Date(Date.now() - 2 * 3_600_000).toISOString(),
   remake: false,
-  teamPosition: "MIDDLE",
-  gameVersion: "14.20.586.5840",
+  teamPosition: 'MIDDLE',
+  gameVersion: '14.20.586.5840',
   visionScore: 30,
   damageShare: 0.25,
   firstBloodKill: false,
@@ -117,35 +114,35 @@ const sampleMatch: MatchSummary = {
   laneOpponent: null,
 };
 
-describe("Accessibility (axe)", () => {
-  it("CommandPaletteDialog has no violations when open", async () => {
+describe('Accessibility (axe)', () => {
+  it('CommandPaletteDialog has no violations when open', async () => {
     wrap(<CommandPaletteDialog open onOpenChange={vi.fn()} />);
     // Dialog portal renders into document.body — scan the full body
     const results = await axe(document.body);
     expect(results.violations).toHaveLength(0);
   });
 
-  it("Nav has no violations", async () => {
+  it('Nav has no violations', async () => {
     const { container } = wrap(
       <CommandPaletteProvider>
         <Nav />
-      </CommandPaletteProvider>
+      </CommandPaletteProvider>,
     );
     const results = await axe(container);
     expect(results.violations).toHaveLength(0);
   });
 
-  it("LandingHeading has no violations", async () => {
+  it('LandingHeading has no violations', async () => {
     const { container } = wrap(<LandingHeading />);
     const results = await axe(container);
     expect(results.violations).toHaveLength(0);
   });
 
-  it("MatchRow has no violations", async () => {
+  it('MatchRow has no violations', async () => {
     const { container } = wrap(
       <ActiveMatchProvider>
         <MatchRow match={sampleMatch} accountSlug="ahri" championDisplayName="Ahri" />
-      </ActiveMatchProvider>
+      </ActiveMatchProvider>,
     );
     const results = await axe(container);
     expect(results.violations).toHaveLength(0);

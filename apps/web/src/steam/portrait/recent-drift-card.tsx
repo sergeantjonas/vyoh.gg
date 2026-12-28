@@ -1,10 +1,10 @@
-import { FactCard } from "@/steam/_shared/fact-card";
-import { FactCardData } from "@/steam/_shared/fact-card-data";
-import { formatPlaytime, isThinGenre } from "@vyoh/shared";
-import { joinGenres, leadingGenres } from "./leading-genres";
-import { useSteamPortrait } from "./use-portrait";
+import { FactCard } from '@/steam/_shared/fact-card';
+import { FactCardData } from '@/steam/_shared/fact-card-data';
+import { formatPlaytime, isThinGenre } from '@vyoh/shared';
+import { joinGenres, leadingGenres } from './leading-genres';
+import { useSteamPortrait } from './use-portrait';
 
-const TITLE = "Lately";
+const TITLE = 'Lately';
 
 export function RecentDriftCard() {
   const query = useSteamPortrait();
@@ -39,9 +39,9 @@ export function RecentDriftCard() {
             <FactCard
               title={TITLE}
               metric={window.days}
-              metricLabel={{ singular: "day", plural: "days" }}
+              metricLabel={{ singular: 'day', plural: 'days' }}
               verdict="Not enough recent play to call a drift."
-              prescription={`${fingerprint.gamesCounted} ${fingerprint.gamesCounted === 1 ? "game" : "games"} and ${formatPlaytime(fingerprint.distributedMinutes)} in the last ${window.days} days — every genre in it rests on a single title.`}
+              prescription={`${fingerprint.gamesCounted} ${fingerprint.gamesCounted === 1 ? 'game' : 'games'} and ${formatPlaytime(fingerprint.distributedMinutes)} in the last ${window.days} days — every genre in it rests on a single title.`}
               empty
             />
           );
@@ -53,13 +53,13 @@ export function RecentDriftCard() {
           <FactCard
             title={TITLE}
             metric={window.days}
-            metricLabel={{ singular: "day", plural: "days" }}
+            metricLabel={{ singular: 'day', plural: 'days' }}
             verdict={
               lifetimeAnchor === anchor.tag
                 ? `Still ${anchor.tag}.`
-                : `Lifetime ${lifetimeAnchor ?? "unplaced"}; lately ${joinGenres(leading)}.`
+                : `Lifetime ${lifetimeAnchor ?? 'unplaced'}; lately ${joinGenres(leading)}.`
             }
-            prescription={`${formatPlaytime(fingerprint.distributedMinutes)} across ${fingerprint.gamesCounted} ${fingerprint.gamesCounted === 1 ? "game" : "games"} in the last ${window.days} days.`}
+            prescription={`${formatPlaytime(fingerprint.distributedMinutes)} across ${fingerprint.gamesCounted} ${fingerprint.gamesCounted === 1 ? 'game' : 'games'} in the last ${window.days} days.`}
           />
         );
       }}

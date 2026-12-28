@@ -1,24 +1,14 @@
-import { SectionTitle } from "@/components/ui/section-title";
-import { SHADOW_BODY, SHADOW_LABEL } from "@/home/recap/chapter-shadows";
-import { useHomeChronotype } from "@/home/use-home-chronotype";
-import { useHomeDaySplit } from "@/home/use-home-day-split";
-import { useHomeSessionLengths } from "@/home/use-home-session-lengths";
-import { TOOLTIP_CONTENT_RICH } from "@/lib/tooltip";
-import * as TooltipPrimitive from "@radix-ui/react-tooltip";
-import type {
-  HomeChronotypeHour,
-  HomeDaySplitHour,
-  HomeSessionLengthsBucket,
-} from "@vyoh/shared";
-import { formatHoursMinutes, formatPercent } from "@vyoh/shared";
+import { SectionTitle } from '@/components/ui/section-title';
+import { SHADOW_BODY, SHADOW_LABEL } from '@/home/recap/chapter-shadows';
+import { useHomeChronotype } from '@/home/use-home-chronotype';
+import { useHomeDaySplit } from '@/home/use-home-day-split';
+import { useHomeSessionLengths } from '@/home/use-home-session-lengths';
+import { TOOLTIP_CONTENT_RICH } from '@/lib/tooltip';
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import type { HomeChronotypeHour, HomeDaySplitHour, HomeSessionLengthsBucket } from '@vyoh/shared';
+import { formatHoursMinutes, formatPercent } from '@vyoh/shared';
 
-function StripHeader({
-  label,
-  legend,
-}: {
-  label: string;
-  legend?: React.ReactNode;
-}) {
+function StripHeader({ label, legend }: { label: string; legend?: React.ReactNode }) {
   // The legend slot is always rendered (even when empty) so every strip
   // header occupies the same vertical space. Without this, a strip
   // without a legend has a shorter header and its `flex-1` bar area
@@ -54,9 +44,7 @@ function StreamLegend() {
 
 function StripCaption({ children }: { children: React.ReactNode }) {
   return (
-    <p className="border-t border-border/40 pt-2.5 text-[11px] text-muted-foreground">
-      {children}
-    </p>
+    <p className="border-t border-border/40 pt-2.5 text-[11px] text-muted-foreground">{children}</p>
   );
 }
 
@@ -91,7 +79,7 @@ function HoursStrip() {
     return <StripFallback label="When" message="Not enough activity yet." />;
   }
   const maxCount = Math.max(...hours.map((h) => h.total), 1);
-  const tzLabel = timeZone.split("/").pop() ?? timeZone;
+  const tzLabel = timeZone.split('/').pop() ?? timeZone;
   return (
     <div className="flex flex-col gap-3">
       <StripHeader label="When" />
@@ -108,15 +96,9 @@ function HoursStrip() {
   );
 }
 
-function HoursBar({
-  bucket,
-  maxCount,
-}: {
-  bucket: HomeChronotypeHour;
-  maxCount: number;
-}) {
+function HoursBar({ bucket, maxCount }: { bucket: HomeChronotypeHour; maxCount: number }) {
   const heightPct = (bucket.total / maxCount) * 100;
-  const hourLabel = String(bucket.hour).padStart(2, "0");
+  const hourLabel = String(bucket.hour).padStart(2, '0');
   const tooltip = `${hourLabel}:00 · ${bucket.lol} matches + ${bucket.steam} unlocks`;
   return (
     <TooltipPrimitive.Root>
@@ -129,11 +111,7 @@ function HoursBar({
         </div>
       </TooltipPrimitive.Trigger>
       <TooltipPrimitive.Portal>
-        <TooltipPrimitive.Content
-          side="top"
-          sideOffset={4}
-          className={TOOLTIP_CONTENT_RICH}
-        >
+        <TooltipPrimitive.Content side="top" sideOffset={4} className={TOOLTIP_CONTENT_RICH}>
           {tooltip}
         </TooltipPrimitive.Content>
       </TooltipPrimitive.Portal>
@@ -157,21 +135,11 @@ function StreamSplitStrip() {
   const query = useHomeDaySplit();
   if (query.isPending) {
     return (
-      <StripFallback
-        label="Where"
-        message="Loading stream split…"
-        legend={<StreamLegend />}
-      />
+      <StripFallback label="Where" message="Loading stream split…" legend={<StreamLegend />} />
     );
   }
   if (!query.data) {
-    return (
-      <StripFallback
-        label="Where"
-        message="No stream split yet."
-        legend={<StreamLegend />}
-      />
-    );
+    return <StripFallback label="Where" message="No stream split yet." legend={<StreamLegend />} />;
   }
   const { hours, totalLolMinutes, totalSteamMinutes, timeZone } = query.data;
   const grand = totalLolMinutes + totalSteamMinutes;
@@ -185,7 +153,7 @@ function StreamSplitStrip() {
     );
   }
   const maxMinutes = Math.max(...hours.map((h) => h.lolMinutes + h.steamMinutes), 1);
-  const tzLabel = timeZone.split("/").pop() ?? timeZone;
+  const tzLabel = timeZone.split('/').pop() ?? timeZone;
   const lolShare = formatPercent(totalLolMinutes / grand);
   const steamShare = formatPercent(totalSteamMinutes / grand);
   return (
@@ -204,33 +172,25 @@ function StreamSplitStrip() {
   );
 }
 
-function StreamSplitBar({
-  bucket,
-  maxMinutes,
-}: {
-  bucket: HomeDaySplitHour;
-  maxMinutes: number;
-}) {
+function StreamSplitBar({ bucket, maxMinutes }: { bucket: HomeDaySplitHour; maxMinutes: number }) {
   const total = bucket.lolMinutes + bucket.steamMinutes;
   const heightPct = (total / maxMinutes) * 100;
   const lolPct = total > 0 ? (bucket.lolMinutes / total) * 100 : 0;
   const steamPct = total > 0 ? (bucket.steamMinutes / total) * 100 : 0;
-  const hourLabel = String(bucket.hour).padStart(2, "0");
+  const hourLabel = String(bucket.hour).padStart(2, '0');
   const lines: string[] = [];
   if (bucket.lolMinutes > 0) lines.push(`LoL ${formatHoursMinutes(bucket.lolMinutes)}`);
   if (bucket.steamMinutes > 0) {
     lines.push(`Steam ${formatHoursMinutes(bucket.steamMinutes)}`);
   }
   const tooltip =
-    lines.length === 0
-      ? `${hourLabel}:00 · no play`
-      : `${hourLabel}:00 · ${lines.join(" + ")}`;
+    lines.length === 0 ? `${hourLabel}:00 · no play` : `${hourLabel}:00 · ${lines.join(' + ')}`;
   return (
     <TooltipPrimitive.Root>
       <TooltipPrimitive.Trigger asChild>
         <div className="flex flex-1 flex-col items-stretch justify-end">
           {total === 0 ? (
-            <div className="rounded-sm bg-muted/30" style={{ height: "2%" }} />
+            <div className="rounded-sm bg-muted/30" style={{ height: '2%' }} />
           ) : (
             <div
               className="flex flex-col overflow-hidden rounded-sm"
@@ -247,11 +207,7 @@ function StreamSplitBar({
         </div>
       </TooltipPrimitive.Trigger>
       <TooltipPrimitive.Portal>
-        <TooltipPrimitive.Content
-          side="top"
-          sideOffset={4}
-          className={TOOLTIP_CONTENT_RICH}
-        >
+        <TooltipPrimitive.Content side="top" sideOffset={4} className={TOOLTIP_CONTENT_RICH}>
           {tooltip}
         </TooltipPrimitive.Content>
       </TooltipPrimitive.Portal>
@@ -260,27 +216,19 @@ function StreamSplitBar({
 }
 
 function plural(n: number, singular: string): string {
-  return `${n} ${singular}${n === 1 ? "" : "s"}`;
+  return `${n} ${singular}${n === 1 ? '' : 's'}`;
 }
 
 function SessionsStrip() {
   const query = useHomeSessionLengths();
   if (query.isPending) {
     return (
-      <StripFallback
-        label="How long"
-        message="Loading session shapes…"
-        legend={<StreamLegend />}
-      />
+      <StripFallback label="How long" message="Loading session shapes…" legend={<StreamLegend />} />
     );
   }
   if (!query.data) {
     return (
-      <StripFallback
-        label="How long"
-        message="No session data yet."
-        legend={<StreamLegend />}
-      />
+      <StripFallback label="How long" message="No session data yet." legend={<StreamLegend />} />
     );
   }
   const { buckets, lolSessionCount, steamSessionCount } = query.data;
@@ -296,7 +244,7 @@ function SessionsStrip() {
   }
   const maxCount = Math.max(...buckets.map((b) => b.lolCount + b.steamCount), 1);
   const shortCount = buckets
-    .filter((b) => b.label === "<30m" || b.label === "30m–1h")
+    .filter((b) => b.label === '<30m' || b.label === '30m–1h')
     .reduce((sum, b) => sum + b.lolCount + b.steamCount, 0);
   const shortShare = formatPercent(shortCount / grand);
   return (
@@ -309,8 +257,8 @@ function SessionsStrip() {
       </div>
       <SessionAxis buckets={buckets} />
       <StripCaption>
-        {shortShare} under 1h · {plural(lolSessionCount, "LoL session")} +{" "}
-        {plural(steamSessionCount, "Steam session")}
+        {shortShare} under 1h · {plural(lolSessionCount, 'LoL session')} +{' '}
+        {plural(steamSessionCount, 'Steam session')}
       </StripCaption>
     </div>
   );
@@ -334,32 +282,24 @@ function SessionAxis({ buckets }: { buckets: HomeSessionLengthsBucket[] }) {
   );
 }
 
-function SessionBar({
-  bucket,
-  maxCount,
-}: {
-  bucket: HomeSessionLengthsBucket;
-  maxCount: number;
-}) {
+function SessionBar({ bucket, maxCount }: { bucket: HomeSessionLengthsBucket; maxCount: number }) {
   const total = bucket.lolCount + bucket.steamCount;
   const heightPct = (total / maxCount) * 100;
   const lolPct = total > 0 ? (bucket.lolCount / total) * 100 : 0;
   const steamPct = total > 0 ? (bucket.steamCount / total) * 100 : 0;
   const lines: string[] = [];
-  if (bucket.lolCount > 0) lines.push(`LoL ${plural(bucket.lolCount, "session")}`);
+  if (bucket.lolCount > 0) lines.push(`LoL ${plural(bucket.lolCount, 'session')}`);
   if (bucket.steamCount > 0) {
-    lines.push(`Steam ${plural(bucket.steamCount, "session")}`);
+    lines.push(`Steam ${plural(bucket.steamCount, 'session')}`);
   }
   const tooltip =
-    lines.length === 0
-      ? `${bucket.label} · no sessions`
-      : `${bucket.label} · ${lines.join(" + ")}`;
+    lines.length === 0 ? `${bucket.label} · no sessions` : `${bucket.label} · ${lines.join(' + ')}`;
   return (
     <TooltipPrimitive.Root>
       <TooltipPrimitive.Trigger asChild>
         <div className="flex flex-1 flex-col justify-end">
           {total === 0 ? (
-            <div className="rounded-sm bg-muted/30" style={{ height: "2%" }} />
+            <div className="rounded-sm bg-muted/30" style={{ height: '2%' }} />
           ) : (
             <div
               className="flex flex-col overflow-hidden rounded-sm"
@@ -376,11 +316,7 @@ function SessionBar({
         </div>
       </TooltipPrimitive.Trigger>
       <TooltipPrimitive.Portal>
-        <TooltipPrimitive.Content
-          side="top"
-          sideOffset={4}
-          className={TOOLTIP_CONTENT_RICH}
-        >
+        <TooltipPrimitive.Content side="top" sideOffset={4} className={TOOLTIP_CONTENT_RICH}>
           {tooltip}
         </TooltipPrimitive.Content>
       </TooltipPrimitive.Portal>

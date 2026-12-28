@@ -53,7 +53,7 @@ export function isHiddenGame(appid: number, curation: SteamCurationSets): boolea
 /** Drops privacy-hidden games. The filter for every itemized read path. */
 export function excludeHiddenGames<T extends { appid: number }>(
   games: readonly T[],
-  curation: SteamCurationSets
+  curation: SteamCurationSets,
 ): T[] {
   return games.filter((g) => !curation.hidden.has(g.appid));
 }
@@ -75,9 +75,7 @@ export function visibleAppidFilter(curation: SteamCurationSets): { notIn: number
  */
 export function excludeUnfeaturedGames<T extends { appid: number }>(
   games: readonly T[],
-  curation: SteamCurationSets
+  curation: SteamCurationSets,
 ): T[] {
-  return games.filter(
-    (g) => !curation.hidden.has(g.appid) && !curation.unfeatured.has(g.appid)
-  );
+  return games.filter((g) => !curation.hidden.has(g.appid) && !curation.unfeatured.has(g.appid));
 }

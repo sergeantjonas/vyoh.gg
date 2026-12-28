@@ -1,9 +1,9 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { PrismaService } from "../prisma/prisma.service";
-import type { SteamGameCurationService } from "../steam/library/game-curation.service";
-import { AdminSteamGamesService } from "./admin-steam-games.service";
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { PrismaService } from '../prisma/prisma.service';
+import type { SteamGameCurationService } from '../steam/library/game-curation.service';
+import { AdminSteamGamesService } from './admin-steam-games.service';
 
-const AT = new Date("2026-08-20T10:00:00Z");
+const AT = new Date('2026-08-20T10:00:00Z');
 
 function row(over: Record<string, unknown> = {}) {
   return {
@@ -23,7 +23,7 @@ function setup(
     rows?: ReturnType<typeof row>[];
     owned?: { appid: number; name: string }[];
     snapshots?: { appid: number; playtime2WeeksMinutes: number | null }[];
-  } = {}
+  } = {},
 ) {
   const findMany = vi.fn().mockResolvedValue(opts.rows ?? []);
   const upsert = vi.fn().mockImplementation(async ({ create }) => row(create));
@@ -32,7 +32,7 @@ function setup(
   const ownedFindUnique = vi
     .fn()
     .mockImplementation(
-      async ({ where }) => (opts.owned ?? []).find((g) => g.appid === where.appid) ?? null
+      async ({ where }) => (opts.owned ?? []).find((g) => g.appid === where.appid) ?? null,
     );
 
   // Newest-snapshot-first, matching the service's orderBy — it takes the first
@@ -60,17 +60,17 @@ function setup(
   };
 }
 
-describe("AdminSteamGamesService", () => {
+describe('AdminSteamGamesService', () => {
   beforeEach(() => {
     vi.useRealTimers();
   });
 
-  describe("list", () => {
-    it("projects timestamps as ISO strings and counts pending reviews", async () => {
+  describe('list', () => {
+    it('projects timestamps as ISO strings and counts pending reviews', async () => {
       const { service } = setup({
         rows: [
           row({ appid: 1, hiddenAt: AT, reviewedAt: null }),
-          row({ appid: 2, unfeaturedAt: AT, note: "stale" }),
+          row({ appid: 2, unfeaturedAt: AT, note: 'stale' }),
         ],
       });
 
@@ -87,40 +87,40 @@ describe("AdminSteamGamesService", () => {
         recentPlaytimeMinutes: null,
       });
       expect(entries[1]?.unfeaturedAt).toBe(AT.toISOString());
-      expect(entries[1]?.note).toBe("stale");
+      expect(entries[1]?.note).toBe('stale');
     });
 
     // The nulls option is the assertion. Postgres sorts NULLs last on an ASC
     // order, so a bare `{ reviewedAt: "asc" }` reads as "unreviewed first" and
     // does the opposite — it buries them under every ruling already made.
-    it("puts unreviewed rows first", async () => {
+    it('puts unreviewed rows first', async () => {
       const { service, findMany } = setup();
       await service.list();
       expect(findMany.mock.calls[0]?.[0]?.orderBy).toEqual([
-        { reviewedAt: { sort: "asc", nulls: "first" } },
-        { createdAt: "desc" },
+        { reviewedAt: { sort: 'asc', nulls: 'first' } },
+        { createdAt: 'desc' },
       ]);
     });
 
-    it("falls back to the library name when the row carries none", async () => {
+    it('falls back to the library name when the row carries none', async () => {
       const { service } = setup({
         rows: [row({ appid: 570 })],
-        owned: [{ appid: 570, name: "Dota 2" }],
+        owned: [{ appid: 570, name: 'Dota 2' }],
       });
-      expect((await service.list()).entries[0]?.name).toBe("Dota 2");
+      expect((await service.list()).entries[0]?.name).toBe('Dota 2');
     });
 
     it("prefers the row's own name, which is the only one an unowned game has", async () => {
       const { service } = setup({
-        rows: [row({ appid: 570, name: "Wishlisted Thing" })],
-        owned: [{ appid: 570, name: "Dota 2" }],
+        rows: [row({ appid: 570, name: 'Wishlisted Thing' })],
+        owned: [{ appid: 570, name: 'Dota 2' }],
       });
-      expect((await service.list()).entries[0]?.name).toBe("Wishlisted Thing");
+      expect((await service.list()).entries[0]?.name).toBe('Wishlisted Thing');
     });
 
     // Feeds the review prompt's ordering: the quarantined game with hours behind
     // it is the one the owner has a real decision about.
-    it("carries the current two-week playtime", async () => {
+    it('carries the current two-week playtime', async () => {
       const { service } = setup({
         rows: [row({ appid: 570 })],
         snapshots: [{ appid: 570, playtime2WeeksMinutes: 600 }],
@@ -131,7 +131,7 @@ describe("AdminSteamGamesService", () => {
     // Steam drops the field once the window rolls past the session, so the
     // newest row wins even when it is null — falling through to an older
     // reading would report a fortnight-old binge as current.
-    it("reports null when the newest snapshot has no figure, not an older one", async () => {
+    it('reports null when the newest snapshot has no figure, not an older one', async () => {
       const { service } = setup({
         rows: [row({ appid: 570 })],
         snapshots: [
@@ -142,15 +142,15 @@ describe("AdminSteamGamesService", () => {
       expect((await service.list()).entries[0]?.recentPlaytimeMinutes).toBeNull();
     });
 
-    it("skips the name join entirely when the overlay is empty", async () => {
+    it('skips the name join entirely when the overlay is empty', async () => {
       const { service } = setup();
       const result = await service.list();
       expect(result).toEqual({ entries: [], pendingReview: 0 });
     });
   });
 
-  describe("update", () => {
-    it("stamps a timestamp for true and clears it for false", async () => {
+  describe('update', () => {
+    it('stamps a timestamp for true and clears it for false', async () => {
       const { service, upsert } = setup();
       await service.update(1, { hidden: true, unfeatured: false });
 
@@ -159,51 +159,51 @@ describe("AdminSteamGamesService", () => {
       expect(update.unfeaturedAt).toBeNull();
     });
 
-    it("leaves an omitted axis untouched rather than clearing it", async () => {
+    it('leaves an omitted axis untouched rather than clearing it', async () => {
       const { service, upsert } = setup();
-      await service.update(1, { note: "just a note" });
+      await service.update(1, { note: 'just a note' });
 
       const { update } = upsert.mock.calls[0]?.[0] ?? {};
-      expect(update).toEqual({ note: "just a note" });
-      expect("hiddenAt" in update).toBe(false);
-      expect("unfeaturedAt" in update).toBe(false);
+      expect(update).toEqual({ note: 'just a note' });
+      expect('hiddenAt' in update).toBe(false);
+      expect('unfeaturedAt' in update).toBe(false);
     });
 
     // A row the owner created by hand is itself the ruling, so it must not land
     // in the review queue it was created from.
-    it("creates owner-made rows already reviewed", async () => {
+    it('creates owner-made rows already reviewed', async () => {
       const { service, upsert } = setup();
       await service.update(1, { hidden: true });
       expect(upsert.mock.calls[0]?.[0]?.create?.reviewedAt).toBeInstanceOf(Date);
     });
 
-    it("still honours an explicit reviewed:false on create", async () => {
+    it('still honours an explicit reviewed:false on create', async () => {
       const { service, upsert } = setup();
       await service.update(1, { hidden: true, reviewed: false });
       expect(upsert.mock.calls[0]?.[0]?.create?.reviewedAt).toBeNull();
     });
 
-    it("takes the name from the library when the request omits one", async () => {
-      const { service, upsert } = setup({ owned: [{ appid: 570, name: "Dota 2" }] });
+    it('takes the name from the library when the request omits one', async () => {
+      const { service, upsert } = setup({ owned: [{ appid: 570, name: 'Dota 2' }] });
       await service.update(570, { hidden: true });
-      expect(upsert.mock.calls[0]?.[0]?.create?.name).toBe("Dota 2");
+      expect(upsert.mock.calls[0]?.[0]?.create?.name).toBe('Dota 2');
     });
 
     it("accepts a name for an appid that isn't owned yet", async () => {
       const { service, upsert } = setup();
-      await service.update(9999, { hidden: true, name: "Not Bought Yet" });
-      expect(upsert.mock.calls[0]?.[0]?.create?.name).toBe("Not Bought Yet");
+      await service.update(9999, { hidden: true, name: 'Not Bought Yet' });
+      expect(upsert.mock.calls[0]?.[0]?.create?.name).toBe('Not Bought Yet');
     });
 
-    it("invalidates the read cache, so the change lands on the next request", async () => {
+    it('invalidates the read cache, so the change lands on the next request', async () => {
       const { service, invalidate } = setup();
       await service.update(1, { hidden: true });
       expect(invalidate).toHaveBeenCalledTimes(1);
     });
   });
 
-  describe("remove", () => {
-    it("drops the row and invalidates", async () => {
+  describe('remove', () => {
+    it('drops the row and invalidates', async () => {
       const { service, deleteMany, invalidate } = setup();
       await service.remove(1091500);
       expect(deleteMany).toHaveBeenCalledWith({ where: { appid: 1091500 } });
@@ -211,8 +211,8 @@ describe("AdminSteamGamesService", () => {
     });
   });
 
-  describe("reviewCount", () => {
-    it("reads the cached count rather than querying", async () => {
+  describe('reviewCount', () => {
+    it('reads the cached count rather than querying', async () => {
       const { service, findMany } = setup();
       expect(await service.reviewCount()).toEqual({ pendingReview: 3 });
       expect(findMany).not.toHaveBeenCalled();

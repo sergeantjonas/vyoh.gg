@@ -7,8 +7,8 @@
 // (R-6/R-7). Keeping the discriminator stable now means R-6/R-7 are additive
 // instead of a contract bump.
 
-import type { SteamAgeBucket } from "../steam/game-recap.ts";
-import type { SteamSessionBeat } from "../steam/sessions/beats.ts";
+import type { SteamAgeBucket } from '../steam/game-recap.ts';
+import type { SteamSessionBeat } from '../steam/sessions/beats.ts';
 
 /** Bucket label reused across recap chapter kinds. */
 export type RecapAgeBucket = SteamAgeBucket;
@@ -27,7 +27,7 @@ export interface RecapChapterFraming {
  * depending on the (mutable) Steam display name.
  */
 export interface SteamSubjectChapterDescriptor {
-  kind: "steam-subject";
+  kind: 'steam-subject';
   slug: string;
   appid: number;
   name: string;
@@ -101,7 +101,7 @@ export interface LolHiatusReturnStats {
  * momentTypes.
  */
 export interface LolStreakStats {
-  result: "W" | "L";
+  result: 'W' | 'L';
   length: number;
 }
 
@@ -173,18 +173,18 @@ export interface LolFavoriteChampionStats {
  * `/recap/chapters` contract is stable; emitted in R-6.
  */
 export interface LolMomentChapterDescriptor {
-  kind: "lol-moment";
+  kind: 'lol-moment';
   slug: string;
   momentType:
-    | "RANK_UP"
-    | "OFF_META_PICK"
-    | "MARATHON"
-    | "KDA_OUTLIER"
-    | "STREAK_5W"
-    | "STREAK_5L"
-    | "RETURN_FROM_HIATUS"
-    | "FAVORITE_CHAMPION_OF_PERIOD"
-    | "LIFETIME_PEAK_RANK";
+    | 'RANK_UP'
+    | 'OFF_META_PICK'
+    | 'MARATHON'
+    | 'KDA_OUTLIER'
+    | 'STREAK_5W'
+    | 'STREAK_5L'
+    | 'RETURN_FROM_HIATUS'
+    | 'FAVORITE_CHAMPION_OF_PERIOD'
+    | 'LIFETIME_PEAK_RANK';
   score: number;
   daysSince: number;
   ageBucket: RecapAgeBucket;
@@ -341,13 +341,9 @@ export interface SteamSessionMomentStats {
  * the masthead without a second roundtrip through `useSteamGameRecap`.
  */
 export interface SteamMomentChapterDescriptor {
-  kind: "steam-moment";
+  kind: 'steam-moment';
   slug: string;
-  momentType:
-    | "ACHIEVEMENT_CLUSTER"
-    | "FIRST_TIME_GAME"
-    | "LAUNCH_RARITY_DRIFT"
-    | "STEAM_SESSION";
+  momentType: 'ACHIEVEMENT_CLUSTER' | 'FIRST_TIME_GAME' | 'LAUNCH_RARITY_DRIFT' | 'STEAM_SESSION';
   score: number;
   daysSince: number;
   ageBucket: RecapAgeBucket;
@@ -361,9 +357,7 @@ export interface SteamMomentChapterDescriptor {
 }
 
 export type RecapChapterDescriptor =
-  | SteamSubjectChapterDescriptor
-  | LolMomentChapterDescriptor
-  | SteamMomentChapterDescriptor;
+  SteamSubjectChapterDescriptor | LolMomentChapterDescriptor | SteamMomentChapterDescriptor;
 
 export interface RecapChaptersResponse {
   chapters: RecapChapterDescriptor[];

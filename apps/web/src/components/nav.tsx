@@ -1,10 +1,10 @@
-import { OwnerBadge } from "@/auth/owner-badge";
-import { useIsOwner } from "@/auth/use-viewer";
-import { AudioToggle } from "@/components/audio-toggle";
-import { LeagueOfLegendsIcon, SteamIcon } from "@/components/brand-icons";
-import { useCommandPalette } from "@/components/command-palette-context";
-import { OrbGlyph } from "@/components/orb-glyph";
-import { ShortcutLabel } from "@/components/shortcut-label";
+import { OwnerBadge } from '@/auth/owner-badge';
+import { useIsOwner } from '@/auth/use-viewer';
+import { AudioToggle } from '@/components/audio-toggle';
+import { LeagueOfLegendsIcon, SteamIcon } from '@/components/brand-icons';
+import { useCommandPalette } from '@/components/command-palette-context';
+import { OrbGlyph } from '@/components/orb-glyph';
+import { ShortcutLabel } from '@/components/shortcut-label';
 import {
   NavigationMenu,
   NavigationMenuContent,
@@ -12,34 +12,31 @@ import {
   NavigationMenuLink,
   NavigationMenuList,
   NavigationMenuTrigger,
-} from "@/components/ui/navigation-menu";
-import { useMe } from "@/identity/use-me";
-import { TOOLTIP_CONTENT_COMPACT } from "@/lib/tooltip";
-import { useHoverPrefetch } from "@/lib/use-hover-prefetch";
-import { cn } from "@/lib/utils";
-import {
-  championBackdropSplashUrl,
-  rankEmblemUrl,
-} from "@/lol/_shared/assets/champion-icon";
-import { profileIconUrl } from "@/lol/_shared/assets/summoner-icon";
-import { useDDragonVersion } from "@/lol/_shared/patch/use-ddragon-version";
-import { useRankedEmblemYear } from "@/lol/_shared/use-ranked-emblem-year";
-import { prefetchCachedMatches } from "@/lol/matches/use-matches";
-import { patchListQueryOptions } from "@/lol/patches/use-patch-list";
-import { SteamReviewDot } from "@/steam/curation/review-dot";
-import { steamOwnedGamesQueryOptions } from "@/steam/use-owned-games";
-import * as TooltipPrimitive from "@radix-ui/react-tooltip";
-import { useQueryClient } from "@tanstack/react-query";
-import { Link, useRouterState } from "@tanstack/react-router";
+} from '@/components/ui/navigation-menu';
+import { useMe } from '@/identity/use-me';
+import { TOOLTIP_CONTENT_COMPACT } from '@/lib/tooltip';
+import { useHoverPrefetch } from '@/lib/use-hover-prefetch';
+import { cn } from '@/lib/utils';
+import { championBackdropSplashUrl, rankEmblemUrl } from '@/lol/_shared/assets/champion-icon';
+import { profileIconUrl } from '@/lol/_shared/assets/summoner-icon';
+import { useDDragonVersion } from '@/lol/_shared/patch/use-ddragon-version';
+import { useRankedEmblemYear } from '@/lol/_shared/use-ranked-emblem-year';
+import { prefetchCachedMatches } from '@/lol/matches/use-matches';
+import { patchListQueryOptions } from '@/lol/patches/use-patch-list';
+import { SteamReviewDot } from '@/steam/curation/review-dot';
+import { steamOwnedGamesQueryOptions } from '@/steam/use-owned-games';
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import { useQueryClient } from '@tanstack/react-query';
+import { Link, useRouterState } from '@tanstack/react-router';
 import {
   type LolAccountWithSummary,
   RANKED_QUEUE_TYPE_TO_KEY,
   type RankedQueueKey,
   getVisibleAccounts,
-} from "@vyoh/shared";
-import { formatRank } from "@vyoh/shared/lol/rank-history";
-import { Activity, Home, ScrollText, Search } from "lucide-react";
-import { m } from "motion/react";
+} from '@vyoh/shared';
+import { formatRank } from '@vyoh/shared/lol/rank-history';
+import { Activity, Home, ScrollText, Search } from 'lucide-react';
+import { m } from 'motion/react';
 import {
   type CSSProperties,
   type ComponentType,
@@ -47,20 +44,20 @@ import {
   type SVGProps,
   useRef,
   useState,
-} from "react";
+} from 'react';
 
 function isItemActive(pathname: string, to: string) {
-  if (to === "/") return pathname === "/";
+  if (to === '/') return pathname === '/';
   return pathname === to || pathname.startsWith(`${to}/`);
 }
 
 // Returns the account slug segment from a `/lol/<slug>/...` pathname,
 // or null for non-account-scoped LoL routes (e.g. `/lol/patches`).
 function activeAccountSlug(pathname: string): string | null {
-  if (!pathname.startsWith("/lol/")) return null;
-  const segment = pathname.slice("/lol/".length).split("/")[0] ?? "";
+  if (!pathname.startsWith('/lol/')) return null;
+  const segment = pathname.slice('/lol/'.length).split('/')[0] ?? '';
   // `patches` is a reserved global subpath, not an account.
-  if (segment === "" || segment === "patches") return null;
+  if (segment === '' || segment === 'patches') return null;
   return segment;
 }
 
@@ -96,12 +93,12 @@ export function Nav() {
   // "Patches" lands on the personalized lens by default. Falls through to
   // the neutral global view when no default account is available.
   const defaultLolSlug = accounts[0]?.slug;
-  const lolActive = isItemActive(pathname, "/lol");
+  const lolActive = isItemActive(pathname, '/lol');
   const activeSlug = activeAccountSlug(pathname);
 
   // Controlled value so we can observe the closed→open transition and
   // ignore the click that landed during the open animation.
-  const [menuValue, setMenuValue] = useState("");
+  const [menuValue, setMenuValue] = useState('');
   const openedAtRef = useRef(0);
 
   return (
@@ -161,7 +158,7 @@ export function Nav() {
           delayDuration={100}
           value={menuValue}
           onValueChange={(next) => {
-            if (next !== "" && menuValue === "") {
+            if (next !== '' && menuValue === '') {
               openedAtRef.current = performance.now();
             }
             setMenuValue(next);
@@ -181,21 +178,19 @@ export function Nav() {
                 // genuinely want to close via the trigger can.
                 onClick={(e) => {
                   if (
-                    (e.currentTarget as HTMLElement).dataset.state === "open" &&
+                    (e.currentTarget as HTMLElement).dataset.state === 'open' &&
                     performance.now() - openedAtRef.current < OPEN_SETTLE_MS
                   ) {
                     e.preventDefault();
                   }
                 }}
                 className={cn(
-                  "relative h-auto cursor-pointer gap-2 rounded-md px-3 py-1.5 text-sm font-medium transition-colors hover:bg-muted/30 data-open:bg-muted/30",
-                  lolActive
-                    ? "text-foreground"
-                    : "text-muted-foreground hover:text-foreground"
+                  'relative h-auto cursor-pointer gap-2 rounded-md px-3 py-1.5 text-sm font-medium transition-colors hover:bg-muted/30 data-open:bg-muted/30',
+                  lolActive ? 'text-foreground' : 'text-muted-foreground hover:text-foreground',
                 )}
               >
                 <LeagueOfLegendsIcon
-                  className={cn("size-4 transition-transform", lolActive && "scale-110")}
+                  className={cn('size-4 transition-transform', lolActive && 'scale-110')}
                   aria-hidden
                 />
                 {/* Same label-hide as SimpleNavItem; the trigger's built-in
@@ -236,12 +231,7 @@ export function Nav() {
               prefetch={prefetchSteamLibrary}
               badge={<SteamReviewDot />}
             />
-            <SimpleNavItem
-              to="/status"
-              label="Status"
-              Icon={Activity}
-              pathname={pathname}
-            />
+            <SimpleNavItem to="/status" label="Status" Icon={Activity} pathname={pathname} />
           </NavigationMenuList>
         </NavigationMenu>
         <div className="ml-auto flex items-center gap-1.5">
@@ -315,16 +305,13 @@ function SimpleNavItem({
           onPointerLeave={prefetchHandlers.onPointerLeave}
           onPointerDown={prefetchHandlers.onPointerDown}
           className={cn(
-            "relative flex items-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium transition-colors data-active:bg-transparent data-active:focus:bg-transparent data-active:hover:bg-transparent",
+            'relative flex items-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium transition-colors data-active:bg-transparent data-active:focus:bg-transparent data-active:hover:bg-transparent',
             active
-              ? "text-foreground"
-              : "text-muted-foreground hover:bg-muted/30 hover:text-foreground"
+              ? 'text-foreground'
+              : 'text-muted-foreground hover:bg-muted/30 hover:text-foreground',
           )}
         >
-          <Icon
-            className={cn("size-4 transition-transform", active && "scale-110")}
-            aria-hidden
-          />
+          <Icon className={cn('size-4 transition-transform', active && 'scale-110')} aria-hidden />
           {/* Label hides below `sm` so the bar scales to N items on narrow
               viewports (more items are planned). `aria-label` on the link
               keeps the affordance discoverable to assistive tech. */}
@@ -348,13 +335,13 @@ function LolMenuPanel({
   activeSlug: string | null;
   pathname: string;
 }) {
-  const patchesActive = isItemActive(pathname, "/lol/patches");
+  const patchesActive = isItemActive(pathname, '/lol/patches');
   const queryClient = useQueryClient();
   const patchesPrefetch = useHoverPrefetch(
     () => {
       queryClient.prefetchQuery(patchListQueryOptions());
     },
-    { delay: NAV_PREFETCH_DELAY_MS }
+    { delay: NAV_PREFETCH_DELAY_MS },
   );
   return (
     <div className="flex flex-col">
@@ -366,11 +353,7 @@ function LolMenuPanel({
           <ul className="flex max-h-[300px] flex-col overflow-y-auto">
             {accounts.map((account, index) => (
               <li key={account.slug}>
-                <AccountRow
-                  account={account}
-                  active={account.slug === activeSlug}
-                  index={index}
-                />
+                <AccountRow account={account} active={account.slug === activeSlug} index={index} />
               </li>
             ))}
           </ul>
@@ -384,10 +367,10 @@ function LolMenuPanel({
           onPointerEnter={patchesPrefetch.onPointerEnter}
           onPointerLeave={patchesPrefetch.onPointerLeave}
           onPointerDown={patchesPrefetch.onPointerDown}
-          aria-current={patchesActive ? "page" : undefined}
+          aria-current={patchesActive ? 'page' : undefined}
           className={cn(
-            "flex items-center gap-2 rounded-md px-2 py-1.5 text-sm transition-colors",
-            patchesActive && "bg-foreground/10 text-foreground"
+            'flex items-center gap-2 rounded-md px-2 py-1.5 text-sm transition-colors',
+            patchesActive && 'bg-foreground/10 text-foreground',
           )}
         >
           <ScrollText className="size-4" aria-hidden />
@@ -405,9 +388,9 @@ function LolMenuPanel({
 // RankedQueueKey so a new ladder is a compile error here rather than a raw
 // League-V4 string leaking into the UI.
 const NAV_QUEUE_LABEL: Record<RankedQueueKey, string> = {
-  solo: "Solo",
-  flex: "Flex",
-  premade: "5s",
+  solo: 'Solo',
+  flex: 'Flex',
+  premade: '5s',
 };
 
 function queueShortLabel(queueId: string): string {
@@ -428,7 +411,7 @@ function FadeInImage({
   alt,
   className,
   imgClassName,
-  loadedClassName = "opacity-100",
+  loadedClassName = 'opacity-100',
 }: {
   src: string;
   alt: string;
@@ -438,12 +421,9 @@ function FadeInImage({
 }) {
   const [loaded, setLoaded] = useState(() => loadedNavImgs.has(src));
   return (
-    <span className={cn("relative inline-block overflow-hidden", className)}>
+    <span className={cn('relative inline-block overflow-hidden', className)}>
       {!loaded && (
-        <span
-          aria-hidden
-          className="absolute inset-0 animate-pulse rounded-[inherit] bg-muted"
-        />
+        <span aria-hidden className="absolute inset-0 animate-pulse rounded-[inherit] bg-muted" />
       )}
       <img
         src={src}
@@ -454,9 +434,9 @@ function FadeInImage({
           setLoaded(true);
         }}
         className={cn(
-          "size-full transition-opacity duration-200",
-          loaded ? loadedClassName : "opacity-0",
-          imgClassName
+          'size-full transition-opacity duration-200',
+          loaded ? loadedClassName : 'opacity-0',
+          imgClassName,
         )}
       />
     </span>
@@ -487,7 +467,7 @@ function AccountRow({
     () => {
       prefetchCachedMatches(queryClient, account);
     },
-    { delay: NAV_PREFETCH_DELAY_MS }
+    { delay: NAV_PREFETCH_DELAY_MS },
   );
   const summary = account.summary;
   const isHydrated = summary !== null && summary.updatedAt !== null;
@@ -503,11 +483,11 @@ function AccountRow({
         onPointerEnter={prefetch.onPointerEnter}
         onPointerLeave={prefetch.onPointerLeave}
         onPointerDown={prefetch.onPointerDown}
-        aria-current={active ? "page" : undefined}
-        style={{ "--row-index": index } as CSSProperties}
+        aria-current={active ? 'page' : undefined}
+        style={{ '--row-index': index } as CSSProperties}
         className={cn(
-          "nav-account-row relative isolate flex items-center gap-3 overflow-hidden rounded-md px-2 py-1.5 text-sm transition-colors",
-          active && "bg-foreground/10 text-foreground"
+          'nav-account-row relative isolate flex items-center gap-3 overflow-hidden rounded-md px-2 py-1.5 text-sm transition-colors',
+          active && 'bg-foreground/10 text-foreground',
         )}
       >
         {/* Last-played champion splash, washed in from the right as a faint
@@ -525,8 +505,8 @@ function AccountRow({
               // subject out from under the avatar/text into the visible right
               // band. Lower X% pushes the subject further right; Y biases up
               // toward the face.
-              backgroundSize: "165%",
-              backgroundPosition: "30% 28%",
+              backgroundSize: '165%',
+              backgroundPosition: '30% 28%',
             }}
           />
         )}
@@ -558,7 +538,7 @@ function AccountRow({
             {isHydrated &&
               (rank
                 ? ` · ${queueShortLabel(rank.queueId)} · ${formatRank(rank.tier, rank.division, rank.leaguePoints)}`
-                : " · Unranked")}
+                : ' · Unranked')}
           </span>
         </span>
         {/* Fixed-size right slot so rank-emblem and no-rank rows take the
@@ -585,7 +565,7 @@ function NavPillHighlight() {
     <m.div
       layoutId="top-nav-pill"
       className="absolute inset-0 rounded-md bg-gradient-to-br from-foreground/10 to-foreground/5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] ring-1 ring-foreground/10"
-      transition={{ type: "spring", stiffness: 500, damping: 35 }}
+      transition={{ type: 'spring', stiffness: 500, damping: 35 }}
     />
   );
 }

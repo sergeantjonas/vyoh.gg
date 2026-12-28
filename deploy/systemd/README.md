@@ -47,7 +47,7 @@ and what happens to `Session` rows): see
 `restore.sh` with no flags restores into a throwaway database, compares exact
 per-table row counts against the live one, and drops the copy. It needs room
 for a second copy of the database while it runs — the dump is compressed, the
-restore is not. Row counts that drift *upward* are expected on a live box: the
+restore is not. Row counts that drift _upward_ are expected on a live box: the
 dump is a snapshot and the pollers keep writing. Anything reported `GONE` or
 `EMPTY` is not.
 

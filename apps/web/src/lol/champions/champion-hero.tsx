@@ -1,23 +1,14 @@
-import { useViewTransitionsSupported } from "@/lib/view-transition-nav";
-import {
-  type ChampionOrigin,
-  useActiveChampion,
-} from "@/lol/champions/active-champion-context";
-import { championCardStyle } from "@/lol/champions/champion-card";
-import { useReducedMotion } from "motion/react";
-import { type ReactNode, useLayoutEffect, useRef } from "react";
+import { useViewTransitionsSupported } from '@/lib/view-transition-nav';
+import { type ChampionOrigin, useActiveChampion } from '@/lol/champions/active-champion-context';
+import { championCardStyle } from '@/lol/champions/champion-card';
+import { useReducedMotion } from 'motion/react';
+import { type ReactNode, useLayoutEffect, useRef } from 'react';
 
 // Mirrors MatchHero: a dedicated component so the rect-morph useLayoutEffect
 // only runs after this element is in the DOM. (Inlining the same effect on
 // the route component fires it before the hero JSX renders, because the
 // parent runs hooks before its `if (!detail) return EmptyState` early-return.)
-export function ChampionHero({
-  alias,
-  children,
-}: {
-  alias: string;
-  children: ReactNode;
-}) {
+export function ChampionHero({ alias, children }: { alias: string; children: ReactNode }) {
   const { originRectRef, setOriginRect, activePosition } = useActiveChampion();
   const reduced = useReducedMotion();
   const heroRef = useRef<HTMLDivElement>(null);
@@ -28,9 +19,7 @@ export function ChampionHero({
   // answer false, while a hero mounted by a click still reads the true value.
   const viewTransitionsSupported = useViewTransitionsSupported();
   const viewTransitionName =
-    viewTransitionsSupported && activePosition
-      ? `champion-${alias}-${activePosition}`
-      : undefined;
+    viewTransitionsSupported && activePosition ? `champion-${alias}-${activePosition}` : undefined;
   // Captured once on mount so StrictMode's double-invocation doesn't lose the
   // origin after the first run clears originRectRef.
   const savedOrigin = useRef<ChampionOrigin | null>(null);
@@ -43,11 +32,7 @@ export function ChampionHero({
   useLayoutEffect(() => {
     if (!savedOrigin.current) {
       const o = originRectRef.current;
-      if (
-        !o ||
-        o.championAlias.toLowerCase() !== alias.toLowerCase() ||
-        o.direction !== "forward"
-      )
+      if (!o || o.championAlias.toLowerCase() !== alias.toLowerCase() || o.direction !== 'forward')
         return;
       savedOrigin.current = o;
     }
@@ -55,12 +40,12 @@ export function ChampionHero({
     if (!origin || !heroRef.current) return;
     if (reduced) return;
     const el = heroRef.current;
-    el.style.visibility = "hidden";
+    el.style.visibility = 'hidden';
     let cancelled = false;
     const rafId = requestAnimationFrame(() => {
       if (cancelled) return;
       setOriginRect(null);
-      el.style.visibility = "";
+      el.style.visibility = '';
       const dr = el.getBoundingClientRect();
       const dx = origin.rect.left - dr.left;
       const dy = origin.rect.top - dr.top;
@@ -70,17 +55,17 @@ export function ChampionHero({
         [
           {
             transform: `translate(${dx}px, ${dy}px) scaleX(${sx}) scaleY(${sy})`,
-            transformOrigin: "0 0",
+            transformOrigin: '0 0',
           },
-          { transform: "none", transformOrigin: "0 0" },
+          { transform: 'none', transformOrigin: '0 0' },
         ],
-        { duration: 550, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "none" }
+        { duration: 550, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'none' },
       );
     });
     return () => {
       cancelled = true;
       cancelAnimationFrame(rafId);
-      el.style.visibility = "";
+      el.style.visibility = '';
     };
   }, []);
 

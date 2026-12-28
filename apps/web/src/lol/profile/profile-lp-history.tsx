@@ -1,8 +1,8 @@
-import { useIsOwner } from "@/auth/use-viewer";
+import { useIsOwner } from '@/auth/use-viewer';
 // Baseline: personal — your LP snapshots; streak overlay derives from your match results.
-import { type ChartDataColumn, ChartDataTable } from "@/components/chart-data-table";
-import { EmptyLpHistoryIllustration, EmptyState } from "@/components/empty-state";
-import { SectionTitle } from "@/components/ui/section-title";
+import { type ChartDataColumn, ChartDataTable } from '@/components/chart-data-table';
+import { EmptyLpHistoryIllustration, EmptyState } from '@/components/empty-state';
+import { SectionTitle } from '@/components/ui/section-title';
 import {
   CHART_AXIS,
   CHART_CURSOR,
@@ -10,35 +10,35 @@ import {
   CHART_NEGATIVE,
   CHART_POSITIVE,
   CHART_TREND,
-} from "@/lib/chart-palette";
-import { TOOLTIP_CONTENT_COMPACT } from "@/lib/tooltip";
-import { cn } from "@/lib/utils";
-import { useAccountFromSlug } from "@/lol/_shared/account/use-account-from-slug";
-import { findPatchBoundaries } from "@/lol/_shared/patch/patch-version";
-import { useMatchWindow } from "@/lol/matches/match-window-context";
-import { useDuoLp } from "@/lol/profile/use-duo-lp";
-import { useDuos } from "@/lol/profile/use-duos";
-import { type RangeKey, useRankHistory } from "@/lol/profile/use-rank-history";
-import * as TooltipPrimitive from "@radix-ui/react-tooltip";
+} from '@/lib/chart-palette';
+import { TOOLTIP_CONTENT_COMPACT } from '@/lib/tooltip';
+import { cn } from '@/lib/utils';
+import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
+import { findPatchBoundaries } from '@/lol/_shared/patch/patch-version';
+import { useMatchWindow } from '@/lol/matches/match-window-context';
+import { useDuoLp } from '@/lol/profile/use-duo-lp';
+import { useDuos } from '@/lol/profile/use-duos';
+import { type RangeKey, useRankHistory } from '@/lol/profile/use-rank-history';
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
 // visx 4 added an `exports` map with only a "." entry, so the old
 // `@visx/brush/lib/*` deep imports no longer resolve. Both types are
 // re-exported from the package root.
-import { Brush } from "@visx/brush";
-import type { Bounds, BrushHandleRenderProps } from "@visx/brush";
-import { Group } from "@visx/group";
-import { ParentSize } from "@visx/responsive";
-import { scaleLinear } from "@visx/scale";
-import { LinePath } from "@visx/shape";
+import { Brush } from '@visx/brush';
+import type { Bounds, BrushHandleRenderProps } from '@visx/brush';
+import { Group } from '@visx/group';
+import { ParentSize } from '@visx/responsive';
+import { scaleLinear } from '@visx/scale';
+import { LinePath } from '@visx/shape';
 import {
   RANKED_QUEUE_KEYS,
   RANKED_QUEUE_KEY_LABEL,
   RANKED_QUEUE_KEY_TO_ID,
   type RankedQueueKey,
   excludeRemakes,
-} from "@vyoh/shared";
-import { detectSeasons, formatRank } from "@vyoh/shared/lol/rank-history";
-import { m, useReducedMotion } from "motion/react";
-import { useEffect, useMemo, useRef, useState } from "react";
+} from '@vyoh/shared';
+import { detectSeasons, formatRank } from '@vyoh/shared/lol/rank-history';
+import { m, useReducedMotion } from 'motion/react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   CartesianGrid,
   Line,
@@ -50,13 +50,13 @@ import {
   Tooltip,
   XAxis,
   YAxis,
-} from "recharts";
+} from 'recharts';
 import {
   QUEUE_COLOR,
   RANGE_LABEL,
   RESOLUTION_FOR_RANGE,
   TIER_BANDS,
-} from "./profile-lp-history-constants";
+} from './profile-lp-history-constants';
 import {
   type ChartPoint,
   POINT_FMT,
@@ -68,22 +68,21 @@ import {
   makeTickFormatter,
   mapRealToVisual,
   toChartPoints,
-} from "./profile-lp-history-helpers";
-import { LpTooltip } from "./profile-lp-history-tooltip";
+} from './profile-lp-history-helpers';
+import { LpTooltip } from './profile-lp-history-tooltip';
 
 // Visually-hidden table fallback for the LP chart — mirrors the two lines the
 // hover tooltip surfaces (when + rank) so screen-reader users get the series
 // the chart otherwise exposes only on :hover.
 const LP_TABLE_COLUMNS: ChartDataColumn<ChartPoint>[] = [
   {
-    key: "when",
-    header: "Date",
-    cell: (p) =>
-      p.bucket ? formatBucketHeader(p.bucket) : POINT_FMT.format(new Date(p.realT)),
+    key: 'when',
+    header: 'Date',
+    cell: (p) => (p.bucket ? formatBucketHeader(p.bucket) : POINT_FMT.format(new Date(p.realT))),
   },
   {
-    key: "rank",
-    header: "Rank",
+    key: 'rank',
+    header: 'Rank',
     cell: (p) => formatRank(p.tier, p.rank, p.leaguePoints),
   },
 ];
@@ -109,11 +108,11 @@ function QueueTabs({
             disabled={disabled}
             onClick={() => onChange(q)}
             className={cn(
-              "cursor-pointer rounded px-2.5 py-1 transition-colors",
+              'cursor-pointer rounded px-2.5 py-1 transition-colors',
               active
-                ? "bg-background font-semibold text-foreground shadow-sm"
-                : "text-muted-foreground hover:text-foreground",
-              disabled && "cursor-not-allowed opacity-40 hover:text-muted-foreground"
+                ? 'bg-background font-semibold text-foreground shadow-sm'
+                : 'text-muted-foreground hover:text-foreground',
+              disabled && 'cursor-not-allowed opacity-40 hover:text-muted-foreground',
             )}
           >
             {RANKED_QUEUE_KEY_LABEL[q]}
@@ -150,10 +149,10 @@ function DuoTabs({
             aria-pressed={active}
             onClick={() => onChange(active ? null : o.puuid)}
             className={cn(
-              "cursor-pointer rounded px-2.5 py-1 transition-colors",
+              'cursor-pointer rounded px-2.5 py-1 transition-colors',
               active
-                ? "bg-background font-semibold text-foreground shadow-sm"
-                : "text-muted-foreground hover:text-foreground"
+                ? 'bg-background font-semibold text-foreground shadow-sm'
+                : 'text-muted-foreground hover:text-foreground',
             )}
           >
             <span
@@ -169,16 +168,10 @@ function DuoTabs({
   );
 }
 
-function RangeTabs({
-  value,
-  onChange,
-}: {
-  value: RangeKey;
-  onChange: (v: RangeKey) => void;
-}) {
+function RangeTabs({ value, onChange }: { value: RangeKey; onChange: (v: RangeKey) => void }) {
   return (
     <div className="inline-flex rounded-md border bg-muted/40 p-0.5 text-xs">
-      {(["30d", "90d", "season"] as const).map((r) => {
+      {(['30d', '90d', 'season'] as const).map((r) => {
         const active = value === r;
         return (
           <button
@@ -186,10 +179,10 @@ function RangeTabs({
             type="button"
             onClick={() => onChange(r)}
             className={cn(
-              "cursor-pointer rounded px-2.5 py-1 transition-colors",
+              'cursor-pointer rounded px-2.5 py-1 transition-colors',
               active
-                ? "bg-background font-semibold text-foreground shadow-sm"
-                : "text-muted-foreground hover:text-foreground"
+                ? 'bg-background font-semibold text-foreground shadow-sm'
+                : 'text-muted-foreground hover:text-foreground',
             )}
           >
             {RANGE_LABEL[r]}
@@ -249,12 +242,7 @@ function LpBrush({
             : undefined;
 
         return (
-          <svg
-            width={width}
-            height={height}
-            role="img"
-            aria-label="LP history range brush"
-          >
+          <svg width={width} height={height} role="img" aria-label="LP history range brush">
             <Group top={margin.top}>
               <LinePath
                 data={points}
@@ -273,7 +261,7 @@ function LpBrush({
                 margin={{ top: 0, right: 0, bottom: 0, left: 0 }}
                 brushDirection="horizontal"
                 initialBrushPosition={initial}
-                resizeTriggerAreas={["left", "right"]}
+                resizeTriggerAreas={['left', 'right']}
                 handleSize={10}
                 onChange={(domain: Bounds | null) => {
                   if (!domain) {
@@ -290,11 +278,7 @@ function LpBrush({
                   strokeOpacity: 0.75,
                 }}
                 useWindowMoveEvents
-                renderBrushHandle={({
-                  x,
-                  height,
-                  isBrushActive,
-                }: BrushHandleRenderProps) =>
+                renderBrushHandle={({ x, height, isBrushActive }: BrushHandleRenderProps) =>
                   isBrushActive ? (
                     <g>
                       <rect
@@ -328,8 +312,8 @@ function LpBrush({
 
 export function ProfileLpHistory({ accountSlug }: { accountSlug: string }) {
   const account = useAccountFromSlug(accountSlug);
-  const [range, setRange] = useState<RangeKey>("90d");
-  const [queue, setQueue] = useState<RankedQueueKey>("solo");
+  const [range, setRange] = useState<RangeKey>('90d');
+  const [queue, setQueue] = useState<RankedQueueKey>('solo');
   const [brushDomain, setBrushDomain] = useState<[number, number] | null>(null);
   // visx <Brush> owns its internal selection rect; clearing our React state
   // alone leaves the visual box behind. Bumping this key forces a remount.
@@ -364,7 +348,7 @@ export function ProfileLpHistory({ accountSlug }: { accountSlug: string }) {
   // first key wins and the chart renders its empty state.
   const activeQueue: RankedQueueKey = available[queue]
     ? queue
-    : (RANKED_QUEUE_KEYS.find((q) => available[q]) ?? "solo");
+    : (RANKED_QUEUE_KEYS.find((q) => available[q]) ?? 'solo');
 
   const resolution = RESOLUTION_FOR_RANGE[range];
 
@@ -398,10 +382,7 @@ export function ProfileLpHistory({ accountSlug }: { accountSlug: string }) {
   // ReferenceDot's `ifOverflow="hidden"`, so the user-facing behavior is
   // unchanged.
   const tierChanges = useMemo(() => findTierChanges(points), [points]);
-  const tierChangeIdxSet = useMemo(
-    () => new Set(tierChanges.map((tc) => tc.idx)),
-    [tierChanges]
-  );
+  const tierChangeIdxSet = useMemo(() => new Set(tierChanges.map((tc) => tc.idx)), [tierChanges]);
 
   // Duos with a measurable ranked game on the active ladder, most games first.
   // A duo that only queued flex with the owner offers nothing on the solo
@@ -419,16 +400,14 @@ export function ProfileLpHistory({ accountSlug }: { accountSlug: string }) {
         .map((mp) => new Date(mp.playedAt).getTime());
       if (gameStarts.length > 0) options.push({ puuid: overlay.puuid, name, gameStarts });
     }
-    return options
-      .sort((a, b) => b.gameStarts.length - a.gameStarts.length)
-      .slice(0, DUO_TABS_MAX);
+    return options.sort((a, b) => b.gameStarts.length - a.gameStarts.length).slice(0, DUO_TABS_MAX);
   }, [duoLp.data, duos.data, activeQueue]);
   const activeDuo = duoOptions.find((o) => o.puuid === duoPuuid) ?? null;
   // Against `points`, like the tier changes: the rings sit on the data line at
   // the snapshot that captured each game, and the brush clips them the same way.
   const duoMarkIdx = useMemo(
     () => (activeDuo ? findSnapshotIndices(activeDuo.gameStarts, points) : []),
-    [activeDuo, points]
+    [activeDuo, points],
   );
 
   // Tier bands give the Y axis meaning that raw normalized LP can't. We only
@@ -462,7 +441,7 @@ export function ProfileLpHistory({ accountSlug }: { accountSlug: string }) {
     return findPatchBoundaries(
       chrono,
       (m) => m.gameVersion,
-      (m) => new Date(m.playedAt).getTime()
+      (m) => new Date(m.playedAt).getTime(),
     );
   }, [allMatches, activeQueue, points.length]);
 
@@ -517,9 +496,9 @@ export function ProfileLpHistory({ accountSlug }: { accountSlug: string }) {
   }, [range, activeQueue, reduced]);
 
   // Y axis fits the brushed window so a narrow selection zooms vertically too.
-  const yDomain = useMemo<[number | "auto", number | "auto"]>(() => {
+  const yDomain = useMemo<[number | 'auto', number | 'auto']>(() => {
     const pool = visiblePoints.length > 0 ? visiblePoints : points;
-    if (pool.length === 0) return ["auto", "auto"];
+    if (pool.length === 0) return ['auto', 'auto'];
     let min = pool[0]?.totalLp ?? 0;
     let max = min;
     for (const p of pool) {
@@ -533,9 +512,9 @@ export function ProfileLpHistory({ accountSlug }: { accountSlug: string }) {
     return [Math.max(0, min - botPad), max + topPad];
   }, [visiblePoints, points]);
 
-  const xDomain = useMemo<[number | "dataMin", number | "dataMax"]>(() => {
+  const xDomain = useMemo<[number | 'dataMin', number | 'dataMax']>(() => {
     if (brushDomain) return brushDomain;
-    return ["dataMin", "dataMax"];
+    return ['dataMin', 'dataMax'];
   }, [brushDomain]);
 
   return (
@@ -543,7 +522,7 @@ export function ProfileLpHistory({ accountSlug }: { accountSlug: string }) {
       className="flex flex-col gap-3"
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ type: "spring", stiffness: 380, damping: 30 }}
+      transition={{ type: 'spring', stiffness: 380, damping: 30 }}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-3">
@@ -553,21 +532,21 @@ export function ProfileLpHistory({ accountSlug }: { accountSlug: string }) {
               <TooltipPrimitive.Trigger asChild>
                 <span
                   className={cn(
-                    "cursor-help rounded-full border px-2 py-0.5 text-[10px] font-medium",
-                    streak.type === "win"
-                      ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-400"
-                      : "border-rose-500/40 bg-rose-500/10 text-rose-400"
+                    'cursor-help rounded-full border px-2 py-0.5 text-[10px] font-medium',
+                    streak.type === 'win'
+                      ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-400'
+                      : 'border-rose-500/40 bg-rose-500/10 text-rose-400',
                   )}
                 >
                   {streak.length}
-                  {streak.type === "win" ? "W" : "L"} run
+                  {streak.type === 'win' ? 'W' : 'L'} run
                 </span>
               </TooltipPrimitive.Trigger>
               <TooltipPrimitive.Portal>
                 <TooltipPrimitive.Content
                   side="top"
                   sideOffset={4}
-                  className={cn(TOOLTIP_CONTENT_COMPACT, "max-w-xs")}
+                  className={cn(TOOLTIP_CONTENT_COMPACT, 'max-w-xs')}
                 >
                   Longest {streak.type} run in this range
                 </TooltipPrimitive.Content>
@@ -577,11 +556,7 @@ export function ProfileLpHistory({ accountSlug }: { accountSlug: string }) {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {duoOptions.length > 0 && (
-            <DuoTabs
-              options={duoOptions}
-              value={activeDuo?.puuid ?? null}
-              onChange={setDuoPuuid}
-            />
+            <DuoTabs options={duoOptions} value={activeDuo?.puuid ?? null} onChange={setDuoPuuid} />
           )}
           <QueueTabs value={activeQueue} onChange={setQueue} available={available} />
           <RangeTabs value={range} onChange={setRange} />
@@ -592,13 +567,11 @@ export function ProfileLpHistory({ accountSlug }: { accountSlug: string }) {
         <div className="flex h-48 items-center justify-center rounded-md border border-dashed">
           <EmptyState
             illustration={<EmptyLpHistoryIllustration />}
-            title={
-              history.isError ? "Couldn't load rank history" : "No rank snapshots yet"
-            }
+            title={history.isError ? "Couldn't load rank history" : 'No rank snapshots yet'}
             hint={
               history.isError
                 ? undefined
-                : "Play a ranked match — the timeline starts as snapshots come in."
+                : 'Play a ranked match — the timeline starts as snapshots come in.'
             }
             className="py-2"
           />
@@ -635,10 +608,7 @@ export function ProfileLpHistory({ accountSlug }: { accountSlug: string }) {
                 width={40}
                 allowDecimals={false}
               />
-              <Tooltip
-                content={<LpTooltip />}
-                cursor={{ stroke: CHART_CURSOR, strokeWidth: 1 }}
-              />
+              <Tooltip content={<LpTooltip />} cursor={{ stroke: CHART_CURSOR, strokeWidth: 1 }} />
               {visibleTierBands.map((band, i) => {
                 // State-gating controls when the text element mounts (and the
                 // fade-in keyframe fires); the className on the label is
@@ -650,11 +620,11 @@ export function ProfileLpHistory({ accountSlug }: { accountSlug: string }) {
                   ? {
                       label: {
                         value: band.name,
-                        position: "insideTopLeft" as const,
-                        fill: "var(--muted-foreground)",
+                        position: 'insideTopLeft' as const,
+                        fill: 'var(--muted-foreground)',
                         fontSize: 10,
                         offset: 6,
-                        className: "lp-tier-band-label",
+                        className: 'lp-tier-band-label',
                       },
                     }
                   : {};
@@ -693,7 +663,7 @@ export function ProfileLpHistory({ accountSlug }: { accountSlug: string }) {
                     <ReferenceArea
                       x1={pt1.t}
                       x2={pt2.t}
-                      fill={streak.type === "win" ? CHART_POSITIVE : CHART_NEGATIVE}
+                      fill={streak.type === 'win' ? CHART_POSITIVE : CHART_NEGATIVE}
                       fillOpacity={0.08}
                       stroke="none"
                       ifOverflow="hidden"
@@ -710,8 +680,8 @@ export function ProfileLpHistory({ accountSlug }: { accountSlug: string }) {
                   ifOverflow="hidden"
                   label={{
                     value: b.toPatch,
-                    position: "insideTopRight",
-                    fill: "var(--muted-foreground)",
+                    position: 'insideTopRight',
+                    fill: 'var(--muted-foreground)',
                     fontSize: 10,
                   }}
                   className="text-muted-foreground"
@@ -728,7 +698,7 @@ export function ProfileLpHistory({ accountSlug }: { accountSlug: string }) {
                   // Suppress the line's circle at tier-change indices so the
                   // ReferenceDot triangle isn't painted on top of by a circle
                   // (Recharts renders all reference elements before the Line).
-                  if (typeof index === "number" && tierChangeIdxSet.has(index)) {
+                  if (typeof index === 'number' && tierChangeIdxSet.has(index)) {
                     return <g key={`gap-${index}`} />;
                   }
                   return (
@@ -772,7 +742,7 @@ export function ProfileLpHistory({ accountSlug }: { accountSlug: string }) {
                 tierChanges.map((tc) => {
                   const p = points[tc.idx];
                   if (!p) return null;
-                  const color = tc.direction === "up" ? CHART_POSITIVE : CHART_NEGATIVE;
+                  const color = tc.direction === 'up' ? CHART_POSITIVE : CHART_NEGATIVE;
                   return (
                     <ReferenceDot
                       key={`tier-${tc.idx}`}
@@ -785,7 +755,7 @@ export function ProfileLpHistory({ accountSlug }: { accountSlug: string }) {
                         if (cx === undefined || cy === undefined) return <g />;
                         const s = 6;
                         const points =
-                          tc.direction === "up"
+                          tc.direction === 'up'
                             ? `${cx},${cy - s} ${cx - s * 0.85},${cy + s * 0.7} ${cx + s * 0.85},${cy + s * 0.7}`
                             : `${cx},${cy + s} ${cx - s * 0.85},${cy - s * 0.7} ${cx + s * 0.85},${cy - s * 0.7}`;
                         return (
@@ -804,7 +774,7 @@ export function ProfileLpHistory({ accountSlug }: { accountSlug: string }) {
                         // Both labels render above the marker — placing the
                         // demotion label below the triangle pushed it into the
                         // X-axis tick labels at the chart floor.
-                        position: "top",
+                        position: 'top',
                         fill: color,
                         fontSize: 10,
                         offset: 14,
@@ -829,8 +799,8 @@ export function ProfileLpHistory({ accountSlug }: { accountSlug: string }) {
           <div className="flex items-center justify-between gap-2 px-0.5 text-[10px] uppercase tracking-wide text-muted-foreground/60">
             <span>
               {brushDomain
-                ? "Showing a sub-range — drag the highlighted band to pan"
-                : "Drag across the strip to zoom into a date range"}
+                ? 'Showing a sub-range — drag the highlighted band to pan'
+                : 'Drag across the strip to zoom into a date range'}
             </span>
             {brushDomain && (
               <button

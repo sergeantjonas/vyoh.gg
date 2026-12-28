@@ -1,12 +1,12 @@
-import { m } from "motion/react";
-import type * as React from "react";
-import { useEffect, useId, useState } from "react";
+import { m } from 'motion/react';
+import type * as React from 'react';
+import { useEffect, useId, useState } from 'react';
 
-import { cn } from "@/lib/utils";
+import { cn } from '@/lib/utils';
 
-import { SHADOW_LABEL, STROKE_LABEL } from "./chapter-shadows";
+import { SHADOW_LABEL, STROKE_LABEL } from './chapter-shadows';
 
-interface UnlocksPerWeekBandProps extends Omit<React.ComponentProps<"div">, "children"> {
+interface UnlocksPerWeekBandProps extends Omit<React.ComponentProps<'div'>, 'children'> {
   /**
    * Per-week unlock counts oldest-first, ending at the current Brussels
    * calendar week. Sourced from `SteamGameRecap.unlocksPerWeek`. The band
@@ -84,15 +84,15 @@ export function UnlocksPerWeekBand({
     .map((v, i) => {
       const x = (i * step).toFixed(2);
       const y = (VIEWBOX_HEIGHT - (v / safeMax) * VIEWBOX_HEIGHT).toFixed(2);
-      return `${i === 0 ? "M" : "L"}${x},${y}`;
+      return `${i === 0 ? 'M' : 'L'}${x},${y}`;
     })
-    .join(" ");
+    .join(' ');
   const areaPath = `${linePath} L${VIEWBOX_WIDTH.toFixed(2)},${VIEWBOX_HEIGHT.toFixed(2)} L0,${VIEWBOX_HEIGHT.toFixed(2)} Z`;
 
   const total = data.reduce((sum, v) => sum + v, 0);
   const latest = data[data.length - 1] ?? 0;
-  const weeksLabel = data.length === 1 ? "1 week" : `${data.length} weeks`;
-  const ariaLabel = `${total} unlock${total === 1 ? "" : "s"} across the last ${weeksLabel}, ${latest} this week`;
+  const weeksLabel = data.length === 1 ? '1 week' : `${data.length} weeks`;
+  const ariaLabel = `${total} unlock${total === 1 ? '' : 's'} across the last ${weeksLabel}, ${latest} this week`;
 
   // Color cascade: `--accent` is published per-chapter by the atmosphere
   // layer (per asset dominantHex — RE2 reads red, Hollow Knight blue/teal,
@@ -110,7 +110,7 @@ export function UnlocksPerWeekBand({
       // backdrop-filter pops in/out as the beat transitions (compositor
       // layer churn on opacity tween). Text-shadow + thicker stroke +
       // gradient fill carry the contrast instead.
-      className={cn("flex w-full flex-col gap-1.5", className)}
+      className={cn('flex w-full flex-col gap-1.5', className)}
       {...rest}
     >
       <div className="flex items-baseline justify-between">
@@ -118,7 +118,7 @@ export function UnlocksPerWeekBand({
           className="text-[10px] uppercase tracking-[0.2em] text-foreground/90"
           style={{
             textShadow: SHADOW_LABEL,
-            paintOrder: "stroke",
+            paintOrder: 'stroke',
             WebkitTextStroke: STROKE_LABEL,
           }}
         >
@@ -128,7 +128,7 @@ export function UnlocksPerWeekBand({
           className="text-[10px] uppercase tracking-[0.2em] tabular-nums text-foreground/75"
           style={{
             textShadow: SHADOW_LABEL,
-            paintOrder: "stroke",
+            paintOrder: 'stroke',
             WebkitTextStroke: STROKE_LABEL,
           }}
         >
@@ -149,8 +149,8 @@ export function UnlocksPerWeekBand({
           so the wipe begins after the band's opacity has risen. */}
       <m.div
         className="w-full"
-        initial={{ clipPath: hasDrawn ? "inset(0 0% 0 0)" : "inset(0 100% 0 0)" }}
-        animate={{ clipPath: hasDrawn ? "inset(0 0% 0 0)" : "inset(0 100% 0 0)" }}
+        initial={{ clipPath: hasDrawn ? 'inset(0 0% 0 0)' : 'inset(0 100% 0 0)' }}
+        animate={{ clipPath: hasDrawn ? 'inset(0 0% 0 0)' : 'inset(0 100% 0 0)' }}
         transition={{ duration: 0.9, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
       >
         <svg
@@ -162,16 +162,12 @@ export function UnlocksPerWeekBand({
           // Drop-shadow on the SVG (not backdrop-filter) gives the stroke
           // separation from busy splashes without a compositor layer that
           // the beat-transition opacity tween fights.
-          style={{ filter: "drop-shadow(0 1px 2px rgba(0,0,0,0.55))" }}
+          style={{ filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.55))' }}
         >
           <title>{ariaLabel}</title>
           <defs>
             <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-              <stop
-                offset="0%"
-                stopColor="var(--accent, var(--theme-strong))"
-                stopOpacity={0.55}
-              />
+              <stop offset="0%" stopColor="var(--accent, var(--theme-strong))" stopOpacity={0.55} />
               <stop
                 offset="100%"
                 stopColor="var(--accent, var(--theme-strong))"

@@ -1,5 +1,5 @@
-import { Injectable, Logger } from "@nestjs/common";
-import { Cron } from "@nestjs/schedule";
+import { Injectable, Logger } from '@nestjs/common';
+import { Cron } from '@nestjs/schedule';
 import type {
   ChampionPatchChangeGroup,
   ChampionPatchChangeKind,
@@ -7,34 +7,31 @@ import type {
   PatchChangesResponse,
   PatchEntryChangeGroup,
   PatchListEntry,
-} from "@vyoh/shared";
-import type { SyncJobTriggerResult } from "@vyoh/shared";
-import { PrismaService } from "../prisma/prisma.service";
-import { SyncJobRegistry } from "../sync-jobs/sync-job-registry.service";
-import { SYNC_JOBS } from "../sync-jobs/sync-jobs.catalog";
-import { type ParsedChange, parsePatchWikitext, parseReleaseDate } from "./patch-parser";
+} from '@vyoh/shared';
+import type { SyncJobTriggerResult } from '@vyoh/shared';
+import { PrismaService } from '../prisma/prisma.service';
+import { SyncJobRegistry } from '../sync-jobs/sync-job-registry.service';
+import { SYNC_JOBS } from '../sync-jobs/sync-jobs.catalog';
+import { type ParsedChange, parsePatchWikitext, parseReleaseDate } from './patch-parser';
 
-const JOB = "lol-patch-notes";
+const JOB = 'lol-patch-notes';
 
-const DDRAGON_VERSIONS = "https://ddragon.leagueoflegends.com/api/versions.json";
-const WIKI_API = "https://wiki.leagueoflegends.com/api.php";
+const DDRAGON_VERSIONS = 'https://ddragon.leagueoflegends.com/api/versions.json';
+const WIKI_API = 'https://wiki.leagueoflegends.com/api.php';
 // Wiki etiquette: identify the bot and provide a contact URL.
-const USER_AGENT = "vyoh.gg/1.0 (+https://vyoh.gg) patch-notes-sync";
+const USER_AGENT = 'vyoh.gg/1.0 (+https://vyoh.gg) patch-notes-sync';
 
 interface MediaWikiParseResponse {
   parse?: {
     title?: string;
-    wikitext?: { "*"?: string };
+    wikitext?: { '*'?: string };
   };
   error?: { code?: string; info?: string };
 }
 
 interface WikiModuleResponse {
   query?: {
-    pages?: Record<
-      string,
-      { revisions?: Array<{ slots?: { main?: { "*"?: string } } }> }
-    >;
+    pages?: Record<string, { revisions?: Array<{ slots?: { main?: { '*'?: string } } }> }>;
   };
 }
 
@@ -63,7 +60,7 @@ export class PatchService {
 
   constructor(
     private readonly prisma: PrismaService,
-    private readonly jobs: SyncJobRegistry
+    private readonly jobs: SyncJobRegistry,
   ) {}
 
   // Every 6h on the hour. Patch detection lag is bounded by this interval;
@@ -103,38 +100,31 @@ export class PatchService {
   // backfill path in `run-patch-sync.ts` after the caller has filtered out
   // versions already in the DB. Idempotent via `persist`'s pre-delete, so
   // re-running after a parser bugfix is safe.
-  async syncVersion(
-    truncatedVersion: string,
-    fullDdragonVersion?: string
-  ): Promise<string> {
+  async syncVersion(truncatedVersion: string, fullDdragonVersion?: string): Promise<string> {
     const wikitext = await this.fetchWikitext(truncatedVersion);
     const changes = parsePatchWikitext(wikitext);
     const patchDate = parseReleaseDate(wikitext);
     if (fullDdragonVersion) {
       const championNames = new Set(
-        changes.filter((c) => c.section === "champion").map((c) => c.subject)
+        changes.filter((c) => c.section === 'champion').map((c) => c.subject),
       );
       if (championNames.size > 0) {
         try {
           const slotMaps = await this.fetchChampionSlotMaps(championNames);
           for (const change of changes) {
-            if (
-              change.section !== "champion" ||
-              !change.ability ||
-              change.ability === "Base"
-            )
+            if (change.section !== 'champion' || !change.ability || change.ability === 'Base')
               continue;
             const slotMap = slotMaps.get(change.subject);
             const resolvedSlot =
               slotMap?.get(change.ability) ??
-              slotMap?.get(change.ability.replace(/ \d+$/, "")) ??
+              slotMap?.get(change.ability.replace(/ \d+$/, '')) ??
               null;
             change.slot = resolvedSlot;
           }
         } catch (err) {
           this.logger.warn(
             `Champion ability data lookup failed for ${truncatedVersion} — ability names stored verbatim`,
-            err instanceof Error ? err.message : err
+            err instanceof Error ? err.message : err,
           );
         }
       }
@@ -161,8 +151,8 @@ export class PatchService {
       const url = `https://wiki.leagueoflegends.com/en-us/images/Season_${y}_-_Diamond.png`;
       try {
         const res = await fetch(url, {
-          method: "HEAD",
-          headers: { "User-Agent": USER_AGENT },
+          method: 'HEAD',
+          headers: { 'User-Agent': USER_AGENT },
         });
         if (res.ok) {
           this.cachedEmblemYear = y;
@@ -195,13 +185,13 @@ export class PatchService {
   private async refreshDdragonVersion(): Promise<void> {
     try {
       this.ddragonVersion = await this.fetchLatestVersion(
-        AbortSignal.timeout(PatchService.DDRAGON_VERSION_TIMEOUT_MS)
+        AbortSignal.timeout(PatchService.DDRAGON_VERSION_TIMEOUT_MS),
       );
       this.ddragonRefreshDueAt = Date.now() + PatchService.DDRAGON_VERSION_TTL_MS;
     } catch (err) {
       this.ddragonRefreshDueAt = Date.now() + PatchService.DDRAGON_VERSION_RETRY_MS;
       this.logger.warn(
-        `DDragon version refresh failed: ${err instanceof Error ? err.message : err}`
+        `DDragon version refresh failed: ${err instanceof Error ? err.message : err}`,
       );
     }
   }
@@ -210,40 +200,37 @@ export class PatchService {
   // script — head-only callers should keep using `syncIfNewPatch`.
   async fetchVersionList(signal?: AbortSignal): Promise<string[]> {
     const res = await fetch(DDRAGON_VERSIONS, {
-      headers: { "User-Agent": USER_AGENT },
+      headers: { 'User-Agent': USER_AGENT },
       signal: signal ?? null,
     });
     if (!res.ok) throw new Error(`ddragon versions HTTP ${res.status}`);
     const versions = (await res.json()) as string[];
-    if (versions.length === 0) throw new Error("ddragon versions response was empty");
+    if (versions.length === 0) throw new Error('ddragon versions response was empty');
     return versions;
   }
 
   private async fetchLatestVersion(signal?: AbortSignal): Promise<string> {
     const versions = await this.fetchVersionList(signal);
     const first = versions[0];
-    if (!first) throw new Error("ddragon versions response was empty");
+    if (!first) throw new Error('ddragon versions response was empty');
     return first;
   }
 
   private async fetchWikitext(truncatedVersion: string): Promise<string> {
     const url = new URL(WIKI_API);
-    url.searchParams.set("action", "parse");
-    url.searchParams.set("page", wikiPageTitle(truncatedVersion));
-    url.searchParams.set("prop", "wikitext");
-    url.searchParams.set("format", "json");
-    url.searchParams.set("formatversion", "1");
-    const res = await fetch(url, { headers: { "User-Agent": USER_AGENT } });
+    url.searchParams.set('action', 'parse');
+    url.searchParams.set('page', wikiPageTitle(truncatedVersion));
+    url.searchParams.set('prop', 'wikitext');
+    url.searchParams.set('format', 'json');
+    url.searchParams.set('formatversion', '1');
+    const res = await fetch(url, { headers: { 'User-Agent': USER_AGENT } });
     if (!res.ok) throw new Error(`wiki parse HTTP ${res.status}`);
     const body = (await res.json()) as MediaWikiParseResponse;
     if (body.error) {
-      throw new Error(
-        `wiki error ${body.error.code ?? "unknown"}: ${body.error.info ?? ""}`
-      );
+      throw new Error(`wiki error ${body.error.code ?? 'unknown'}: ${body.error.info ?? ''}`);
     }
-    const text = body.parse?.wikitext?.["*"];
-    if (!text)
-      throw new Error(`wiki parse response had no wikitext for V${truncatedVersion}`);
+    const text = body.parse?.wikitext?.['*'];
+    if (!text) throw new Error(`wiki parse response had no wikitext for V${truncatedVersion}`);
     return text;
   }
 
@@ -254,11 +241,9 @@ export class PatchService {
   // display names (e.g. "Wukong") — the API matches `subject` verbatim
   // against the stored wiki name. Champion-only by design — items and runes
   // never bleed into this surface.
-  async getCurrentChanges(
-    championKeys: readonly string[]
-  ): Promise<CurrentPatchChangesResponse> {
+  async getCurrentChanges(championKeys: readonly string[]): Promise<CurrentPatchChangesResponse> {
     const latest = await this.prisma.patchVersion.findFirst({
-      orderBy: [{ patchDate: { sort: "desc", nulls: "last" } }, { version: "desc" }],
+      orderBy: [{ patchDate: { sort: 'desc', nulls: 'last' } }, { version: 'desc' }],
     });
     if (!latest) return { patchVersion: null, changes: [] };
     if (championKeys.length === 0) {
@@ -267,13 +252,12 @@ export class PatchService {
     const rows = await this.prisma.patchChange.findMany({
       where: {
         patchVersion: latest.version,
-        section: "champion",
+        section: 'champion',
         subject: { in: [...championKeys] },
       },
-      orderBy: [{ subject: "asc" }, { id: "asc" }],
+      orderBy: [{ subject: 'asc' }, { id: 'asc' }],
     });
-    const { championIdentities, abilityIndexes } =
-      await this.resolveChampionIdentities(rows);
+    const { championIdentities, abilityIndexes } = await this.resolveChampionIdentities(rows);
     return {
       patchVersion: latest.version,
       changes: groupChampionRows(rows, championIdentities, abilityIndexes),
@@ -285,7 +269,7 @@ export class PatchService {
   // patch is always whichever has the most-recent release date.
   async listPatches(limit = 10): Promise<PatchListEntry[]> {
     const rows = await this.prisma.patchVersion.findMany({
-      orderBy: [{ patchDate: { sort: "desc", nulls: "last" } }, { version: "desc" }],
+      orderBy: [{ patchDate: { sort: 'desc', nulls: 'last' } }, { version: 'desc' }],
       take: limit,
     });
     return rows.map((r) => ({
@@ -309,20 +293,20 @@ export class PatchService {
     }
     const rows = await this.prisma.patchChange.findMany({
       where: { patchVersion: version },
-      orderBy: [{ section: "asc" }, { subject: "asc" }, { id: "asc" }],
+      orderBy: [{ section: 'asc' }, { subject: 'asc' }, { id: 'asc' }],
     });
     const champions: typeof rows = [];
     const items: typeof rows = [];
     const runes: typeof rows = [];
     for (const row of rows) {
-      if (row.section === "champion") champions.push(row);
-      else if (row.section === "item") items.push(row);
-      else if (row.section === "rune") runes.push(row);
+      if (row.section === 'champion') champions.push(row);
+      else if (row.section === 'item') items.push(row);
+      else if (row.section === 'rune') runes.push(row);
     }
     const [{ championIdentities, abilityIndexes }, itemIds, perkIds] = await Promise.all([
       this.resolveChampionIdentities(champions),
-      this.resolveEntityIds("item", items),
-      this.resolveEntityIds("rune", runes),
+      this.resolveEntityIds('item', items),
+      this.resolveEntityIds('rune', runes),
     ]);
     return {
       patchVersion: version,
@@ -338,7 +322,7 @@ export class PatchService {
   // champion or a renamed ability resolves to null and the web renders no
   // icon rather than a broken one.
   private async resolveChampionIdentities(
-    rows: ReadonlyArray<{ subject: string; ability: string | null; slot: string | null }>
+    rows: ReadonlyArray<{ subject: string; ability: string | null; slot: string | null }>,
   ): Promise<{
     championIdentities: Map<string, { id: number; alias: string }>;
     abilityIndexes: Map<string, number>;
@@ -351,8 +335,7 @@ export class PatchService {
       where: { name: { in: [...subjects] } },
       select: { id: true, name: true, alias: true },
     });
-    for (const c of champions)
-      championIdentities.set(c.name, { id: c.id, alias: c.alias });
+    for (const c of champions) championIdentities.set(c.name, { id: c.id, alias: c.alias });
 
     const championIdList = champions.map((c) => c.id);
     const abilityIndexes = new Map<string, number>();
@@ -371,15 +354,15 @@ export class PatchService {
   // unrecorded — the wire's `entityId` stays null and the web renders no
   // icon. Distinct names only, batched into one IN-clause.
   private async resolveEntityIds(
-    kind: "item" | "rune",
-    rows: ReadonlyArray<{ subject: string }>
+    kind: 'item' | 'rune',
+    rows: ReadonlyArray<{ subject: string }>,
   ): Promise<Map<string, number>> {
     const subjects = new Set<string>();
     for (const row of rows) subjects.add(row.subject);
     const ids = new Map<string, number>();
     if (subjects.size === 0) return ids;
     const list =
-      kind === "item"
+      kind === 'item'
         ? await this.prisma.lolItem.findMany({
             where: { name: { in: [...subjects] } },
             select: { id: true, name: true },
@@ -401,16 +384,16 @@ export class PatchService {
   // "Iron Will" under skill_w, etc.) — this is the canonical source the patch
   // notes themselves come from. No heuristics needed.
   private async fetchChampionSlotMaps(
-    championNames: ReadonlySet<string>
+    championNames: ReadonlySet<string>,
   ): Promise<Map<string, Map<string, string>>> {
     const res = await fetch(
       `${WIKI_API}?action=query&titles=Module:ChampionData/data&prop=revisions&rvprop=content&rvslots=main&format=json`,
-      { headers: { "User-Agent": USER_AGENT } }
+      { headers: { 'User-Agent': USER_AGENT } },
     );
     if (!res.ok) throw new Error(`wiki champion module HTTP ${res.status}`);
     const body = (await res.json()) as WikiModuleResponse;
     const page = Object.values(body.query?.pages ?? {})[0];
-    const skillModule = page?.revisions?.[0]?.slots?.main?.["*"] ?? "";
+    const skillModule = page?.revisions?.[0]?.slots?.main?.['*'] ?? '';
 
     const wikiSlots = parseChampionSkillModule(skillModule);
     const slotMaps = new Map<string, Map<string, string>>();
@@ -427,7 +410,7 @@ export class PatchService {
   private async persist(
     version: string,
     changes: ParsedChange[],
-    patchDate: Date | null
+    patchDate: Date | null,
   ): Promise<void> {
     await this.prisma.$transaction([
       this.prisma.patchChange.deleteMany({ where: { patchVersion: version } }),
@@ -459,7 +442,7 @@ export class PatchService {
 // lookup map. Slot can be null when the wiki module didn't carry the variant
 // (rare; resolves to a null abilityIndex which the web treats as "no icon").
 function abilityKey(championId: number, slot: string | null, name: string): string {
-  return `${championId}\u0000${slot ?? ""}\u0000${name}`;
+  return `${championId}\u0000${slot ?? ''}\u0000${name}`;
 }
 
 // Group raw champion-section rows by subject (wiki champion name),
@@ -476,7 +459,7 @@ function groupChampionRows(
     changeType: string | null;
   }>,
   championIdentities: ReadonlyMap<string, { id: number; alias: string }>,
-  abilityIndexes: ReadonlyMap<string, number>
+  abilityIndexes: ReadonlyMap<string, number>,
 ): ChampionPatchChangeGroup[] {
   const groups = new Map<string, ChampionPatchChangeGroup>();
   for (const row of rows) {
@@ -492,7 +475,7 @@ function groupChampionRows(
     }
     const championId = group.championId;
     const abilityIndex =
-      championId !== null && row.ability && row.ability !== "Base"
+      championId !== null && row.ability && row.ability !== 'Base'
         ? (abilityIndexes.get(abilityKey(championId, row.slot, row.ability)) ?? null)
         : null;
     group.changes.push({
@@ -515,7 +498,7 @@ function groupEntryRows(
     changeText: string;
     changeType: string | null;
   }>,
-  entityIds: ReadonlyMap<string, number>
+  entityIds: ReadonlyMap<string, number>,
 ): PatchEntryChangeGroup[] {
   const groups = new Map<string, PatchEntryChangeGroup>();
   for (const row of rows) {
@@ -543,7 +526,7 @@ function groupEntryRows(
 // Top-level champion blocks are identified by the 2-space indent of the Lua
 // return table; nested sub-tables use deeper indentation so they're skipped.
 function parseChampionSkillModule(lua: string): Map<string, Map<string, string>> {
-  const SLOT: Record<string, string> = { i: "Passive", q: "Q", w: "W", e: "E", r: "R" };
+  const SLOT: Record<string, string> = { i: 'Passive', q: 'Q', w: 'W', e: 'E', r: 'R' };
   const result = new Map<string, Map<string, string>>();
 
   // Split on top-level entries (2-space indent): `  ["ChampionName"] = {`
@@ -578,7 +561,7 @@ function parseChampionSkillModule(lua: string): Map<string, Map<string, string>>
 // Guard against a future Riot switch to year-based: pass through if major
 // already looks year-shaped (>= 20).
 export function truncateVersion(full: string): string {
-  const parts = full.split(".");
+  const parts = full.split('.');
   if (parts.length < 2) return full;
   const [rawMajor, minor] = parts;
   if (!rawMajor || !minor) return full;
@@ -591,7 +574,7 @@ export function truncateVersion(full: string): string {
 // Wiki page titles zero-pad the minor (V26.09, V26.10). Storage version
 // stays unpadded ("26.9") to match the web-side truncatePatch output.
 export function wikiPageTitle(truncatedVersion: string): string {
-  const [major, minor] = truncatedVersion.split(".");
+  const [major, minor] = truncatedVersion.split('.');
   if (!major || !minor) return `V${truncatedVersion}`;
   const padded = minor.length === 1 ? `0${minor}` : minor;
   return `V${major}.${padded}`;

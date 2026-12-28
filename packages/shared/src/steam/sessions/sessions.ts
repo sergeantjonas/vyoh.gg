@@ -8,7 +8,7 @@
 // `offCamera` are part of the contract rather than footnotes — every
 // aggregate here is "of what we saw", and the page says so.
 
-import type { SteamSessionBeat } from "./beats.ts";
+import type { SteamSessionBeat } from './beats.ts';
 
 // Name, instant and rarity only. The icon is addressed by appid + apiName
 // through the image proxy, and the description never renders on this page;

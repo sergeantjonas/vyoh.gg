@@ -1,5 +1,5 @@
-import { excludeRemakes } from "./exclude-remakes.ts";
-import type { MatchSummary } from "./match.ts";
+import { excludeRemakes } from './exclude-remakes.ts';
+import type { MatchSummary } from './match.ts';
 
 // Per-champion aggregate used by the "signature champion" selector. Total
 // stats over the input window; the selector picks the row with the highest

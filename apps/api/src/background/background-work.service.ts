@@ -1,6 +1,6 @@
-import { Injectable, Logger } from "@nestjs/common";
-import { DiscoveryService } from "@nestjs/core";
-import * as Sentry from "@sentry/nestjs";
+import { Injectable, Logger } from '@nestjs/common';
+import { DiscoveryService } from '@nestjs/core';
+import * as Sentry from '@sentry/nestjs';
 
 /**
  * For a service with work of its own at every start, such as catching up on what
@@ -17,7 +17,7 @@ export interface OnListening {
  * made-up secrets, which Riot and Steam would refuse.
  */
 export function mayStartWork(env: NodeJS.ProcessEnv = process.env): boolean {
-  const isSet = (value = "") => value !== "" && value !== "false";
+  const isSet = (value = '') => value !== '' && value !== 'false';
   return !isSet(env.DEPLOY_CHECK) && !isSet(env.EXAMPLE_SECRETS);
 }
 
@@ -30,7 +30,7 @@ export class BackgroundWork {
   /** Called once, by `main.ts`, when the api listens. The crons start with Nest. */
   start(): void {
     if (!mayStartWork()) {
-      this.logger.log("no work starts by itself in this process");
+      this.logger.log('no work starts by itself in this process');
       return;
     }
     for (const { instance, name } of this.discovery.getProviders()) {
@@ -43,15 +43,12 @@ export class BackgroundWork {
     try {
       await service.onListening();
     } catch (err) {
-      this.logger.error(
-        `${name} failed at start`,
-        err instanceof Error ? err.stack : err
-      );
+      this.logger.error(`${name} failed at start`, err instanceof Error ? err.stack : err);
       Sentry.captureException(err, { tags: { atStart: name } });
     }
   }
 }
 
 function hasWork(instance: unknown): instance is OnListening {
-  return typeof (instance as OnListening | null)?.onListening === "function";
+  return typeof (instance as OnListening | null)?.onListening === 'function';
 }

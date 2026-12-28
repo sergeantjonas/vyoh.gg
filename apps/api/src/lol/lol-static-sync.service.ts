@@ -1,5 +1,5 @@
-import { Injectable, Logger } from "@nestjs/common";
-import { Cron } from "@nestjs/schedule";
+import { Injectable, Logger } from '@nestjs/common';
+import { Cron } from '@nestjs/schedule';
 import type {
   LolAbilityDescriptionDto,
   LolChampionAbilityDto,
@@ -9,11 +9,11 @@ import type {
   LolProfileIconDto,
   LolStaticBundle,
   LolSummonerSpellDto,
-} from "@vyoh/shared";
-import { sanitizeRichHtml } from "@vyoh/shared";
-import { PrismaService } from "../prisma/prisma.service";
-import { SyncJobRegistry } from "../sync-jobs/sync-job-registry.service";
-import { SYNC_JOBS } from "../sync-jobs/sync-jobs.catalog";
+} from '@vyoh/shared';
+import { sanitizeRichHtml } from '@vyoh/shared';
+import { PrismaService } from '../prisma/prisma.service';
+import { SyncJobRegistry } from '../sync-jobs/sync-job-registry.service';
+import { SYNC_JOBS } from '../sync-jobs/sync-jobs.catalog';
 import {
   type ParsedItem,
   type ParsedProfileIcon,
@@ -21,22 +21,22 @@ import {
   parseChampionAbilityModule,
   parseIconDataModule,
   parseItemDataModule,
-} from "./lol-static-parsers";
-import { truncateVersion } from "./patch.service";
+} from './lol-static-parsers';
+import { truncateVersion } from './patch.service';
 
-const JOB = "lol-static-data";
+const JOB = 'lol-static-data';
 
 // Wiki etiquette: identify the bot.
-const USER_AGENT = "vyoh.gg/1.0 (+https://vyoh.gg) static-metadata-sync";
-const WIKI_API = "https://wiki.leagueoflegends.com/api.php";
-const DDRAGON_VERSIONS = "https://ddragon.leagueoflegends.com/api/versions.json";
-const DDRAGON_CDN = "https://ddragon.leagueoflegends.com/cdn";
+const USER_AGENT = 'vyoh.gg/1.0 (+https://vyoh.gg) static-metadata-sync';
+const WIKI_API = 'https://wiki.leagueoflegends.com/api.php';
+const DDRAGON_VERSIONS = 'https://ddragon.leagueoflegends.com/api/versions.json';
+const DDRAGON_CDN = 'https://ddragon.leagueoflegends.com/cdn';
 // DDragon's runesReforged.json stops at the rune trees; the stat shards
 // (ids 5001–5013) and every perk's short description only exist in the
 // client's own perk table, which CommunityDragon mirrors. LolImageService
 // reads the same file for icon paths.
 const CDRAGON_PERKS =
-  "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/perks.json";
+  'https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/perks.json';
 
 // A perkId can briefly disappear from DDragon between Riot ship + CDN
 // propagation. Wait this many consecutive missing cycles before marking the
@@ -77,8 +77,8 @@ function buildDdragonAbilityImageMap(data: {
 }): DdragonAbilityImageMap {
   const map = new Map<string, string>();
   const passive = data.passive?.image?.full;
-  if (passive) map.set("Passive", passive);
-  const slots = ["Q", "W", "E", "R"] as const;
+  if (passive) map.set('Passive', passive);
+  const slots = ['Q', 'W', 'E', 'R'] as const;
   for (let i = 0; i < slots.length; i++) {
     const file = data.spells?.[i]?.image?.full;
     if (file) map.set(slots[i] as string, file);
@@ -109,8 +109,8 @@ interface CdragonPerk {
   iconPath: string;
 }
 
-const STAT_SHARD_PATH = "Stat Shard";
-const STAT_SHARD_SLOT = "Shard";
+const STAT_SHARD_PATH = 'Stat Shard';
+const STAT_SHARD_SLOT = 'Shard';
 
 // Null rather than "" for an empty description, so the column keeps meaning
 // "unknown" and the web fallback to `descriptionWikitext` still engages.
@@ -140,22 +140,22 @@ interface WikiCategoryMembersResponse {
 // owns the source of truth for class boundaries, so this is the static
 // invariant we encode. See docs/working-notes/lol/lol-static-metadata.md.
 const SUBCLASS_TO_PARENT_CLASS: Record<string, string> = {
-  burst: "Mage",
-  battlemage: "Mage",
-  artillery: "Mage",
-  juggernaut: "Fighter",
-  diver: "Fighter",
-  vanguard: "Tank",
-  warden: "Tank",
-  assassin: "Slayer",
-  skirmisher: "Slayer",
-  catcher: "Controller",
-  enchanter: "Controller",
+  burst: 'Mage',
+  battlemage: 'Mage',
+  artillery: 'Mage',
+  juggernaut: 'Fighter',
+  diver: 'Fighter',
+  vanguard: 'Tank',
+  warden: 'Tank',
+  assassin: 'Slayer',
+  skirmisher: 'Slayer',
+  catcher: 'Controller',
+  enchanter: 'Controller',
 };
 
 // Modern classes with no subclass tier — queried directly via their own
 // category page rather than rolled up from subclasses.
-const DIRECT_MODERN_CLASSES = ["Marksman", "Specialist"] as const;
+const DIRECT_MODERN_CLASSES = ['Marksman', 'Specialist'] as const;
 
 function titleCase(word: string): string {
   return word.charAt(0).toUpperCase() + word.slice(1);
@@ -167,7 +167,7 @@ export class LolStaticSyncService {
 
   constructor(
     private readonly prisma: PrismaService,
-    private readonly jobs: SyncJobRegistry
+    private readonly jobs: SyncJobRegistry,
   ) {}
 
   // Runs every 6h, offset 5 min from the patch-detection cron so the two
@@ -216,7 +216,7 @@ export class LolStaticSyncService {
     this.logger.log(
       `Static sync ${patchVersion}: items=${items}, champions=${champions}, ` +
         `modernClasses=${modernClasses}, summonerSpells=${summonerSpells}, ` +
-        `perks=${perks}, profileIcons=${profileIcons}`
+        `perks=${perks}, profileIcons=${profileIcons}`,
     );
 
     return {
@@ -231,10 +231,10 @@ export class LolStaticSyncService {
   }
 
   async syncItems(patchVersion: string): Promise<number> {
-    const lua = await this.fetchWikiModule("Module:ItemData/data");
+    const lua = await this.fetchWikiModule('Module:ItemData/data');
     const parsed = parseItemDataModule(lua);
     if (parsed.length === 0) {
-      this.logger.warn("Module:ItemData/data parsed to 0 items — skipping upsert");
+      this.logger.warn('Module:ItemData/data parsed to 0 items — skipping upsert');
       return 0;
     }
     // Read existing rows up-front so we can skip rendering descriptionHtml
@@ -251,7 +251,7 @@ export class LolStaticSyncService {
             descriptionHtml: true,
           },
         })
-      ).map((r) => [r.id, r])
+      ).map((r) => [r.id, r]),
     );
     const now = new Date();
     let written = 0;
@@ -259,14 +259,14 @@ export class LolStaticSyncService {
       try {
         const descriptionHtml = await this.resolveItemDescriptionHtml(
           item,
-          existing.get(item.id) ?? null
+          existing.get(item.id) ?? null,
         );
         await this.upsertItem(item, descriptionHtml, patchVersion, now);
         written++;
       } catch (err) {
         this.logger.warn(
           `Item upsert failed for ${item.name} (${item.id})`,
-          err instanceof Error ? err.message : err
+          err instanceof Error ? err.message : err,
         );
       }
     }
@@ -282,7 +282,7 @@ export class LolStaticSyncService {
     prior: {
       descriptionWikitext: string | null;
       descriptionHtml: string | null;
-    } | null
+    } | null,
   ): Promise<string | null> {
     if (!item.descriptionWikitext) return null;
     if (
@@ -298,7 +298,7 @@ export class LolStaticSyncService {
       this.logger.warn(
         `action=parse failed for item ${item.name} (${item.id}): ${
           err instanceof Error ? err.message : err
-        }`
+        }`,
       );
       return null;
     }
@@ -308,7 +308,7 @@ export class LolStaticSyncService {
     item: ParsedItem,
     descriptionHtml: string | null,
     patchVersion: string,
-    now: Date
+    now: Date,
   ): Promise<void> {
     const data = {
       name: item.name,
@@ -331,26 +331,23 @@ export class LolStaticSyncService {
     });
   }
 
-  async syncChampionsAndAbilities(
-    ddragonVersion: string,
-    patchVersion: string
-  ): Promise<number> {
+  async syncChampionsAndAbilities(ddragonVersion: string, patchVersion: string): Promise<number> {
     // `championFull.json` is a single ~3MB blob covering every champion's
     // detail — strictly a superset of `champion.json`. We pay the larger
     // payload once per cron tick in exchange for the per-ability DDragon
     // image filenames needed by the 3rd-stage proxy fallback.
     const [listBody, championModule] = await Promise.all([
       this.fetchJson<DdragonChampionFullBody>(
-        `${DDRAGON_CDN}/${ddragonVersion}/data/en_US/championFull.json`
+        `${DDRAGON_CDN}/${ddragonVersion}/data/en_US/championFull.json`,
       ),
-      this.fetchWikiModule("Module:ChampionData/data"),
+      this.fetchWikiModule('Module:ChampionData/data'),
     ]);
 
     const abilityBlocks = parseChampionAbilityModule(championModule);
     // Wiki name → ability records, keyed by display name so we can join with
     // DDragon's per-alias rows below.
     const abilitiesByWikiName = new Map(
-      abilityBlocks.map((b) => [b.championWikiName, b.abilities])
+      abilityBlocks.map((b) => [b.championWikiName, b.abilities]),
     );
 
     const now = new Date();
@@ -370,13 +367,13 @@ export class LolStaticSyncService {
           abilities,
           ddragonImageBySlot,
           patchVersion,
-          now
+          now,
         );
         written++;
       } catch (err) {
         this.logger.warn(
           `Champion upsert failed for ${alias} (${name})`,
-          err instanceof Error ? err.message : err
+          err instanceof Error ? err.message : err,
         );
       }
     }
@@ -391,7 +388,7 @@ export class LolStaticSyncService {
     abilities: ReadonlyArray<{ slot: string; name: string }>,
     ddragonImageBySlot: DdragonAbilityImageMap,
     patchVersion: string,
-    now: Date
+    now: Date,
   ): Promise<void> {
     const wikiHadAbilities = abilities.length > 0;
     await this.prisma.$transaction([
@@ -411,9 +408,7 @@ export class LolStaticSyncService {
           name,
           roles,
           ddragonSyncedAt: now,
-          ...(wikiHadAbilities
-            ? { wikiSyncedAt: now, wikiSyncedPatchVersion: patchVersion }
-            : {}),
+          ...(wikiHadAbilities ? { wikiSyncedAt: now, wikiSyncedPatchVersion: patchVersion } : {}),
         },
       }),
       this.prisma.lolChampionAbility.deleteMany({ where: { championId: id } }),
@@ -456,7 +451,7 @@ export class LolStaticSyncService {
           className: parent,
           subclass,
           titles,
-        }))
+        })),
       );
     }
     for (const className of DIRECT_MODERN_CLASSES) {
@@ -466,21 +461,18 @@ export class LolStaticSyncService {
           className,
           subclass: null,
           titles,
-        }))
+        })),
       );
     }
 
     const results = await Promise.allSettled(fetches);
 
-    const byChampion = new Map<
-      string,
-      { classes: Set<string>; subclasses: Set<string> }
-    >();
+    const byChampion = new Map<string, { classes: Set<string>; subclasses: Set<string> }>();
     for (const r of results) {
-      if (r.status !== "fulfilled") {
+      if (r.status !== 'fulfilled') {
         this.logger.warn(
-          "Champion-class category fetch failed",
-          r.reason instanceof Error ? r.reason.message : r.reason
+          'Champion-class category fetch failed',
+          r.reason instanceof Error ? r.reason.message : r.reason,
         );
         continue;
       }
@@ -514,7 +506,7 @@ export class LolStaticSyncService {
       } catch (err) {
         this.logger.warn(
           `Champion-class update failed for ${name}`,
-          err instanceof Error ? err.message : err
+          err instanceof Error ? err.message : err,
         );
       }
     }
@@ -523,7 +515,7 @@ export class LolStaticSyncService {
 
   async syncSummonerSpells(ddragonVersion: string): Promise<number> {
     const body = await this.fetchJson<DdragonSummonerSpellsBody>(
-      `${DDRAGON_CDN}/${ddragonVersion}/data/en_US/summoner.json`
+      `${DDRAGON_CDN}/${ddragonVersion}/data/en_US/summoner.json`,
     );
     const now = new Date();
     const seenIds = new Set<number>();
@@ -554,11 +546,11 @@ export class LolStaticSyncService {
       } catch (err) {
         this.logger.warn(
           `Summoner-spell upsert failed for ${spell.name} (${id})`,
-          err instanceof Error ? err.message : err
+          err instanceof Error ? err.message : err,
         );
       }
     }
-    await this.bumpMissingCycles("lolSummonerSpell", seenIds, now);
+    await this.bumpMissingCycles('lolSummonerSpell', seenIds, now);
     return written;
   }
 
@@ -569,10 +561,10 @@ export class LolStaticSyncService {
   // history is preserved indefinitely — so no `missingSyncCycles` /
   // `retiredAt` plumbing is needed, unlike the perk + summoner-spell paths.
   async syncProfileIcons(): Promise<number> {
-    const lua = await this.fetchWikiModule("Module:IconData/data");
+    const lua = await this.fetchWikiModule('Module:IconData/data');
     const parsed = parseIconDataModule(lua);
     if (parsed.length === 0) {
-      this.logger.warn("Module:IconData/data parsed to 0 icons — skipping upsert");
+      this.logger.warn('Module:IconData/data parsed to 0 icons — skipping upsert');
       return 0;
     }
     const now = new Date();
@@ -584,7 +576,7 @@ export class LolStaticSyncService {
       } catch (err) {
         this.logger.warn(
           `Profile-icon upsert failed for ${icon.title} (${icon.id})`,
-          err instanceof Error ? err.message : err
+          err instanceof Error ? err.message : err,
         );
       }
     }
@@ -607,7 +599,7 @@ export class LolStaticSyncService {
 
   async syncPerks(ddragonVersion: string): Promise<number> {
     const body = await this.fetchJson<DdragonRunesReforged>(
-      `${DDRAGON_CDN}/${ddragonVersion}/data/en_US/runesReforged.json`
+      `${DDRAGON_CDN}/${ddragonVersion}/data/en_US/runesReforged.json`,
     );
     // The mirror is a secondary source: a CDragon outage must not block the
     // DDragon rune sync, so it degrades to "no descriptions this cycle".
@@ -617,8 +609,8 @@ export class LolStaticSyncService {
       cdragon = new Map(perks.map((p) => [p.id, p]));
     } catch (err) {
       this.logger.warn(
-        "CDragon perks.json unavailable; keeping stored descriptions and shards",
-        err instanceof Error ? err.message : err
+        'CDragon perks.json unavailable; keeping stored descriptions and shards',
+        err instanceof Error ? err.message : err,
       );
     }
     const now = new Date();
@@ -629,14 +621,12 @@ export class LolStaticSyncService {
       for (let slotIdx = 0; slotIdx < slots.length; slotIdx++) {
         const slot = slots[slotIdx];
         if (!slot) continue;
-        const slotLabel = slotIdx === 0 ? "Keystone" : `Slot${slotIdx}`;
+        const slotLabel = slotIdx === 0 ? 'Keystone' : `Slot${slotIdx}`;
         for (const rune of slot.runes ?? []) {
           seenIds.add(rune.id);
           const shortDesc = cdragon?.get(rune.id)?.shortDesc;
           const description =
-            shortDesc !== undefined
-              ? { descriptionHtml: perkDescriptionHtml(shortDesc) }
-              : {};
+            shortDesc !== undefined ? { descriptionHtml: perkDescriptionHtml(shortDesc) } : {};
           try {
             await this.prisma.lolPerk.upsert({
               where: { id: rune.id },
@@ -665,7 +655,7 @@ export class LolStaticSyncService {
           } catch (err) {
             this.logger.warn(
               `Perk upsert failed for ${rune.name} (${rune.id})`,
-              err instanceof Error ? err.message : err
+              err instanceof Error ? err.message : err,
             );
           }
         }
@@ -682,7 +672,7 @@ export class LolStaticSyncService {
       });
       for (const row of stored) seenIds.add(row.id);
     }
-    await this.bumpMissingCycles("lolPerk", seenIds, now);
+    await this.bumpMissingCycles('lolPerk', seenIds, now);
     return written;
   }
 
@@ -692,13 +682,13 @@ export class LolStaticSyncService {
   private async upsertStatShards(
     cdragon: ReadonlyMap<number, CdragonPerk>,
     seenIds: Set<number>,
-    now: Date
+    now: Date,
   ): Promise<number> {
     let written = 0;
     for (const perk of cdragon.values()) {
       // The payload is an unchecked cast, so a malformed element must skip
       // rather than abort the sync.
-      if (typeof perk.iconPath !== "string" || !perk.iconPath.includes("/StatMods/")) {
+      if (typeof perk.iconPath !== 'string' || !perk.iconPath.includes('/StatMods/')) {
         continue;
       }
       seenIds.add(perk.id);
@@ -721,7 +711,7 @@ export class LolStaticSyncService {
       } catch (err) {
         this.logger.warn(
           `Stat shard upsert failed for ${perk.name} (${perk.id})`,
-          err instanceof Error ? err.message : err
+          err instanceof Error ? err.message : err,
         );
       }
     }
@@ -736,12 +726,12 @@ export class LolStaticSyncService {
   // delegates have identical shape but distinct TS types, so they get
   // handled in parallel branches rather than via a shared `delegate` var.
   private async bumpMissingCycles(
-    model: "lolSummonerSpell" | "lolPerk",
+    model: 'lolSummonerSpell' | 'lolPerk',
     seenIds: ReadonlySet<number>,
-    now: Date
+    now: Date,
   ): Promise<void> {
     const seen = [...seenIds];
-    if (model === "lolSummonerSpell") {
+    if (model === 'lolSummonerSpell') {
       const stale = await this.prisma.lolSummonerSpell.findMany({
         where: { id: { notIn: seen }, retiredAt: null },
         select: { id: true, missingSyncCycles: true },
@@ -777,14 +767,14 @@ export class LolStaticSyncService {
   // before gzip; TanStack Query caches it with `staleTime: Infinity`.
   async getBundle(): Promise<LolStaticBundle> {
     const [champions, abilities, items, spells, perks, profileIcons] = await Promise.all([
-      this.prisma.lolChampion.findMany({ orderBy: { name: "asc" } }),
+      this.prisma.lolChampion.findMany({ orderBy: { name: 'asc' } }),
       this.prisma.lolChampionAbility.findMany({
-        orderBy: [{ championId: "asc" }, { slot: "asc" }, { abilityIndex: "asc" }],
+        orderBy: [{ championId: 'asc' }, { slot: 'asc' }, { abilityIndex: 'asc' }],
       }),
-      this.prisma.lolItem.findMany({ orderBy: { id: "asc" } }),
-      this.prisma.lolSummonerSpell.findMany({ orderBy: { id: "asc" } }),
-      this.prisma.lolPerk.findMany({ orderBy: { id: "asc" } }),
-      this.prisma.lolProfileIcon.findMany({ orderBy: { id: "asc" } }),
+      this.prisma.lolItem.findMany({ orderBy: { id: 'asc' } }),
+      this.prisma.lolSummonerSpell.findMany({ orderBy: { id: 'asc' } }),
+      this.prisma.lolPerk.findMany({ orderBy: { id: 'asc' } }),
+      this.prisma.lolProfileIcon.findMany({ orderBy: { id: 'asc' } }),
     ]);
 
     const championAbilities: Record<number, LolChampionAbilityDto[]> = {};
@@ -843,12 +833,8 @@ export class LolStaticSyncService {
         alias: c.alias,
         name: c.name,
         roles: Array.isArray(c.roles) ? (c.roles as string[]) : [],
-        modernClasses: Array.isArray(c.modernClasses)
-          ? (c.modernClasses as string[])
-          : [],
-        modernSubclasses: Array.isArray(c.modernSubclasses)
-          ? (c.modernSubclasses as string[])
-          : [],
+        modernClasses: Array.isArray(c.modernClasses) ? (c.modernClasses as string[]) : [],
+        modernSubclasses: Array.isArray(c.modernSubclasses) ? (c.modernSubclasses as string[]) : [],
       })),
       championAbilities,
       items: items.map<LolItemDto>((i) => ({
@@ -860,7 +846,7 @@ export class LolStaticSyncService {
         recipe: Array.isArray(i.recipe) ? (i.recipe as string[]) : [],
         categories: Array.isArray(i.categories) ? (i.categories as string[]) : [],
         stats:
-          i.stats && typeof i.stats === "object" && !Array.isArray(i.stats)
+          i.stats && typeof i.stats === 'object' && !Array.isArray(i.stats)
             ? (i.stats as Record<string, number>)
             : {},
         descriptionWikitext: i.descriptionWikitext,
@@ -897,12 +883,12 @@ export class LolStaticSyncService {
   private async fetchLatestDdragonVersion(): Promise<string> {
     const versions = await this.fetchJson<string[]>(DDRAGON_VERSIONS);
     const first = versions[0];
-    if (!first) throw new Error("ddragon versions response was empty");
+    if (!first) throw new Error('ddragon versions response was empty');
     return first;
   }
 
   private async fetchJson<T>(url: string): Promise<T> {
-    const res = await fetch(url, { headers: { "User-Agent": USER_AGENT } });
+    const res = await fetch(url, { headers: { 'User-Agent': USER_AGENT } });
     if (!res.ok) throw new Error(`${url} HTTP ${res.status}`);
     return (await res.json()) as T;
   }
@@ -917,16 +903,12 @@ export class LolStaticSyncService {
   async ensureAbilityDescription(
     championId: number,
     slot: string,
-    abilityIndex: number
+    abilityIndex: number,
   ): Promise<LolAbilityDescriptionDto | null> {
     const key = `${championId}:${slot}:${abilityIndex}`;
     const existing = this.ensureAbilityPending.get(key);
     if (existing) return existing;
-    const pending = this.resolveAbilityDescription(
-      championId,
-      slot,
-      abilityIndex
-    ).finally(() => {
+    const pending = this.resolveAbilityDescription(championId, slot, abilityIndex).finally(() => {
       this.ensureAbilityPending.delete(key);
     });
     this.ensureAbilityPending.set(key, pending);
@@ -965,7 +947,7 @@ export class LolStaticSyncService {
   private async resolveAbilityDescription(
     championId: number,
     slot: string,
-    abilityIndex: number
+    abilityIndex: number,
   ): Promise<LolAbilityDescriptionDto | null> {
     const row = await this.prisma.lolChampionAbility.findUnique({
       where: {
@@ -981,9 +963,7 @@ export class LolStaticSyncService {
     }
 
     try {
-      const wikitext = await this.fetchWikiPage(
-        `Template:Data ${row.champion.name}/${row.name}`
-      );
+      const wikitext = await this.fetchWikiPage(`Template:Data ${row.champion.name}/${row.name}`);
       const parsed = wikitext ? parseAbilityTemplate(wikitext) : null;
       let descriptionHtml: string | null = null;
       if (parsed?.description) {
@@ -993,7 +973,7 @@ export class LolStaticSyncService {
           this.logger.warn(
             `action=parse failed for ${row.champion.name}/${row.name}: ${
               err instanceof Error ? err.message : err
-            }`
+            }`,
           );
         }
       }
@@ -1019,7 +999,7 @@ export class LolStaticSyncService {
       this.logger.warn(
         `ensureAbilityDescription ${row.champion.name}/${row.name}: ${
           err instanceof Error ? err.message : err
-        }`
+        }`,
       );
       return toAbilityDescriptionDto(row);
     }
@@ -1036,9 +1016,7 @@ export class LolStaticSyncService {
     let written = 0;
     for (const a of abilities) {
       try {
-        const wikitext = await this.fetchWikiPage(
-          `Template:Data ${a.champion.name}/${a.name}`
-        );
+        const wikitext = await this.fetchWikiPage(`Template:Data ${a.champion.name}/${a.name}`);
         if (!wikitext) continue;
         const parsed = parseAbilityTemplate(wikitext);
         if (!parsed.description && !parsed.icon) continue;
@@ -1051,7 +1029,7 @@ export class LolStaticSyncService {
             this.logger.warn(
               `action=parse failed for ${a.champion.name}/${a.name}: ${
                 err instanceof Error ? err.message : err
-              }`
+              }`,
             );
           }
         }
@@ -1075,7 +1053,7 @@ export class LolStaticSyncService {
         this.logger.warn(
           `Ability description sync failed for ${a.champion.name}/${a.name}: ${
             err instanceof Error ? err.message : err
-          }`
+          }`,
         );
       }
     }
@@ -1088,14 +1066,14 @@ export class LolStaticSyncService {
 
   private async fetchWikiPage(title: string): Promise<string | null> {
     const url = new URL(WIKI_API);
-    url.searchParams.set("action", "query");
-    url.searchParams.set("titles", title);
-    url.searchParams.set("prop", "revisions");
-    url.searchParams.set("rvprop", "content");
-    url.searchParams.set("rvslots", "main");
-    url.searchParams.set("format", "json");
-    url.searchParams.set("formatversion", "2");
-    const res = await fetch(url, { headers: { "User-Agent": USER_AGENT } });
+    url.searchParams.set('action', 'query');
+    url.searchParams.set('titles', title);
+    url.searchParams.set('prop', 'revisions');
+    url.searchParams.set('rvprop', 'content');
+    url.searchParams.set('rvslots', 'main');
+    url.searchParams.set('format', 'json');
+    url.searchParams.set('formatversion', '2');
+    const res = await fetch(url, { headers: { 'User-Agent': USER_AGENT } });
     if (!res.ok) throw new Error(`wiki ${title} HTTP ${res.status}`);
     const body = (await res.json()) as WikiModuleResponse;
     return body.query?.pages?.[0]?.revisions?.[0]?.slots?.main?.content ?? null;
@@ -1103,31 +1081,31 @@ export class LolStaticSyncService {
 
   private async renderWikitextToHtml(wikitext: string): Promise<string> {
     const url = new URL(WIKI_API);
-    url.searchParams.set("action", "parse");
-    url.searchParams.set("text", wikitext);
-    url.searchParams.set("contentmodel", "wikitext");
-    url.searchParams.set("prop", "text");
-    url.searchParams.set("disablelimitreport", "1");
-    url.searchParams.set("format", "json");
-    url.searchParams.set("formatversion", "2");
-    const res = await fetch(url, { headers: { "User-Agent": USER_AGENT } });
+    url.searchParams.set('action', 'parse');
+    url.searchParams.set('text', wikitext);
+    url.searchParams.set('contentmodel', 'wikitext');
+    url.searchParams.set('prop', 'text');
+    url.searchParams.set('disablelimitreport', '1');
+    url.searchParams.set('format', 'json');
+    url.searchParams.set('formatversion', '2');
+    const res = await fetch(url, { headers: { 'User-Agent': USER_AGENT } });
     if (!res.ok) throw new Error(`wiki parse HTTP ${res.status}`);
     const body = (await res.json()) as { parse?: { text?: string } };
     const html = body.parse?.text;
-    if (!html) throw new Error("wiki parse returned no text");
+    if (!html) throw new Error('wiki parse returned no text');
     return html;
   }
 
   private async fetchWikiModule(title: string): Promise<string> {
     const url = new URL(WIKI_API);
-    url.searchParams.set("action", "query");
-    url.searchParams.set("titles", title);
-    url.searchParams.set("prop", "revisions");
-    url.searchParams.set("rvprop", "content");
-    url.searchParams.set("rvslots", "main");
-    url.searchParams.set("format", "json");
-    url.searchParams.set("formatversion", "2");
-    const res = await fetch(url, { headers: { "User-Agent": USER_AGENT } });
+    url.searchParams.set('action', 'query');
+    url.searchParams.set('titles', title);
+    url.searchParams.set('prop', 'revisions');
+    url.searchParams.set('rvprop', 'content');
+    url.searchParams.set('rvslots', 'main');
+    url.searchParams.set('format', 'json');
+    url.searchParams.set('formatversion', '2');
+    const res = await fetch(url, { headers: { 'User-Agent': USER_AGENT } });
     if (!res.ok) throw new Error(`wiki ${title} HTTP ${res.status}`);
     const body = (await res.json()) as WikiModuleResponse;
     const content = body.query?.pages?.[0]?.revisions?.[0]?.slots?.main?.content;
@@ -1143,14 +1121,14 @@ export class LolStaticSyncService {
   // never need to paginate.
   private async fetchWikiCategoryMembers(categoryTitle: string): Promise<string[]> {
     const url = new URL(WIKI_API);
-    url.searchParams.set("action", "query");
-    url.searchParams.set("list", "categorymembers");
-    url.searchParams.set("cmtitle", categoryTitle);
-    url.searchParams.set("cmnamespace", "0");
-    url.searchParams.set("cmlimit", "500");
-    url.searchParams.set("format", "json");
-    url.searchParams.set("formatversion", "2");
-    const res = await fetch(url, { headers: { "User-Agent": USER_AGENT } });
+    url.searchParams.set('action', 'query');
+    url.searchParams.set('list', 'categorymembers');
+    url.searchParams.set('cmtitle', categoryTitle);
+    url.searchParams.set('cmnamespace', '0');
+    url.searchParams.set('cmlimit', '500');
+    url.searchParams.set('format', 'json');
+    url.searchParams.set('formatversion', '2');
+    const res = await fetch(url, { headers: { 'User-Agent': USER_AGENT } });
     if (!res.ok) throw new Error(`wiki ${categoryTitle} HTTP ${res.status}`);
     const body = (await res.json()) as WikiCategoryMembersResponse;
     return (body.query?.categorymembers ?? []).map((m) => m.title);

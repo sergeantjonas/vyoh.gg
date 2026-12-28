@@ -1,19 +1,19 @@
-import { Controller, Get, Param, Query } from "@nestjs/common";
+import { Controller, Get, Param, Query } from '@nestjs/common';
 import type {
   CurrentPatchChangesResponse,
   DDragonVersion,
   PatchChangesResponse,
   PatchListEntry,
   RankedEmblemYear,
-} from "@vyoh/shared";
-import { PatchService } from "./patch.service";
+} from '@vyoh/shared';
+import { PatchService } from './patch.service';
 
 // Hard cap to keep the IN-clause and JSON payload small. The PN2 profile
 // heads-up requests top-5; the future PN3 patch-notes tab will request all
 // changes by passing no champion filter at all, not a long list.
 const MAX_CHAMPIONS = 20;
 
-@Controller("lol/patches")
+@Controller('lol/patches')
 export class PatchController {
   constructor(private readonly patch: PatchService) {}
 
@@ -28,13 +28,13 @@ export class PatchController {
   // GET /lol/patches/ranked-emblem-year → integer year string for the wiki
   // ranked emblem set the client should reference. Declared before any
   // `:version` matcher so the literal segment wins routing.
-  @Get("ranked-emblem-year")
+  @Get('ranked-emblem-year')
   async getRankedEmblemYear(): Promise<RankedEmblemYear> {
     return { year: await this.patch.getRankedEmblemYear() };
   }
 
   // GET /lol/patches/ddragon-version → full DDragon version for image URLs.
-  @Get("ddragon-version")
+  @Get('ddragon-version')
   async getDdragonVersion(): Promise<DDragonVersion> {
     return { version: await this.patch.getDdragonVersion() };
   }
@@ -47,9 +47,9 @@ export class PatchController {
   //
   // Declared before `:version/changes` below so the literal "current" wins
   // route matching — Nest/Express resolves in registration order.
-  @Get("current/changes")
+  @Get('current/changes')
   async getCurrentChanges(
-    @Query("champion") champion?: string | string[]
+    @Query('champion') champion?: string | string[],
   ): Promise<CurrentPatchChangesResponse> {
     const champions = normalizeChampions(champion);
     return this.patch.getCurrentChanges(champions);
@@ -59,10 +59,8 @@ export class PatchController {
   // into champions/items/runes (PN4). Powers the PN3+PN4 patch-notes tab,
   // which renders each section as its own block and sorts champion entries
   // client-side by the caller's play count.
-  @Get(":version/changes")
-  async getChangesForVersion(
-    @Param("version") version: string
-  ): Promise<PatchChangesResponse> {
+  @Get(':version/changes')
+  async getChangesForVersion(@Param('version') version: string): Promise<PatchChangesResponse> {
     return this.patch.getChangesForVersion(version);
   }
 }
@@ -73,7 +71,7 @@ export function normalizeChampions(input: string | string[] | undefined): string
   const seen = new Set<string>();
   const out: string[] = [];
   for (const raw of list) {
-    if (typeof raw !== "string") continue;
+    if (typeof raw !== 'string') continue;
     const trimmed = raw.trim();
     if (!trimmed || seen.has(trimmed)) continue;
     seen.add(trimmed);

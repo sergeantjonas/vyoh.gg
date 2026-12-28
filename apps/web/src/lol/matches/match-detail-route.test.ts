@@ -1,11 +1,11 @@
-import { matchDetailQueryOptions } from "@/lol/matches/use-match-detail";
+import { matchDetailQueryOptions } from '@/lol/matches/use-match-detail';
 // Lives here rather than beside the route file: the TanStack Router generator
 // scans `src/routes/` and a test module dropped in there risks being picked up
 // as a route and written into routeTree.gen.ts.
-import { Route } from "@/routes/lol/$accountSlug/matches/$matchId";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { Route } from '@/routes/lol/$accountSlug/matches/$matchId';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
-const params = { accountSlug: "vyoh-euw", matchId: "EUW1_1234567890" };
+const params = { accountSlug: 'vyoh-euw', matchId: 'EUW1_1234567890' };
 
 // `Route.options.loader` is typed as a function-or-object union, so it needs
 // narrowing before it can be invoked directly.
@@ -20,10 +20,10 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-describe("match-detail route loader", () => {
-  it("primes the match-detail query during route resolution", () => {
+describe('match-detail route loader', () => {
+  it('primes the match-detail query during route resolution', () => {
     const prefetchQuery = vi.fn();
-    expect(Route.options.loader).toBeTypeOf("function");
+    expect(Route.options.loader).toBeTypeOf('function');
 
     invokeLoader({ context: { queryClient: { prefetchQuery } }, params });
 
@@ -33,13 +33,13 @@ describe("match-detail route loader", () => {
     });
   });
 
-  it("awaits the detail on the server so the panel is not a skeleton", async () => {
+  it('awaits the detail on the server so the panel is not a skeleton', async () => {
     // The inverse of the case below, and the reason the branch exists. The
     // panel renders in place for a server render, so without this the document
     // carries the data in its dehydrated payload and a skeleton in its markup.
     // Rejecting is deliberate: the panel is this route, so a 500 asks a crawler
     // back rather than teaching it the URL is empty.
-    vi.stubEnv("SSR", true);
+    vi.stubEnv('SSR', true);
     const ensureQueryData = vi.fn().mockResolvedValue({});
     const prefetchQuery = vi.fn();
 
@@ -53,7 +53,7 @@ describe("match-detail route loader", () => {
     await expect(result).resolves.toBeUndefined();
   });
 
-  it("does not gate navigation on the fetch", () => {
+  it('does not gate navigation on the fetch', () => {
     // Load-bearing, not a style assertion. Returning the promise would make the
     // router hold the navigation open until the response lands, which (a) freezes
     // the page under the view-transition snapshot match-row.tsx opens around its

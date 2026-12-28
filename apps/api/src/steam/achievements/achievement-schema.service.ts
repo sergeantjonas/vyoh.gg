@@ -1,7 +1,7 @@
-import { Injectable, Logger } from "@nestjs/common";
-import { PrismaService } from "../../prisma/prisma.service";
-import { SteamClientService } from "../client/steam-client.service";
-import type { SteamGameAchievementSchema } from "../client/types";
+import { Injectable, Logger } from '@nestjs/common';
+import { PrismaService } from '../../prisma/prisma.service';
+import { SteamClientService } from '../client/steam-client.service';
+import type { SteamGameAchievementSchema } from '../client/types';
 
 export interface SchemaRefreshResult {
   fetched: number;
@@ -15,7 +15,7 @@ export class SteamAchievementSchemaService {
 
   constructor(
     private readonly prisma: PrismaService,
-    private readonly client: SteamClientService
+    private readonly client: SteamClientService,
   ) {}
 
   // Fetches GetSchemaForGame for each appid (one Steam call per game — the
@@ -104,7 +104,7 @@ export class SteamAchievementSchemaService {
 
     const duration = Date.now() - start;
     this.logger.log(
-      `fetched schemas for ${fetched}/${appids.length} apps (with-achievements=${withAchievements}, failed=${failed}) in ${duration}ms`
+      `fetched schemas for ${fetched}/${appids.length} apps (with-achievements=${withAchievements}, failed=${failed}) in ${duration}ms`,
     );
     return { fetched, withAchievements, failed };
   }

@@ -1,10 +1,10 @@
-import { uiIconUrl } from "@/lol/_shared/assets/champion-icon";
-import type { SVGProps } from "react";
+import { uiIconUrl } from '@/lol/_shared/assets/champion-icon';
+import type { SVGProps } from 'react';
 
 export function GoldIcon({ className }: { className?: string }) {
   return (
     <img
-      src={uiIconUrl("gold")}
+      src={uiIconUrl('gold')}
       alt=""
       aria-hidden={true}
       className={className}
@@ -16,7 +16,7 @@ export function GoldIcon({ className }: { className?: string }) {
 export function KillsIcon({ className }: { className?: string }) {
   return (
     <img
-      src={uiIconUrl("attack")}
+      src={uiIconUrl('attack')}
       alt=""
       aria-hidden={true}
       className={className}
@@ -28,7 +28,7 @@ export function KillsIcon({ className }: { className?: string }) {
 export function CsIcon({ className }: { className?: string }) {
   return (
     <img
-      src={uiIconUrl("minion")}
+      src={uiIconUrl('minion')}
       alt=""
       aria-hidden={true}
       className={className}
@@ -40,7 +40,7 @@ export function CsIcon({ className }: { className?: string }) {
 export function VisionIcon({ className }: { className?: string }) {
   return (
     <img
-      src={uiIconUrl("ward")}
+      src={uiIconUrl('ward')}
       alt=""
       aria-hidden={true}
       className={className}
@@ -58,7 +58,7 @@ export function VoidGrubIcon(props: SVGProps<SVGSVGElement>) {
       fill="currentColor"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
-      style={{ filter: "drop-shadow(0 0 1.5px black)" }}
+      style={{ filter: 'drop-shadow(0 0 1.5px black)' }}
       {...props}
     >
       <path
@@ -79,7 +79,7 @@ export function HextechDrakeIcon(props: SVGProps<SVGSVGElement>) {
       fill="currentColor"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
-      style={{ filter: "drop-shadow(0 0 1.5px black)" }}
+      style={{ filter: 'drop-shadow(0 0 1.5px black)' }}
       {...props}
     >
       <path
@@ -100,7 +100,7 @@ export function ChemtechDrakeIcon(props: SVGProps<SVGSVGElement>) {
       fill="currentColor"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
-      style={{ filter: "drop-shadow(0 0 1.5px black)" }}
+      style={{ filter: 'drop-shadow(0 0 1.5px black)' }}
       {...props}
     >
       <path d="m8.938 12.235-.47 1.883-.937-1.883-3.75-3.294-.937-1.882V5.647l.469-1.882.937.94 1.406-2.823L9.406 0v1.882l2.344.942 1.406 2.352v3.295L12.5 8l-1.219 1.412H9.406L8 8l.938-.47.468-.471v-.941l-.724-.942h-1.15l-.938 1.412V8l1.875 2.823zM6.381 13.177 7.531 16l-1.406-.941-1.406-.47L3.5 14.5l-1.349-.382L.5 12.235v-1.412l.938-.94h1.216l2.065 1.428zM9.406 16l1.094-2.823 1-1.866 2-1.429h1.063l.937.941v.942l-.937.94h-1.876l-.937.472-.36.434 1.297-.434h1.876L14 14l-.844.588h-1.875z" />
@@ -117,7 +117,7 @@ export function TowerIcon(props: SVGProps<SVGSVGElement>) {
       fill="currentColor"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
-      style={{ filter: "drop-shadow(0 0 1.5px black)" }}
+      style={{ filter: 'drop-shadow(0 0 1.5px black)' }}
       {...props}
     >
       <path
@@ -137,7 +137,7 @@ export function BaronNashorIcon(props: SVGProps<SVGSVGElement>) {
       fill="currentColor"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
-      style={{ filter: "drop-shadow(0 0 1.5px black)" }}
+      style={{ filter: 'drop-shadow(0 0 1.5px black)' }}
       {...props}
     >
       <path
@@ -157,7 +157,7 @@ export function FireDrakeIcon(props: SVGProps<SVGSVGElement>) {
       fill="currentColor"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
-      style={{ filter: "drop-shadow(0 0 1.5px black)" }}
+      style={{ filter: 'drop-shadow(0 0 1.5px black)' }}
       {...props}
     >
       <path
@@ -178,7 +178,7 @@ export function CloudDrakeIcon(props: SVGProps<SVGSVGElement>) {
       fill="currentColor"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
-      style={{ filter: "drop-shadow(0 0 1.5px black)" }}
+      style={{ filter: 'drop-shadow(0 0 1.5px black)' }}
       {...props}
     >
       <path
@@ -204,7 +204,7 @@ export function RiftHeraldIcon(props: SVGProps<SVGSVGElement>) {
       fill="currentColor"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
-      style={{ filter: "drop-shadow(0 0 1.5px black)" }}
+      style={{ filter: 'drop-shadow(0 0 1.5px black)' }}
       {...props}
     >
       <path
@@ -224,7 +224,7 @@ export function OceanDrakeIcon(props: SVGProps<SVGSVGElement>) {
       fill="currentColor"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
-      style={{ filter: "drop-shadow(0 0 1.5px black)" }}
+      style={{ filter: 'drop-shadow(0 0 1.5px black)' }}
       {...props}
     >
       <path
@@ -245,7 +245,7 @@ export function InhibitorIcon(props: SVGProps<SVGSVGElement>) {
       fill="currentColor"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
-      style={{ filter: "drop-shadow(0 0 1.5px black)" }}
+      style={{ filter: 'drop-shadow(0 0 1.5px black)' }}
       {...props}
     >
       <path
@@ -267,7 +267,7 @@ export function ElderDragonIcon(props: SVGProps<SVGSVGElement>) {
       fill="currentColor"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
-      style={{ filter: "drop-shadow(0 0 1.5px black)" }}
+      style={{ filter: 'drop-shadow(0 0 1.5px black)' }}
       {...props}
     >
       <path
@@ -288,7 +288,7 @@ export function MountainDrakeIcon(props: SVGProps<SVGSVGElement>) {
       fill="currentColor"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
-      style={{ filter: "drop-shadow(0 0 1.5px black)" }}
+      style={{ filter: 'drop-shadow(0 0 1.5px black)' }}
       {...props}
     >
       <path

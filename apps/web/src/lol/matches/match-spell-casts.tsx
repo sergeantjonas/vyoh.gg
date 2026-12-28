@@ -1,11 +1,11 @@
-import { SectionTitle } from "@/components/ui/section-title";
-import { TOOLTIP_CONTENT_RICH } from "@/lib/tooltip";
-import { cn } from "@/lib/utils";
-import { useSummonerSpells } from "@/lol/_shared/analytics/use-summoner-spells";
-import { useChampionSpells } from "@/lol/matches/use-champion-spells";
-import * as TooltipPrimitive from "@radix-ui/react-tooltip";
-import type { ParticipantDetail } from "@vyoh/shared";
-import { m, useReducedMotion } from "motion/react";
+import { SectionTitle } from '@/components/ui/section-title';
+import { TOOLTIP_CONTENT_RICH } from '@/lib/tooltip';
+import { cn } from '@/lib/utils';
+import { useSummonerSpells } from '@/lol/_shared/analytics/use-summoner-spells';
+import { useChampionSpells } from '@/lol/matches/use-champion-spells';
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import type { ParticipantDetail } from '@vyoh/shared';
+import { m, useReducedMotion } from 'motion/react';
 
 // Y-only entrance — no opacity animation. The section body is a frosted
 // (bg-card/60 backdrop-blur-sm) card; animating opacity on this ancestor
@@ -15,10 +15,10 @@ import { m, useReducedMotion } from "motion/react";
 const springIn = {
   initial: { y: 8 },
   animate: { y: 0 },
-  transition: { type: "spring", stiffness: 280, damping: 28, delay: 0.28 },
+  transition: { type: 'spring', stiffness: 280, damping: 28, delay: 0.28 },
 } as const;
 
-const RICH_TOOLTIP_CLASS = cn(TOOLTIP_CONTENT_RICH, "max-w-72");
+const RICH_TOOLTIP_CLASS = cn(TOOLTIP_CONTENT_RICH, 'max-w-72');
 
 function RichCastTooltip({
   iconUrl,
@@ -50,14 +50,12 @@ function RichCastTooltip({
         <div className="min-w-0 flex-1">
           <div className="text-sm font-semibold leading-tight">{name}</div>
           <div className="mt-0.5 font-mono text-xs tabular-nums text-muted-foreground">
-            {count} cast{count === 1 ? "" : "s"}
+            {count} cast{count === 1 ? '' : 's'}
           </div>
         </div>
       </div>
       {description && (
-        <div className="mt-2 text-xs leading-relaxed text-muted-foreground">
-          {description}
-        </div>
+        <div className="mt-2 text-xs leading-relaxed text-muted-foreground">{description}</div>
       )}
     </TooltipPrimitive.Content>
   );
@@ -113,11 +111,7 @@ function SummonerCastCell({ id, count }: { id: number; count: number }) {
         <div className="flex flex-col items-center gap-1">
           <div className="size-8 overflow-hidden rounded-sm border bg-background/40">
             {spell ? (
-              <img
-                src={spell.iconUrl}
-                alt={spell.name}
-                className="size-full object-cover"
-              />
+              <img src={spell.iconUrl} alt={spell.name} className="size-full object-cover" />
             ) : (
               <span className="inline-block size-full rounded-sm bg-muted/40" />
             )}
@@ -147,16 +141,16 @@ export function MatchSpellCasts({
   myPuuid?: string | undefined;
 }) {
   const me = myPuuid ? detail.participants.find((p) => p.puuid === myPuuid) : undefined;
-  const spells = useChampionSpells(me?.championName ?? "");
+  const spells = useChampionSpells(me?.championName ?? '');
   const reduced = useReducedMotion();
 
   if (!me?.owner) return null;
   const { spellCasts } = me.owner;
   const slots = [
-    { key: "Q" as const, count: spellCasts.q, slotIndex: 0 },
-    { key: "W" as const, count: spellCasts.w, slotIndex: 1 },
-    { key: "E" as const, count: spellCasts.e, slotIndex: 2 },
-    { key: "R" as const, count: spellCasts.r, slotIndex: 3 },
+    { key: 'Q' as const, count: spellCasts.q, slotIndex: 0 },
+    { key: 'W' as const, count: spellCasts.w, slotIndex: 1 },
+    { key: 'E' as const, count: spellCasts.e, slotIndex: 2 },
+    { key: 'R' as const, count: spellCasts.r, slotIndex: 3 },
   ];
 
   return (
@@ -174,7 +168,7 @@ export function MatchSpellCasts({
             return (
               <CastCell
                 key={key}
-                iconUrl={info?.iconUrl ?? ""}
+                iconUrl={info?.iconUrl ?? ''}
                 fallback={key}
                 name={info?.name ? `${key} — ${info.name}` : key}
                 count={count}

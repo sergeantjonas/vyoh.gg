@@ -1,7 +1,7 @@
-import { CardShell, type CardShellProps } from "@/components/card-shell";
-import { SampleSizeBadge } from "./sample-size-badge";
+import { CardShell, type CardShellProps } from '@/components/card-shell';
+import { SampleSizeBadge } from './sample-size-badge';
 
-export interface ConclusionCardProps extends Omit<CardShellProps, "indicator"> {
+export interface ConclusionCardProps extends Omit<CardShellProps, 'indicator'> {
   sampleSize: number;
   // Accepted for caller-side documentation parity (trend cards typically
   // co-locate a markdown copy alongside the rendered string), but unused by

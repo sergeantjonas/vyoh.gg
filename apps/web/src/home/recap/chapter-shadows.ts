@@ -15,11 +15,11 @@
  * verbatim — single source of truth for every subject chapter going forward.
  */
 export const SHADOW_MASTHEAD =
-  "0 1px 0 rgba(0,0,0,0.9), 0 0 3px rgba(0,0,0,0.85), 0 2px 16px rgba(0,0,0,0.6)";
+  '0 1px 0 rgba(0,0,0,0.9), 0 0 3px rgba(0,0,0,0.85), 0 2px 16px rgba(0,0,0,0.6)';
 export const SHADOW_BODY =
-  "0 1px 0 rgba(0,0,0,0.9), 0 0 2px rgba(0,0,0,0.85), 0 1px 6px rgba(0,0,0,0.55)";
+  '0 1px 0 rgba(0,0,0,0.9), 0 0 2px rgba(0,0,0,0.85), 0 1px 6px rgba(0,0,0,0.55)';
 export const SHADOW_LABEL =
-  "0 1px 0 rgba(0,0,0,0.9), 0 0 2px rgba(0,0,0,0.85), 0 1px 4px rgba(0,0,0,0.55)";
+  '0 1px 0 rgba(0,0,0,0.9), 0 0 2px rgba(0,0,0,0.85), 0 1px 4px rgba(0,0,0,0.55)';
 /**
  * Accent-tinted labels (per-subject dominantHex) hide on splashes whose
  * chroma matches the accent — red-on-red on After Hours / RE4 splashes,
@@ -30,8 +30,8 @@ export const SHADOW_LABEL =
  * stays at original width and the stroke acts as an outline, not an
  * inflated boundary.
  */
-export const SHADOW_ACCENT = "0 1px 2px rgba(0,0,0,0.65), 0 0 6px rgba(0,0,0,0.55)";
-export const STROKE_ACCENT = "1.25px rgba(0,0,0,0.92)";
+export const SHADOW_ACCENT = '0 1px 2px rgba(0,0,0,0.65), 0 0 6px rgba(0,0,0,0.55)';
+export const STROKE_ACCENT = '1.25px rgba(0,0,0,0.92)';
 /**
  * The same outline role for a drawn mark rather than a glyph — an accent-tinted
  * curve on a splash disappears for the identical hue-collision reason, and a
@@ -40,7 +40,7 @@ export const STROKE_ACCENT = "1.25px rgba(0,0,0,0.92)";
  * for text. Matches `STROKE_ACCENT`'s alpha so the two treatments agree when a
  * curve sits beside accent copy.
  */
-export const OUTLINE_ACCENT_CURVE = "rgba(0,0,0,0.92)";
+export const OUTLINE_ACCENT_CURVE = 'rgba(0,0,0,0.92)';
 
 /**
  * Body/label-tier text-stroke for legibility on bright splashes where the
@@ -57,4 +57,4 @@ export const OUTLINE_ACCENT_CURVE = "rgba(0,0,0,0.92)";
  * splashes. Body prose can stick with `SHADOW_BODY` alone — the larger
  * type already cuts through the shadow tier.
  */
-export const STROKE_LABEL = "0.75px rgba(0,0,0,0.85)";
+export const STROKE_LABEL = '0.75px rgba(0,0,0,0.85)';

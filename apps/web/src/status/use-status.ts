@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type {
   LolAccount,
   MatchSyncResult,
@@ -7,13 +7,13 @@ import type {
   SyncStatus,
   SyncTick,
   SyncTriggerResult,
-} from "@vyoh/shared";
-import { useEffect, useState } from "react";
+} from '@vyoh/shared';
+import { useEffect, useState } from 'react';
 
-import { viewerQueryKey } from "@/auth/use-viewer";
-import { API_URL } from "@/lib/api-url";
-import { HttpError } from "@/lib/http-error";
-import { ownerRequest } from "@/lib/owner-request";
+import { viewerQueryKey } from '@/auth/use-viewer';
+import { API_URL } from '@/lib/api-url';
+import { HttpError } from '@/lib/http-error';
+import { ownerRequest } from '@/lib/owner-request';
 
 async function fetchStatus(): Promise<StatusSnapshot> {
   const res = await fetch(`${API_URL}/status`);
@@ -21,7 +21,7 @@ async function fetchStatus(): Promise<StatusSnapshot> {
   return res.json();
 }
 
-const post = <T>(path: string): Promise<T> => ownerRequest<T>("POST", path);
+const post = <T>(path: string): Promise<T> => ownerRequest<T>('POST', path);
 
 /**
  * Re-lock the UI when a write comes back 401.
@@ -46,7 +46,7 @@ function useRelockOnUnauthorized() {
 
 export function useStatus() {
   return useQuery<StatusSnapshot>({
-    queryKey: ["status"],
+    queryKey: ['status'],
     queryFn: fetchStatus,
     // Initial fetch — the SSE stream then pushes updates and keeps this cache
     // hot. Polling fallback handles the brief gap before the EventSource
@@ -59,26 +59,26 @@ export function useStatus() {
 // What the page can truthfully claim about its freshness: `live` while the
 // EventSource is open, `polling` once it has dropped (the browser reconnects on
 // its own; the 5 s refetch carries the gap), `connecting` before either.
-export type StatusStreamState = "connecting" | "live" | "polling";
+export type StatusStreamState = 'connecting' | 'live' | 'polling';
 
 // Subscribes to the status SSE stream and pushes snapshots / tick events
 // straight into the React Query cache. The `useStatus` query becomes a
 // passive consumer of the streamed cache.
 export function useStatusStream(): StatusStreamState {
   const queryClient = useQueryClient();
-  const [state, setState] = useState<StatusStreamState>("connecting");
+  const [state, setState] = useState<StatusStreamState>('connecting');
 
   useEffect(() => {
     const source = new EventSource(`${API_URL}/status/stream`);
-    const onOpen = () => setState("live");
-    const onError = () => setState("polling");
+    const onOpen = () => setState('live');
+    const onError = () => setState('polling');
 
     const onSnapshot = (e: MessageEvent) => {
       try {
         const data = JSON.parse(e.data) as StatusSnapshot;
-        queryClient.setQueryData(["status"], data);
+        queryClient.setQueryData(['status'], data);
       } catch (err) {
-        console.warn("[status] failed to parse snapshot", err);
+        console.warn('[status] failed to parse snapshot', err);
       }
     };
 
@@ -86,27 +86,27 @@ export function useStatusStream(): StatusStreamState {
       try {
         const tick = JSON.parse(e.data) as SyncTick;
         if (import.meta.env.DEV) {
-          console.debug("[status] tick", tick.durationMs, "ms");
+          console.debug('[status] tick', tick.durationMs, 'ms');
         }
         // Force a refetch so the new tick is reflected immediately — even
         // though the next snapshot frame would also carry it, the explicit
         // refetch shaves ~2 s off the perceived "tick just finished" UI.
-        void queryClient.invalidateQueries({ queryKey: ["status"] });
+        void queryClient.invalidateQueries({ queryKey: ['status'] });
       } catch (err) {
-        console.warn("[status] failed to parse tick", err);
+        console.warn('[status] failed to parse tick', err);
       }
     };
 
-    source.addEventListener("open", onOpen);
-    source.addEventListener("error", onError);
-    source.addEventListener("snapshot", onSnapshot);
-    source.addEventListener("tick", onTick);
+    source.addEventListener('open', onOpen);
+    source.addEventListener('error', onError);
+    source.addEventListener('snapshot', onSnapshot);
+    source.addEventListener('tick', onTick);
 
     return () => {
-      source.removeEventListener("open", onOpen);
-      source.removeEventListener("error", onError);
-      source.removeEventListener("snapshot", onSnapshot);
-      source.removeEventListener("tick", onTick);
+      source.removeEventListener('open', onOpen);
+      source.removeEventListener('error', onError);
+      source.removeEventListener('snapshot', onSnapshot);
+      source.removeEventListener('tick', onTick);
       source.close();
     };
   }, [queryClient]);
@@ -123,10 +123,10 @@ export function useSyncNow() {
   const queryClient = useQueryClient();
   const onError = useRelockOnUnauthorized();
   return useMutation<SyncTriggerResult>({
-    mutationFn: () => post<SyncTriggerResult>("/status/sync"),
+    mutationFn: () => post<SyncTriggerResult>('/status/sync'),
     onSuccess: (result) => {
-      queryClient.setQueryData<StatusSnapshot>(["status"], (prev) =>
-        prev ? { ...prev, sync: result.status } : prev
+      queryClient.setQueryData<StatusSnapshot>(['status'], (prev) =>
+        prev ? { ...prev, sync: result.status } : prev,
       );
     },
     onError,
@@ -138,10 +138,10 @@ export function useSetSyncEnabled() {
   const onError = useRelockOnUnauthorized();
   return useMutation<SyncStatus, Error, boolean>({
     mutationFn: (enabled) =>
-      post<SyncStatus>(enabled ? "/status/sync/resume" : "/status/sync/pause"),
+      post<SyncStatus>(enabled ? '/status/sync/resume' : '/status/sync/pause'),
     onSuccess: (status) => {
-      queryClient.setQueryData<StatusSnapshot>(["status"], (prev) =>
-        prev ? { ...prev, sync: status } : prev
+      queryClient.setQueryData<StatusSnapshot>(['status'], (prev) =>
+        prev ? { ...prev, sync: status } : prev,
       );
     },
     onError,
@@ -152,20 +152,18 @@ export function useSyncPatches() {
   const queryClient = useQueryClient();
   const onError = useRelockOnUnauthorized();
   return useMutation<SyncJobTriggerResult>({
-    mutationFn: () => post<SyncJobTriggerResult>("/status/sync/patches"),
+    mutationFn: () => post<SyncJobTriggerResult>('/status/sync/patches'),
     // Patches the one job row rather than the whole snapshot: the response
     // carries only the job it triggered, and every other row in `jobs` is
     // still current.
     onSuccess: (result) => {
-      queryClient.setQueryData<StatusSnapshot>(["status"], (prev) =>
+      queryClient.setQueryData<StatusSnapshot>(['status'], (prev) =>
         prev
           ? {
               ...prev,
-              jobs: prev.jobs.map((job) =>
-                job.name === result.job.name ? result.job : job
-              ),
+              jobs: prev.jobs.map((job) => (job.name === result.job.name ? result.job : job)),
             }
-          : prev
+          : prev,
       );
     },
     onError,
@@ -178,13 +176,13 @@ export function useSyncAccount() {
   return useMutation<MatchSyncResult, Error, LolAccount>({
     mutationFn: (account) =>
       post<MatchSyncResult>(
-        `/lol/summoners/${encodeURIComponent(account.region)}/${encodeURIComponent(account.gameName)}/${encodeURIComponent(account.tagLine)}/matches/sync`
+        `/lol/summoners/${encodeURIComponent(account.region)}/${encodeURIComponent(account.gameName)}/${encodeURIComponent(account.tagLine)}/matches/sync`,
       ),
     // No cache patch — the per-account sync runs outside the cron tick, so
     // the dashboard's lastTick view legitimately doesn't change. Refresh
     // anyway in case the manual sync raced with an in-flight tick.
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ["status"] });
+      void queryClient.invalidateQueries({ queryKey: ['status'] });
     },
     onError,
   });

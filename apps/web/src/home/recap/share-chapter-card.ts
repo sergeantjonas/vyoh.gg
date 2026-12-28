@@ -1,12 +1,12 @@
-import { API_PUBLIC_URL } from "@/lib/api-url";
-import { SITE_URL } from "@/lib/site-url";
+import { API_PUBLIC_URL } from '@/lib/api-url';
+import { SITE_URL } from '@/lib/site-url';
 
 /** The two chapters with a share card behind `GET /og/recap/:chapter.png`. */
-export type ShareableChapter = "champion" | "conclusion";
+export type ShareableChapter = 'champion' | 'conclusion';
 
 // How the card left the app — or didn't. "dismissed" is the user closing
 // the share sheet; "failed" is the card fetch coming back empty-handed.
-export type ShareOutcome = "shared" | "copied" | "saved" | "dismissed" | "failed";
+export type ShareOutcome = 'shared' | 'copied' | 'saved' | 'dismissed' | 'failed';
 
 async function fetchCardBlob(chapter: ShareableChapter): Promise<Blob> {
   const res = await fetch(`${API_PUBLIC_URL}/og/recap/${chapter}.png`);
@@ -29,50 +29,47 @@ async function fetchCardBlob(chapter: ShareableChapter): Promise<Blob> {
  */
 export async function shareChapterCard(
   chapter: ShareableChapter,
-  title: string
+  title: string,
 ): Promise<ShareOutcome> {
   let blob: Blob;
   try {
     blob = await fetchCardBlob(chapter);
   } catch {
-    return "failed";
+    return 'failed';
   }
 
   const file = new File([blob], `vyoh-recap-${chapter}.png`, {
-    type: "image/png",
+    type: 'image/png',
   });
   const payload = { files: [file], title, text: SITE_URL };
   if (
-    typeof navigator.share === "function" &&
-    typeof navigator.canShare === "function" &&
+    typeof navigator.share === 'function' &&
+    typeof navigator.canShare === 'function' &&
     navigator.canShare(payload)
   ) {
     try {
       await navigator.share(payload);
-      return "shared";
+      return 'shared';
     } catch (err) {
-      if (err instanceof DOMException && err.name === "AbortError") {
-        return "dismissed";
+      if (err instanceof DOMException && err.name === 'AbortError') {
+        return 'dismissed';
       }
     }
   }
-  if (
-    typeof ClipboardItem !== "undefined" &&
-    typeof navigator.clipboard?.write === "function"
-  ) {
+  if (typeof ClipboardItem !== 'undefined' && typeof navigator.clipboard?.write === 'function') {
     try {
-      await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
-      return "copied";
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+      return 'copied';
     } catch {
       // Permission denied or unsupported payload — the download below
       // needs neither.
     }
   }
   const objectUrl = URL.createObjectURL(blob);
-  const anchor = document.createElement("a");
+  const anchor = document.createElement('a');
   anchor.href = objectUrl;
   anchor.download = file.name;
   anchor.click();
   URL.revokeObjectURL(objectUrl);
-  return "saved";
+  return 'saved';
 }

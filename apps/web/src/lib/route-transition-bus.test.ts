@@ -1,8 +1,8 @@
-import { describe, expect, it, vi } from "vitest";
-import { emitRouteTransitionStart, onRouteTransitionStart } from "./route-transition-bus";
+import { describe, expect, it, vi } from 'vitest';
+import { emitRouteTransitionStart, onRouteTransitionStart } from './route-transition-bus';
 
-describe("route-transition-bus", () => {
-  it("invokes every subscribed listener on emit", () => {
+describe('route-transition-bus', () => {
+  it('invokes every subscribed listener on emit', () => {
     const a = vi.fn();
     const b = vi.fn();
     const unsubA = onRouteTransitionStart(a);
@@ -17,7 +17,7 @@ describe("route-transition-bus", () => {
     unsubB();
   });
 
-  it("stops invoking a listener after its unsubscribe is called", () => {
+  it('stops invoking a listener after its unsubscribe is called', () => {
     const listener = vi.fn();
     const unsubscribe = onRouteTransitionStart(listener);
 
@@ -29,7 +29,7 @@ describe("route-transition-bus", () => {
     expect(listener).toHaveBeenCalledTimes(1);
   });
 
-  it("does not error on emit with zero subscribers", () => {
+  it('does not error on emit with zero subscribers', () => {
     expect(() => emitRouteTransitionStart()).not.toThrow();
   });
 });

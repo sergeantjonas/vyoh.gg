@@ -1,16 +1,16 @@
-import { fixedDateFormat } from "@/lib/fixed-date-format";
-import { TOOLTIP_CONTENT_COMPACT } from "@/lib/tooltip";
-import * as TooltipPrimitive from "@radix-ui/react-tooltip";
-import { OWNER_TIME_ZONE } from "@vyoh/shared";
-import { useChampionMastery } from "./use-champion-mastery";
+import { fixedDateFormat } from '@/lib/fixed-date-format';
+import { TOOLTIP_CONTENT_COMPACT } from '@/lib/tooltip';
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import { OWNER_TIME_ZONE } from '@vyoh/shared';
+import { useChampionMastery } from './use-champion-mastery';
 
 // en-US for the capital suffix: en-GB's compact form writes "1.1m".
-const COMPACT_POINTS = new Intl.NumberFormat("en-US", {
-  notation: "compact",
+const COMPACT_POINTS = new Intl.NumberFormat('en-US', {
+  notation: 'compact',
   maximumSignificantDigits: 3,
 });
-const EXACT_POINTS = new Intl.NumberFormat("en-GB");
-const LAST_PLAYED = fixedDateFormat("d MMM y", OWNER_TIME_ZONE);
+const EXACT_POINTS = new Intl.NumberFormat('en-GB');
+const LAST_PLAYED = fixedDateFormat('d MMM y', OWNER_TIME_ZONE);
 
 // Riot's mastery is a lifetime counter, the one number on the champion page
 // that reaches back past the match history tracked here. The server render and
@@ -37,12 +37,8 @@ export function ChampionMasteryBadge({
         </button>
       </TooltipPrimitive.Trigger>
       <TooltipPrimitive.Portal>
-        <TooltipPrimitive.Content
-          side="top"
-          sideOffset={4}
-          className={TOOLTIP_CONTENT_COMPACT}
-        >
-          {EXACT_POINTS.format(mastery.points)} lifetime points · last played{" "}
+        <TooltipPrimitive.Content side="top" sideOffset={4} className={TOOLTIP_CONTENT_COMPACT}>
+          {EXACT_POINTS.format(mastery.points)} lifetime points · last played{' '}
           {LAST_PLAYED.format(new Date(mastery.lastPlayedAt))}
         </TooltipPrimitive.Content>
       </TooltipPrimitive.Portal>

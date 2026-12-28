@@ -1,8 +1,8 @@
-import type { ViewerScope } from "@/auth/viewer-scope";
-import { useQueryClient } from "@tanstack/react-query";
-import type { SteamPlayerState } from "@vyoh/shared";
-import { LIVE_POLL_FRESH_MS } from "@vyoh/shared";
-import { useEffect, useRef } from "react";
+import type { ViewerScope } from '@/auth/viewer-scope';
+import { useQueryClient } from '@tanstack/react-query';
+import type { SteamPlayerState } from '@vyoh/shared';
+import { LIVE_POLL_FRESH_MS } from '@vyoh/shared';
+import { useEffect, useRef } from 'react';
 
 // The sessions payload is 45 kB and polls only while a session is already
 // live, so a game launched with the page idle would sit unnoticed until the
@@ -25,13 +25,11 @@ import { useEffect, useRef } from "react";
 // `/` still marks the entry stale before the owner navigates into Steam.
 export function useSessionsPresenceSync(
   playerState: SteamPlayerState | undefined,
-  scope: ViewerScope
+  scope: ViewerScope,
 ) {
   const queryClient = useQueryClient();
-  const appid =
-    playerState === undefined ? undefined : (playerState.currentGame?.appid ?? null);
-  const polledAt =
-    playerState === undefined ? undefined : Date.parse(playerState.lastPolledAt);
+  const appid = playerState === undefined ? undefined : (playerState.currentGame?.appid ?? null);
+  const polledAt = playerState === undefined ? undefined : Date.parse(playerState.lastPolledAt);
   const previous = useRef<
     { appid: number | null; polledAt: number; scope: ViewerScope } | undefined
   >(undefined);
@@ -46,7 +44,7 @@ export function useSessionsPresenceSync(
     if (last.scope !== scope) return;
     const resumed = polledAt - last.polledAt > LIVE_POLL_FRESH_MS;
     if (last.appid !== appid || resumed) {
-      void queryClient.invalidateQueries({ queryKey: ["steam", "sessions"] });
+      void queryClient.invalidateQueries({ queryKey: ['steam', 'sessions'] });
     }
   }, [appid, polledAt, scope, queryClient]);
 }

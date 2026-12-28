@@ -1,4 +1,4 @@
-import { SOUND_RECIPES, type SoundSlot } from "./audio-recipes";
+import { SOUND_RECIPES, type SoundSlot } from './audio-recipes';
 
 export class AudioBus {
   private ctx: AudioContext | null = null;
@@ -8,11 +8,10 @@ export class AudioBus {
 
   /** Must be invoked inside a user gesture (browser autoplay policy). Idempotent. */
   init(): void {
-    if (this.ctx || typeof window === "undefined") return;
+    if (this.ctx || typeof window === 'undefined') return;
     const Ctor =
       window.AudioContext ??
-      (window as unknown as { webkitAudioContext?: typeof AudioContext })
-        .webkitAudioContext;
+      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!Ctor) return;
     this.ctx = new Ctor();
     this.masterGain = this.ctx.createGain();
@@ -41,7 +40,7 @@ export class AudioBus {
     if (!recipe) return;
     const ctx = this.ctx;
     const master = this.masterGain;
-    if (ctx.state === "suspended") {
+    if (ctx.state === 'suspended') {
       // Schedule the recipe AFTER resume settles. Recipes pin envelopes to
       // ctx.currentTime, which is frozen while suspended; running them
       // inline can produce a silent no-op when the timeline jumps.

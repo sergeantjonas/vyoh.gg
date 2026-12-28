@@ -1,4 +1,4 @@
-import { type MatchSummary, excludeRemakes, queueLabel } from "@vyoh/shared";
+import { type MatchSummary, excludeRemakes, queueLabel } from '@vyoh/shared';
 
 export interface KdaPoint {
   game: number;
@@ -46,5 +46,5 @@ export function computeQueueCounts(matches: MatchSummary[]): QueueCount[] {
     .sort((a, b) => b.count - a.count);
 }
 
-export { computeStreak } from "@vyoh/shared";
-export type { Streak } from "@vyoh/shared";
+export { computeStreak } from '@vyoh/shared';
+export type { Streak } from '@vyoh/shared';

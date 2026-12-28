@@ -1,13 +1,13 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { PrismaService } from "../../prisma/prisma.service";
-import { SteamGridDbService } from "./griddb.service";
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { PrismaService } from '../../prisma/prisma.service';
+import { SteamGridDbService } from './griddb.service';
 
 const ORIGINAL_KEY = process.env.STEAM_GRIDDB_API_KEY;
 
 function mockJson(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { "content-type": "application/json" },
+    headers: { 'content-type': 'application/json' },
   });
 }
 
@@ -21,8 +21,8 @@ const noopPrisma = {
 } as unknown as PrismaService;
 
 beforeEach(() => {
-  process.env.STEAM_GRIDDB_API_KEY = "sgdb-test-key";
-  vi.stubGlobal("fetch", vi.fn());
+  process.env.STEAM_GRIDDB_API_KEY = 'sgdb-test-key';
+  vi.stubGlobal('fetch', vi.fn());
 });
 
 afterEach(() => {
@@ -30,8 +30,8 @@ afterEach(() => {
   process.env.STEAM_GRIDDB_API_KEY = ORIGINAL_KEY;
 });
 
-describe("SteamGridDbService.findHero", () => {
-  it("hits the heroes/steam/{appid} endpoint with the Bearer token", async () => {
+describe('SteamGridDbService.findHero', () => {
+  it('hits the heroes/steam/{appid} endpoint with the Bearer token', async () => {
     vi.mocked(fetch).mockResolvedValue(
       mockJson({
         success: true,
@@ -44,29 +44,29 @@ describe("SteamGridDbService.findHero", () => {
             nsfw: false,
             humor: false,
             epilepsy: false,
-            url: "https://cdn2.steamgriddb.com/hero/abc.jpg",
+            url: 'https://cdn2.steamgriddb.com/hero/abc.jpg',
           },
         ],
-      })
+      }),
     );
 
     const service = new SteamGridDbService(noopPrisma);
     const hero = await service.findHero(220);
 
     expect(hero).toEqual({
-      url: "https://cdn2.steamgriddb.com/hero/abc.jpg",
+      url: 'https://cdn2.steamgriddb.com/hero/abc.jpg',
       width: 3840,
       height: 1240,
     });
     expect(fetch).toHaveBeenCalledWith(
-      expect.stringContaining("/api/v2/heroes/steam/220"),
+      expect.stringContaining('/api/v2/heroes/steam/220'),
       expect.objectContaining({
-        headers: { Authorization: "Bearer sgdb-test-key" },
-      })
+        headers: { Authorization: 'Bearer sgdb-test-key' },
+      }),
     );
   });
 
-  it("picks the highest-scored row, tiebreaking by width desc", async () => {
+  it('picks the highest-scored row, tiebreaking by width desc', async () => {
     vi.mocked(fetch).mockResolvedValue(
       mockJson({
         success: true,
@@ -79,7 +79,7 @@ describe("SteamGridDbService.findHero", () => {
             nsfw: false,
             humor: false,
             epilepsy: false,
-            url: "https://cdn2.steamgriddb.com/hero/low-score.jpg",
+            url: 'https://cdn2.steamgriddb.com/hero/low-score.jpg',
           },
           {
             id: 2,
@@ -89,7 +89,7 @@ describe("SteamGridDbService.findHero", () => {
             nsfw: false,
             humor: false,
             epilepsy: false,
-            url: "https://cdn2.steamgriddb.com/hero/winner-narrow.jpg",
+            url: 'https://cdn2.steamgriddb.com/hero/winner-narrow.jpg',
           },
           {
             id: 3,
@@ -99,19 +99,19 @@ describe("SteamGridDbService.findHero", () => {
             nsfw: false,
             humor: false,
             epilepsy: false,
-            url: "https://cdn2.steamgriddb.com/hero/winner-wide.jpg",
+            url: 'https://cdn2.steamgriddb.com/hero/winner-wide.jpg',
           },
         ],
-      })
+      }),
     );
 
     const service = new SteamGridDbService(noopPrisma);
     const hero = await service.findHero(220);
 
-    expect(hero?.url).toBe("https://cdn2.steamgriddb.com/hero/winner-wide.jpg");
+    expect(hero?.url).toBe('https://cdn2.steamgriddb.com/hero/winner-wide.jpg');
   });
 
-  it("rejects heroes below the 1920w minimum", async () => {
+  it('rejects heroes below the 1920w minimum', async () => {
     vi.mocked(fetch).mockResolvedValue(
       mockJson({
         success: true,
@@ -124,10 +124,10 @@ describe("SteamGridDbService.findHero", () => {
             nsfw: false,
             humor: false,
             epilepsy: false,
-            url: "https://cdn2.steamgriddb.com/hero/too-small.jpg",
+            url: 'https://cdn2.steamgriddb.com/hero/too-small.jpg',
           },
         ],
-      })
+      }),
     );
 
     const service = new SteamGridDbService(noopPrisma);
@@ -148,7 +148,7 @@ describe("SteamGridDbService.findHero", () => {
             nsfw: true,
             humor: false,
             epilepsy: false,
-            url: "https://cdn2.steamgriddb.com/hero/nsfw.jpg",
+            url: 'https://cdn2.steamgriddb.com/hero/nsfw.jpg',
           },
           {
             id: 2,
@@ -158,68 +158,66 @@ describe("SteamGridDbService.findHero", () => {
             nsfw: false,
             humor: false,
             epilepsy: false,
-            url: "https://cdn2.steamgriddb.com/hero/clean.jpg",
+            url: 'https://cdn2.steamgriddb.com/hero/clean.jpg',
           },
         ],
-      })
+      }),
     );
 
     const service = new SteamGridDbService(noopPrisma);
     const hero = await service.findHero(220);
-    expect(hero?.url).toBe("https://cdn2.steamgriddb.com/hero/clean.jpg");
+    expect(hero?.url).toBe('https://cdn2.steamgriddb.com/hero/clean.jpg');
   });
 
-  it("returns null on 404 (unknown appid)", async () => {
+  it('returns null on 404 (unknown appid)', async () => {
     vi.mocked(fetch).mockResolvedValue(new Response(null, { status: 404 }));
     const service = new SteamGridDbService(noopPrisma);
     const hero = await service.findHero(99999999);
     expect(hero).toBeNull();
   });
 
-  it("returns null on non-2xx HTTP errors (auth / rate limit / 5xx)", async () => {
+  it('returns null on non-2xx HTTP errors (auth / rate limit / 5xx)', async () => {
     vi.mocked(fetch).mockResolvedValue(new Response(null, { status: 429 }));
     const service = new SteamGridDbService(noopPrisma);
     const hero = await service.findHero(220);
     expect(hero).toBeNull();
   });
 
-  it("returns null on fetch rejection (network / abort)", async () => {
-    vi.mocked(fetch).mockRejectedValue(new Error("ECONNRESET"));
+  it('returns null on fetch rejection (network / abort)', async () => {
+    vi.mocked(fetch).mockRejectedValue(new Error('ECONNRESET'));
     const service = new SteamGridDbService(noopPrisma);
     const hero = await service.findHero(220);
     expect(hero).toBeNull();
   });
 
-  it("returns null on a malformed JSON response body", async () => {
+  it('returns null on a malformed JSON response body', async () => {
     vi.mocked(fetch).mockResolvedValue(
-      new Response("<html>not json</html>", {
+      new Response('<html>not json</html>', {
         status: 200,
-        headers: { "content-type": "text/html" },
-      })
+        headers: { 'content-type': 'text/html' },
+      }),
     );
     const service = new SteamGridDbService(noopPrisma);
     const hero = await service.findHero(220);
     expect(hero).toBeNull();
   });
 
-  it("returns null on success=false bodies", async () => {
-    vi.mocked(fetch).mockResolvedValue(
-      mockJson({ success: false, errors: ["rate limit"] })
-    );
+  it('returns null on success=false bodies', async () => {
+    vi.mocked(fetch).mockResolvedValue(mockJson({ success: false, errors: ['rate limit'] }));
     const service = new SteamGridDbService(noopPrisma);
     const hero = await service.findHero(220);
     expect(hero).toBeNull();
   });
 
-  it("returns null when data array is empty", async () => {
+  it('returns null when data array is empty', async () => {
     vi.mocked(fetch).mockResolvedValue(mockJson({ success: true, data: [] }));
     const service = new SteamGridDbService(noopPrisma);
     const hero = await service.findHero(220);
     expect(hero).toBeNull();
   });
 
-  it("short-circuits to null and never calls fetch when the API key is missing", async () => {
-    process.env.STEAM_GRIDDB_API_KEY = "";
+  it('short-circuits to null and never calls fetch when the API key is missing', async () => {
+    process.env.STEAM_GRIDDB_API_KEY = '';
     const service = new SteamGridDbService(noopPrisma);
     const hero = await service.findHero(220);
     expect(hero).toBeNull();
@@ -267,15 +265,15 @@ function heroResponse(appid: number, score = 10, width = 3840, height = 1240): R
   });
 }
 
-describe("SteamGridDbService.backfillMissingHeroes", () => {
-  it("returns 0 immediately when the input list is empty (no DB hit)", async () => {
+describe('SteamGridDbService.backfillMissingHeroes', () => {
+  it('returns 0 immediately when the input list is empty (no DB hit)', async () => {
     const { prisma, findMany } = makePrismaWithRows([]);
     const service = new SteamGridDbService(prisma);
     expect(await service.backfillMissingHeroes([])).toBe(0);
     expect(findMany).not.toHaveBeenCalled();
   });
 
-  it("queries Prisma for libraryHero2xPath=null rows with the cooldown filter", async () => {
+  it('queries Prisma for libraryHero2xPath=null rows with the cooldown filter', async () => {
     const { prisma, findMany } = makePrismaWithRows([]);
     const service = new SteamGridDbService(prisma);
     await service.backfillMissingHeroes([220, 221]);
@@ -291,11 +289,11 @@ describe("SteamGridDbService.backfillMissingHeroes", () => {
             }),
           ]),
         }),
-      })
+      }),
     );
   });
 
-  it("persists a found hero and advances the watermark", async () => {
+  it('persists a found hero and advances the watermark', async () => {
     const { prisma, update } = makePrismaWithRows([{ appid: 220 }]);
     vi.mocked(fetch).mockResolvedValue(heroResponse(220));
 
@@ -306,7 +304,7 @@ describe("SteamGridDbService.backfillMissingHeroes", () => {
     expect(update).toHaveBeenCalledWith({
       where: { appid: 220 },
       data: {
-        sgdbHeroUrl: "https://cdn2.steamgriddb.com/hero/220.jpg",
+        sgdbHeroUrl: 'https://cdn2.steamgriddb.com/hero/220.jpg',
         sgdbHeroWidth: 3840,
         sgdbHeroHeight: 1240,
         sgdbEnrichedAt: expect.any(Date),
@@ -314,7 +312,7 @@ describe("SteamGridDbService.backfillMissingHeroes", () => {
     });
   });
 
-  it("advances the watermark even when SGDB returns no usable hero", async () => {
+  it('advances the watermark even when SGDB returns no usable hero', async () => {
     // Without this, every retry would re-query SGDB for the same null set —
     // the watermark is the "we already checked" signal, not a result cache.
     const { prisma, update } = makePrismaWithRows([{ appid: 220 }]);
@@ -335,8 +333,8 @@ describe("SteamGridDbService.backfillMissingHeroes", () => {
     });
   });
 
-  it("short-circuits without DB or HTTP calls when the API key is missing", async () => {
-    process.env.STEAM_GRIDDB_API_KEY = "";
+  it('short-circuits without DB or HTTP calls when the API key is missing', async () => {
+    process.env.STEAM_GRIDDB_API_KEY = '';
     const { prisma, findMany } = makePrismaWithRows([{ appid: 220 }]);
     const service = new SteamGridDbService(prisma);
     expect(await service.backfillMissingHeroes([220])).toBe(0);
@@ -344,18 +342,14 @@ describe("SteamGridDbService.backfillMissingHeroes", () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 
-  it("processes multiple rows and returns the count with a real hero", async () => {
-    const { prisma, update } = makePrismaWithRows([
-      { appid: 220 },
-      { appid: 221 },
-      { appid: 222 },
-    ]);
+  it('processes multiple rows and returns the count with a real hero', async () => {
+    const { prisma, update } = makePrismaWithRows([{ appid: 220 }, { appid: 221 }, { appid: 222 }]);
     // 220 finds a hero, 221 finds nothing, 222 errors out — all three should
     // still get a watermark write.
     vi.mocked(fetch)
       .mockResolvedValueOnce(heroResponse(220))
       .mockResolvedValueOnce(mockJson({ success: true, data: [] }))
-      .mockRejectedValueOnce(new Error("network"));
+      .mockRejectedValueOnce(new Error('network'));
 
     const service = new SteamGridDbService(prisma);
     const result = await service.backfillMissingHeroes([220, 221, 222]);
@@ -365,11 +359,11 @@ describe("SteamGridDbService.backfillMissingHeroes", () => {
   });
 });
 
-describe("SteamGridDbService.backfillMissingHeroes (wishlist target)", () => {
-  it("queries SteamWishlistAsset for libraryHeroPath=null when target=wishlist", async () => {
+describe('SteamGridDbService.backfillMissingHeroes (wishlist target)', () => {
+  it('queries SteamWishlistAsset for libraryHeroPath=null when target=wishlist', async () => {
     const { prisma, findMany, wishlistFindMany } = makePrismaWithRows([]);
     const service = new SteamGridDbService(prisma);
-    await service.backfillMissingHeroes([1636440], "wishlist");
+    await service.backfillMissingHeroes([1636440], 'wishlist');
     expect(findMany).not.toHaveBeenCalled();
     expect(wishlistFindMany).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -383,23 +377,23 @@ describe("SteamGridDbService.backfillMissingHeroes (wishlist target)", () => {
             }),
           ]),
         }),
-      })
+      }),
     );
   });
 
-  it("persists found hero to SteamWishlistAsset on the wishlist target", async () => {
+  it('persists found hero to SteamWishlistAsset on the wishlist target', async () => {
     const { prisma, update, wishlistUpdate } = makePrismaWithRows([{ appid: 1636440 }]);
     vi.mocked(fetch).mockResolvedValue(heroResponse(1636440));
 
     const service = new SteamGridDbService(prisma);
-    const result = await service.backfillMissingHeroes([1636440], "wishlist");
+    const result = await service.backfillMissingHeroes([1636440], 'wishlist');
 
     expect(result).toBe(1);
     expect(update).not.toHaveBeenCalled();
     expect(wishlistUpdate).toHaveBeenCalledWith({
       where: { appid: 1636440 },
       data: {
-        sgdbHeroUrl: "https://cdn2.steamgriddb.com/hero/1636440.jpg",
+        sgdbHeroUrl: 'https://cdn2.steamgriddb.com/hero/1636440.jpg',
         sgdbHeroWidth: 3840,
         sgdbHeroHeight: 1240,
         sgdbEnrichedAt: expect.any(Date),
@@ -407,7 +401,7 @@ describe("SteamGridDbService.backfillMissingHeroes (wishlist target)", () => {
     });
   });
 
-  it("defaults to the owned target when no target is passed", async () => {
+  it('defaults to the owned target when no target is passed', async () => {
     const { prisma, findMany, wishlistFindMany } = makePrismaWithRows([]);
     const service = new SteamGridDbService(prisma);
     await service.backfillMissingHeroes([220]);

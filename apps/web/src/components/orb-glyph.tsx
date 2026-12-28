@@ -1,7 +1,7 @@
-import { cn } from "@/lib/utils";
-import { m, useReducedMotion } from "motion/react";
+import { cn } from '@/lib/utils';
+import { m, useReducedMotion } from 'motion/react';
 
-const ORB_SRC = "/vyoh-orb-mark.svg";
+const ORB_SRC = '/vyoh-orb-mark.svg';
 
 interface OrbGlyphProps {
   className?: string;
@@ -12,7 +12,7 @@ export function OrbGlyph({ className }: OrbGlyphProps) {
 
   return (
     <span
-      className={cn("relative inline-block aspect-square align-middle", className)}
+      className={cn('relative inline-block aspect-square align-middle', className)}
       aria-hidden="true"
     >
       <m.span
@@ -27,7 +27,7 @@ export function OrbGlyph({ className }: OrbGlyphProps) {
               transition: {
                 duration: 4.6,
                 repeat: Number.POSITIVE_INFINITY,
-                ease: "easeInOut",
+                ease: 'easeInOut',
               },
             }
           : {})}
@@ -43,19 +43,19 @@ export function OrbGlyph({ className }: OrbGlyphProps) {
         style={{
           maskImage: `url(${ORB_SRC})`,
           WebkitMaskImage: `url(${ORB_SRC})`,
-          maskRepeat: "no-repeat",
-          WebkitMaskRepeat: "no-repeat",
-          maskSize: "contain",
-          WebkitMaskSize: "contain",
-          maskPosition: "center",
-          WebkitMaskPosition: "center",
+          maskRepeat: 'no-repeat',
+          WebkitMaskRepeat: 'no-repeat',
+          maskSize: 'contain',
+          WebkitMaskSize: 'contain',
+          maskPosition: 'center',
+          WebkitMaskPosition: 'center',
           // Force alpha mode — the SVG wraps a raster PNG, and browser
           // defaults for `match-source` on this kind of compound source
           // have historically diverged. Without this, a browser picking
           // luminance mode would let the orb's 3D highlights/shadows
           // punch through the silhouette. Unprefixed `mask-mode` is
           // supported in Safari 15.4+ (the project's baseline).
-          maskMode: "alpha",
+          maskMode: 'alpha',
         }}
       />
     </span>

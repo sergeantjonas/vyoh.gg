@@ -5,7 +5,7 @@
 // minutes — equality is the common case; gaps appear for very old titles
 // where Steam never backfilled per-OS data.
 
-export type SteamPlatform = "windows" | "mac" | "linux" | "deck";
+export type SteamPlatform = 'windows' | 'mac' | 'linux' | 'deck';
 
 export interface SteamPlatformMix {
   // Total cross-platform minutes across owned games on the latest snapshot.

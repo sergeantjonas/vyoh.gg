@@ -1,9 +1,9 @@
-import { EmptyChampionIllustration, EmptyState } from "@/components/empty-state";
-import { meQueryOptions } from "@/identity/use-me";
-import { routeMeta } from "@/lib/route-meta";
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { EmptyChampionIllustration, EmptyState } from '@/components/empty-state';
+import { meQueryOptions } from '@/identity/use-me';
+import { routeMeta } from '@/lib/route-meta';
+import { createFileRoute, redirect } from '@tanstack/react-router';
 
-export const Route = createFileRoute("/lol/")({
+export const Route = createFileRoute('/lol/')({
   component: LolIndexPage,
   // `/lol` has no content of its own — it exists to hand you to the primary
   // account. Doing that with a client-side <Navigate> meant the redirect only
@@ -21,7 +21,7 @@ export const Route = createFileRoute("/lol/")({
     const firstSlug = me.lol[0]?.slug;
     if (firstSlug) {
       throw redirect({
-        to: "/lol/$accountSlug",
+        to: '/lol/$accountSlug',
         params: { accountSlug: firstSlug },
         replace: true,
       });
@@ -29,8 +29,8 @@ export const Route = createFileRoute("/lol/")({
   },
   head: () =>
     routeMeta({
-      title: "League of Legends · vyoh.gg",
-      description: "League of Legends profile, matches, and champion stats on vyoh.gg.",
+      title: 'League of Legends · vyoh.gg',
+      description: 'League of Legends profile, matches, and champion stats on vyoh.gg.',
     }),
 });
 

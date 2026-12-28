@@ -4,13 +4,10 @@
  * sniffing fields. `kind: "none"` is the explicit empty case — used when
  * no first-played event is within the staleness window.
  */
-export type HomeFirstPlayed =
-  | HomeFirstPlayedLol
-  | HomeFirstPlayedSteam
-  | HomeFirstPlayedNone;
+export type HomeFirstPlayed = HomeFirstPlayedLol | HomeFirstPlayedSteam | HomeFirstPlayedNone;
 
 export interface HomeFirstPlayedLol {
-  kind: "lol";
+  kind: 'lol';
   champion: string;
   /** ISO timestamp of the owner's first tracked non-remake match on the champion. */
   firstPlayedAt: string;
@@ -29,7 +26,7 @@ export interface HomeFirstPlayedLol {
 }
 
 export interface HomeFirstPlayedSteam {
-  kind: "steam";
+  kind: 'steam';
   appid: number;
   name: string;
   /**
@@ -42,7 +39,7 @@ export interface HomeFirstPlayedSteam {
 }
 
 export interface HomeFirstPlayedNone {
-  kind: "none";
+  kind: 'none';
   /** Days the service looked back before concluding nothing new is in the rotation. */
   windowDays: number;
 }

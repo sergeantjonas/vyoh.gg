@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useSyncExternalStore } from "react";
+import { useCallback, useMemo, useSyncExternalStore } from 'react';
 
 // `useSyncExternalStore` rather than `useState` + `useEffect` because this hook
 // has to answer differently depending on whether React is hydrating, and it is
@@ -18,22 +18,22 @@ import { useCallback, useMemo, useSyncExternalStore } from "react";
 // read the true value synchronously and never flash a wrong layout.
 export function useMediaQuery(query: string): boolean {
   const mql = useMemo(
-    () => (typeof window === "undefined" ? null : window.matchMedia(query)),
-    [query]
+    () => (typeof window === 'undefined' ? null : window.matchMedia(query)),
+    [query],
   );
 
   const subscribe = useCallback(
     (onChange: () => void) => {
       if (!mql) return () => {};
-      mql.addEventListener("change", onChange);
-      return () => mql.removeEventListener("change", onChange);
+      mql.addEventListener('change', onChange);
+      return () => mql.removeEventListener('change', onChange);
     },
-    [mql]
+    [mql],
   );
 
   return useSyncExternalStore(
     subscribe,
     () => mql?.matches ?? false,
-    () => false
+    () => false,
   );
 }

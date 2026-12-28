@@ -1,21 +1,16 @@
-import { Button } from "@/components/ui/button";
-import {
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-  useCarousel,
-} from "@/components/ui/carousel";
-import { SectionTitle } from "@/components/ui/section-title";
-import { formatRarityPercent } from "@/steam/_shared/rarity-percent";
-import { steamAchievementIconUrl, steamCapsuleUrl } from "@/steam/_shared/steam-image";
-import { prefetchSteamGameBackdrop } from "@/steam/profile-backdrop";
-import { useCrossGameRarest } from "@/steam/use-cross-game-rarest";
-import { useSteamOwnedGames } from "@/steam/use-owned-games";
-import { Link } from "@tanstack/react-router";
-import type { SteamOwnedGame, SteamRecentUnlock } from "@vyoh/shared";
-import Autoplay from "embla-carousel-autoplay";
-import { ChevronLeft, ChevronRight } from "lucide-react";
-import { useRef } from "react";
+import { Button } from '@/components/ui/button';
+import { Carousel, CarouselContent, CarouselItem, useCarousel } from '@/components/ui/carousel';
+import { SectionTitle } from '@/components/ui/section-title';
+import { formatRarityPercent } from '@/steam/_shared/rarity-percent';
+import { steamAchievementIconUrl, steamCapsuleUrl } from '@/steam/_shared/steam-image';
+import { prefetchSteamGameBackdrop } from '@/steam/profile-backdrop';
+import { useCrossGameRarest } from '@/steam/use-cross-game-rarest';
+import { useSteamOwnedGames } from '@/steam/use-owned-games';
+import { Link } from '@tanstack/react-router';
+import type { SteamOwnedGame, SteamRecentUnlock } from '@vyoh/shared';
+import Autoplay from 'embla-carousel-autoplay';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { useRef } from 'react';
 
 // Fetch a wider window than the eye can take in — the carousel rotates through
 // every entry that clears the sub-10% gate, so the upper bound is "how many
@@ -33,10 +28,7 @@ interface TrophyEntry {
   assetTimestamp: number | null;
 }
 
-function joinEntries(
-  unlocks: SteamRecentUnlock[],
-  owned: SteamOwnedGame[]
-): TrophyEntry[] {
+function joinEntries(unlocks: SteamRecentUnlock[], owned: SteamOwnedGame[]): TrophyEntry[] {
   const tsByAppid = new Map(owned.map((g) => [g.appid, g.assetTimestamp]));
   const entries: TrophyEntry[] = [];
   for (const u of unlocks) {
@@ -60,7 +52,7 @@ export function TrophyCaseStrip() {
   // browsing wins over perpetual motion, and hover-pause still covers the
   // passive "user is reading this row" case.
   const autoplay = useRef(
-    Autoplay({ delay: 6000, stopOnMouseEnter: true, stopOnInteraction: true })
+    Autoplay({ delay: 6000, stopOnMouseEnter: true, stopOnInteraction: true }),
   );
 
   // Pre-rarity-poll, mid-fetch, or owned-games not in yet — collapse silently.
@@ -71,7 +63,7 @@ export function TrophyCaseStrip() {
 
   return (
     <Carousel
-      opts={{ loop: true, align: "start", slidesToScroll: 1 }}
+      opts={{ loop: true, align: 'start', slidesToScroll: 1 }}
       plugins={[autoplay.current]}
       className="flex flex-col gap-3"
     >
@@ -152,8 +144,8 @@ function TrophyTile({ entry }: { entry: TrophyEntry }) {
         <div
           className={
             isAmber
-              ? "relative h-[69px] w-[184px] overflow-hidden rounded-md border border-amber-400/30 ring-1 ring-amber-400/10 transition-colors group-hover:border-amber-400/50"
-              : "relative h-[69px] w-[184px] overflow-hidden rounded-md border border-border/40 transition-colors group-hover:border-border"
+              ? 'relative h-[69px] w-[184px] overflow-hidden rounded-md border border-amber-400/30 ring-1 ring-amber-400/10 transition-colors group-hover:border-amber-400/50'
+              : 'relative h-[69px] w-[184px] overflow-hidden rounded-md border border-border/40 transition-colors group-hover:border-border'
           }
         >
           <img
@@ -176,8 +168,8 @@ function TrophyTile({ entry }: { entry: TrophyEntry }) {
           <span
             className={
               isAmber
-                ? "absolute right-1.5 top-1.5 rounded-full bg-background/95 px-1.5 py-0.5 text-[10px] font-medium tabular-nums text-amber-300"
-                : "absolute right-1.5 top-1.5 rounded-full bg-background/95 px-1.5 py-0.5 text-[10px] font-medium tabular-nums text-foreground/80"
+                ? 'absolute right-1.5 top-1.5 rounded-full bg-background/95 px-1.5 py-0.5 text-[10px] font-medium tabular-nums text-amber-300'
+                : 'absolute right-1.5 top-1.5 rounded-full bg-background/95 px-1.5 py-0.5 text-[10px] font-medium tabular-nums text-foreground/80'
             }
           >
             {formatRarityPercent(pct)}
@@ -187,15 +179,13 @@ function TrophyTile({ entry }: { entry: TrophyEntry }) {
           <p
             className={
               isAmber
-                ? "truncate text-xs font-medium text-amber-200/90"
-                : "truncate text-xs font-medium text-foreground/85"
+                ? 'truncate text-xs font-medium text-amber-200/90'
+                : 'truncate text-xs font-medium text-foreground/85'
             }
           >
             {unlock.displayName}
           </p>
-          <p className="truncate text-[11px] text-muted-foreground/70">
-            {unlock.gameName}
-          </p>
+          <p className="truncate text-[11px] text-muted-foreground/70">{unlock.gameName}</p>
         </div>
       </Link>
     </div>

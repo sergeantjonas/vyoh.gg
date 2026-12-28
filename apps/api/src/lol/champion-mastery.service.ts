@@ -1,10 +1,10 @@
-import { Injectable } from "@nestjs/common";
-import type { ChampionMasteryList, ChampionMasteryResponse } from "@vyoh/shared";
-import { PrismaService } from "../prisma/prisma.service";
-import type { Platform } from "../riot/regions";
-import { RiotService } from "../riot/riot.service";
-import type { RiotChampionMasteryEntry } from "../riot/types";
-import { LolService } from "./lol.service";
+import { Injectable } from '@nestjs/common';
+import type { ChampionMasteryList, ChampionMasteryResponse } from '@vyoh/shared';
+import { PrismaService } from '../prisma/prisma.service';
+import type { Platform } from '../riot/regions';
+import { RiotService } from '../riot/riot.service';
+import type { RiotChampionMasteryEntry } from '../riot/types';
+import { LolService } from './lol.service';
 
 // Mastery moves once per game, and the champion page reads it once per visit,
 // so one Riot call per account per window is plenty. The window is what keeps
@@ -25,19 +25,19 @@ export class ChampionMasteryService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly riot: RiotService,
-    private readonly lol: LolService
+    private readonly lol: LolService,
   ) {}
 
   async getChampionMastery(
     region: string,
     gameName: string,
     tagLine: string,
-    championKey: string
+    championKey: string,
   ): Promise<ChampionMasteryResponse> {
     const { puuid } = await this.lol.resolveSummoner(region, gameName, tagLine);
     const [champion, masteries] = await Promise.all([
       this.prisma.lolChampion.findFirst({
-        where: { alias: { equals: championKey, mode: "insensitive" } },
+        where: { alias: { equals: championKey, mode: 'insensitive' } },
         select: { id: true },
       }),
       this.masteriesFor(puuid, region.toLowerCase() as Platform),
@@ -59,7 +59,7 @@ export class ChampionMasteryService {
   async getMasteryList(
     region: string,
     gameName: string,
-    tagLine: string
+    tagLine: string,
   ): Promise<ChampionMasteryList> {
     const { puuid } = await this.lol.resolveSummoner(region, gameName, tagLine);
     const masteries = await this.masteriesFor(puuid, region.toLowerCase() as Platform);
@@ -91,7 +91,7 @@ export class ChampionMasteryService {
   // retries instead of replaying the failure for the rest of the window.
   private masteriesFor(
     puuid: string,
-    platform: Platform
+    platform: Platform,
   ): Promise<Map<number, RiotChampionMasteryEntry>> {
     const cached = this.cache.get(puuid);
     if (cached && Date.now() - cached.at < MASTERY_CACHE_MS) return cached.byChampionId;

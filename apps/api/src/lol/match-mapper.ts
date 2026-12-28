@@ -4,19 +4,19 @@ import type {
   ParticipantOwnerExtras,
   RuneTree,
   TeamSummary,
-} from "@vyoh/shared";
-import { isRemakeMatch } from "@vyoh/shared";
-import type { RiotMatch, RiotMatchParticipantOwner, StoredMatch } from "../riot/types";
+} from '@vyoh/shared';
+import { isRemakeMatch } from '@vyoh/shared';
+import type { RiotMatch, RiotMatchParticipantOwner, StoredMatch } from '../riot/types';
 
 // Rift lane positions where `laneMinionsFirst10Minutes` is a faithful proxy
 // for `csAt10`. JUNGLE is excluded — jungle CS comes from camps, not lanes —
 // and empty teamPosition (ARAM/URF/Arena) has no lane phase.
-const LANE_ROLES = new Set(["TOP", "MIDDLE", "BOTTOM", "UTILITY"]);
+const LANE_ROLES = new Set(['TOP', 'MIDDLE', 'BOTTOM', 'UTILITY']);
 function isLaneRole(teamPosition: string): boolean {
   return LANE_ROLES.has(teamPosition);
 }
 
-type RiotPerkStyle = RiotMatchParticipantOwner["perks"]["styles"][number];
+type RiotPerkStyle = RiotMatchParticipantOwner['perks']['styles'][number];
 
 function treeOf(style: RiotPerkStyle, id: number): RuneTree {
   return { style: id, perks: style.selections.map((s) => s.perk) };
@@ -25,22 +25,16 @@ function treeOf(style: RiotPerkStyle, id: number): RuneTree {
 // Riot labels the trees by `description`; array order is the fallback only
 // for a payload that carries no labels at all, so a half-labelled one cannot
 // resolve both trees onto the same entry.
-function projectRunes(
-  perks: RiotMatchParticipantOwner["perks"]
-): ParticipantOwnerExtras["runes"] {
+function projectRunes(perks: RiotMatchParticipantOwner['perks']): ParticipantOwnerExtras['runes'] {
   const labelled = perks.styles.some((s) => s.description !== undefined);
   const primary = labelled
-    ? perks.styles.find((s) => s.description === "primaryStyle")
+    ? perks.styles.find((s) => s.description === 'primaryStyle')
     : perks.styles[0];
   const secondary = labelled
-    ? perks.styles.find((s) => s.description === "subStyle")
+    ? perks.styles.find((s) => s.description === 'subStyle')
     : perks.styles[1];
   const shards = perks.statPerks;
-  if (
-    primary?.style === undefined ||
-    secondary?.style === undefined ||
-    shards === undefined
-  ) {
+  if (primary?.style === undefined || secondary?.style === undefined || shards === undefined) {
     return undefined;
   }
   return {
@@ -81,9 +75,7 @@ function projectOwnerExtras(p: RiotMatchParticipantOwner): ParticipantOwnerExtra
     },
     challenges: {
       ...(c?.soloKills !== undefined ? { soloKills: c.soloKills } : {}),
-      ...(c?.outnumberedKills !== undefined
-        ? { outnumberedKills: c.outnumberedKills }
-        : {}),
+      ...(c?.outnumberedKills !== undefined ? { outnumberedKills: c.outnumberedKills } : {}),
       ...(c?.survivedSingleDigitHpCount !== undefined
         ? { survivedSingleDigitHpCount: c.survivedSingleDigitHpCount }
         : {}),
@@ -98,9 +90,7 @@ function projectOwnerExtras(p: RiotMatchParticipantOwner): ParticipantOwnerExtra
         ? { laneMinionsFirst10Minutes: c.laneMinionsFirst10Minutes }
         : {}),
       ...(c?.skillshotsHit !== undefined ? { skillshotsHit: c.skillshotsHit } : {}),
-      ...(c?.skillshotsDodged !== undefined
-        ? { skillshotsDodged: c.skillshotsDodged }
-        : {}),
+      ...(c?.skillshotsDodged !== undefined ? { skillshotsDodged: c.skillshotsDodged } : {}),
       ...(c?.maxCsAdvantageOnLaneOpponent !== undefined
         ? { maxCsAdvantageOnLaneOpponent: c.maxCsAdvantageOnLaneOpponent }
         : {}),
@@ -138,11 +128,10 @@ export function riotMatchToSummary(match: RiotMatch, puuid: string): MatchSummar
   const damageShare =
     teamTotalDamage > 0 ? participant.totalDamageDealtToChampions / teamTotalDamage : 0;
 
-  let laneOpponent: MatchSummary["laneOpponent"] = null;
+  let laneOpponent: MatchSummary['laneOpponent'] = null;
   if (participant.teamPosition) {
     const opp = match.info.participants.find(
-      (p) =>
-        p.teamId !== participant.teamId && p.teamPosition === participant.teamPosition
+      (p) => p.teamId !== participant.teamId && p.teamPosition === participant.teamPosition,
     );
     if (opp) {
       laneOpponent = {
@@ -256,7 +245,7 @@ export function riotMatchToDetail(match: RiotMatch | StoredMatch): MatchDetail {
     // Stored owner participants retain the full Riot payload (see
     // projectMatchForStorage owner branch). Raw RiotMatch input has no isOwner
     // discriminator — we surface owner extras only from StoredMatch.
-    const isStoredOwner = "isOwner" in p && p.isOwner === true;
+    const isStoredOwner = 'isOwner' in p && p.isOwner === true;
     const owner = isStoredOwner ? projectOwnerExtras(p) : undefined;
 
     return {
@@ -275,8 +264,7 @@ export function riotMatchToDetail(match: RiotMatch | StoredMatch): MatchDetail {
       totalDamage: p.totalDamageDealtToChampions,
       csTotal: p.totalMinionsKilled + p.neutralMinionsKilled,
       csPerMin:
-        Math.round(((p.totalMinionsKilled + p.neutralMinionsKilled) / durationMin) * 10) /
-        10,
+        Math.round(((p.totalMinionsKilled + p.neutralMinionsKilled) / durationMin) * 10) / 10,
       visionScore: p.visionScore,
       wardsPlaced: p.wardsPlaced,
       wardsKilled: p.wardsKilled,

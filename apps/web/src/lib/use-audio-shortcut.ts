@@ -1,11 +1,11 @@
-import { useEffect } from "react";
-import { useAudio } from "./use-audio";
+import { useEffect } from 'react';
+import { useAudio } from './use-audio';
 
 function isTypingTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
   if (target.isContentEditable) return true;
   const tag = target.tagName;
-  return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+  return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
 }
 
 /**
@@ -17,15 +17,15 @@ export function useAudioShortcut(): void {
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
-      if (e.code !== "KeyM" || !e.shiftKey) return;
+      if (e.code !== 'KeyM' || !e.shiftKey) return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (isTypingTarget(e.target)) return;
       e.preventDefault();
       const next = !enabled;
       setEnabled(next);
-      if (next) play("palette.select");
+      if (next) play('palette.select');
     };
-    window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
   }, [enabled, setEnabled, play]);
 }

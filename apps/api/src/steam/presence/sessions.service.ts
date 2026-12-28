@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { Injectable } from '@nestjs/common';
 import type {
   BeatNeighbour,
   SteamCurationSets,
@@ -11,7 +11,7 @@ import type {
   SteamSessionRecords,
   SteamSessionUnlock,
   SteamSessions,
-} from "@vyoh/shared";
+} from '@vyoh/shared';
 import {
   LIVE_POLL_FRESH_MS,
   OFF_CAMERA_SAMPLE_LIMIT,
@@ -28,8 +28,8 @@ import {
   unlocksOffCamera,
   unlocksWithin,
   visibleAppidFilter,
-} from "@vyoh/shared";
-import { PrismaService } from "../../prisma/prisma.service";
+} from '@vyoh/shared';
+import { PrismaService } from '../../prisma/prisma.service';
 
 export const SESSIONS_DEFAULT_WEEKS = 12;
 export const SESSIONS_MAX_WEEKS = 52;
@@ -85,7 +85,7 @@ export class SteamSessionsService {
   async getSessions(
     weeks: number,
     curation: SteamCurationSets,
-    to: Date = new Date()
+    to: Date = new Date(),
   ): Promise<SteamSessions> {
     const span = Math.min(Math.max(1, Math.floor(weeks)), SESSIONS_MAX_WEEKS);
     const from = new Date(to.getTime() - span * WEEK_MS);
@@ -98,7 +98,7 @@ export class SteamSessionsService {
       (
         await this.prisma.steamPlaySession.findMany({
           where: { endedAt: { not: null } },
-          orderBy: { startedAt: "asc" },
+          orderBy: { startedAt: 'asc' },
           select: {
             id: true,
             appid: true,
@@ -107,7 +107,7 @@ export class SteamSessionsService {
             endedAt: true,
           },
         })
-      ).flatMap((r) => (r.endedAt ? [{ ...r, endedAt: r.endedAt }] : []))
+      ).flatMap((r) => (r.endedAt ? [{ ...r, endedAt: r.endedAt }] : [])),
     );
 
     // An open row only means "playing now" while the poller is actually
@@ -117,7 +117,7 @@ export class SteamSessionsService {
     const [openRow, playerState] = await Promise.all([
       this.prisma.steamPlaySession.findFirst({
         where: { endedAt: null },
-        orderBy: { startedAt: "desc" },
+        orderBy: { startedAt: 'desc' },
         select: { id: true, appid: true, gameNameSnapshot: true, startedAt: true },
       }),
       this.prisma.steamPlayerState.findFirst({
@@ -138,10 +138,7 @@ export class SteamSessionsService {
     const windowRows = allRows.filter((r) => r.startedAt >= from);
     const visibleWindowRows = excludeHiddenGames(windowRows, curation);
     const windowAppids = [
-      ...new Set([
-        ...visibleWindowRows.map((r) => r.appid),
-        ...(liveRow ? [liveRow.appid] : []),
-      ]),
+      ...new Set([...visibleWindowRows.map((r) => r.appid), ...(liveRow ? [liveRow.appid] : [])]),
     ];
 
     const [unlockRows, snapshotRows, totals, unlockedCounts] = await Promise.all([
@@ -150,7 +147,7 @@ export class SteamSessionsService {
           appid: appidFilter,
           unlockedAt: { gte: new Date(from.getTime() - SESSION_UNLOCK_SLACK_MS) },
         },
-        orderBy: { unlockedAt: "asc" },
+        orderBy: { unlockedAt: 'asc' },
         include: {
           achievement: {
             select: {
@@ -164,16 +161,16 @@ export class SteamSessionsService {
       }),
       this.prisma.steamPlaytimeSnapshot.findMany({
         where: { appid: { in: windowAppids }, snapshotDate: { gte: from } },
-        orderBy: { snapshotDate: "asc" },
+        orderBy: { snapshotDate: 'asc' },
         select: { appid: true, snapshotDate: true, playtimeForeverMinutes: true },
       }),
       this.prisma.steamGameAchievement.groupBy({
-        by: ["appid"],
+        by: ['appid'],
         where: { appid: { in: windowAppids } },
         _count: { apiName: true },
       }),
       this.prisma.steamPlayerUnlock.groupBy({
-        by: ["appid"],
+        by: ['appid'],
         where: { appid: { in: windowAppids } },
         _count: { apiName: true },
       }),
@@ -198,13 +195,8 @@ export class SteamSessionsService {
         windowSessions: windowRows,
         before: neighbour(allRows[index - 1], curation),
         after: neighbour(allRows[index + 1], curation),
-        playtimeForeverMinutes: playtimeAfter(
-          snapshotRows,
-          row,
-          byGame.get(row.appid) ?? []
-        ),
-        completion:
-          total > 0 ? { total, unlocked: unlockedByApp.get(row.appid) ?? 0 } : null,
+        playtimeForeverMinutes: playtimeAfter(snapshotRows, row, byGame.get(row.appid) ?? []),
+        completion: total > 0 ? { total, unlocked: unlockedByApp.get(row.appid) ?? 0 } : null,
         unlocks: unlocks.map((u) => ({
           unlockedAt: u.unlockedAt,
           globalPercent: u.achievement.rarity?.percent ?? null,
@@ -223,7 +215,7 @@ export class SteamSessionsService {
       };
       digests.push(digest);
       for (const b of beats) {
-        if (b.kind === "milestone") {
+        if (b.kind === 'milestone') {
           milestones.push({
             game: digest.game,
             hours: b.hours,
@@ -252,12 +244,10 @@ export class SteamSessionsService {
           session: running,
           gameSessions: [...(byGame.get(liveRow.appid) ?? []), running],
           windowSessions: [...windowRows, running],
-          before:
-            last && last.endedAt <= liveRow.startedAt ? neighbour(last, curation) : null,
+          before: last && last.endedAt <= liveRow.startedAt ? neighbour(last, curation) : null,
           after: null,
           playtimeForeverMinutes: null,
-          completion:
-            total > 0 ? { total, unlocked: unlockedByApp.get(liveRow.appid) ?? 0 } : null,
+          completion: total > 0 ? { total, unlocked: unlockedByApp.get(liveRow.appid) ?? 0 } : null,
           unlocks: [],
           // The slot beats subtract the session's own minutes from its start
           // cell, so the matrix they read has to contain it; the published
@@ -285,7 +275,7 @@ export class SteamSessionsService {
       records: records(digests, totalByApp),
       offCamera: offCameraGroups(
         unlocksOffCamera(allRows, unlockRows).filter((u) => u.unlockedAt >= from),
-        allRows
+        allRows,
       ),
     };
   }
@@ -304,10 +294,7 @@ function groupBy<T, K>(rows: readonly T[], key: (row: T) => K): Map<K, T[]> {
 
 // A hidden neighbour would put its name in a `bounced-from` / `moved-on-to`
 // beat, so for a visitor it is simply not there.
-function neighbour(
-  row: SessionRow | undefined,
-  curation: SteamCurationSets
-): BeatNeighbour | null {
+function neighbour(row: SessionRow | undefined, curation: SteamCurationSets): BeatNeighbour | null {
   return row && !isHiddenGame(row.appid, curation)
     ? {
         appid: row.appid,
@@ -334,12 +321,11 @@ function neighbour(
 function playtimeAfter(
   snapshots: readonly SnapshotRow[],
   session: SessionRow,
-  gameSessions: readonly SessionRow[]
+  gameSessions: readonly SessionRow[],
 ): number | null {
   const snapshot = snapshots.find(
     (s) =>
-      s.appid === session.appid &&
-      s.snapshotDate.getTime() + DAY_MS > session.endedAt.getTime()
+      s.appid === session.appid && s.snapshotDate.getTime() + DAY_MS > session.endedAt.getTime(),
   );
   if (!snapshot) return null;
   let later = 0;
@@ -366,7 +352,7 @@ function toUnlock(u: UnlockRow): SteamSessionUnlock {
 
 function perGameStrips(
   windowRows: readonly SessionRow[],
-  unlockTicksByApp: ReadonlyMap<number, string[]>
+  unlockTicksByApp: ReadonlyMap<number, string[]>,
 ): SteamSessionGameStrip[] {
   const strips: SteamSessionGameStrip[] = [];
   for (const [appid, rows] of groupBy(windowRows, (r) => r.appid)) {
@@ -393,7 +379,7 @@ function record(d: SteamPlaySessionDigest, value: number): SteamSessionRecord {
 
 function maxBy(
   digests: readonly SteamPlaySessionDigest[],
-  value: (d: SteamPlaySessionDigest) => number | null
+  value: (d: SteamPlaySessionDigest) => number | null,
 ): SteamSessionRecord | null {
   let best: SteamSessionRecord | null = null;
   for (const d of digests) {
@@ -406,7 +392,7 @@ function maxBy(
 
 function minBy(
   digests: readonly SteamPlaySessionDigest[],
-  value: (d: SteamPlaySessionDigest) => number | null
+  value: (d: SteamPlaySessionDigest) => number | null,
 ): SteamSessionRecord | null {
   let best: SteamSessionRecord | null = null;
   for (const d of digests) {
@@ -431,16 +417,14 @@ function finishMinutes(d: SteamPlaySessionDigest): number {
 
 function records(
   digests: readonly SteamPlaySessionDigest[],
-  totalByApp: ReadonlyMap<number, number>
+  totalByApp: ReadonlyMap<number, number>,
 ): SteamSessionRecords {
   return {
     longest: maxBy(digests, (d) => d.durationMinutes),
     latestFinish: maxBy(digests, finishMinutes),
     mostUnlocks: maxBy(digests, (d) => (d.unlocks.length > 0 ? d.unlocks.length : null)),
     longestDrySpell: maxBy(digests, (d) =>
-      d.unlocks.length === 0 && (totalByApp.get(d.game.appid) ?? 0) > 0
-        ? d.durationMinutes
-        : null
+      d.unlocks.length === 0 && (totalByApp.get(d.game.appid) ?? 0) > 0 ? d.durationMinutes : null,
     ),
     quickestBounce: minBy(digests, (d) => d.durationMinutes),
   };
@@ -448,17 +432,17 @@ function records(
 
 function localDay(at: Date): string {
   // en-CA formats as YYYY-MM-DD.
-  return new Intl.DateTimeFormat("en-CA", {
+  return new Intl.DateTimeFormat('en-CA', {
     timeZone: OWNER_TIME_ZONE,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
   }).format(at);
 }
 
 function offCameraGroups(
   unlocks: readonly UnlockRow[],
-  sessions: readonly SessionRow[]
+  sessions: readonly SessionRow[],
 ): SteamOffCameraUnlockGroup[] {
   // Same column the digests name games from, so a retitled game reads one
   // way across the payload; the owned-game name only covers titles never seen
@@ -466,10 +450,7 @@ function offCameraGroups(
   const nameByApp = new Map<number, string>();
   for (const s of sessions) nameByApp.set(s.appid, s.gameNameSnapshot);
   const groups: SteamOffCameraUnlockGroup[] = [];
-  for (const [key, rows] of groupBy(
-    unlocks,
-    (u) => `${u.appid}:${localDay(u.unlockedAt)}`
-  )) {
+  for (const [key, rows] of groupBy(unlocks, (u) => `${u.appid}:${localDay(u.unlockedAt)}`)) {
     const head = rows[0];
     if (!head) continue;
     groups.push({
@@ -477,7 +458,7 @@ function offCameraGroups(
         appid: head.appid,
         name: nameByApp.get(head.appid) ?? head.achievement.game.name,
       },
-      day: key.slice(key.indexOf(":") + 1),
+      day: key.slice(key.indexOf(':') + 1),
       count: rows.length,
       sample: rows.slice(0, OFF_CAMERA_SAMPLE_LIMIT).map(toUnlock),
     });

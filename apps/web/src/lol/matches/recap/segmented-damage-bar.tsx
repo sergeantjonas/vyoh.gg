@@ -1,9 +1,9 @@
-import { KillsIcon } from "@/components/game-icons";
-import { TOOLTIP_CONTENT_COMPACT } from "@/lib/tooltip";
-import { cn } from "@/lib/utils";
-import * as TooltipPrimitive from "@radix-ui/react-tooltip";
-import { m, useReducedMotion } from "motion/react";
-import { useEffect, useState } from "react";
+import { KillsIcon } from '@/components/game-icons';
+import { TOOLTIP_CONTENT_COMPACT } from '@/lib/tooltip';
+import { cn } from '@/lib/utils';
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import { m, useReducedMotion } from 'motion/react';
+import { useEffect, useState } from 'react';
 
 export function SegmentedDamageBar({
   physical,
@@ -41,33 +41,33 @@ export function SegmentedDamageBar({
           <div className="relative flex h-1 w-20 overflow-hidden rounded-full bg-muted/40">
             <m.div
               className="h-full shrink-0 bg-gradient-to-r from-red-500/90 to-orange-400/90"
-              style={{ transformOrigin: "left", width: `${physW * 100}%` }}
+              style={{ transformOrigin: 'left', width: `${physW * 100}%` }}
               animate={{ scaleX: playing || reduced ? 1 : 0 }}
               transition={
                 !playing || reduced
                   ? { duration: 0 }
-                  : { type: "spring", stiffness: 220, damping: 28, delay: 0.18 }
+                  : { type: 'spring', stiffness: 220, damping: 28, delay: 0.18 }
               }
             />
             <m.div
               className="h-full shrink-0 bg-gradient-to-r from-blue-500/90 to-violet-400/90"
-              style={{ transformOrigin: "left", width: `${magicW * 100}%` }}
+              style={{ transformOrigin: 'left', width: `${magicW * 100}%` }}
               animate={{ scaleX: playing || reduced ? 1 : 0 }}
               transition={
                 !playing || reduced
                   ? { duration: 0 }
-                  : { type: "spring", stiffness: 220, damping: 28, delay: 0.22 }
+                  : { type: 'spring', stiffness: 220, damping: 28, delay: 0.22 }
               }
             />
             {trueW > 0 && (
               <m.div
                 className="h-full shrink-0 bg-white/55"
-                style={{ transformOrigin: "left", width: `${trueW * 100}%` }}
+                style={{ transformOrigin: 'left', width: `${trueW * 100}%` }}
                 animate={{ scaleX: playing || reduced ? 1 : 0 }}
                 transition={
                   !playing || reduced
                     ? { duration: 0 }
-                    : { type: "spring", stiffness: 220, damping: 28, delay: 0.26 }
+                    : { type: 'spring', stiffness: 220, damping: 28, delay: 0.26 }
                 }
               />
             )}
@@ -83,7 +83,7 @@ export function SegmentedDamageBar({
           align="end"
           sideOffset={6}
           collisionPadding={8}
-          className={cn(TOOLTIP_CONTENT_COMPACT, "p-2")}
+          className={cn(TOOLTIP_CONTENT_COMPACT, 'p-2')}
         >
           <div className="flex flex-col gap-0.5 font-mono text-[10px] tabular-nums">
             <div className="flex items-center gap-2">

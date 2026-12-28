@@ -1,5 +1,5 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { AudioBus } from "./audio-bus";
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { AudioBus } from './audio-bus';
 
 function buildMockAudioContext() {
   const oscillators: Array<{
@@ -27,7 +27,7 @@ function buildMockAudioContext() {
   const createOscillator = vi.fn(() => {
     const next = { connect: vi.fn() };
     const osc = {
-      type: "",
+      type: '',
       frequency: {
         value: 0,
         setValueAtTime: vi.fn(),
@@ -60,7 +60,7 @@ function buildMockAudioContext() {
   const ctx = {
     currentTime: 0,
     sampleRate: 44100,
-    state: "running" as const,
+    state: 'running' as const,
     destination: {} as AudioDestinationNode,
     createOscillator,
     createGain,
@@ -77,7 +77,7 @@ function buildMockAudioContext() {
       };
     }),
     createBiquadFilter: vi.fn(() => ({
-      type: "",
+      type: '',
       frequency: { value: 0 },
       connect: vi.fn(() => ({ connect: vi.fn() })),
     })),
@@ -88,7 +88,7 @@ function buildMockAudioContext() {
   return { ctx, oscillators, gains };
 }
 
-describe("AudioBus", () => {
+describe('AudioBus', () => {
   let mock: ReturnType<typeof buildMockAudioContext>;
 
   beforeEach(() => {
@@ -97,30 +97,30 @@ describe("AudioBus", () => {
     function MockCtor() {
       return mock.ctx;
     }
-    vi.stubGlobal("AudioContext", MockCtor);
+    vi.stubGlobal('AudioContext', MockCtor);
   });
 
   afterEach(() => {
     vi.unstubAllGlobals();
   });
 
-  it("defaults to disabled with 0.5 volume", () => {
+  it('defaults to disabled with 0.5 volume', () => {
     const bus = new AudioBus();
     expect(bus.enabled).toBe(false);
     expect(bus.volume).toBe(0.5);
   });
 
-  it("play() is a no-op when disabled, even after init()", () => {
+  it('play() is a no-op when disabled, even after init()', () => {
     const bus = new AudioBus();
     bus.init();
-    bus.play("palette.open");
+    bus.play('palette.open');
     expect(mock.ctx.createOscillator).not.toHaveBeenCalled();
   });
 
   it("play() is a no-op when never init'd, even when enabled", () => {
     const bus = new AudioBus();
     bus.setEnabled(true);
-    bus.play("palette.open");
+    bus.play('palette.open');
     expect(mock.ctx.createOscillator).not.toHaveBeenCalled();
   });
 
@@ -128,13 +128,13 @@ describe("AudioBus", () => {
     const bus = new AudioBus();
     bus.init();
     bus.setEnabled(true);
-    bus.play("palette.open");
+    bus.play('palette.open');
     expect(mock.ctx.createOscillator).toHaveBeenCalledTimes(1);
     // palette.open is a single 600 Hz sine.
     expect(mock.oscillators[0]?.frequency.value).toBe(600);
   });
 
-  it("init() is idempotent", () => {
+  it('init() is idempotent', () => {
     const bus = new AudioBus();
     bus.init();
     bus.init();
@@ -157,51 +157,51 @@ describe("AudioBus", () => {
     expect(mock.gains[0]?.gain.value).toBe(0.5);
   });
 
-  it("setVolume() before init() stays remembered and applies on init()", () => {
+  it('setVolume() before init() stays remembered and applies on init()', () => {
     const bus = new AudioBus();
     bus.setVolume(0.7);
     bus.init();
     expect(mock.gains[0]?.gain.value).toBe(0.7);
   });
 
-  it("dispose() closes the context and lets play() become a no-op again", () => {
+  it('dispose() closes the context and lets play() become a no-op again', () => {
     const bus = new AudioBus();
     bus.init();
     bus.setEnabled(true);
     bus.dispose();
     expect(mock.ctx.close).toHaveBeenCalledTimes(1);
-    bus.play("palette.open");
+    bus.play('palette.open');
     // No new oscillators after dispose.
     expect(mock.ctx.createOscillator).not.toHaveBeenCalled();
   });
 
-  it("multi-oscillator recipes (palette.select additive) build multiple oscillators", () => {
+  it('multi-oscillator recipes (palette.select additive) build multiple oscillators', () => {
     const bus = new AudioBus();
     bus.init();
     bus.setEnabled(true);
-    bus.play("palette.select");
+    bus.play('palette.select');
     expect(mock.ctx.createOscillator).toHaveBeenCalledTimes(2);
     expect(mock.oscillators[0]?.frequency.value).toBe(660);
     expect(mock.oscillators[1]?.frequency.value).toBe(990);
   });
 
-  it("swoop recipe (nav.transition) uses Oscillator with frequency ramp", () => {
+  it('swoop recipe (nav.transition) uses Oscillator with frequency ramp', () => {
     const bus = new AudioBus();
     bus.init();
     bus.setEnabled(true);
-    bus.play("nav.transition");
+    bus.play('nav.transition');
     expect(mock.ctx.createOscillator).toHaveBeenCalledTimes(1);
     expect(mock.ctx.createBufferSource).not.toHaveBeenCalled();
   });
 
-  it("resumes a suspended context on play()", () => {
+  it('resumes a suspended context on play()', () => {
     const bus = new AudioBus();
     bus.init();
     bus.setEnabled(true);
     // init() resumes defensively; clear so we only count the play() resume.
     mock.ctx.resume.mockClear();
-    (mock.ctx as { state: string }).state = "suspended";
-    bus.play("palette.open");
+    (mock.ctx as { state: string }).state = 'suspended';
+    bus.play('palette.open');
     expect(mock.ctx.resume).toHaveBeenCalledTimes(1);
   });
 });

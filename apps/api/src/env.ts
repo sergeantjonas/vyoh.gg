@@ -28,7 +28,7 @@ export function resolveCorsOrigin(value: string | undefined): string[] | RegExp 
 }
 
 /** Where the Vite dev server runs — the api is on :2010, so a relative redirect misses it. */
-const DEV_WEB_ORIGIN = "http://localhost:2009";
+const DEV_WEB_ORIGIN = 'http://localhost:2009';
 
 /**
  * The absolute origin to send a browser back to after an OAuth round-trip.
@@ -44,8 +44,8 @@ export function resolveWebOrigin(value: string | undefined): string {
 }
 
 function splitOrigins(value: string | undefined): string[] {
-  return (value ?? "")
-    .split(",")
+  return (value ?? '')
+    .split(',')
     .map((origin) => origin.trim())
     .filter(Boolean);
 }

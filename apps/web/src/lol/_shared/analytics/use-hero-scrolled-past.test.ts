@@ -1,13 +1,13 @@
-import { mainScrollRef } from "@/lib/scroll-container";
-import { act, fireEvent, renderHook } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { useHeroScrolledPast } from "./use-hero-scrolled-past";
+import { mainScrollRef } from '@/lib/scroll-container';
+import { act, fireEvent, renderHook } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { useHeroScrolledPast } from './use-hero-scrolled-past';
 
-describe("useHeroScrolledPast", () => {
+describe('useHeroScrolledPast', () => {
   let scrollContainer: HTMLDivElement;
 
   beforeEach(() => {
-    scrollContainer = document.createElement("div");
+    scrollContainer = document.createElement('div');
     mainScrollRef.current = scrollContainer;
   });
 
@@ -16,7 +16,7 @@ describe("useHeroScrolledPast", () => {
   });
 
   function makeHero(midpoint: number) {
-    const el = document.createElement("div");
+    const el = document.createElement('div');
     el.getBoundingClientRect = () =>
       ({
         top: midpoint - 50,
@@ -31,7 +31,7 @@ describe("useHeroScrolledPast", () => {
     return el;
   }
 
-  it("starts false and stays false while the hero midpoint is below the header", () => {
+  it('starts false and stays false while the hero midpoint is below the header', () => {
     const { result, rerender } = renderHook(() => useHeroScrolledPast());
     const [, setHeroEl] = result.current;
     act(() => {
@@ -41,7 +41,7 @@ describe("useHeroScrolledPast", () => {
     expect(result.current[0]).toBe(false);
   });
 
-  it("flips to true once the hero midpoint scrolls above the default 96px header", () => {
+  it('flips to true once the hero midpoint scrolls above the default 96px header', () => {
     const { result, rerender } = renderHook(() => useHeroScrolledPast());
     act(() => {
       result.current[1](makeHero(40));
@@ -50,9 +50,9 @@ describe("useHeroScrolledPast", () => {
     expect(result.current[0]).toBe(true);
   });
 
-  it("hysteresis: re-evaluates on scroll events", () => {
+  it('hysteresis: re-evaluates on scroll events', () => {
     const { result, rerender } = renderHook(() => useHeroScrolledPast());
-    const hero = document.createElement("div");
+    const hero = document.createElement('div');
     let mid = 500;
     hero.getBoundingClientRect = () =>
       ({

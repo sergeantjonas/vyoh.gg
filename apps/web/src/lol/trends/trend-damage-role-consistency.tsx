@@ -4,22 +4,14 @@ import {
   ROLE_LABEL,
   aggregateByRole,
   primaryRole,
-} from "@/lol/_shared/analytics/role-baselines";
-import { ConclusionCard } from "@/lol/_shared/ui/conclusion-card";
-import type { MatchSummary } from "@vyoh/shared";
-import { useMemo } from "react";
+} from '@/lol/_shared/analytics/role-baselines';
+import { ConclusionCard } from '@/lol/_shared/ui/conclusion-card';
+import type { MatchSummary } from '@vyoh/shared';
+import { useMemo } from 'react';
 
 const MIN_SAMPLE = 5;
 
-function ShareBar({
-  user,
-  expected,
-  label,
-}: {
-  user: number;
-  expected: number;
-  label: string;
-}) {
+function ShareBar({ user, expected, label }: { user: number; expected: number; label: string }) {
   const userPct = Math.round(user * 100);
   const expectedPct = Math.round(expected * 100);
   // Both bars are normalized to the same axis (0-50%) so they're visually
@@ -103,7 +95,7 @@ export function TrendDamageRoleConsistency({
   }
 
   const prescription =
-    deltaPp <= -5 ? "Work on positioning to deal more damage in fights." : undefined;
+    deltaPp <= -5 ? 'Work on positioning to deal more damage in fights.' : undefined;
 
   return (
     <ConclusionCard

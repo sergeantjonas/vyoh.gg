@@ -19,14 +19,7 @@ export const DATA_COLLECTION = {
     // Named one by one, because nginx puts the visitor's address in two others.
     // A name counts when it *contains* one of these, so `accept-language` passes.
     request: {
-      allow: [
-        "host",
-        "user-agent",
-        "referer",
-        "accept",
-        "content-type",
-        "content-length",
-      ],
+      allow: ['host', 'user-agent', 'referer', 'accept', 'content-type', 'content-length'],
     },
     response: false,
   },

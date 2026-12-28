@@ -1,17 +1,17 @@
-import { usePointerParallax } from "@/lib/use-pointer-parallax";
-import { championBackdropSplashUrl } from "@/lol/_shared/assets/champion-icon";
-import { championTheme } from "@/lol/_shared/assets/champion-theme";
-import { useDDragonVersion } from "@/lol/_shared/patch/use-ddragon-version";
-import { decode as decodeBlurhash } from "blurhash";
-import { m, useIsPresent, useReducedMotion } from "motion/react";
-import { useMemo, useState } from "react";
+import { usePointerParallax } from '@/lib/use-pointer-parallax';
+import { championBackdropSplashUrl } from '@/lol/_shared/assets/champion-icon';
+import { championTheme } from '@/lol/_shared/assets/champion-theme';
+import { useDDragonVersion } from '@/lol/_shared/patch/use-ddragon-version';
+import { decode as decodeBlurhash } from 'blurhash';
+import { m, useIsPresent, useReducedMotion } from 'motion/react';
+import { useMemo, useState } from 'react';
 
 // Soft elliptical mask on the foreground splash plane so the duplicated image
 // fades into the background plane at the edges instead of reading as a
 // doubled silhouette. Stops drop just before 100% to keep the corner falloff
 // genuinely transparent.
 const FOREGROUND_PLANE_MASK =
-  "radial-gradient(ellipse 70% 80% at 50% 45%, black 40%, transparent 92%)";
+  'radial-gradient(ellipse 70% 80% at 50% 45%, black 40%, transparent 92%)';
 
 // Stable per-champion pan direction so each splash drifts its own way
 // instead of every backdrop sliding in the same arc.
@@ -32,14 +32,14 @@ const blurhashCache = new Map<string, string>();
 function blurhashToDataUrl(hash: string): string {
   const cached = blurhashCache.get(hash);
   if (cached) return cached;
-  if (typeof document === "undefined") return "";
+  if (typeof document === 'undefined') return '';
   try {
     const pixels = decodeBlurhash(hash, 32, 32, 1);
-    const canvas = document.createElement("canvas");
+    const canvas = document.createElement('canvas');
     canvas.width = 32;
     canvas.height = 32;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return "";
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return '';
     const imageData = ctx.createImageData(32, 32);
     imageData.data.set(pixels);
     ctx.putImageData(imageData, 0, 0);
@@ -47,7 +47,7 @@ function blurhashToDataUrl(hash: string): string {
     blurhashCache.set(hash, url);
     return url;
   } catch {
-    return "";
+    return '';
   }
 }
 
@@ -90,39 +90,36 @@ export default function ChampionSplashLayer({
       <m.div
         initial={false}
         animate={{ x: `${offsetX}%` }}
-        transition={{ duration: 0.7, ease: "easeOut" }}
+        transition={{ duration: 0.7, ease: 'easeOut' }}
         className="absolute inset-0"
       >
         <m.div
-          initial={{ scale: 1, x: "0%", y: "0%" }}
+          initial={{ scale: 1, x: '0%', y: '0%' }}
           animate={
             loopActive
               ? { scale: 1.13, x: `${drift.x}%`, y: `${drift.y}%` }
-              : { scale: 1, x: "0%", y: "0%" }
+              : { scale: 1, x: '0%', y: '0%' }
           }
           transition={
             loopActive
               ? {
                   duration: 18,
-                  ease: "easeInOut",
+                  ease: 'easeInOut',
                   repeat: Number.POSITIVE_INFINITY,
-                  repeatType: "reverse",
+                  repeatType: 'reverse',
                 }
-              : { duration: 0.7, ease: "easeOut" }
+              : { duration: 0.7, ease: 'easeOut' }
           }
           className="absolute inset-0"
         >
           <div
             style={{
-              maskImage: "linear-gradient(to right, transparent, black 10%)",
-              WebkitMaskImage: "linear-gradient(to right, transparent, black 10%)",
+              maskImage: 'linear-gradient(to right, transparent, black 10%)',
+              WebkitMaskImage: 'linear-gradient(to right, transparent, black 10%)',
             }}
             className="absolute -top-[4%] -left-[4%] w-[108%] h-[108%]"
           >
-            <m.div
-              className="absolute inset-0"
-              style={reduced ? {} : { x: bg.x, y: bg.y }}
-            >
+            <m.div className="absolute inset-0" style={reduced ? {} : { x: bg.x, y: bg.y }}>
               {blurhashUrl && (
                 <img
                   src={blurhashUrl}
@@ -142,8 +139,8 @@ export default function ChampionSplashLayer({
                 onLoad={() => setImgReady(true)}
                 initial={{ opacity: 0 }}
                 animate={{ opacity: imgReady ? 0.2 : 0 }}
-                transition={{ duration: 0.5, ease: "easeOut" }}
-                style={{ filter: "saturate(0.92) brightness(0.7)" }}
+                transition={{ duration: 0.5, ease: 'easeOut' }}
+                style={{ filter: 'saturate(0.92) brightness(0.7)' }}
                 className="absolute inset-0 size-full object-cover object-top"
               />
             </m.div>
@@ -167,8 +164,8 @@ export default function ChampionSplashLayer({
                   fetchPriority="low"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: imgReady ? 0.14 : 0 }}
-                  transition={{ duration: 0.5, ease: "easeOut" }}
-                  style={{ filter: "saturate(0.92) brightness(0.7)" }}
+                  transition={{ duration: 0.5, ease: 'easeOut' }}
+                  style={{ filter: 'saturate(0.92) brightness(0.7)' }}
                   className="absolute inset-0 size-full object-cover object-top"
                 />
               </m.div>

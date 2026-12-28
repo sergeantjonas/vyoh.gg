@@ -1,6 +1,6 @@
-import type { AmbientPalette } from "@/home/ambient-hero";
-import type { MotionValue } from "motion/react";
-import { type RefObject, createContext, useContext, useEffect, useRef } from "react";
+import type { AmbientPalette } from '@/home/ambient-hero';
+import type { MotionValue } from 'motion/react';
+import { type RefObject, createContext, useContext, useEffect, useRef } from 'react';
 
 // Atmosphere claim shape. Carries palette coordinates, optional image URL,
 // per-claim blur, and intensity scalar. Heavy blur (default 80px) yields the
@@ -50,7 +50,7 @@ export type AtmosphereContextValue = {
   setClaim: (
     owner: AtmosphereOwnerId,
     ref: RefObject<HTMLElement | null>,
-    claim: AtmosphereClaim
+    claim: AtmosphereClaim,
   ) => void;
   clearClaim: (owner: AtmosphereOwnerId) => void;
 };
@@ -76,13 +76,10 @@ export function __resetAtmosphereOwnerSeqForTests() {
  * each scroll tick — proximity to viewport center drives the per-claim weight
  * in the active blend.
  */
-export function useAtmosphereClaim(
-  ref: RefObject<HTMLElement | null>,
-  claim: AtmosphereClaim
-) {
+export function useAtmosphereClaim(ref: RefObject<HTMLElement | null>, claim: AtmosphereClaim) {
   const ctx = useContext(AtmosphereContext);
   if (!ctx) {
-    throw new Error("useAtmosphereClaim must be used within an AtmosphereProvider");
+    throw new Error('useAtmosphereClaim must be used within an AtmosphereProvider');
   }
   const ownerRef = useRef<AtmosphereOwnerId | null>(null);
   if (ownerRef.current === null) ownerRef.current = ++ownerSeq;

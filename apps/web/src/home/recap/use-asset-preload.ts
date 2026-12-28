@@ -1,5 +1,5 @@
-import { mainScrollRef } from "@/lib/scroll-container";
-import { type RefObject, useEffect } from "react";
+import { mainScrollRef } from '@/lib/scroll-container';
+import { type RefObject, useEffect } from 'react';
 
 /**
  * IntersectionObserver `rootMargin` for the preload trigger. 50% of the
@@ -12,7 +12,7 @@ import { type RefObject, useEffect } from "react";
  * chapters at once, that pattern would race the critical-path hero
  * assets. This hook gates the fetch by viewport proximity instead.
  */
-const PRELOAD_ROOT_MARGIN = "50%";
+const PRELOAD_ROOT_MARGIN = '50%';
 
 /**
  * Just-in-time image-asset preloader for recap chapters. Watches `ref`
@@ -38,16 +38,16 @@ const PRELOAD_ROOT_MARGIN = "50%";
  */
 export function useAssetPreload(
   ref: RefObject<HTMLElement | null>,
-  urls: ReadonlyArray<string | null | undefined>
+  urls: ReadonlyArray<string | null | undefined>,
 ): void {
   // Stringify the URL set into a single dep value so the effect only
   // re-binds when the actual URL contents change. A new array identity
   // each render would otherwise re-bind the observer every commit.
-  const urlKey = urls.filter((u): u is string => Boolean(u)).join("|");
+  const urlKey = urls.filter((u): u is string => Boolean(u)).join('|');
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    const resolved = urlKey.length > 0 ? urlKey.split("|") : [];
+    if (typeof window === 'undefined') return;
+    const resolved = urlKey.length > 0 ? urlKey.split('|') : [];
     if (resolved.length === 0) return;
 
     const preloaded = new Set<string>();
@@ -58,7 +58,7 @@ export function useAssetPreload(
       img.src = url;
     };
 
-    if (typeof IntersectionObserver === "undefined") {
+    if (typeof IntersectionObserver === 'undefined') {
       for (const url of resolved) preload(url);
       return;
     }
@@ -76,7 +76,7 @@ export function useAssetPreload(
           }
         }
       },
-      { root: main ?? null, rootMargin: PRELOAD_ROOT_MARGIN }
+      { root: main ?? null, rootMargin: PRELOAD_ROOT_MARGIN },
     );
     observer.observe(el);
     return () => {

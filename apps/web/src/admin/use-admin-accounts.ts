@@ -1,14 +1,14 @@
-import { meQueryOptions } from "@/identity/use-me";
-import { ownerRequest } from "@/lib/owner-request";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { meQueryOptions } from '@/identity/use-me';
+import { ownerRequest } from '@/lib/owner-request';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type {
   AdminLolAccount,
   AdminLolAccountDeleteResult,
   AdminPurgePreview,
   AdminPurgeResult,
-} from "@vyoh/shared";
+} from '@vyoh/shared';
 
-export const adminLolAccountsQueryKey = ["admin", "lol-accounts"] as const;
+export const adminLolAccountsQueryKey = ['admin', 'lol-accounts'] as const;
 
 /**
  * `enabled` rather than a caught 401: the read is gated, so for a signed-out
@@ -20,7 +20,7 @@ export const adminLolAccountsQueryKey = ["admin", "lol-accounts"] as const;
 export function useAdminLolAccounts(enabled: boolean) {
   return useQuery({
     queryKey: adminLolAccountsQueryKey,
-    queryFn: () => ownerRequest<AdminLolAccount[]>("GET", "/admin/lol-accounts"),
+    queryFn: () => ownerRequest<AdminLolAccount[]>('GET', '/admin/lol-accounts'),
     enabled,
     staleTime: 30_000,
   });
@@ -53,8 +53,7 @@ export interface CreateLolAccountInput {
 export function useCreateLolAccount() {
   const invalidate = useInvalidateRoster();
   return useMutation<AdminLolAccount, Error, CreateLolAccountInput>({
-    mutationFn: (input) =>
-      ownerRequest<AdminLolAccount>("POST", "/admin/lol-accounts", input),
+    mutationFn: (input) => ownerRequest<AdminLolAccount>('POST', '/admin/lol-accounts', input),
     onSuccess: invalidate,
   });
 }
@@ -75,9 +74,9 @@ export function useUpdateLolAccount() {
   return useMutation<AdminLolAccount, Error, UpdateLolAccountInput>({
     mutationFn: ({ slug, patch }) =>
       ownerRequest<AdminLolAccount>(
-        "PATCH",
+        'PATCH',
         `/admin/lol-accounts/${encodeURIComponent(slug)}`,
-        patch
+        patch,
       ),
     onSuccess: invalidate,
   });
@@ -88,8 +87,8 @@ export function useDeleteLolAccount() {
   return useMutation<AdminLolAccountDeleteResult, Error, string>({
     mutationFn: (slug) =>
       ownerRequest<AdminLolAccountDeleteResult>(
-        "DELETE",
-        `/admin/lol-accounts/${encodeURIComponent(slug)}`
+        'DELETE',
+        `/admin/lol-accounts/${encodeURIComponent(slug)}`,
       ),
     onSuccess: invalidate,
   });
@@ -107,11 +106,11 @@ export function useDeleteLolAccount() {
  */
 export function useAdminPurgePreview(slug: string | null) {
   return useQuery({
-    queryKey: ["admin", "lol-accounts", slug, "purge-preview"] as const,
+    queryKey: ['admin', 'lol-accounts', slug, 'purge-preview'] as const,
     queryFn: () =>
       ownerRequest<AdminPurgePreview>(
-        "GET",
-        `/admin/lol-accounts/${encodeURIComponent(slug ?? "")}/purge-preview`
+        'GET',
+        `/admin/lol-accounts/${encodeURIComponent(slug ?? '')}/purge-preview`,
       ),
     enabled: slug !== null,
     staleTime: 0,
@@ -130,9 +129,9 @@ export function usePurgeAccount() {
   return useMutation<AdminPurgeResult, Error, { slug: string; confirm: string }>({
     mutationFn: ({ slug, confirm }) =>
       ownerRequest<AdminPurgeResult>(
-        "POST",
+        'POST',
         `/admin/lol-accounts/${encodeURIComponent(slug)}/purge`,
-        { confirm }
+        { confirm },
       ),
     onSuccess: invalidate,
   });

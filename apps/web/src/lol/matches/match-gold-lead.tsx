@@ -1,18 +1,18 @@
-import { ChartTooltipShell } from "@/components/chart-tooltip";
-import { ShimmerBlock } from "@/components/shimmer-block";
-import { SectionTitle } from "@/components/ui/section-title";
+import { ChartTooltipShell } from '@/components/chart-tooltip';
+import { ShimmerBlock } from '@/components/shimmer-block';
+import { SectionTitle } from '@/components/ui/section-title';
 import {
   CHART_AXIS,
   CHART_CURSOR,
   CHART_GRID,
   CHART_NEGATIVE,
   CHART_POSITIVE,
-} from "@/lib/chart-palette";
-import { cn } from "@/lib/utils";
-import { useMatchTimeline } from "@/lol/matches/use-match-timeline";
-import { formatGold } from "@vyoh/shared";
-import type { MatchTimelineProjection, ParticipantDetail } from "@vyoh/shared";
-import { m, useReducedMotion } from "motion/react";
+} from '@/lib/chart-palette';
+import { cn } from '@/lib/utils';
+import { useMatchTimeline } from '@/lol/matches/use-match-timeline';
+import { formatGold } from '@vyoh/shared';
+import type { MatchTimelineProjection, ParticipantDetail } from '@vyoh/shared';
+import { m, useReducedMotion } from 'motion/react';
 import {
   Area,
   AreaChart,
@@ -22,7 +22,7 @@ import {
   Tooltip,
   XAxis,
   YAxis,
-} from "recharts";
+} from 'recharts';
 
 const BLUE_IDS = [1, 2, 3, 4, 5] as const;
 const RED_IDS = [6, 7, 8, 9, 10] as const;
@@ -34,19 +34,10 @@ interface GoldPoint {
   lead: number;
 }
 
-function buildChartData(
-  timeline: MatchTimelineProjection,
-  myTeamId: number
-): GoldPoint[] {
+function buildChartData(timeline: MatchTimelineProjection, myTeamId: number): GoldPoint[] {
   return timeline.frames.map((frame) => {
-    const blue = BLUE_IDS.reduce(
-      (sum, id) => sum + (frame.perParticipant[id]?.gold ?? 0),
-      0
-    );
-    const red = RED_IDS.reduce(
-      (sum, id) => sum + (frame.perParticipant[id]?.gold ?? 0),
-      0
-    );
+    const blue = BLUE_IDS.reduce((sum, id) => sum + (frame.perParticipant[id]?.gold ?? 0), 0);
+    const red = RED_IDS.reduce((sum, id) => sum + (frame.perParticipant[id]?.gold ?? 0), 0);
     const myGold = myTeamId === 100 ? blue : red;
     const theirGold = myTeamId === 100 ? red : blue;
     return {
@@ -77,7 +68,7 @@ function detectFlips(data: GoldPoint[]): number[] {
 
 function formatLead(lead: number): string {
   const abs = Math.abs(lead);
-  const prefix = lead >= 0 ? "+" : "−";
+  const prefix = lead >= 0 ? '+' : '−';
   return `${prefix}${formatGold(abs)}`;
 }
 
@@ -111,8 +102,8 @@ function GoldLeadTooltip({
             </div>
             <div
               className={cn(
-                "mt-0.5 border-t pt-0.5 font-mono font-semibold",
-                pt.lead >= 0 ? "text-emerald-400" : "text-rose-400"
+                'mt-0.5 border-t pt-0.5 font-mono font-semibold',
+                pt.lead >= 0 ? 'text-emerald-400' : 'text-rose-400',
               )}
             >
               {formatLead(pt.lead)}
@@ -154,7 +145,7 @@ export function MatchGoldLead({
     <m.section
       initial={reduced ? {} : { opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ type: "spring", stiffness: 280, damping: 28, delay: 0.2 }}
+      transition={{ type: 'spring', stiffness: 280, damping: 28, delay: 0.2 }}
       className="flex flex-col gap-3"
     >
       <SectionTitle>Gold lead</SectionTitle>
@@ -186,11 +177,7 @@ export function MatchGoldLead({
             <YAxis
               domain={[-maxAbs, maxAbs]}
               tickFormatter={(v: number) =>
-                v === 0
-                  ? "0"
-                  : v > 0
-                    ? `+${(v / 1000).toFixed(0)}k`
-                    : `${(v / 1000).toFixed(0)}k`
+                v === 0 ? '0' : v > 0 ? `+${(v / 1000).toFixed(0)}k` : `${(v / 1000).toFixed(0)}k`
               }
               tick={{ fill: CHART_AXIS, fontSize: 10 }}
               width={38}
@@ -198,12 +185,7 @@ export function MatchGoldLead({
               axisLine={false}
               tickLine={false}
             />
-            <ReferenceLine
-              y={0}
-              stroke="var(--foreground)"
-              strokeOpacity={0.2}
-              strokeWidth={1}
-            />
+            <ReferenceLine y={0} stroke="var(--foreground)" strokeOpacity={0.2} strokeWidth={1} />
             {flips.map((min) => (
               <ReferenceLine
                 key={min}
@@ -226,7 +208,7 @@ export function MatchGoldLead({
               dot={false}
               activeDot={{
                 r: 3,
-                fill: "var(--foreground)",
+                fill: 'var(--foreground)',
                 fillOpacity: 0.6,
                 strokeWidth: 0,
               }}

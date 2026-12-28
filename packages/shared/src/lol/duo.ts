@@ -1,4 +1,4 @@
-import type { ChampionPair } from "./champion-pair.ts";
+import type { ChampionPair } from './champion-pair.ts';
 
 export interface Duo {
   puuid: string;

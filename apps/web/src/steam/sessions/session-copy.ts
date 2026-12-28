@@ -1,4 +1,4 @@
-import { formatRarityPercent } from "@/steam/_shared/rarity-percent";
+import { formatRarityPercent } from '@/steam/_shared/rarity-percent';
 import {
   OWNER_TIME_ZONE,
   type SteamLiveSession,
@@ -6,7 +6,7 @@ import {
   type SteamSessionBeat,
   formatHoursMinutes,
   localSlot,
-} from "@vyoh/shared";
+} from '@vyoh/shared';
 
 // The words for each beat. Shared picks the beat and carries its numbers; this
 // module is the only place the numbers become sentences, so the hero prose and
@@ -21,21 +21,13 @@ import {
 // for the hero, whose eyebrow has already said it — three lines naming the
 // same game read as a form, not prose.
 
-const WEEKDAYS = [
-  "Monday",
-  "Tuesday",
-  "Wednesday",
-  "Thursday",
-  "Friday",
-  "Saturday",
-  "Sunday",
-];
+const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
-const CLOCK = new Intl.DateTimeFormat("en-GB", {
+const CLOCK = new Intl.DateTimeFormat('en-GB', {
   timeZone: OWNER_TIME_ZONE,
-  hour: "2-digit",
-  minute: "2-digit",
-  hourCycle: "h23",
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
 });
 
 export function clockOf(iso: string): string {
@@ -43,7 +35,7 @@ export function clockOf(iso: string): string {
 }
 
 function weekdayOf(slot: { weekday: number }): string {
-  return WEEKDAYS[slot.weekday] ?? "day";
+  return WEEKDAYS[slot.weekday] ?? 'day';
 }
 
 /**
@@ -59,16 +51,16 @@ export function sessionSlotLabel(iso: string): string {
 }
 
 function daypartOf(hour: number): string {
-  if (hour < 5) return "night";
-  if (hour < 12) return "morning";
-  if (hour < 18) return "afternoon";
-  return "evening";
+  if (hour < 5) return 'night';
+  if (hour < 12) return 'morning';
+  if (hour < 18) return 'afternoon';
+  return 'evening';
 }
 
 function ordinal(n: number): string {
-  if (n === 1) return "longest";
-  if (n === 2) return "second-longest";
-  if (n === 3) return "third-longest";
+  if (n === 1) return 'longest';
+  if (n === 2) return 'second-longest';
+  if (n === 3) return 'third-longest';
   return `${n}th-longest`;
 }
 
@@ -77,10 +69,10 @@ function plural(n: number, one: string, many = `${one}s`): string {
 }
 
 function daysAsSpan(days: number): string {
-  if (days >= 365) return `${Math.floor(days / 365)}+ ${days >= 730 ? "years" : "year"}`;
+  if (days >= 365) return `${Math.floor(days / 365)}+ ${days >= 730 ? 'years' : 'year'}`;
   if (days >= 60) return `${Math.round(days / 30)} months`;
   if (days >= 14) return `${Math.round(days / 7)} weeks`;
-  return plural(days, "day");
+  return plural(days, 'day');
 }
 
 export interface BeatCopy {
@@ -88,21 +80,21 @@ export interface BeatCopy {
   chip: string | null;
 }
 
-export type CopySubject = "named" | "implicit";
+export type CopySubject = 'named' | 'implicit';
 
 export function copyFor(
   beat: SteamSessionBeat,
   d: SteamPlaySessionDigest,
-  subject: CopySubject = "named"
+  subject: CopySubject = 'named',
 ): BeatCopy {
-  const named = subject === "named";
+  const named = subject === 'named';
   const game = d.game.name;
   // `ofGame` reads " of Onimusha" or nothing; `gameSpace` reads "Onimusha "
   // or nothing; `${game}` stays where the sentence cannot do without it.
-  const ofGame = named ? ` of ${game}` : "";
-  const gameSpace = named ? `${game} ` : "";
+  const ofGame = named ? ` of ${game}` : '';
+  const gameSpace = named ? `${game} ` : '';
   switch (beat.kind) {
-    case "longest-in-game":
+    case 'longest-in-game':
       return beat.rank === 1
         ? {
             sentence: `Your longest ${gameSpace}session on record, out of ${beat.of}.`,
@@ -112,90 +104,90 @@ export function copyFor(
             sentence: `Your ${ordinal(beat.rank)} ${gameSpace}session of ${beat.of}.`,
             chip: `${ordinal(beat.rank).replace(/^./, (c) => c.toUpperCase())} of ${beat.of}`,
           };
-    case "longest-in-window":
+    case 'longest-in-window':
       return {
         sentence: `The longest session in the window, across ${beat.of} of them.`,
-        chip: "Longest lately",
+        chip: 'Longest lately',
       };
-    case "late-finish":
+    case 'late-finish':
       return {
         sentence: named
           ? `A run past midnight — ${game} until ${clockOf(d.endedAt)}.`
           : `A run past midnight, until ${clockOf(d.endedAt)}.`,
         chip: `Until ${clockOf(d.endedAt)}`,
       };
-    case "early-start":
+    case 'early-start':
       return {
         sentence: named
           ? `An early start: ${game} at ${clockOf(d.startedAt)}.`
           : `An early start, at ${clockOf(d.startedAt)}.`,
         chip: `From ${clockOf(d.startedAt)}`,
       };
-    case "return":
+    case 'return':
       return {
-        sentence: `The first ${named ? game : "one"} in ${daysAsSpan(beat.daysSince)}.`,
+        sentence: `The first ${named ? game : 'one'} in ${daysAsSpan(beat.daysSince)}.`,
         chip: `First in ${daysAsSpan(beat.daysSince)}`,
       };
-    case "streak":
+    case 'streak':
       return {
-        sentence: `${plural(beat.days, "day")} in a row${ofGame}.`,
-        chip: `${plural(beat.days, "day")} running`,
+        sentence: `${plural(beat.days, 'day')} in a row${ofGame}.`,
+        chip: `${plural(beat.days, 'day')} running`,
       };
-    case "milestone":
+    case 'milestone':
       return {
         sentence: named
           ? `${game} passed ${beat.hours} hours in this one.`
           : `Past ${beat.hours} hours of it, in this one.`,
         chip: `Past ${beat.hours}h`,
       };
-    case "first-session":
+    case 'first-session':
       return {
         sentence: `A first session${ofGame} — ${formatHoursMinutes(d.durationMinutes)}, all of it.`,
-        chip: "First session",
+        chip: 'First session',
       };
-    case "bounced-from":
+    case 'bounced-from':
       return {
-        sentence: `Opened after ${plural(beat.minutes, "minute")} of ${beat.name}.`,
+        sentence: `Opened after ${plural(beat.minutes, 'minute')} of ${beat.name}.`,
         chip: `After ${beat.minutes}m of ${beat.name}`,
       };
-    case "moved-on-to":
+    case 'moved-on-to':
       return { sentence: `Then on to ${beat.name}.`, chip: `Then ${beat.name}` };
-    case "completed-and-back":
+    case 'completed-and-back':
       return {
         sentence: named
           ? `Every one of ${game}'s ${beat.total} achievements already earned, and still back for more.`
           : `Every one of its ${beat.total} achievements already earned, and still back for more.`,
-        chip: "Finished, still playing",
+        chip: 'Finished, still playing',
       };
-    case "nearly-complete":
+    case 'nearly-complete':
       return {
-        sentence: `${plural(beat.remaining, "achievement")} from finishing${named ? ` ${game}` : ""}.`,
+        sentence: `${plural(beat.remaining, 'achievement')} from finishing${named ? ` ${game}` : ''}.`,
         // The noun has to survive the short form: "2 to finish" reads as two
         // sessions, or two games, to anyone who has not seen the sentence.
-        chip: `${plural(beat.remaining, "achievement")} left`,
+        chip: `${plural(beat.remaining, 'achievement')} left`,
       };
-    case "unlocks":
+    case 'unlocks':
       return {
         sentence:
           beat.rarestPercent === null
-            ? `${plural(beat.count, "unlock")}${named ? ` in ${game}` : ""}.`
-            : `${plural(beat.count, "unlock")}, the rarest held by ${formatRarityPercent(beat.rarestPercent)} of players.`,
+            ? `${plural(beat.count, 'unlock')}${named ? ` in ${game}` : ''}.`
+            : `${plural(beat.count, 'unlock')}, the rarest held by ${formatRarityPercent(beat.rarestPercent)} of players.`,
         chip:
           beat.rarestPercent === null
-            ? plural(beat.count, "unlock")
-            : `${plural(beat.count, "unlock")} · rarest ${formatRarityPercent(beat.rarestPercent)}`,
+            ? plural(beat.count, 'unlock')
+            : `${plural(beat.count, 'unlock')} · rarest ${formatRarityPercent(beat.rarestPercent)}`,
       };
-    case "usual-slot":
+    case 'usual-slot':
       return {
-        sentence: `${named ? `${game} on a` : "A"} ${weekdayOf(beat.slot)} ${daypartOf(beat.slot.hour)}, in the usual slot.`,
-        chip: "Usual slot",
+        sentence: `${named ? `${game} on a` : 'A'} ${weekdayOf(beat.slot)} ${daypartOf(beat.slot.hour)}, in the usual slot.`,
+        chip: 'Usual slot',
       };
-    case "unusual-slot":
+    case 'unusual-slot':
       return {
-        sentence: `${named ? `${game} at` : "Opened at"} ${clockOf(d.startedAt)} on a ${weekdayOf(beat.slot)} — not your usual hour.`,
-        chip: "Unusual hour",
+        sentence: `${named ? `${game} at` : 'Opened at'} ${clockOf(d.startedAt)} on a ${weekdayOf(beat.slot)} — not your usual hour.`,
+        chip: 'Unusual hour',
       };
-    case "shape":
+    case 'shape':
       return {
         sentence: `${formatHoursMinutes(d.durationMinutes)}${ofGame}, a ${weekdayOf(beat.slot)} ${daypartOf(beat.slot.hour)}.`,
         chip: null,
@@ -227,7 +219,7 @@ export interface LiveProgress {
 function liveProgress(
   live: SteamLiveSession,
   closed: readonly SteamPlaySessionDigest[],
-  elapsedMinutes: number
+  elapsedMinutes: number,
 ): LiveProgress | null {
   const durations = closed
     .filter((s) => s.game.appid === live.game.appid)
@@ -252,9 +244,9 @@ function progressCopy(
   p: LiveProgress,
   game: string,
   subject: CopySubject,
-  weeks: number
+  weeks: number,
 ): BeatCopy {
-  const whose = subject === "named" ? `${game} sessions` : "sessions";
+  const whose = subject === 'named' ? `${game} sessions` : 'sessions';
   const span = `in the last ${weeks} weeks`;
   const median = formatHoursMinutes(p.medianMinutes);
   if (p.passed === p.of) {
@@ -285,32 +277,28 @@ function progressCopy(
 export function liveHeadlineFor(
   live: SteamLiveSession,
   elapsedMinutes: number,
-  subject: CopySubject = "named",
+  subject: CopySubject = 'named',
   closed: readonly SteamPlaySessionDigest[] = [],
   weeks = 12,
-  maxChips = 2
+  maxChips = 2,
 ): SessionHeadline {
   const asDigest: SteamPlaySessionDigest = {
     id: live.id,
     game: live.game,
     startedAt: live.startedAt,
-    endedAt: new Date(
-      new Date(live.startedAt).getTime() + elapsedMinutes * 60_000
-    ).toISOString(),
+    endedAt: new Date(new Date(live.startedAt).getTime() + elapsedMinutes * 60_000).toISOString(),
     durationMinutes: elapsedMinutes,
     beats: live.beats,
     unlocks: [],
   };
   const [lead, ...rest] = live.beats;
   const progress = liveProgress(live, closed, elapsedMinutes);
-  const progressText = progress
-    ? progressCopy(progress, live.game.name, subject, weeks)
-    : null;
+  const progressText = progress ? progressCopy(progress, live.game.name, subject, weeks) : null;
   const sentence = lead
     ? copyFor(lead, asDigest, subject).sentence
     : progressText
       ? progressText.sentence
-      : subject === "named"
+      : subject === 'named'
         ? `${live.game.name}, open since ${clockOf(live.startedAt)}.`
         : `Open since ${clockOf(live.startedAt)}.`;
   const chips: string[] = [];
@@ -321,7 +309,7 @@ export function liveHeadlineFor(
     if (chip) chips.push(chip);
   }
   return {
-    masthead: elapsedMinutes < 1 ? "Just opened" : formatHoursMinutes(elapsedMinutes),
+    masthead: elapsedMinutes < 1 ? 'Just opened' : formatHoursMinutes(elapsedMinutes),
     sentence,
     chips,
   };
@@ -330,13 +318,13 @@ export function liveHeadlineFor(
 /** The hero's three registers: duration as masthead, lead beat as prose, the next two as chips. */
 export function headlineFor(
   d: SteamPlaySessionDigest,
-  subject: CopySubject = "named",
-  maxChips = 2
+  subject: CopySubject = 'named',
+  maxChips = 2,
 ): SessionHeadline {
   const [lead, ...rest] = d.beats;
   const sentence = lead
     ? copyFor(lead, d, subject).sentence
-    : subject === "named"
+    : subject === 'named'
       ? `${formatHoursMinutes(d.durationMinutes)} of ${d.game.name}.`
       : `${formatHoursMinutes(d.durationMinutes)}.`;
   const chips: string[] = [];

@@ -11,7 +11,7 @@ export interface ScreenshotMoment {
   //   "post-open"      — after openSelector has been clicked + settled
   //   "post-close"     — after closeSelector has been clicked + settled
   //   "scroll-bottom"  — after scrolling main to its bottom and settling
-  phase: "load" | "post-open" | "post-close" | "scroll-bottom";
+  phase: 'load' | 'post-open' | 'post-close' | 'scroll-bottom';
   // Optional extra wait after the phase trigger before the shot lands.
   // Use to clear in-flight animations (Motion easing, AnimatePresence exits).
   settleMs?: number;
@@ -34,19 +34,19 @@ export interface Scenario {
 }
 
 // Owner slug. Mirrors the primary owner in the api's `LolAccount` roster.
-const OWNER_SLUG = "ahri";
+const OWNER_SLUG = 'ahri';
 
 export const SCENARIOS: Scenario[] = [
   {
-    name: "lol-overview",
+    name: 'lol-overview',
     path: `/lol/${OWNER_SLUG}`,
     screenshotMoments: [
-      { name: "01-load", phase: "load", settleMs: 500 },
-      { name: "02-scroll-bottom", phase: "scroll-bottom", settleMs: 500 },
+      { name: '01-load', phase: 'load', settleMs: 500 },
+      { name: '02-scroll-bottom', phase: 'scroll-bottom', settleMs: 500 },
     ],
   },
   {
-    name: "lol-champion-panel",
+    name: 'lol-champion-panel',
     // The panel is opened by clicking the first row in the champion table.
     // We land on the champions list first, then click the first VT row link.
     // No data-test attributes in production — selectors target real DOM.
@@ -55,30 +55,30 @@ export const SCENARIOS: Scenario[] = [
     openSelector: '[data-list-item-vt] a[href*="/champions/"]',
     closeSelector: '[aria-label="Close panel"]',
     screenshotMoments: [
-      { name: "01-load", phase: "load", settleMs: 500 },
-      { name: "02-panel-open", phase: "post-open", settleMs: 750 },
-      { name: "03-panel-close", phase: "post-close", settleMs: 750 },
+      { name: '01-load', phase: 'load', settleMs: 500 },
+      { name: '02-panel-open', phase: 'post-open', settleMs: 750 },
+      { name: '03-panel-close', phase: 'post-close', settleMs: 750 },
     ],
   },
   {
     // The two editorial hero bands plus nine frosted chips, all primed in the
     // route loader. The heaviest reading surface in the Steam section.
-    name: "steam-portrait",
-    path: "/steam/portrait",
+    name: 'steam-portrait',
+    path: '/steam/portrait',
     screenshotMoments: [
-      { name: "01-load", phase: "load", settleMs: 750 },
-      { name: "02-scroll-bottom", phase: "scroll-bottom", settleMs: 500 },
+      { name: '01-load', phase: 'load', settleMs: 750 },
+      { name: '02-scroll-bottom', phase: 'scroll-bottom', settleMs: 500 },
     ],
   },
   {
     // One editorial hero over five frosted chips, fetched on the client rather
     // than primed: the load phase therefore includes the fetch and the hero's
     // entrance cascade, not a warm render.
-    name: "steam-sessions",
-    path: "/steam/sessions",
+    name: 'steam-sessions',
+    path: '/steam/sessions',
     screenshotMoments: [
-      { name: "01-load", phase: "load", settleMs: 750 },
-      { name: "02-scroll-bottom", phase: "scroll-bottom", settleMs: 500 },
+      { name: '01-load', phase: 'load', settleMs: 750 },
+      { name: '02-scroll-bottom', phase: 'scroll-bottom', settleMs: 500 },
     ],
   },
   {
@@ -86,19 +86,19 @@ export const SCENARIOS: Scenario[] = [
     // route existing and is kept so the historical baselines in
     // progressive-paint-audit.md still line up; the virtualised library route
     // has no scenario of its own.
-    name: "steam-library",
-    path: "/steam",
+    name: 'steam-library',
+    path: '/steam',
     screenshotMoments: [
-      { name: "01-load", phase: "load", settleMs: 500 },
-      { name: "02-scroll-bottom", phase: "scroll-bottom", settleMs: 500 },
+      { name: '01-load', phase: 'load', settleMs: 500 },
+      { name: '02-scroll-bottom', phase: 'scroll-bottom', settleMs: 500 },
     ],
   },
   {
-    name: "recap",
-    path: "/",
+    name: 'recap',
+    path: '/',
     screenshotMoments: [
-      { name: "01-load", phase: "load", settleMs: 500 },
-      { name: "02-scroll-bottom", phase: "scroll-bottom", settleMs: 1000 },
+      { name: '01-load', phase: 'load', settleMs: 500 },
+      { name: '02-scroll-bottom', phase: 'scroll-bottom', settleMs: 1000 },
     ],
   },
   {
@@ -107,11 +107,11 @@ export const SCENARIOS: Scenario[] = [
     // SVG, one element per match). Load settle covers the band's ~1.7 s
     // clip-path draw-on cascade so the shot and the phase both capture the
     // settled page, entrance raster included.
-    name: "lol-recap",
+    name: 'lol-recap',
     path: `/lol/${OWNER_SLUG}/recap`,
     screenshotMoments: [
-      { name: "01-load", phase: "load", settleMs: 2000 },
-      { name: "02-scroll-bottom", phase: "scroll-bottom", settleMs: 1000 },
+      { name: '01-load', phase: 'load', settleMs: 2000 },
+      { name: '02-scroll-bottom', phase: 'scroll-bottom', settleMs: 1000 },
     ],
   },
   {
@@ -121,11 +121,11 @@ export const SCENARIOS: Scenario[] = [
     // pass's frost/splash cost; pin the heavyweight so the budget reflects the
     // worst case. `?as=` opts into the personalized lens (play-count sort),
     // matching how the owner actually lands here from profile deeplinks.
-    name: "lol-patches",
+    name: 'lol-patches',
     path: `/lol/patches/26.3?as=${OWNER_SLUG}`,
     screenshotMoments: [
-      { name: "01-load", phase: "load", settleMs: 500 },
-      { name: "02-scroll-bottom", phase: "scroll-bottom", settleMs: 500 },
+      { name: '01-load', phase: 'load', settleMs: 500 },
+      { name: '02-scroll-bottom', phase: 'scroll-bottom', settleMs: 500 },
     ],
   },
   {
@@ -134,11 +134,11 @@ export const SCENARIOS: Scenario[] = [
     // backdrop) + the hero/calendar Motion entrances. settleMs on load clears the
     // hero cascade before the shot. The handle keeps its pre-split name so the
     // baseline stays comparable; the view is no longer a tab of the wishlist.
-    name: "wishlist-upcoming",
-    path: "/steam/upcoming",
+    name: 'wishlist-upcoming',
+    path: '/steam/upcoming',
     screenshotMoments: [
-      { name: "01-load", phase: "load", settleMs: 750 },
-      { name: "02-scroll-bottom", phase: "scroll-bottom", settleMs: 500 },
+      { name: '01-load', phase: 'load', settleMs: 750 },
+      { name: '02-scroll-bottom', phase: 'scroll-bottom', settleMs: 500 },
     ],
   },
 ];

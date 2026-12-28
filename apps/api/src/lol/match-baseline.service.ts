@@ -1,7 +1,7 @@
-import { Injectable } from "@nestjs/common";
-import type { MatchBaseline } from "@vyoh/shared";
-import { PrismaService } from "../prisma/prisma.service";
-import { LolService } from "./lol.service";
+import { Injectable } from '@nestjs/common';
+import type { MatchBaseline } from '@vyoh/shared';
+import { PrismaService } from '../prisma/prisma.service';
+import { LolService } from './lol.service';
 
 const SAMPLE_MIN = 5;
 const MAX_GAMES = 50;
@@ -21,7 +21,7 @@ export function winsorizedMedian(values: number[]): number {
 export class MatchBaselineService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly lol: LolService
+    private readonly lol: LolService,
   ) {}
 
   async getBaseline(
@@ -29,7 +29,7 @@ export class MatchBaselineService {
     gameName: string,
     tagLine: string,
     championAlias: string,
-    role: string
+    role: string,
   ): Promise<MatchBaseline> {
     const summoner = await this.lol.resolveSummoner(region, gameName, tagLine);
 
@@ -38,9 +38,9 @@ export class MatchBaselineService {
     const rows = await this.prisma.match.findMany({
       where: {
         puuid: summoner.puuid,
-        champion: { equals: championAlias, mode: "insensitive" },
+        champion: { equals: championAlias, mode: 'insensitive' },
         remake: false,
-        teamPosition: { not: "" },
+        teamPosition: { not: '' },
       },
       select: {
         matchId: true,
@@ -52,12 +52,12 @@ export class MatchBaselineService {
         visionScore: true,
         teamPosition: true,
       },
-      orderBy: { playedAt: "desc" },
+      orderBy: { playedAt: 'desc' },
       take: MAX_GAMES,
     });
 
     if (rows.length === 0) {
-      return { state: "first-game", sampleSize: 0 };
+      return { state: 'first-game', sampleSize: 0 };
     }
 
     // Second query: fetch totalTimeSpentDead from the detail cache for the
@@ -73,7 +73,7 @@ export class MatchBaselineService {
     const timeDeadByMatchId = new Map<string, number>();
     for (const dr of detailRows) {
       const p = (dr.detail as DetailJson).info?.participants?.find(
-        (participant) => participant.puuid === summoner.puuid
+        (participant) => participant.puuid === summoner.puuid,
       );
       if (p?.totalTimeSpentDead !== undefined) {
         timeDeadByMatchId.set(dr.matchId, p.totalTimeSpentDead);
@@ -84,12 +84,12 @@ export class MatchBaselineService {
     const useRows = sameRole.length >= SAMPLE_MIN ? sameRole : rows;
     const state =
       sameRole.length >= SAMPLE_MIN
-        ? "full"
+        ? 'full'
         : rows.length >= SAMPLE_MIN
-          ? "champion-only"
-          : "first-game";
+          ? 'champion-only'
+          : 'first-game';
 
-    if (state === "first-game") {
+    if (state === 'first-game') {
       return { state, sampleSize: useRows.length };
     }
 
@@ -100,15 +100,11 @@ export class MatchBaselineService {
     return {
       state,
       sampleSize: useRows.length,
-      kda: winsorizedMedian(
-        useRows.map((r) => (r.kills + r.assists) / Math.max(1, r.deaths))
-      ),
+      kda: winsorizedMedian(useRows.map((r) => (r.kills + r.assists) / Math.max(1, r.deaths))),
       damageShare: winsorizedMedian(useRows.map((r) => r.damageShare)),
       csAt10: winsorizedMedian(useRows.map((r) => r.csAt10)),
       visionScore: winsorizedMedian(useRows.map((r) => r.visionScore)),
-      ...(timeDeadValues.length > 0
-        ? { timeDead: winsorizedMedian(timeDeadValues) }
-        : {}),
+      ...(timeDeadValues.length > 0 ? { timeDead: winsorizedMedian(timeDeadValues) } : {}),
     };
   }
 }

@@ -1,5 +1,5 @@
-import { Injectable, Logger, type OnModuleDestroy } from "@nestjs/common";
-import Bottleneck from "bottleneck";
+import { Injectable, Logger, type OnModuleDestroy } from '@nestjs/common';
+import Bottleneck from 'bottleneck';
 
 // Steam Web API quota: 100,000 calls / 24h per key (documented). No documented
 // per-second ceiling; community consensus is ~1 req/s sustained with burst
@@ -19,10 +19,10 @@ const MAX_CONCURRENT = 4;
 export class SteamRateLimiterTimeoutError extends Error {
   constructor(
     readonly family: string,
-    readonly deadlineMs: number
+    readonly deadlineMs: number,
   ) {
     super(`Steam ${family} exceeded ${deadlineMs}ms schedule deadline`);
-    this.name = "SteamRateLimiterTimeoutError";
+    this.name = 'SteamRateLimiterTimeoutError';
   }
 }
 
@@ -58,7 +58,7 @@ export class SteamRateLimiterService implements OnModuleDestroy {
     const stillQueuedWarn = setTimeout(() => {
       const c = this.limiter.counts();
       this.logger.warn(
-        `steam:${family} still pending after ${STILL_QUEUED_WARNING_MS}ms — ${c.QUEUED} queued, ${c.EXECUTING} in flight`
+        `steam:${family} still pending after ${STILL_QUEUED_WARNING_MS}ms — ${c.QUEUED} queued, ${c.EXECUTING} in flight`,
       );
     }, STILL_QUEUED_WARNING_MS);
 
@@ -80,7 +80,7 @@ export class SteamRateLimiterService implements OnModuleDestroy {
       deadlineTimer = setTimeout(() => {
         const c = this.limiter.counts();
         this.logger.error(
-          `steam:${family} exceeded ${deadlineMs}ms deadline — abandoning (queued: ${c.QUEUED}, executing: ${c.EXECUTING})`
+          `steam:${family} exceeded ${deadlineMs}ms deadline — abandoning (queued: ${c.QUEUED}, executing: ${c.EXECUTING})`,
         );
         reject(new SteamRateLimiterTimeoutError(family, deadlineMs));
       }, deadlineMs);

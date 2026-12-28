@@ -1,21 +1,21 @@
-import { HttpError } from "@/lib/http-error";
-import { useQuery } from "@tanstack/react-query";
-import type { CurrentPatchChangesResponse } from "@vyoh/shared";
+import { HttpError } from '@/lib/http-error';
+import { useQuery } from '@tanstack/react-query';
+import type { CurrentPatchChangesResponse } from '@vyoh/shared';
 
-import { API_URL } from "@/lib/api-url";
+import { API_URL } from '@/lib/api-url';
 
 async function fetchCurrentPatchChanges(
-  champions: readonly string[]
+  champions: readonly string[],
 ): Promise<CurrentPatchChangesResponse> {
   const url = new URL(`${API_URL}/lol/patches/current/changes`);
-  for (const c of champions) url.searchParams.append("champion", c);
+  for (const c of champions) url.searchParams.append('champion', c);
 
   const res = await fetch(url);
   if (!res.ok) {
     let message = `HTTP ${res.status}`;
     try {
       const body = (await res.json()) as { message?: string };
-      if (typeof body?.message === "string") message = body.message;
+      if (typeof body?.message === 'string') message = body.message;
     } catch {
       // not JSON — keep fallback
     }
@@ -31,7 +31,7 @@ const STALE_TIME_MS = 60_000;
 
 export function useCurrentPatchChanges(champions: readonly string[]) {
   return useQuery({
-    queryKey: ["lol", "patches", "current", "changes", [...champions].sort()],
+    queryKey: ['lol', 'patches', 'current', 'changes', [...champions].sort()],
     queryFn: () => fetchCurrentPatchChanges(champions),
     enabled: champions.length > 0,
     staleTime: STALE_TIME_MS,

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ReactNode } from 'react';
 
 // Recap chapters compose four named bands. Each one is a thin slotted
 // container that owns its layout role (opener / detail / stats / closer)
@@ -11,7 +11,7 @@ import type { ReactNode } from "react";
 // a specific reveal shape so individual chapters (Ahri vs Steam game vs
 // moment) can choose what their opener / detail / stats / closer look like.
 
-type Slot = "opener" | "detail" | "stats" | "closer";
+type Slot = 'opener' | 'detail' | 'stats' | 'closer';
 
 type Props = {
   className?: string;
@@ -27,18 +27,18 @@ function bandClassName(slot: Slot, extra?: string): string {
   // bands collide and lost the magazine-spread quality. Override only
   // where a specific chapter truly needs different spacing.
   const slotClass = {
-    opener: "flex flex-col gap-3 pt-12 pb-6",
-    detail: "flex flex-col gap-2 py-4",
-    stats: "flex flex-row flex-wrap items-baseline gap-6 py-4",
-    closer: "flex flex-col items-center gap-4 pt-6 pb-12",
+    opener: 'flex flex-col gap-3 pt-12 pb-6',
+    detail: 'flex flex-col gap-2 py-4',
+    stats: 'flex flex-row flex-wrap items-baseline gap-6 py-4',
+    closer: 'flex flex-col items-center gap-4 pt-6 pb-12',
   }[slot];
-  return ["w-full", slotClass, extra].filter(Boolean).join(" ");
+  return ['w-full', slotClass, extra].filter(Boolean).join(' ');
 }
 
 /** Top band of a chapter — eyebrow + title + lede metric. */
 export function ChapterOpener({ className, children }: Props) {
   return (
-    <div data-band="opener" className={bandClassName("opener", className)}>
+    <div data-band="opener" className={bandClassName('opener', className)}>
       {children}
     </div>
   );
@@ -47,7 +47,7 @@ export function ChapterOpener({ className, children }: Props) {
 /** Middle band — recent rows (matches, unlocks, etc.) revealed one-by-one. */
 export function ChapterDetail({ className, children }: Props) {
   return (
-    <div data-band="detail" className={bandClassName("detail", className)}>
+    <div data-band="detail" className={bandClassName('detail', className)}>
       {children}
     </div>
   );
@@ -56,7 +56,7 @@ export function ChapterDetail({ className, children }: Props) {
 /** Stat strip — trend numbers, percentile chips, draw-in progress bars. */
 export function ChapterStats({ className, children }: Props) {
   return (
-    <div data-band="stats" className={bandClassName("stats", className)}>
+    <div data-band="stats" className={bandClassName('stats', className)}>
       {children}
     </div>
   );
@@ -65,7 +65,7 @@ export function ChapterStats({ className, children }: Props) {
 /** Closing band — signature beat, screenshots rotator, link to deep route. */
 export function ChapterCloser({ className, children }: Props) {
   return (
-    <div data-band="closer" className={bandClassName("closer", className)}>
+    <div data-band="closer" className={bandClassName('closer', className)}>
       {children}
     </div>
   );

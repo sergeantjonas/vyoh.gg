@@ -1,14 +1,14 @@
-import { fixedDateFormat } from "@/lib/fixed-date-format";
-import { Link } from "@tanstack/react-router";
-import { OWNER_TIME_ZONE } from "@vyoh/shared";
-import { FactCard } from "./_shared/fact-card";
-import { FactCardData } from "./_shared/fact-card-data";
-import { steamCapsuleUrl } from "./_shared/steam-image";
-import { useSteamWishlist } from "./use-wishlist";
+import { fixedDateFormat } from '@/lib/fixed-date-format';
+import { Link } from '@tanstack/react-router';
+import { OWNER_TIME_ZONE } from '@vyoh/shared';
+import { FactCard } from './_shared/fact-card';
+import { FactCardData } from './_shared/fact-card-data';
+import { steamCapsuleUrl } from './_shared/steam-image';
+import { useSteamWishlist } from './use-wishlist';
 
 const PREVIEW_LIMIT = 5;
 
-const SHORT_DATE = fixedDateFormat("MMM y", OWNER_TIME_ZONE);
+const SHORT_DATE = fixedDateFormat('MMM y', OWNER_TIME_ZONE);
 
 function shortDateAdded(epochSeconds: number): string {
   return SHORT_DATE.format(new Date(epochSeconds * 1_000));
@@ -46,7 +46,7 @@ export function WishlistChip() {
           <FactCard
             title="Wishlist"
             metric={data.items.length}
-            metricLabel={{ singular: "game", plural: "games" }}
+            metricLabel={{ singular: 'game', plural: 'games' }}
             verdict={verdict}
             evidence={
               <div className="flex flex-col gap-2">

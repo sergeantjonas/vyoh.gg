@@ -1,4 +1,4 @@
-import { QUEUE_TYPES } from "@vyoh/shared";
+import { QUEUE_TYPES } from '@vyoh/shared';
 
 export interface QueueOption {
   id: number | undefined;
@@ -12,7 +12,7 @@ export interface QueueOption {
 const FILTER_QUEUE_IDS: readonly number[] = [420, 440, 450, 490, 400, 1700, 1840];
 
 export const QUEUE_OPTIONS: readonly QueueOption[] = [
-  { id: undefined, label: "All matches" },
+  { id: undefined, label: 'All matches' },
   ...FILTER_QUEUE_IDS.map((id) => ({
     id,
     label: QUEUE_TYPES[id] ?? `Queue ${id}`,

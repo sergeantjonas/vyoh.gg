@@ -1,14 +1,14 @@
-import { API_URL } from "@/lib/api-url";
-import { HttpError } from "@/lib/http-error";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { Viewer } from "@vyoh/shared";
+import { API_URL } from '@/lib/api-url';
+import { HttpError } from '@/lib/http-error';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { Viewer } from '@vyoh/shared';
 
-export const viewerQueryKey = ["viewer"] as const;
+export const viewerQueryKey = ['viewer'] as const;
 
 const ANONYMOUS: Viewer = { isOwner: false };
 
 async function fetchViewer(): Promise<Viewer> {
-  const res = await fetch(`${API_URL}/auth/viewer`, { credentials: "include" });
+  const res = await fetch(`${API_URL}/auth/viewer`, { credentials: 'include' });
   if (!res.ok) throw new HttpError(res.status, `HTTP ${res.status}`);
   return res.json();
 }
@@ -55,8 +55,8 @@ export function useLogout() {
   return useMutation({
     mutationFn: async () => {
       const res = await fetch(`${API_URL}/auth/logout`, {
-        method: "POST",
-        credentials: "include",
+        method: 'POST',
+        credentials: 'include',
       });
       if (!res.ok) throw new HttpError(res.status, `HTTP ${res.status}`);
     },

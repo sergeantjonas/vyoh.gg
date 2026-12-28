@@ -1,6 +1,6 @@
-import { act, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { useElementWidth } from "./use-element-width";
+import { act, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { useElementWidth } from './use-element-width';
 
 type Callback = (entries: Array<{ contentRect: { width: number } }>) => void;
 
@@ -31,31 +31,31 @@ function Probe() {
   );
 }
 
-describe("useElementWidth", () => {
+describe('useElementWidth', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     FakeResizeObserver.instances = [];
   });
 
-  it("reads the element once mounted and follows resizes until unmount", () => {
-    vi.stubGlobal("ResizeObserver", FakeResizeObserver);
+  it('reads the element once mounted and follows resizes until unmount', () => {
+    vi.stubGlobal('ResizeObserver', FakeResizeObserver);
     const { unmount } = render(<Probe />);
-    const box = screen.getByTestId("box");
+    const box = screen.getByTestId('box');
     // happy-dom lays nothing out, so the mount read is 0 and the observer
     // carries the real numbers.
-    expect(box.textContent).toBe("0");
+    expect(box.textContent).toBe('0');
     const observer = FakeResizeObserver.instances[0];
-    if (!observer) throw new Error("no observer");
+    if (!observer) throw new Error('no observer');
     expect(observer.observed).toEqual([box]);
     act(() => observer.callback([{ contentRect: { width: 512 } }]));
-    expect(box.textContent).toBe("512");
+    expect(box.textContent).toBe('512');
     unmount();
     expect(observer.disconnected).toBe(true);
   });
 
-  it("settles for the mount read where ResizeObserver is missing", () => {
-    vi.stubGlobal("ResizeObserver", undefined);
+  it('settles for the mount read where ResizeObserver is missing', () => {
+    vi.stubGlobal('ResizeObserver', undefined);
     render(<Probe />);
-    expect(screen.getByTestId("box").textContent).toBe("0");
+    expect(screen.getByTestId('box').textContent).toBe('0');
   });
 });

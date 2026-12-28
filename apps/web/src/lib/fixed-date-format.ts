@@ -9,31 +9,25 @@
  * minute it is in a zone, and the words and the order are ours.
  */
 const MONTHS = [
-  "Jan",
-  "Feb",
-  "Mar",
-  "Apr",
-  "May",
-  "Jun",
-  "Jul",
-  "Aug",
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
   // Four letters, as Node, Chrome and Firefox write it.
-  "Sept",
-  "Oct",
-  "Nov",
-  "Dec",
+  'Sept',
+  'Oct',
+  'Nov',
+  'Dec',
 ];
 
-const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 export type FixedDatePattern =
-  | "d MMM"
-  | "d MMM y"
-  | "d MMM y, HH:mm"
-  | "dd MMM y"
-  | "EEE d MMM"
-  | "EEE, d MMM y"
-  | "MMM y";
+  'd MMM' | 'd MMM y' | 'd MMM y, HH:mm' | 'dd MMM y' | 'EEE d MMM' | 'EEE, d MMM y' | 'MMM y';
 
 const TOKEN = /EEE|MMM|dd|d|y|HH|mm/g;
 
@@ -42,17 +36,14 @@ export interface FixedDateFormat {
   format(date: Date): string;
 }
 
-export function fixedDateFormat(
-  pattern: FixedDatePattern,
-  zone: string
-): FixedDateFormat {
-  const numeric = new Intl.DateTimeFormat("en-GB", {
-    year: "numeric",
-    month: "numeric",
-    day: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
+export function fixedDateFormat(pattern: FixedDatePattern, zone: string): FixedDateFormat {
+  const numeric = new Intl.DateTimeFormat('en-GB', {
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
     timeZone: zone,
   });
 
@@ -66,20 +57,20 @@ export function fixedDateFormat(
 
       return pattern.replace(TOKEN, (token) => {
         switch (token) {
-          case "EEE":
-            return WEEKDAYS[new Date(Date.UTC(year, month - 1, day)).getUTCDay()] ?? "";
-          case "MMM":
-            return MONTHS[month - 1] ?? "";
-          case "dd":
-            return String(day).padStart(2, "0");
-          case "d":
+          case 'EEE':
+            return WEEKDAYS[new Date(Date.UTC(year, month - 1, day)).getUTCDay()] ?? '';
+          case 'MMM':
+            return MONTHS[month - 1] ?? '';
+          case 'dd':
+            return String(day).padStart(2, '0');
+          case 'd':
             return String(day);
-          case "y":
+          case 'y':
             return String(year);
-          case "HH":
-            return String(hour).padStart(2, "0");
+          case 'HH':
+            return String(hour).padStart(2, '0');
           default:
-            return String(minute).padStart(2, "0");
+            return String(minute).padStart(2, '0');
         }
       });
     },

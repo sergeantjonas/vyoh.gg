@@ -1,4 +1,4 @@
-import type { RecapAgeBucket } from "./recap-chapter.ts";
+import type { RecapAgeBucket } from './recap-chapter.ts';
 
 // Boundaries match `SteamAgeBucket` in steam/game-recap.ts so the chapter's
 // honest-recency framing reads consistently across subjects and moments.
@@ -20,10 +20,10 @@ export function ageBucketFromDaysSince(daysSince: number): RecapAgeBucket {
   if (!Number.isFinite(daysSince)) {
     throw new Error(`ageBucketFromDaysSince: non-finite input (${daysSince})`);
   }
-  if (daysSince <= CURRENT_MAX_DAYS) return "current";
-  if (daysSince <= RECENT_MAX_DAYS) return "recent";
-  if (daysSince <= SEASON_MAX_DAYS) return "season";
-  return "year";
+  if (daysSince <= CURRENT_MAX_DAYS) return 'current';
+  if (daysSince <= RECENT_MAX_DAYS) return 'recent';
+  if (daysSince <= SEASON_MAX_DAYS) return 'season';
+  return 'year';
 }
 
 /**

@@ -16,32 +16,32 @@ export interface WrAccent {
 export function wrAccent(wr: number): WrAccent {
   if (wr >= 0.6) {
     return {
-      text: "text-emerald-400",
-      bar: "bg-emerald-400/70",
-      rail: "bg-emerald-400/15",
-      rowBorder: "border-l-emerald-400/50",
+      text: 'text-emerald-400',
+      bar: 'bg-emerald-400/70',
+      rail: 'bg-emerald-400/15',
+      rowBorder: 'border-l-emerald-400/50',
     };
   }
   if (wr >= 0.5) {
     return {
-      text: "text-emerald-500/90",
-      bar: "bg-emerald-500/55",
-      rail: "bg-emerald-500/10",
-      rowBorder: "border-l-emerald-500/30",
+      text: 'text-emerald-500/90',
+      bar: 'bg-emerald-500/55',
+      rail: 'bg-emerald-500/10',
+      rowBorder: 'border-l-emerald-500/30',
     };
   }
   if (wr >= 0.4) {
     return {
-      text: "text-muted-foreground",
-      bar: "bg-muted-foreground/40",
-      rail: "bg-muted-foreground/10",
-      rowBorder: "border-l-muted-foreground/20",
+      text: 'text-muted-foreground',
+      bar: 'bg-muted-foreground/40',
+      rail: 'bg-muted-foreground/10',
+      rowBorder: 'border-l-muted-foreground/20',
     };
   }
   return {
-    text: "text-rose-400",
-    bar: "bg-rose-500/60",
-    rail: "bg-rose-500/10",
-    rowBorder: "border-l-rose-400/50",
+    text: 'text-rose-400',
+    bar: 'bg-rose-500/60',
+    rail: 'bg-rose-500/10',
+    rowBorder: 'border-l-rose-400/50',
   };
 }

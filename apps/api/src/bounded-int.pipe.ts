@@ -1,4 +1,4 @@
-import { BadRequestException, type PipeTransform } from "@nestjs/common";
+import { BadRequestException, type PipeTransform } from '@nestjs/common';
 
 // `ParseIntPipe` only answers "is this an integer" — it has no range option, so
 // every numeric query param in the api was unbounded. The values flow into
@@ -17,14 +17,14 @@ export class BoundedIntPipe implements PipeTransform<unknown, number | undefined
     private readonly name: string,
     private readonly min: number,
     private readonly max: number,
-    private readonly optional = false
+    private readonly optional = false,
   ) {}
 
   transform(value: unknown): number | undefined {
-    if (this.optional && (value === undefined || value === "")) return undefined;
+    if (this.optional && (value === undefined || value === '')) return undefined;
     // A repeated query param (`?count=1&count=2`) arrives as an array, so
     // reject anything that is not a lone scalar rather than coercing it.
-    if (typeof value !== "string" && typeof value !== "number") {
+    if (typeof value !== 'string' && typeof value !== 'number') {
       throw new BadRequestException(`${this.name} must be a single integer`);
     }
     // Match the digits explicitly rather than leaning on `Number()`, which is
@@ -41,18 +41,12 @@ export class BoundedIntPipe implements PipeTransform<unknown, number | undefined
     // out-of-range input still fails here, which is the half that matters. Keep
     // the strict parse anyway: it holds if the global pipe's config changes.
     const parsed =
-      typeof value === "number"
-        ? value
-        : /^-?\d+$/.test(value)
-          ? Number(value)
-          : Number.NaN;
+      typeof value === 'number' ? value : /^-?\d+$/.test(value) ? Number(value) : Number.NaN;
     if (!Number.isInteger(parsed)) {
       throw new BadRequestException(`${this.name} must be an integer`);
     }
     if (parsed < this.min || parsed > this.max) {
-      throw new BadRequestException(
-        `${this.name} must be between ${this.min} and ${this.max}`
-      );
+      throw new BadRequestException(`${this.name} must be between ${this.min} and ${this.max}`);
     }
     return parsed;
   }
@@ -63,12 +57,12 @@ export class BoundedIntPipe implements PipeTransform<unknown, number | undefined
 // to grow — a cap below it would not error, it would silently aggregate over a
 // truncated window and report a confidently wrong number. It also sends
 // `count=0` in two places, so the floor is 0 rather than 1.
-export const COUNT_PIPE = new BoundedIntPipe("count", 0, 5000);
-export const START_PIPE = new BoundedIntPipe("start", 0, 100_000);
-export const LIMIT_PIPE = new BoundedIntPipe("limit", 0, 500);
+export const COUNT_PIPE = new BoundedIntPipe('count', 0, 5000);
+export const START_PIPE = new BoundedIntPipe('start', 0, 100_000);
+export const LIMIT_PIPE = new BoundedIntPipe('limit', 0, 500);
 // Riot's queue ids are small positive integers. Not an allowlist: the param
 // filters matches by whatever queue they were played in, and new queues appear
 // every season, so a closed set would reject legitimate values the moment Riot
 // adds one. The bound exists to keep the key space of the match-id cache finite.
-export const QUEUE_PIPE_OPTIONAL = new BoundedIntPipe("queue", 0, 10_000, true);
-export const DAYS_PIPE_OPTIONAL = new BoundedIntPipe("days", 0, 3650, true);
+export const QUEUE_PIPE_OPTIONAL = new BoundedIntPipe('queue', 0, 10_000, true);
+export const DAYS_PIPE_OPTIONAL = new BoundedIntPipe('days', 0, 3650, true);

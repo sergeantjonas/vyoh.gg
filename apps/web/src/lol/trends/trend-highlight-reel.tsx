@@ -1,9 +1,9 @@
 // Baseline: personal — your own clutch-moment counts over the current trends
 // window. No external floor; the verdict frames the raw counts as a narrative.
-import { ConclusionCard } from "@/lol/_shared/ui/conclusion-card";
-import { useNarrativeWindow } from "@/lol/trends/use-narrative-window";
-import { type LolAccount, type MatchSummary, excludeRemakes } from "@vyoh/shared";
-import { useMemo } from "react";
+import { ConclusionCard } from '@/lol/_shared/ui/conclusion-card';
+import { useNarrativeWindow } from '@/lol/trends/use-narrative-window';
+import { type LolAccount, type MatchSummary, excludeRemakes } from '@vyoh/shared';
+import { useMemo } from 'react';
 
 const MIN_SAMPLE = 5;
 
@@ -18,17 +18,15 @@ function HighlightStrip({ counts }: { counts: HighlightCounts }) {
   // the verdict string. Layout mirrors profile-stats-bar (label below, big
   // tabular number above) so the visual rhythm matches the rest of the surface.
   const cells: Array<{ label: string; value: number }> = [
-    { label: "Solo kills", value: counts.soloKills },
-    { label: "Outnumbered takedowns", value: counts.outnumberedKills },
-    { label: "Clutch survivals", value: counts.survivedSingleDigitHpCount },
+    { label: 'Solo kills', value: counts.soloKills },
+    { label: 'Outnumbered takedowns', value: counts.outnumberedKills },
+    { label: 'Clutch survivals', value: counts.survivedSingleDigitHpCount },
   ];
   return (
     <div className="grid grid-cols-3 gap-3 text-xs">
       {cells.map((cell) => (
         <div key={cell.label} className="flex flex-col gap-0.5">
-          <span className="font-semibold text-xl tabular-nums text-foreground">
-            {cell.value}
-          </span>
+          <span className="font-semibold text-xl tabular-nums text-foreground">{cell.value}</span>
           <span className="text-[10px] uppercase tracking-wide text-muted-foreground/70">
             {cell.label}
           </span>
@@ -45,10 +43,7 @@ export function TrendHighlightReel({
   account: LolAccount | undefined;
   current: MatchSummary[];
 }) {
-  const matchIds = useMemo(
-    () => excludeRemakes(current).map((m) => m.matchId),
-    [current]
-  );
+  const matchIds = useMemo(() => excludeRemakes(current).map((m) => m.matchId), [current]);
 
   const { data, isPending } = useNarrativeWindow(account, matchIds);
 
@@ -75,8 +70,7 @@ export function TrendHighlightReel({
   }
 
   const counts = data.highlightReel;
-  const total =
-    counts.soloKills + counts.outnumberedKills + counts.survivedSingleDigitHpCount;
+  const total = counts.soloKills + counts.outnumberedKills + counts.survivedSingleDigitHpCount;
 
   if (total === 0) {
     return (
@@ -89,7 +83,7 @@ export function TrendHighlightReel({
     );
   }
 
-  const verdict = `${counts.soloKills} solo ${plural("kill", counts.soloKills)}, ${counts.outnumberedKills} outnumbered ${plural("takedown", counts.outnumberedKills)}, ${counts.survivedSingleDigitHpCount} clutch ${plural("survival", counts.survivedSingleDigitHpCount)} across ${data.matchCount} games.`;
+  const verdict = `${counts.soloKills} solo ${plural('kill', counts.soloKills)}, ${counts.outnumberedKills} outnumbered ${plural('takedown', counts.outnumberedKills)}, ${counts.survivedSingleDigitHpCount} clutch ${plural('survival', counts.survivedSingleDigitHpCount)} across ${data.matchCount} games.`;
 
   return (
     <ConclusionCard

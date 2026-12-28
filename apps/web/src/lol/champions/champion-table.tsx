@@ -1,44 +1,34 @@
-import { CountUp } from "@/components/count-up";
-import { Sparkline } from "@/components/ui/sparkline";
-import { mainScrollRef } from "@/lib/scroll-container";
-import { TOOLTIP_CONTENT_COMPACT } from "@/lib/tooltip";
-import { useHoverPrefetch } from "@/lib/use-hover-prefetch";
-import { cn } from "@/lib/utils";
-import { supportsViewTransitions } from "@/lib/view-transition-nav";
-import { useAccountFromSlug } from "@/lol/_shared/account/use-account-from-slug";
-import {
-  championClassIconUrl,
-  championHdSplashUrl,
-} from "@/lol/_shared/assets/champion-icon";
-import { ROLE_LABEL, RoleIcon } from "@/lol/_shared/assets/role-icon";
-import { useDDragonVersion } from "@/lol/_shared/patch/use-ddragon-version";
-import { useSeriousQueues } from "@/lol/_shared/serious-queues/serious-queues";
-import { CardTilt } from "@/lol/_shared/ui/card-tilt";
-import { WinRateBar } from "@/lol/_shared/ui/win-rate-bar";
-import {
-  type ChampionOrigin,
-  useActiveChampion,
-} from "@/lol/champions/active-champion-context";
+import { CountUp } from '@/components/count-up';
+import { Sparkline } from '@/components/ui/sparkline';
+import { mainScrollRef } from '@/lib/scroll-container';
+import { TOOLTIP_CONTENT_COMPACT } from '@/lib/tooltip';
+import { useHoverPrefetch } from '@/lib/use-hover-prefetch';
+import { cn } from '@/lib/utils';
+import { supportsViewTransitions } from '@/lib/view-transition-nav';
+import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
+import { championClassIconUrl, championHdSplashUrl } from '@/lol/_shared/assets/champion-icon';
+import { ROLE_LABEL, RoleIcon } from '@/lol/_shared/assets/role-icon';
+import { useDDragonVersion } from '@/lol/_shared/patch/use-ddragon-version';
+import { useSeriousQueues } from '@/lol/_shared/serious-queues/serious-queues';
+import { CardTilt } from '@/lol/_shared/ui/card-tilt';
+import { WinRateBar } from '@/lol/_shared/ui/win-rate-bar';
+import { type ChampionOrigin, useActiveChampion } from '@/lol/champions/active-champion-context';
 import {
   ChampionCardChrome,
   championCardClassName,
   championCardStyle,
-} from "@/lol/champions/champion-card";
-import { championExtrasQueryOptions } from "@/lol/champions/use-champion-extras";
-import { useChampionMasteryList } from "@/lol/profile/use-champion-mastery-list";
-import * as TooltipPrimitive from "@radix-ui/react-tooltip";
-import { useQueryClient } from "@tanstack/react-query";
-import { Link, useNavigate } from "@tanstack/react-router";
-import {
-  type ChampionMasteryEntry,
-  formatPercent,
-  formatPlaytimeFromSeconds,
-} from "@vyoh/shared";
-import { type Variants, m, useReducedMotion } from "motion/react";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import type { ChampionSortOption } from "./champion-sort-selector";
-import type { ChampionRoleSplit, ChampionStats } from "./champion-stats";
-import { useChampionName, useChampions } from "./use-champions";
+} from '@/lol/champions/champion-card';
+import { championExtrasQueryOptions } from '@/lol/champions/use-champion-extras';
+import { useChampionMasteryList } from '@/lol/profile/use-champion-mastery-list';
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import { useQueryClient } from '@tanstack/react-query';
+import { Link, useNavigate } from '@tanstack/react-router';
+import { type ChampionMasteryEntry, formatPercent, formatPlaytimeFromSeconds } from '@vyoh/shared';
+import { type Variants, m, useReducedMotion } from 'motion/react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import type { ChampionSortOption } from './champion-sort-selector';
+import type { ChampionRoleSplit, ChampionStats } from './champion-stats';
+import { useChampionName, useChampions } from './use-champions';
 
 // While the back-nav scroll-restore + hero→row morph play out, hold
 // non-active rows at a low opacity so the morphing card travels through a
@@ -56,7 +46,7 @@ const item: Variants = {
   show: {
     opacity: 1,
     y: 0,
-    transition: { type: "spring", stiffness: 380, damping: 28 },
+    transition: { type: 'spring', stiffness: 380, damping: 28 },
   },
 };
 
@@ -79,11 +69,7 @@ function RoleBreakdown({ roles }: { roles: ChampionRoleSplit[] }) {
           </span>
         </TooltipPrimitive.Trigger>
         <TooltipPrimitive.Portal>
-          <TooltipPrimitive.Content
-            side="top"
-            sideOffset={4}
-            className={TOOLTIP_CONTENT_COMPACT}
-          >
+          <TooltipPrimitive.Content side="top" sideOffset={4} className={TOOLTIP_CONTENT_COMPACT}>
             {ROLE_LABEL[dominant.position]}
           </TooltipPrimitive.Content>
         </TooltipPrimitive.Portal>
@@ -106,11 +92,7 @@ function RoleBreakdown({ roles }: { roles: ChampionRoleSplit[] }) {
               className="inline-flex"
               style={{ opacity: 0.4 + 0.6 * (r.games / totalGames) }}
             >
-              <RoleIcon
-                position={r.position}
-                title={ROLE_LABEL[r.position]}
-                className="size-3.5"
-              />
+              <RoleIcon position={r.position} title={ROLE_LABEL[r.position]} className="size-3.5" />
             </span>
           ))}
         </span>
@@ -119,7 +101,7 @@ function RoleBreakdown({ roles }: { roles: ChampionRoleSplit[] }) {
         <TooltipPrimitive.Content
           side="top"
           sideOffset={4}
-          className={cn(TOOLTIP_CONTENT_COMPACT, "px-2.5 py-1.5")}
+          className={cn(TOOLTIP_CONTENT_COMPACT, 'px-2.5 py-1.5')}
         >
           <ul className="flex flex-col gap-0.5 text-xs">
             {roles.map((r) => (
@@ -127,12 +109,12 @@ function RoleBreakdown({ roles }: { roles: ChampionRoleSplit[] }) {
                 <RoleIcon position={r.position} className="size-3.5 shrink-0" />
                 <span className="w-16">{ROLE_LABEL[r.position]}</span>
                 <span className="font-mono tabular-nums text-muted-foreground">
-                  {r.games} {r.games === 1 ? "game" : "games"}
+                  {r.games} {r.games === 1 ? 'game' : 'games'}
                 </span>
                 <span
                   className={cn(
-                    "font-mono tabular-nums",
-                    r.winRate >= 0.5 ? "text-emerald-400" : "text-red-400"
+                    'font-mono tabular-nums',
+                    r.winRate >= 0.5 ? 'text-emerald-400' : 'text-red-400',
                   )}
                 >
                   {formatPercent(r.winRate)}
@@ -153,19 +135,18 @@ type MasteryByAlias = ReadonlyMap<string, ChampionMasteryEntry>;
 function sortStats(
   stats: ChampionStats[],
   sort: ChampionSortOption,
-  mastery: MasteryByAlias
+  mastery: MasteryByAlias,
 ): ChampionStats[] {
-  const points = (s: ChampionStats) =>
-    mastery.get(s.champion.toLowerCase())?.points ?? -1;
+  const points = (s: ChampionStats) => mastery.get(s.champion.toLowerCase())?.points ?? -1;
   const compare = (a: ChampionStats, b: ChampionStats): number => {
     switch (sort) {
-      case "mastery":
+      case 'mastery':
         return points(b) - points(a) || b.games - a.games;
-      case "winRate":
+      case 'winRate':
         return b.winRate - a.winRate || b.games - a.games;
-      case "avgKda":
+      case 'avgKda':
         return b.avgKda - a.avgKda || b.games - a.games;
-      case "playtime":
+      case 'playtime':
         return b.totalDurationSec - a.totalDurationSec || b.games - a.games;
       default:
         return b.games - a.games;
@@ -188,7 +169,7 @@ export function ChampionTable({
   const masteryList = useChampionMasteryList(accountSlug).data;
   const mastery = useMemo<MasteryByAlias>(
     () => new Map(masteryList?.champions.map((c) => [c.alias.toLowerCase(), c])),
-    [masteryList]
+    [masteryList],
   );
   const sorted = useMemo(() => sortStats(stats, sort, mastery), [stats, sort, mastery]);
   // Back-nav from the detail page: read the saved list scroll, restore it
@@ -240,7 +221,7 @@ export function ChampionTable({
   const isReturnNav = restoredScrollY > 0;
   const listMotionProps = isReturnNav
     ? { initial: false as const }
-    : { initial: "hidden" as const, animate: "show" as const, variants: container };
+    : { initial: 'hidden' as const, animate: 'show' as const, variants: container };
   return (
     <m.ul {...listMotionProps} className="champion-list flex flex-col gap-3">
       {sorted.map((s) => {
@@ -286,13 +267,8 @@ function ChampionTableRow({
   heldDuringSettle: boolean;
   masteryLevel: number | undefined;
 }) {
-  const {
-    setActiveChampion,
-    setActivePosition,
-    saveListScroll,
-    originRectRef,
-    setOriginRect,
-  } = useActiveChampion();
+  const { setActiveChampion, setActivePosition, saveListScroll, originRectRef, setOriginRect } =
+    useActiveChampion();
   const reduced = useReducedMotion();
   const navigate = useNavigate();
   const cardRef = useRef<HTMLDivElement>(null);
@@ -302,10 +278,7 @@ function ChampionTableRow({
   const ddVersion = useDDragonVersion();
   const account = useAccountFromSlug(accountSlug);
   const { ids: seriousQueueIds } = useSeriousQueues();
-  const queueIds = useMemo(
-    () => [...seriousQueueIds].sort((a, b) => a - b),
-    [seriousQueueIds]
-  );
+  const queueIds = useMemo(() => [...seriousQueueIds].sort((a, b) => a - b), [seriousQueueIds]);
   const prefetch = useHoverPrefetch(() => {
     queryClient.prefetchQuery(championExtrasQueryOptions(account, alias, queueIds));
     // Preload the HD champion splash for the champion-detail panel chrome
@@ -315,7 +288,7 @@ function ChampionTableRow({
     const img = new Image();
     // High fetch priority — bare default deprioritises off-DOM Image preloads.
     // Same upgrade in match-row + SplashProvider preload.
-    img.fetchPriority = "high";
+    img.fetchPriority = 'high';
     img.src = championHdSplashUrl(alias, ddVersion);
   });
   // Captured once on mount so StrictMode's double-invocation doesn't lose the
@@ -330,10 +303,7 @@ function ChampionTableRow({
   useLayoutEffect(() => {
     if (!savedOrigin.current) {
       const o = originRectRef.current;
-      if (
-        o?.championAlias?.toLowerCase() !== alias.toLowerCase() ||
-        o.direction !== "backward"
-      )
+      if (o?.championAlias?.toLowerCase() !== alias.toLowerCase() || o.direction !== 'backward')
         return;
       savedOrigin.current = o;
     }
@@ -341,12 +311,12 @@ function ChampionTableRow({
     if (!origin || !cardRef.current) return;
     if (reduced) return;
     const el = cardRef.current;
-    el.style.visibility = "hidden";
+    el.style.visibility = 'hidden';
     let cancelled = false;
     const rafId = requestAnimationFrame(() => {
       if (cancelled) return;
       setOriginRect(null);
-      el.style.visibility = "";
+      el.style.visibility = '';
       const listRect = el.getBoundingClientRect();
       const dx = origin.rect.left - listRect.left;
       const dy = origin.rect.top - listRect.top;
@@ -356,17 +326,17 @@ function ChampionTableRow({
         [
           {
             transform: `translate(${dx}px, ${dy}px) scaleX(${sx}) scaleY(${sy})`,
-            transformOrigin: "0 0",
+            transformOrigin: '0 0',
           },
-          { transform: "none", transformOrigin: "0 0" },
+          { transform: 'none', transformOrigin: '0 0' },
         ],
-        { duration: 550, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "none" }
+        { duration: 550, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'none' },
       );
     });
     return () => {
       cancelled = true;
       cancelAnimationFrame(rafId);
-      el.style.visibility = "";
+      el.style.visibility = '';
     };
   }, []);
 
@@ -374,7 +344,7 @@ function ChampionTableRow({
     <m.li
       variants={item}
       animate={{ opacity: heldDuringSettle ? SETTLE_HOLD_OPACITY : 1 }}
-      transition={{ duration: 0.2, ease: "easeOut" }}
+      transition={{ duration: 0.2, ease: 'easeOut' }}
       // Always-on `view-transition-name` lets sort/role reorders wrapped in
       // `withReorderViewTransition` pair OLD↔NEW positions per champion.
       // Disjoint namespace from the click-time `champion-${alias}-${position}`
@@ -413,7 +383,7 @@ function ChampionTableRow({
                 championAlias: alias,
                 position,
                 rect,
-                direction: "forward",
+                direction: 'forward',
               });
           }}
           onClick={(e) => {
@@ -440,10 +410,8 @@ function ChampionTableRow({
             // navbar at the top of the page. Clearing them collapses every
             // non-clicked row into the root group's single unified fade.
             // Mirrors steam library-row.tsx.
-            for (const li of document.querySelectorAll<HTMLElement>(
-              "[data-list-item-vt]"
-            )) {
-              li.style.viewTransitionName = "";
+            for (const li of document.querySelectorAll<HTMLElement>('[data-list-item-vt]')) {
+              li.style.viewTransitionName = '';
             }
             const name = `champion-${alias}-${position}`;
             el.style.viewTransitionName = name;
@@ -453,13 +421,13 @@ function ChampionTableRow({
             const transition = doc.startViewTransition?.(async () => {
               // OLD snapshot captured by now (sync inside startViewTransition).
               // Clear before any await so NEW snapshot doesn't see the source.
-              if (cardRef.current) cardRef.current.style.viewTransitionName = "";
+              if (cardRef.current) cardRef.current.style.viewTransitionName = '';
               // Opt out of router-level `defaultViewTransition` (router.tsx) —
               // this click already drives its own startViewTransition for the
               // per-element morph. Nesting the two collides the snapshot
               // pairs and breaks the forward morph.
               await navigate({
-                to: "/lol/$accountSlug/champions/$championKey",
+                to: '/lol/$accountSlug/champions/$championKey',
                 params: { accountSlug, championKey: alias.toLowerCase() },
                 viewTransition: false,
               });
@@ -470,18 +438,14 @@ function ChampionTableRow({
             // peeking out, plus the new panel content) gets a UA-default
             // opacity crossfade, dimming the page-content area visibly mid-
             // transition. Same type `withReorderViewTransition` uses.
-            transition?.types?.add("intra-section");
+            transition?.types?.add('intra-section');
           }}
         >
           {/* Plain div, not m.div — Motion's layoutId morph would compete
               with the rect-based el.animate() in useLayoutEffect above and
               produce the "fast / broken" feel. Match-row uses the same plain
               wrapper for the same reason. */}
-          <div
-            ref={cardRef}
-            style={championCardStyle(alias)}
-            className={championCardClassName}
-          >
+          <div ref={cardRef} style={championCardStyle(alias)} className={championCardClassName}>
             <ChampionCardChrome champion={alias} />
             <div className="relative ml-auto flex flex-col items-end gap-1">
               <div className="flex items-center gap-1.5 font-medium">
@@ -504,19 +468,14 @@ function ChampionTableRow({
                   ))}
                   {subclasses.length > 0 && (
                     <span className="text-muted-foreground/50">
-                      ·{" "}
-                      {subclasses
-                        .map((s) => s.charAt(0).toUpperCase() + s.slice(1))
-                        .join(" · ")}
+                      · {subclasses.map((s) => s.charAt(0).toUpperCase() + s.slice(1)).join(' · ')}
                     </span>
                   )}
                 </div>
               )}
               <div className="flex items-center gap-2 font-mono text-sm tabular-nums">
                 <div>
-                  <span
-                    className={cn(s.winRate >= 0.5 ? "text-emerald-400" : "text-red-400")}
-                  >
+                  <span className={cn(s.winRate >= 0.5 ? 'text-emerald-400' : 'text-red-400')}>
                     <CountUp to={Math.round(s.winRate * 100)} duration={0.7} />%
                   </span>
                   <span className="text-muted-foreground"> WR · </span>
@@ -530,16 +489,14 @@ function ChampionTableRow({
                     data={s.recentWinRates}
                     width={48}
                     height={12}
-                    className={cn(
-                      s.winRate >= 0.5 ? "text-emerald-400/70" : "text-red-400/70"
-                    )}
+                    className={cn(s.winRate >= 0.5 ? 'text-emerald-400/70' : 'text-red-400/70')}
                     stroke="currentColor"
                     aria-label={`win rate trend, last ${s.recentWinRates.length} games`}
                   />
                 )}
               </div>
               <div className="text-xs text-muted-foreground">
-                {s.games} {s.games === 1 ? "game" : "games"} ·{" "}
+                {s.games} {s.games === 1 ? 'game' : 'games'} ·{' '}
                 {formatPlaytimeFromSeconds(s.totalDurationSec)}
                 {masteryLevel !== undefined && ` · Mastery ${masteryLevel}`}
               </div>

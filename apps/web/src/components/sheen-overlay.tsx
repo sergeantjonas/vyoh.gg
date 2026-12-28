@@ -11,7 +11,7 @@
 // in the file, which is why the two flavours are written out rather than
 // built from the group name.
 const RECIPE =
-  "pointer-events-none absolute inset-0 bg-[linear-gradient(210deg,rgba(255,255,255,0.12)_0%,rgba(255,255,255,0.12)_calc(var(--sheen-extent)-6%),rgba(255,255,255,0)_var(--sheen-extent))] opacity-20 transition-[--sheen-extent,opacity] duration-900 ease-out [--sheen-extent:25%]";
+  'pointer-events-none absolute inset-0 bg-[linear-gradient(210deg,rgba(255,255,255,0.12)_0%,rgba(255,255,255,0.12)_calc(var(--sheen-extent)-6%),rgba(255,255,255,0)_var(--sheen-extent))] opacity-20 transition-[--sheen-extent,opacity] duration-900 ease-out [--sheen-extent:25%]';
 
 const BY_GROUP = {
   tile: `${RECIPE} group-hover/tile:opacity-100 group-hover/tile:[--sheen-extent:42%]`,

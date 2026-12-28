@@ -1,37 +1,33 @@
-import { PersonalRecord } from "@/components/personal-record";
-import { fixedDateFormat } from "@/lib/fixed-date-format";
-import { useAudio } from "@/lib/use-audio";
-import { cn } from "@/lib/utils";
-import { useViewTransitionsSupported } from "@/lib/view-transition-nav";
-import { queueColor } from "@/lol/_shared/queue/queue-color";
+import { PersonalRecord } from '@/components/personal-record';
+import { fixedDateFormat } from '@/lib/fixed-date-format';
+import { useAudio } from '@/lib/use-audio';
+import { cn } from '@/lib/utils';
+import { useViewTransitionsSupported } from '@/lib/view-transition-nav';
+import { queueColor } from '@/lol/_shared/queue/queue-color';
 import {
   ChampionCardChrome,
   championCardBaseClassName,
   championCardStyle,
-} from "@/lol/champions/champion-card";
-import { useChampionName } from "@/lol/champions/use-champions";
-import type { CardOrigin } from "@/lol/matches/active-match-context";
-import { useActiveMatch } from "@/lol/matches/active-match-context";
-import { OWNER_TIME_ZONE, formatDuration, queueLabel } from "@vyoh/shared";
-import type { MatchSummary } from "@vyoh/shared";
-import { useReducedMotion } from "motion/react";
-import { useEffect, useLayoutEffect, useRef } from "react";
+} from '@/lol/champions/champion-card';
+import { useChampionName } from '@/lol/champions/use-champions';
+import type { CardOrigin } from '@/lol/matches/active-match-context';
+import { useActiveMatch } from '@/lol/matches/active-match-context';
+import { OWNER_TIME_ZONE, formatDuration, queueLabel } from '@vyoh/shared';
+import type { MatchSummary } from '@vyoh/shared';
+import { useReducedMotion } from 'motion/react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 
-const PLAYED_AT_FMT = fixedDateFormat("d MMM y, HH:mm", OWNER_TIME_ZONE);
+const PLAYED_AT_FMT = fixedDateFormat('d MMM y, HH:mm', OWNER_TIME_ZONE);
 
 function LpBadge({ delta }: { delta: number }) {
   return (
     <span
       className={cn(
-        "text-xs tabular-nums",
-        delta > 0
-          ? "text-emerald-400"
-          : delta < 0
-            ? "text-red-400"
-            : "text-muted-foreground"
+        'text-xs tabular-nums',
+        delta > 0 ? 'text-emerald-400' : delta < 0 ? 'text-red-400' : 'text-muted-foreground',
       )}
     >
-      {delta > 0 ? "+" : ""}
+      {delta > 0 ? '+' : ''}
       {delta} LP
     </span>
   );
@@ -58,7 +54,7 @@ export function MatchHero({
   // biome-ignore lint/correctness/useExhaustiveDependencies: mount-only result chime
   useEffect(() => {
     if (summary.remake) return;
-    play(summary.win ? "match.win" : "match.loss");
+    play(summary.win ? 'match.win' : 'match.loss');
   }, []);
   // Captured once on mount so StrictMode's double-invocation doesn't lose the
   // origin after the first run clears originRectRef.
@@ -77,7 +73,7 @@ export function MatchHero({
   useLayoutEffect(() => {
     if (!savedOrigin.current) {
       const o = originRectRef.current;
-      if (!o || o.matchId !== summary.matchId || o.direction !== "forward") return;
+      if (!o || o.matchId !== summary.matchId || o.direction !== 'forward') return;
       savedOrigin.current = o;
       // Do NOT call setOriginRect(null) here — delay until the RAF so StrictMode's
       // cleanup-and-remount cycle can still find the origin on the surviving instance.
@@ -86,13 +82,13 @@ export function MatchHero({
     if (!origin || !heroRef.current) return;
     if (reduced) return;
     const el = heroRef.current;
-    el.style.visibility = "hidden";
+    el.style.visibility = 'hidden';
     let cancelled = false;
     const rafId = requestAnimationFrame(() => {
       if (cancelled) return;
       // Consume the origin now — we're the surviving instance.
       setOriginRect(null);
-      el.style.visibility = "";
+      el.style.visibility = '';
       const dr = el.getBoundingClientRect();
       const dx = origin.rect.left - dr.left;
       const dy = origin.rect.top - dr.top;
@@ -102,17 +98,17 @@ export function MatchHero({
         [
           {
             transform: `translate(${dx}px, ${dy}px) scaleX(${sx}) scaleY(${sy})`,
-            transformOrigin: "0 0",
+            transformOrigin: '0 0',
           },
-          { transform: "none", transformOrigin: "0 0" },
+          { transform: 'none', transformOrigin: '0 0' },
         ],
-        { duration: 550, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "none" }
+        { duration: 550, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'none' },
       );
     });
     return () => {
       cancelled = true;
       cancelAnimationFrame(rafId);
-      el.style.visibility = "";
+      el.style.visibility = '';
     };
   }, []);
 
@@ -122,16 +118,14 @@ export function MatchHero({
   // is unique per snapshot. Deep-link arrivals still apply the name but
   // get the default crossfade since no source was named on the previous
   // page.
-  const viewTransitionName = useViewTransitionsSupported()
-    ? `match-${summary.matchId}`
-    : undefined;
+  const viewTransitionName = useViewTransitionsSupported() ? `match-${summary.matchId}` : undefined;
 
   return (
     <div
       ref={heroRef}
       data-match-card={summary.matchId}
       style={{ ...championCardStyle(summary.champion), viewTransitionName }}
-      className={cn(championCardBaseClassName, "z-30 shadow-2xl shadow-black/50")}
+      className={cn(championCardBaseClassName, 'z-30 shadow-2xl shadow-black/50')}
     >
       <ChampionCardChrome champion={summary.champion} win={summary.win} />
       <div className="relative ml-auto flex flex-col items-end gap-1">
@@ -144,11 +138,11 @@ export function MatchHero({
           ) : (
             <span
               className={cn(
-                "text-xs font-semibold uppercase tracking-wider",
-                summary.win ? "text-emerald-400" : "text-red-400"
+                'text-xs font-semibold uppercase tracking-wider',
+                summary.win ? 'text-emerald-400' : 'text-red-400',
               )}
             >
-              {summary.win ? "Win" : "Loss"}
+              {summary.win ? 'Win' : 'Loss'}
             </span>
           )}
           {!summary.remake && lpDelta !== undefined && <LpBadge delta={lpDelta} />}
@@ -167,7 +161,7 @@ export function MatchHero({
             style={{ background: queueColor(summary.queueId) }}
           />
           <span>
-            {queueLabel(summary.queueId)} ·{" "}
+            {queueLabel(summary.queueId)} ·{' '}
             {accountSlug && summary.win && !summary.remake ? (
               <PersonalRecord
                 storageKey={`lol:fastest-win-duration:${accountSlug}`}
@@ -178,7 +172,7 @@ export function MatchHero({
               </PersonalRecord>
             ) : (
               formatDuration(summary.durationSec)
-            )}{" "}
+            )}{' '}
             · {PLAYED_AT_FMT.format(playedAt)}
           </span>
         </div>

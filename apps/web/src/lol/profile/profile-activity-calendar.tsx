@@ -1,24 +1,24 @@
-import { SectionTitle } from "@/components/ui/section-title";
-import { fixedDateFormat } from "@/lib/fixed-date-format";
-import { TOOLTIP_CONTENT_COMPACT } from "@/lib/tooltip";
-import { cn } from "@/lib/utils";
-import { useAccountFromSlug } from "@/lol/_shared/account/use-account-from-slug";
-import { useCachedMatchesWindow } from "@/lol/matches/use-matches";
-import * as TooltipPrimitive from "@radix-ui/react-tooltip";
-import { type MatchSummary, OWNER_TIME_ZONE } from "@vyoh/shared";
-import { cloneElement } from "react";
-import type { ReactElement, SVGProps } from "react";
-import CalendarHeatmap from "react-calendar-heatmap";
+import { SectionTitle } from '@/components/ui/section-title';
+import { fixedDateFormat } from '@/lib/fixed-date-format';
+import { TOOLTIP_CONTENT_COMPACT } from '@/lib/tooltip';
+import { cn } from '@/lib/utils';
+import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
+import { useCachedMatchesWindow } from '@/lol/matches/use-matches';
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import { type MatchSummary, OWNER_TIME_ZONE } from '@vyoh/shared';
+import { cloneElement } from 'react';
+import type { ReactElement, SVGProps } from 'react';
+import CalendarHeatmap from 'react-calendar-heatmap';
 
 type Value = CalendarHeatmap.ReactCalendarHeatmapValue<string>;
 
-const OLDEST_DAY_FMT = fixedDateFormat("d MMM", OWNER_TIME_ZONE);
+const OLDEST_DAY_FMT = fixedDateFormat('d MMM', OWNER_TIME_ZONE);
 
-const COLOR_EMPTY = "fill-muted/30";
-const COLOR_LEVEL_1 = "fill-emerald-500/40";
-const COLOR_LEVEL_2 = "fill-emerald-500/60";
-const COLOR_LEVEL_3 = "fill-emerald-500/80";
-const COLOR_LEVEL_4 = "fill-emerald-500";
+const COLOR_EMPTY = 'fill-muted/30';
+const COLOR_LEVEL_1 = 'fill-emerald-500/40';
+const COLOR_LEVEL_2 = 'fill-emerald-500/60';
+const COLOR_LEVEL_3 = 'fill-emerald-500/80';
+const COLOR_LEVEL_4 = 'fill-emerald-500';
 
 // 365-day cadence at up to ~5 games/day covers all but the most extreme grind
 // rates. The cached endpoint is DB-only (no Riot calls) so the upper bound is
@@ -35,7 +35,7 @@ function buildValues(matches: MatchSummary[]): Value[] {
 }
 
 function classForValue(value: Value | undefined): string {
-  const count = typeof value?.count === "number" ? value.count : 0;
+  const count = typeof value?.count === 'number' ? value.count : 0;
   if (count === 0) return COLOR_EMPTY;
   if (count === 1) return COLOR_LEVEL_1;
   if (count === 2) return COLOR_LEVEL_2;
@@ -44,8 +44,8 @@ function classForValue(value: Value | undefined): string {
 }
 
 function labelForValue(value: Value | undefined): string {
-  const count = typeof value?.count === "number" ? value.count : 0;
-  if (count === 0) return "";
+  const count = typeof value?.count === 'number' ? value.count : 0;
+  if (count === 0) return '';
   return count === 1 ? `1 game on ${value?.date}` : `${count} games on ${value?.date}`;
 }
 
@@ -75,7 +75,7 @@ export function ProfileActivityCalendar({ accountSlug }: { accountSlug: string }
   const isCapped = oldestDate.getTime() > startDate.getTime();
   const daysShown = Math.max(
     1,
-    Math.round((endDate.getTime() - oldestDate.getTime()) / MS_PER_DAY)
+    Math.round((endDate.getTime() - oldestDate.getTime()) / MS_PER_DAY),
   );
 
   return (
@@ -94,10 +94,10 @@ export function ProfileActivityCalendar({ accountSlug }: { accountSlug: string }
                 side="top"
                 sideOffset={6}
                 collisionPadding={8}
-                className={cn(TOOLTIP_CONTENT_COMPACT, "max-w-64 px-3 py-2")}
+                className={cn(TOOLTIP_CONTENT_COMPACT, 'max-w-64 px-3 py-2')}
               >
-                Riot's match history endpoint caps how many matches it returns per player.
-                For high-volume players this surfaces as a shorter window here.
+                Riot's match history endpoint caps how many matches it returns per player. For
+                high-volume players this surfaces as a shorter window here.
               </TooltipPrimitive.Content>
             </TooltipPrimitive.Portal>
           </TooltipPrimitive.Root>
@@ -115,7 +115,7 @@ export function ProfileActivityCalendar({ accountSlug }: { accountSlug: string }
           const col = Math.floor(index / 7);
           const row = index % 7;
           const rect = cloneElement(el, {
-            className: `${el.props.className ?? ""} heatmap-cell`.trim(),
+            className: `${el.props.className ?? ''} heatmap-cell`.trim(),
             style: { animationDelay: `${(col + row) * 10}ms` },
           });
           const label = labelForValue(value as Value | undefined);

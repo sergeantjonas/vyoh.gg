@@ -1,7 +1,7 @@
-import type { Duo } from "./duo.ts";
-import { excludeRemakes } from "./exclude-remakes.ts";
-import { type LpSnapshotPair, matchLpDelta } from "./lp-delta.ts";
-import { RANKED_QUEUE_IDS } from "./queue-types.ts";
+import type { Duo } from './duo.ts';
+import { excludeRemakes } from './exclude-remakes.ts';
+import { type LpSnapshotPair, matchLpDelta } from './lp-delta.ts';
+import { RANKED_QUEUE_IDS } from './queue-types.ts';
 
 /** Ranked games with a measurable LP delta, and the LP they moved in total. */
 export interface DuoLpSlice {
@@ -45,8 +45,8 @@ export type DuoLpSourceMatch = LpSnapshotPair & {
  * self-contained, so the total reads as "LP earned across ranked queues".
  */
 export function computeDuoLpOverlays(
-  duos: readonly Pick<Duo, "puuid" | "matchIds">[],
-  matches: readonly DuoLpSourceMatch[]
+  duos: readonly Pick<Duo, 'puuid' | 'matchIds'>[],
+  matches: readonly DuoLpSourceMatch[],
 ): DuoLpOverlay[] {
   const ranked = new Set(RANKED_QUEUE_IDS);
   const measurable: DuoLpMatchPoint[] = [];

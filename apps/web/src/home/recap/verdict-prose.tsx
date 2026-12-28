@@ -1,12 +1,12 @@
-import { usePrefersReducedMotion } from "@/lib/use-prefers-reduced-motion";
-import { m } from "motion/react";
-import type { CSSProperties } from "react";
+import { usePrefersReducedMotion } from '@/lib/use-prefers-reduced-motion';
+import { m } from 'motion/react';
+import type { CSSProperties } from 'react';
 
-import type { VerdictClause, VerdictSegment } from "@vyoh/shared";
+import type { VerdictClause, VerdictSegment } from '@vyoh/shared';
 
-import { CountUp } from "@/components/count-up";
+import { CountUp } from '@/components/count-up';
 
-import { parseAnimatableNumber } from "./parse-animatable-number";
+import { parseAnimatableNumber } from './parse-animatable-number';
 
 /** Find the (clauseIdx, segIdx) of the segment that should carry the
  *  first-word kinetic — the verdict's editorial "lead" word. Prefers the
@@ -17,9 +17,9 @@ import { parseAnimatableNumber } from "./parse-animatable-number";
  *  the first segment of any kind so the kinetic never silently drops.
  *  Returns `null` for an empty clauses array. */
 function findHeroSegment(
-  clauses: readonly VerdictClause[]
+  clauses: readonly VerdictClause[],
 ): { clauseIdx: number; segIdx: number } | null {
-  const preferred: VerdictSegment["kind"][] = ["emphasis", "subject"];
+  const preferred: VerdictSegment['kind'][] = ['emphasis', 'subject'];
   for (const kind of preferred) {
     for (let ci = 0; ci < clauses.length; ci += 1) {
       const clause = clauses[ci] ?? [];
@@ -142,8 +142,8 @@ export function VerdictProse({
         <m.span
           className="inline-block"
           style={{ originX: 0.5, originY: 0.7 }}
-          initial={{ scale: 1.6, filter: "blur(8px)" }}
-          animate={{ scale: 1, filter: "blur(0px)" }}
+          initial={{ scale: 1.6, filter: 'blur(8px)' }}
+          animate={{ scale: 1, filter: 'blur(0px)' }}
           transition={{
             duration: 0.8,
             ease: [0.16, 1, 0.3, 1],
@@ -166,11 +166,11 @@ export function VerdictProse({
         // line lengths and produced awkward "Best [break] night" splits
         // on short paragraphs; pretty optimizes for the natural break
         // (no orphans/widows) and keeps phrase units intact.
-        "max-w-prose text-pretty text-base leading-relaxed text-foreground/90 sm:text-lg",
+        'max-w-prose text-pretty text-base leading-relaxed text-foreground/90 sm:text-lg',
         className,
       ]
         .filter(Boolean)
-        .join(" ")}
+        .join(' ')}
       style={style}
     >
       {clauses.map((clause, ci) => (
@@ -179,17 +179,17 @@ export function VerdictProse({
         // tuple in the lead segment uniquely identifies a clause within a
         // paragraph (verdict / volume / receipt / context are all distinct).
         <span key={`${ci}-${clause[0]?.kind}-${clause[0]?.value}`} className="inline">
-          {ci > 0 ? " " : null}
+          {ci > 0 ? ' ' : null}
           {clause.map((seg, si) => {
             const segKey = `${si}-${seg.kind}-${seg.value}`;
             switch (seg.kind) {
-              case "text":
+              case 'text':
                 return (
                   <span key={segKey} className="text-foreground/80">
                     {renderSegment(seg.value, ci, si)}
                   </span>
                 );
-              case "number": {
+              case 'number': {
                 // Animate when the value is a simple number (integer /
                 // decimal / percentage / "N games"). Compound shapes
                 // ("24/7/14") fall through to a static render — animating
@@ -200,10 +200,7 @@ export function VerdictProse({
                 const parsed = parseAnimatableNumber(seg.value);
                 if (parsed) {
                   return (
-                    <span
-                      key={segKey}
-                      className="font-semibold tabular-nums text-foreground"
-                    >
+                    <span key={segKey} className="font-semibold tabular-nums text-foreground">
                       {renderSegment(
                         <>
                           <CountUp
@@ -215,40 +212,37 @@ export function VerdictProse({
                           {parsed.suffix}
                         </>,
                         ci,
-                        si
+                        si,
                       )}
                     </span>
                   );
                 }
                 return (
-                  <span
-                    key={segKey}
-                    className="font-semibold tabular-nums text-foreground"
-                  >
+                  <span key={segKey} className="font-semibold tabular-nums text-foreground">
                     {renderSegment(seg.value, ci, si)}
                   </span>
                 );
               }
-              case "emphasis":
+              case 'emphasis':
                 return (
                   <span
                     key={segKey}
                     className="font-semibold uppercase tracking-wide"
                     style={{
-                      color: "var(--accent, currentColor)",
+                      color: 'var(--accent, currentColor)',
                       ...emphasisStyle,
                     }}
                   >
                     {renderSegment(seg.value, ci, si)}
                   </span>
                 );
-              case "subject":
+              case 'subject':
                 return (
                   <span key={segKey} className="font-semibold italic text-foreground">
                     {renderSegment(seg.value, ci, si)}
                   </span>
                 );
-              case "opponent":
+              case 'opponent':
                 return (
                   <span key={segKey} className="font-medium italic text-foreground/95">
                     {renderSegment(seg.value, ci, si)}

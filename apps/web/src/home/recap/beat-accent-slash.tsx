@@ -1,7 +1,7 @@
-import { m, useReducedMotion } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import { m, useReducedMotion } from 'motion/react';
+import { useEffect, useRef, useState } from 'react';
 
-import { useChapterBeatNudge } from "./chapter-nudge-contexts";
+import { useChapterBeatNudge } from './chapter-nudge-contexts';
 
 type Props = {
   /** Beat this slash belongs to. Drives sweep timing via `useBeatProgress`. */
@@ -20,7 +20,7 @@ type Props = {
    * Direction the slash sweeps in from. The opposite edge becomes its
    * exit direction — left-entering slashes drift right on exit.
    */
-  from?: "left" | "right";
+  from?: 'left' | 'right';
   /**
    * Seconds to wait after the beat is nudged before drawing the slash.
    * Use to sequence the slash AFTER the beat's text content has settled
@@ -76,10 +76,10 @@ type Props = {
  */
 export function BeatAccentSlash({
   beatIndex: _beatIndex,
-  width = "14rem",
+  width = '14rem',
   thicknessPx = 2,
   skewDeg = -14,
-  from = "left",
+  from = 'left',
   delay = 0,
   className,
 }: Props) {
@@ -107,7 +107,7 @@ export function BeatAccentSlash({
   // transform-origin for the lifecycle — the exit fade hides any visual
   // asymmetry that anchoring entry and exit on the same side would
   // otherwise produce.
-  const transformOrigin = from === "left" ? "left center" : "right center";
+  const transformOrigin = from === 'left' ? 'left center' : 'right center';
 
   // Variants give asymmetric timing: entrance is delayed so the slash
   // lands after the beat's text content has settled; exit is immediate
@@ -116,7 +116,7 @@ export function BeatAccentSlash({
     hidden: {
       scaleX: 0,
       opacity: 0,
-      transition: { duration: 0.3, ease: "easeIn" as const },
+      transition: { duration: 0.3, ease: 'easeIn' as const },
     },
     visible: {
       scaleX: 1,
@@ -127,7 +127,7 @@ export function BeatAccentSlash({
           delay,
           ease: [0.22, 1, 0.36, 1] as [number, number, number, number],
         },
-        opacity: { duration: 0.4, delay, ease: "easeOut" as const },
+        opacity: { duration: 0.4, delay, ease: 'easeOut' as const },
       },
     },
   };
@@ -136,10 +136,10 @@ export function BeatAccentSlash({
     <m.div
       data-beat-accent-slash=""
       aria-hidden="true"
-      className={["pointer-events-none", className].filter(Boolean).join(" ")}
+      className={['pointer-events-none', className].filter(Boolean).join(' ')}
       style={{ width, transformOrigin }}
       initial="hidden"
-      animate={nudged ? "visible" : "hidden"}
+      animate={nudged ? 'visible' : 'hidden'}
       variants={variants}
     >
       {/* Inner slash bar. On re-entry (entryCount > 1) the keyed remount
@@ -156,17 +156,17 @@ export function BeatAccentSlash({
         transition={{
           duration: 0.55,
           times: [0, 0.4, 1],
-          ease: "easeInOut",
+          ease: 'easeInOut',
         }}
         style={{
-          width: "100%",
+          width: '100%',
           height: `${thicknessPx}px`,
-          background: "var(--accent, currentColor)",
+          background: 'var(--accent, currentColor)',
           transform: `skewX(${skewDeg}deg)`,
           // A subtle accent drop-shadow gives the slash editorial weight
           // against bright splash backgrounds. The tint matches the slash
           // color, so it reads as a tracked outline rather than a halo.
-          boxShadow: "0 1px 0 rgba(0,0,0,0.5)",
+          boxShadow: '0 1px 0 rgba(0,0,0,0.5)',
         }}
       />
     </m.div>

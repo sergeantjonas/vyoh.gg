@@ -1,42 +1,37 @@
-import { SectionTabRow } from "@/_shared/section-layout/section-nav";
-import { SlidePanel } from "@/_shared/slide-panel";
-import { Button } from "@/components/ui/button";
-import { routeMeta } from "@/lib/route-meta";
-import { toastError, toastSuccess } from "@/lib/toast";
-import { useHydrated } from "@/lib/use-hydrated";
-import { useThemeColor } from "@/lib/use-theme-color";
-import { cn } from "@/lib/utils";
-import { useViewTransitionsSupported } from "@/lib/view-transition-nav";
-import { useAccountFromSlug } from "@/lol/_shared/account/use-account-from-slug";
-import { useHeroScrolledPast } from "@/lol/_shared/analytics/use-hero-scrolled-past";
-import { championHdSplashUrl } from "@/lol/_shared/assets/champion-icon";
-import { ChampionSquareIcon } from "@/lol/_shared/assets/champion-square-icon";
-import { championTheme } from "@/lol/_shared/assets/champion-theme";
-import { useDDragonVersion } from "@/lol/_shared/patch/use-ddragon-version";
-import { ChampionStickyStrip } from "@/lol/_shared/ui/champion-sticky-strip";
-import { useChampionName } from "@/lol/champions/use-champions";
-import { useActiveMatch } from "@/lol/matches/active-match-context";
-import { MatchDetailSkeleton } from "@/lol/matches/match-detail-skeleton";
+import { SectionTabRow } from '@/_shared/section-layout/section-nav';
+import { SlidePanel } from '@/_shared/slide-panel';
+import { Button } from '@/components/ui/button';
+import { routeMeta } from '@/lib/route-meta';
+import { toastError, toastSuccess } from '@/lib/toast';
+import { useHydrated } from '@/lib/use-hydrated';
+import { useThemeColor } from '@/lib/use-theme-color';
+import { cn } from '@/lib/utils';
+import { useViewTransitionsSupported } from '@/lib/view-transition-nav';
+import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
+import { useHeroScrolledPast } from '@/lol/_shared/analytics/use-hero-scrolled-past';
+import { championHdSplashUrl } from '@/lol/_shared/assets/champion-icon';
+import { ChampionSquareIcon } from '@/lol/_shared/assets/champion-square-icon';
+import { championTheme } from '@/lol/_shared/assets/champion-theme';
+import { useDDragonVersion } from '@/lol/_shared/patch/use-ddragon-version';
+import { ChampionStickyStrip } from '@/lol/_shared/ui/champion-sticky-strip';
+import { useChampionName } from '@/lol/champions/use-champions';
+import { useActiveMatch } from '@/lol/matches/active-match-context';
+import { MatchDetailSkeleton } from '@/lol/matches/match-detail-skeleton';
 import {
   type MatchDetailTabId,
   activeMatchDetailTab,
   buildMatchDetailSectionTabs,
-} from "@/lol/matches/match-detail-tabs";
-import { MatchHero } from "@/lol/matches/match-hero";
-import { matchOgImage } from "@/lol/matches/match-og";
-import { useLpDeltaMap } from "@/lol/matches/use-lp-delta";
-import { matchDetailQueryOptions, useMatchDetail } from "@/lol/matches/use-match-detail";
-import { useCachedMatchSummary } from "@/lol/matches/use-matches";
-import {
-  Outlet,
-  createFileRoute,
-  useNavigate,
-  useRouterState,
-} from "@tanstack/react-router";
-import { type MatchSummary, formatLpDelta } from "@vyoh/shared";
-import { Share2 } from "lucide-react";
-import { m, useReducedMotion } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+} from '@/lol/matches/match-detail-tabs';
+import { MatchHero } from '@/lol/matches/match-hero';
+import { matchOgImage } from '@/lol/matches/match-og';
+import { useLpDeltaMap } from '@/lol/matches/use-lp-delta';
+import { matchDetailQueryOptions, useMatchDetail } from '@/lol/matches/use-match-detail';
+import { useCachedMatchSummary } from '@/lol/matches/use-matches';
+import { Outlet, createFileRoute, useNavigate, useRouterState } from '@tanstack/react-router';
+import { type MatchSummary, formatLpDelta } from '@vyoh/shared';
+import { Share2 } from 'lucide-react';
+import { m, useReducedMotion } from 'motion/react';
+import { useEffect, useRef, useState } from 'react';
 
 // Roughly the time the hero's layout-spring (stiffness 170, damping 30)
 // takes to settle. The body gates on `bodyReady` so the skeleton holds across
@@ -50,7 +45,7 @@ import { useEffect, useRef, useState } from "react";
 // reason.
 const MORPH_SETTLE_MS = 700;
 
-export const Route = createFileRoute("/lol/$accountSlug/matches/$matchId")({
+export const Route = createFileRoute('/lol/$accountSlug/matches/$matchId')({
   component: MatchDetailPanel,
   // Split by side, because the two sides want opposite things and the reasons
   // the client cannot block are reasons that do not exist on a server render.
@@ -92,7 +87,7 @@ export const Route = createFileRoute("/lol/$accountSlug/matches/$matchId")({
       title: `Match · ${params.accountSlug} · vyoh.gg`,
       description: `Match detail for ${params.accountSlug} on vyoh.gg`,
       ogImage: matchOgImage(params.accountSlug, params.matchId),
-      ogType: "article",
+      ogType: 'article',
     }),
 });
 
@@ -162,7 +157,7 @@ function MatchDetailPanel() {
       ? detail.data.participants.find(
           (p) =>
             p.riotIdGameName.toLowerCase() === account.gameName.toLowerCase() &&
-            p.riotIdTagline.toLowerCase() === account.tagLine.toLowerCase()
+            p.riotIdTagline.toLowerCase() === account.tagLine.toLowerCase(),
         )
       : undefined;
 
@@ -190,9 +185,7 @@ function MatchDetailPanel() {
   // image to ~900×full-viewport with no overlay blur to hide upsampling
   // artifacts, so the smaller asset would visibly soft-pixel.
   const ddVersion = useDDragonVersion();
-  const chromeBackdropUrl = splashChampion
-    ? championHdSplashUrl(splashChampion, ddVersion)
-    : null;
+  const chromeBackdropUrl = splashChampion ? championHdSplashUrl(splashChampion, ddVersion) : null;
 
   const heroSummary: MatchSummary | undefined =
     cachedSummary ??
@@ -209,7 +202,7 @@ function MatchDetailPanel() {
           playedAt: detail.data.playedAt,
           remake: false,
           teamPosition: myParticipant.teamPosition,
-          gameVersion: "",
+          gameVersion: '',
           visionScore: myParticipant.visionScore,
           damageShare: myParticipant.damageShare,
           firstBloodKill: false,
@@ -232,13 +225,13 @@ function MatchDetailPanel() {
   useEffect(() => {
     if (!account || !heroSummary) return;
     const champion = championName(heroSummary.champion);
-    const result = heroSummary.remake ? "remake" : heroSummary.win ? "win" : "loss";
+    const result = heroSummary.remake ? 'remake' : heroSummary.win ? 'win' : 'loss';
     document.title = `${champion} ${result} · ${account.gameName}#${account.tagLine} · vyoh.gg`;
   }, [account, heroSummary, championName]);
 
   const panelTitle = heroSummary
-    ? `${championName(heroSummary.champion)} ${heroSummary.remake ? "remake" : heroSummary.win ? "win" : "loss"}`
-    : "Match detail";
+    ? `${championName(heroSummary.champion)} ${heroSummary.remake ? 'remake' : heroSummary.win ? 'win' : 'loss'}`
+    : 'Match detail';
 
   const handleShare = () => {
     const url = window.location.href;
@@ -249,12 +242,12 @@ function MatchDetailPanel() {
     }
     clipboard
       .writeText(url)
-      .then(() => toastSuccess("Link copied to clipboard"))
+      .then(() => toastSuccess('Link copied to clipboard'))
       .catch(() => toastError("Couldn't copy link"));
   };
 
   const handleClose = () => {
-    navigate({ to: "/lol/$accountSlug/matches", params: { accountSlug } });
+    navigate({ to: '/lol/$accountSlug/matches', params: { accountSlug } });
   };
 
   const reduced = useReducedMotion();
@@ -278,18 +271,13 @@ function MatchDetailPanel() {
       chromeBackdropUrl={chromeBackdropUrl}
       stickyBelowHeader={
         heroSummary ? (
-          <ChampionStickyStrip
-            visible={heroScrolledPast}
-            championAlias={heroSummary.champion}
-          >
+          <ChampionStickyStrip visible={heroScrolledPast} championAlias={heroSummary.champion}>
             <div className="flex items-center gap-3">
               <ChampionSquareIcon
                 championName={heroSummary.champion}
                 className="size-6 rounded-sm"
               />
-              <span className="text-sm font-medium">
-                {championName(heroSummary.champion)}
-              </span>
+              <span className="text-sm font-medium">{championName(heroSummary.champion)}</span>
               {heroSummary.remake ? (
                 <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   Remake
@@ -297,22 +285,22 @@ function MatchDetailPanel() {
               ) : (
                 <span
                   className={cn(
-                    "text-xs font-semibold uppercase tracking-wider",
-                    heroSummary.win ? "text-emerald-400" : "text-red-400"
+                    'text-xs font-semibold uppercase tracking-wider',
+                    heroSummary.win ? 'text-emerald-400' : 'text-red-400',
                   )}
                 >
-                  {heroSummary.win ? "Win" : "Loss"}
+                  {heroSummary.win ? 'Win' : 'Loss'}
                 </span>
               )}
               {!heroSummary.remake && lpDelta !== undefined && (
                 <span
                   className={cn(
-                    "text-xs tabular-nums",
+                    'text-xs tabular-nums',
                     lpDelta > 0
-                      ? "text-emerald-400"
+                      ? 'text-emerald-400'
                       : lpDelta < 0
-                        ? "text-red-400"
-                        : "text-muted-foreground"
+                        ? 'text-red-400'
+                        : 'text-muted-foreground',
                   )}
                 >
                   {formatLpDelta(lpDelta)} LP
@@ -356,13 +344,9 @@ function MatchDetailPanel() {
                 opacity: heroScrolledPast ? 0 : 1,
                 y: heroScrolledPast ? -8 : 0,
               }}
-              transition={{ duration: 0.25, ease: "easeOut" }}
+              transition={{ duration: 0.25, ease: 'easeOut' }}
             >
-              <MatchHero
-                summary={heroSummary}
-                lpDelta={lpDelta}
-                accountSlug={accountSlug}
-              />
+              <MatchHero summary={heroSummary} lpDelta={lpDelta} accountSlug={accountSlug} />
             </m.div>
           )}
         </div>

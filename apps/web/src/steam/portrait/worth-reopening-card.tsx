@@ -1,13 +1,13 @@
-import { FactCard } from "@/steam/_shared/fact-card";
-import { FactCardData } from "@/steam/_shared/fact-card-data";
+import { FactCard } from '@/steam/_shared/fact-card';
+import { FactCardData } from '@/steam/_shared/fact-card-data';
 
-import { OpenGameLink, describeGenres } from "./suggestion-match";
-import { useSteamPortrait } from "./use-portrait";
+import { OpenGameLink, describeGenres } from './suggestion-match';
+import { useSteamPortrait } from './use-portrait';
 
 // The catalog called this one "Tasted but never returned", which claims more
 // than the data holds: playtime is a cumulative counter, so 49 minutes could be
 // one sitting or three, and the session table is too thin to say which.
-const TITLE = "Worth reopening";
+const TITLE = 'Worth reopening';
 
 export function WorthReopeningCard() {
   const query = useSteamPortrait();
@@ -29,7 +29,7 @@ export function WorthReopeningCard() {
         return (
           <FactCard
             title={TITLE}
-            verdict={`${regret.name} got ${regret.minutes} ${regret.minutes === 1 ? "minute" : "minutes"} and stopped there.`}
+            verdict={`${regret.name} got ${regret.minutes} ${regret.minutes === 1 ? 'minute' : 'minutes'} and stopped there.`}
             // Deliberately not the pick card's "N of its M genres" opening:
             // live, both games match on all of theirs, so the two cards would
             // otherwise begin with the same sentence side by side. The contrast

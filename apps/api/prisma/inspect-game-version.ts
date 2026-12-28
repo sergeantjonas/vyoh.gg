@@ -1,6 +1,6 @@
-import "dotenv/config";
-import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient } from "@prisma/client";
+import 'dotenv/config';
+import { PrismaPg } from '@prisma/adapter-pg';
+import { PrismaClient } from '@prisma/client';
 
 async function main() {
   const prisma = new PrismaClient({
@@ -25,17 +25,13 @@ async function main() {
   // Also pull the raw cache value for the same matches to confirm what Riot
   // actually returned vs what we stored.
   const matchIds = recent.map((r) => r.matchId);
-  const raw = await prisma.$queryRaw<
-    Array<{ matchId: string; raw_version: string | null }>
-  >`
+  const raw = await prisma.$queryRaw<Array<{ matchId: string; raw_version: string | null }>>`
     SELECT "matchId", detail->'info'->>'gameVersion' AS raw_version
     FROM "MatchDetailCache"
     WHERE "matchId" = ANY(${matchIds})
   `;
 
-  console.log(
-    "\nSame matches' MatchDetailCache.detail->info->gameVersion (raw Riot payload):"
-  );
+  console.log("\nSame matches' MatchDetailCache.detail->info->gameVersion (raw Riot payload):");
   for (const r of raw) {
     console.log(`  ${r.matchId}  → ${r.raw_version}`);
   }

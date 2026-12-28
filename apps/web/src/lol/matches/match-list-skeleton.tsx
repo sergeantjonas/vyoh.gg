@@ -1,5 +1,5 @@
-import { ShimmerBlock } from "@/components/shimmer-block";
-import { type Variants, m } from "motion/react";
+import { ShimmerBlock } from '@/components/shimmer-block';
+import { type Variants, m } from 'motion/react';
 
 const container: Variants = {
   hidden: { opacity: 0 },
@@ -11,7 +11,7 @@ const item: Variants = {
   show: {
     opacity: 1,
     y: 0,
-    transition: { type: "spring", stiffness: 380, damping: 28 },
+    transition: { type: 'spring', stiffness: 380, damping: 28 },
   },
 };
 
@@ -30,12 +30,7 @@ export function MatchCardSkeleton() {
 
 export function MatchListSkeleton() {
   return (
-    <m.ul
-      initial="hidden"
-      animate="show"
-      variants={container}
-      className="flex flex-col gap-3"
-    >
+    <m.ul initial="hidden" animate="show" variants={container} className="flex flex-col gap-3">
       {[0, 1, 2, 3, 4].map((i) => (
         <m.li key={i} variants={item}>
           <MatchCardSkeleton />

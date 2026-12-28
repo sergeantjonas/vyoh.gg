@@ -1,6 +1,6 @@
-import type { ParticipantDetail } from "./match-detail.ts";
+import type { ParticipantDetail } from './match-detail.ts';
 
-export type ScoreGrade = "S+" | "S" | "A" | "B" | "C" | "D";
+export type ScoreGrade = 'S+' | 'S' | 'A' | 'B' | 'C' | 'D';
 
 export interface ScoreOfGame {
   // Mean percentile across the six metrics, 0–1, relative to the other
@@ -14,17 +14,10 @@ export interface ScoreOfGame {
 
 export type ScoreParticipant = Pick<
   ParticipantDetail,
-  | "puuid"
-  | "kills"
-  | "deaths"
-  | "assists"
-  | "totalDamage"
-  | "visionScore"
-  | "kp"
-  | "csTotal"
+  'puuid' | 'kills' | 'deaths' | 'assists' | 'totalDamage' | 'visionScore' | 'kp' | 'csTotal'
 >;
 
-export type ScoreMetric = "damage" | "kda" | "vision" | "kp" | "cs" | "deaths";
+export type ScoreMetric = 'damage' | 'kda' | 'vision' | 'kp' | 'cs' | 'deaths';
 
 // The six metrics the recap badges crown a leader for, weighted equally here.
 // One definition serves both so a badge and a grade can never disagree on
@@ -51,11 +44,11 @@ const METRICS = Object.values(SCORE_METRICS);
 // Floors are on the mean percentile; a player who beats everyone on every
 // metric scores 1, a perfectly average one 0.5.
 const GRADE_FLOORS: ReadonlyArray<readonly [ScoreGrade, number]> = [
-  ["S+", 0.85],
-  ["S", 0.72],
-  ["A", 0.58],
-  ["B", 0.42],
-  ["C", 0.28],
+  ['S+', 0.85],
+  ['S', 0.72],
+  ['A', 0.58],
+  ['B', 0.42],
+  ['C', 0.28],
 ];
 
 // Two players with the same six percentiles sum them in a different order,
@@ -67,16 +60,12 @@ export function gradeOf(score: number): ScoreGrade {
   for (const [grade, floor] of GRADE_FLOORS) {
     if (score >= floor) return grade;
   }
-  return "D";
+  return 'D';
 }
 
 // Half credit for a tie, so two players with identical stats land on the
 // same percentile instead of both looking better than each other.
-function percentile(
-  own: number,
-  others: readonly number[],
-  higherIsBetter: boolean
-): number {
+function percentile(own: number, others: readonly number[], higherIsBetter: boolean): number {
   let worse = 0;
   let tied = 0;
   for (const o of others) {
@@ -86,9 +75,7 @@ function percentile(
   return (worse + tied / 2) / others.length;
 }
 
-export function scoreOfGame(
-  participants: readonly ScoreParticipant[]
-): Map<string, ScoreOfGame> {
+export function scoreOfGame(participants: readonly ScoreParticipant[]): Map<string, ScoreOfGame> {
   const result = new Map<string, ScoreOfGame>();
   if (participants.length < 2) return result;
 

@@ -1,8 +1,8 @@
-import { HttpError } from "@/lib/http-error";
-import { useQuery } from "@tanstack/react-query";
-import type { SteamChronotype } from "@vyoh/shared";
+import { HttpError } from '@/lib/http-error';
+import { useQuery } from '@tanstack/react-query';
+import type { SteamChronotype } from '@vyoh/shared';
 
-import { API_URL } from "@/lib/api-url";
+import { API_URL } from '@/lib/api-url';
 
 async function fetchSteamChronotype(count: number): Promise<SteamChronotype> {
   const res = await fetch(`${API_URL}/steam/chronotype?count=${count}`);
@@ -10,7 +10,7 @@ async function fetchSteamChronotype(count: number): Promise<SteamChronotype> {
     let message = `HTTP ${res.status}`;
     try {
       const body = (await res.json()) as { message?: string };
-      if (typeof body?.message === "string") message = body.message;
+      if (typeof body?.message === 'string') message = body.message;
     } catch {
       // not JSON — keep fallback
     }
@@ -21,7 +21,7 @@ async function fetchSteamChronotype(count: number): Promise<SteamChronotype> {
 
 export function useSteamChronotype(count = 500) {
   return useQuery({
-    queryKey: ["steam", "chronotype", count],
+    queryKey: ['steam', 'chronotype', count],
     queryFn: () => fetchSteamChronotype(count),
     staleTime: 30 * 60 * 1_000,
   });

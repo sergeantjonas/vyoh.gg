@@ -1,24 +1,21 @@
-import { Separator } from "@/components/ui/separator";
-import { cn } from "@/lib/utils";
-import { abilityIconUrl } from "@/lol/_shared/assets/champion-icon";
-import { ChangeKindGlyph } from "@/lol/patches/change-kind-glyph";
-import type { ChampionPatchChangeGroup } from "@vyoh/shared";
+import { Separator } from '@/components/ui/separator';
+import { cn } from '@/lib/utils';
+import { abilityIconUrl } from '@/lol/_shared/assets/champion-icon';
+import { ChangeKindGlyph } from '@/lol/patches/change-kind-glyph';
+import type { ChampionPatchChangeGroup } from '@vyoh/shared';
 
 export type AbilityGroup = {
   key: string;
   slot: string | null;
   abilityNames: string[];
   abilityIndex: number | null;
-  changes: ChampionPatchChangeGroup["changes"];
+  changes: ChampionPatchChangeGroup['changes'];
 };
 
-export function groupBySlot(
-  changes: ChampionPatchChangeGroup["changes"]
-): AbilityGroup[] {
+export function groupBySlot(changes: ChampionPatchChangeGroup['changes']): AbilityGroup[] {
   const map = new Map<string, AbilityGroup>();
   for (const line of changes) {
-    const key =
-      line.ability === "Base" ? "__base__" : (line.slot ?? line.ability ?? "__base__");
+    const key = line.ability === 'Base' ? '__base__' : (line.slot ?? line.ability ?? '__base__');
     let entry = map.get(key);
     if (!entry) {
       entry = {
@@ -47,7 +44,7 @@ export function AbilityChangeList({
   patch,
   className,
 }: {
-  changes: ChampionPatchChangeGroup["changes"];
+  changes: ChampionPatchChangeGroup['changes'];
   // championId + patch compose the proxy URL via abilityIconUrl. Null
   // championId (champion not in our static sync yet) suppresses every
   // ability icon in the list — the chip and text still render.
@@ -57,7 +54,7 @@ export function AbilityChangeList({
 }) {
   const groups = groupBySlot(changes);
   return (
-    <ul className={cn("flex flex-col gap-0 text-xs text-muted-foreground", className)}>
+    <ul className={cn('flex flex-col gap-0 text-xs text-muted-foreground', className)}>
       {groups.map((sg, idx) => {
         const iconSrc =
           championId !== null && sg.slot && sg.abilityIndex !== null
@@ -65,10 +62,8 @@ export function AbilityChangeList({
             : null;
         return (
           <li key={sg.key}>
-            {groups.length > 1 && idx > 0 && (
-              <Separator className="my-2.5 bg-border/50" />
-            )}
-            {sg.key !== "__base__" ? (
+            {groups.length > 1 && idx > 0 && <Separator className="my-2.5 bg-border/50" />}
+            {sg.key !== '__base__' ? (
               <div className="mb-0.5 flex items-center gap-1.5">
                 {iconSrc ? (
                   <img src={iconSrc} alt="" className="size-4 shrink-0 rounded-sm" />
@@ -79,9 +74,7 @@ export function AbilityChangeList({
                   </span>
                 ) : null}
                 {sg.abilityNames.length > 0 ? (
-                  <span className="text-foreground/80">
-                    {sg.abilityNames.join(" / ")}
-                  </span>
+                  <span className="text-foreground/80">{sg.abilityNames.join(' / ')}</span>
                 ) : null}
               </div>
             ) : null}
@@ -89,10 +82,7 @@ export function AbilityChangeList({
               {sg.changes.map((line, ci) => (
                 <li
                   key={`${sg.key}-${ci}`}
-                  className={cn(
-                    "flex items-start gap-1.5",
-                    sg.key !== "__base__" && "pl-5"
-                  )}
+                  className={cn('flex items-start gap-1.5', sg.key !== '__base__' && 'pl-5')}
                 >
                   <ChangeKindGlyph kind={line.changeType} />
                   <span className="min-w-0">{line.changeText}</span>

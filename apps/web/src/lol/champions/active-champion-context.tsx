@@ -1,5 +1,5 @@
-import { mainScrollRef } from "@/lib/scroll-container";
-import type { RolePosition } from "@/lol/_shared/assets/role-icon";
+import { mainScrollRef } from '@/lib/scroll-container';
+import type { RolePosition } from '@/lol/_shared/assets/role-icon';
 import {
   type ReactNode,
   createContext,
@@ -8,7 +8,7 @@ import {
   useMemo,
   useRef,
   useState,
-} from "react";
+} from 'react';
 
 export type ChampionOrigin = {
   championAlias: string;
@@ -17,7 +17,7 @@ export type ChampionOrigin = {
   // so the right row participates (forward) and is morphed back into (backward).
   position: RolePosition;
   rect: DOMRect;
-  direction: "forward" | "backward";
+  direction: 'forward' | 'backward';
 };
 
 type Ctx = {
@@ -72,18 +72,13 @@ export function ActiveChampionProvider({ children }: { children: ReactNode }) {
       readListScroll,
       clearListScroll,
       setOriginRect,
-    ]
+    ],
   );
-  return (
-    <ActiveChampionContext.Provider value={value}>
-      {children}
-    </ActiveChampionContext.Provider>
-  );
+  return <ActiveChampionContext.Provider value={value}>{children}</ActiveChampionContext.Provider>;
 }
 
 export function useActiveChampion(): Ctx {
   const ctx = useContext(ActiveChampionContext);
-  if (!ctx)
-    throw new Error("useActiveChampion must be used within ActiveChampionProvider");
+  if (!ctx) throw new Error('useActiveChampion must be used within ActiveChampionProvider');
   return ctx;
 }

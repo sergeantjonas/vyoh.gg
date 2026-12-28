@@ -1,9 +1,9 @@
-import { CountUp } from "@/components/count-up";
-import { HeroLabel, HeroNumber } from "@/components/ui/hero-number";
-import { useAccountFromSlug } from "@/lol/_shared/account/use-account-from-slug";
-import { useObjectiveFirsts } from "@/lol/profile/use-objective-firsts";
-import type { ObjectiveFirstTally } from "@vyoh/shared";
-import { type Variants, m } from "motion/react";
+import { CountUp } from '@/components/count-up';
+import { HeroLabel, HeroNumber } from '@/components/ui/hero-number';
+import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
+import { useObjectiveFirsts } from '@/lol/profile/use-objective-firsts';
+import type { ObjectiveFirstTally } from '@vyoh/shared';
+import { type Variants, m } from 'motion/react';
 
 // Enough games for an early-objective rate to mean something. Below this the
 // strip renders nothing (the Profile carries no permanent empty zone).
@@ -16,7 +16,7 @@ const container: Variants = {
 
 const item: Variants = {
   hidden: { opacity: 0, y: 6 },
-  show: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 420, damping: 32 } },
+  show: { opacity: 1, y: 0, transition: { type: 'spring', stiffness: 420, damping: 32 } },
 };
 
 function ObjectiveItem({
@@ -31,16 +31,13 @@ function ObjectiveItem({
   const rate = games > 0 ? Math.round((tally.count / games) * 100) : 0;
   const winWhen = tally.count > 0 ? Math.round((tally.wins / tally.count) * 100) : 0;
   return (
-    <m.div
-      variants={item}
-      className="flex flex-1 flex-col items-center gap-1.5 px-4 py-3"
-    >
+    <m.div variants={item} className="flex flex-1 flex-col items-center gap-1.5 px-4 py-3">
       <HeroLabel>{label}</HeroLabel>
       <HeroNumber size="md">
         <CountUp to={rate} />%
       </HeroNumber>
       <span className="text-[11px] text-muted-foreground/70">
-        {tally.count > 0 ? `${winWhen}% win when you do` : "—"}
+        {tally.count > 0 ? `${winWhen}% win when you do` : '—'}
       </span>
     </m.div>
   );

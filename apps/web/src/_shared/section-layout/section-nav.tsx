@@ -3,12 +3,12 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { cn } from "@/lib/utils";
-import { Link } from "@tanstack/react-router";
-import { ChevronDown } from "lucide-react";
-import { m } from "motion/react";
-import { type ComponentType, type MouseEvent, useState } from "react";
+} from '@/components/ui/dropdown-menu';
+import { cn } from '@/lib/utils';
+import { Link } from '@tanstack/react-router';
+import { ChevronDown } from 'lucide-react';
+import { m } from 'motion/react';
+import { type ComponentType, type MouseEvent, useState } from 'react';
 
 // Structured descriptor for a section tab. The shell renders these three ways
 // depending on viewport (full tab row ≥820px, a filling section dropdown
@@ -78,23 +78,23 @@ function SectionTabLink({
       replace={tab.replace ?? false}
       onClick={tab.onSelect}
       className={cn(
-        "group relative flex shrink-0 items-center gap-2 px-2.5 py-2 text-sm font-medium transition-colors",
-        tab.active ? "text-foreground" : "text-muted-foreground hover:text-foreground"
+        'group relative flex shrink-0 items-center gap-2 px-2.5 py-2 text-sm font-medium transition-colors',
+        tab.active ? 'text-foreground' : 'text-muted-foreground hover:text-foreground',
       )}
     >
       <m.span
         key={tab.active ? 1 : 0}
         initial={tab.active && !prefersReducedMotion ? { scale: 0.75, y: -4 } : false}
         animate={{ scale: 1, y: 0 }}
-        transition={{ type: "spring", stiffness: 450, damping: 18 }}
+        transition={{ type: 'spring', stiffness: 450, damping: 18 }}
         className="inline-flex"
       >
         <tab.Icon
           className={cn(
-            "size-4 transition-colors",
+            'size-4 transition-colors',
             tab.active
-              ? "text-theme-strong drop-shadow-[0_0_6px_var(--theme-muted)]"
-              : "text-muted-foreground group-hover:text-foreground"
+              ? 'text-theme-strong drop-shadow-[0_0_6px_var(--theme-muted)]'
+              : 'text-muted-foreground group-hover:text-foreground',
           )}
         />
       </m.span>
@@ -110,9 +110,7 @@ function SectionTabLink({
           // active-tab underline; layers over `theme-bar-glint` (white sweep).
           className="tab-indicator-pulse theme-bar-glint absolute inset-x-0 -bottom-px h-0.5 rounded-full bg-[var(--theme-color)]"
           transition={
-            prefersReducedMotion
-              ? { duration: 0 }
-              : { type: "spring", stiffness: 500, damping: 35 }
+            prefersReducedMotion ? { duration: 0 } : { type: 'spring', stiffness: 500, damping: 35 }
           }
         />
       )}
@@ -156,19 +154,19 @@ export function SectionLiveChip({ live }: { live: SectionLiveTab }) {
       to={live.to as never}
       params={live.params as never}
       search={searchProp(live.preserveSearch) as never}
-      aria-label={live.ariaLabel ?? "Live game"}
+      aria-label={live.ariaLabel ?? 'Live game'}
       className={cn(
-        "flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold transition-colors",
+        'flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold transition-colors',
         live.active
-          ? "border-red-400/80 bg-red-500/25 text-red-100 shadow-[0_0_12px_-2px_rgba(248,113,113,0.65)]"
-          : "border-red-400/40 bg-red-400/10 text-red-300 hover:bg-red-400/15"
+          ? 'border-red-400/80 bg-red-500/25 text-red-100 shadow-[0_0_12px_-2px_rgba(248,113,113,0.65)]'
+          : 'border-red-400/40 bg-red-400/10 text-red-300 hover:bg-red-400/15',
       )}
     >
       <span className="relative flex size-2">
         <span className="absolute inline-flex size-full animate-ping rounded-full bg-red-400/70 motion-reduce:hidden" />
         <span className="relative inline-flex size-2 rounded-full bg-red-400" />
       </span>
-      {live.label ?? "Live"}
+      {live.label ?? 'Live'}
     </Link>
   );
 }
@@ -204,8 +202,8 @@ export function SectionTabsDropdown({
           type="button"
           aria-label="Sections"
           className={cn(
-            "flex min-w-[168px] cursor-pointer items-center justify-between gap-2 rounded-lg border bg-card/60 px-4 py-2.5 text-base font-semibold backdrop-blur-sm transition-colors hover:bg-muted/40",
-            className
+            'flex min-w-[168px] cursor-pointer items-center justify-between gap-2 rounded-lg border bg-card/60 px-4 py-2.5 text-base font-semibold backdrop-blur-sm transition-colors hover:bg-muted/40',
+            className,
           )}
         >
           <span className="flex min-w-0 items-center gap-2">
@@ -237,11 +235,11 @@ export function SectionTabsDropdown({
             >
               <tab.Icon
                 className={cn(
-                  "size-4 shrink-0",
-                  tab.active && !onLive ? "text-theme-strong" : "text-muted-foreground"
+                  'size-4 shrink-0',
+                  tab.active && !onLive ? 'text-theme-strong' : 'text-muted-foreground',
                 )}
               />
-              <span className={tab.active && !onLive ? "font-semibold" : undefined}>
+              <span className={tab.active && !onLive ? 'font-semibold' : undefined}>
                 {tab.label}
               </span>
             </Link>

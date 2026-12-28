@@ -1,20 +1,20 @@
-import { EmptyDuosIllustration, EmptyState } from "@/components/empty-state";
+import { EmptyDuosIllustration, EmptyState } from '@/components/empty-state';
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
-} from "@/components/ui/accordion";
-import { SectionTitle } from "@/components/ui/section-title";
-import { cn } from "@/lib/utils";
-import { useAccountFromSlug } from "@/lol/_shared/account/use-account-from-slug";
-import { ChampionSquareIcon } from "@/lol/_shared/assets/champion-square-icon";
-import { wrAccent } from "@/lol/_shared/wr-accent";
-import { useChampionName } from "@/lol/champions/use-champions";
-import { useDuoLp } from "@/lol/profile/use-duo-lp";
-import { useDuos } from "@/lol/profile/use-duos";
-import { type Duo, type DuoLpOverlay, formatLpDelta, formatPercent } from "@vyoh/shared";
-import { type Variants, m } from "motion/react";
+} from '@/components/ui/accordion';
+import { SectionTitle } from '@/components/ui/section-title';
+import { cn } from '@/lib/utils';
+import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
+import { ChampionSquareIcon } from '@/lol/_shared/assets/champion-square-icon';
+import { wrAccent } from '@/lol/_shared/wr-accent';
+import { useChampionName } from '@/lol/champions/use-champions';
+import { useDuoLp } from '@/lol/profile/use-duo-lp';
+import { useDuos } from '@/lol/profile/use-duos';
+import { type Duo, type DuoLpOverlay, formatLpDelta, formatPercent } from '@vyoh/shared';
+import { type Variants, m } from 'motion/react';
 
 const DISPLAY_COUNT = 3;
 
@@ -51,9 +51,7 @@ export function ProfileDuos({ accountSlug }: { accountSlug: string }) {
     <section className="flex flex-col gap-2">
       <div className="flex items-baseline justify-between">
         <SectionTitle>Duos</SectionTitle>
-        <span className="text-[10px] text-muted-foreground/60">
-          your duos · champ combos
-        </span>
+        <span className="text-[10px] text-muted-foreground/60">your duos · champ combos</span>
       </div>
       <m.div initial="hidden" animate="show" variants={containerVariants}>
         <Accordion type="single" collapsible className="flex flex-col gap-2">
@@ -90,15 +88,15 @@ function DuoCard({ duo, lp }: { duo: Duo; lp: DuoLpOverlay | undefined }) {
               <span className="text-muted-foreground">#{duo.tagLine}</span>
             </div>
             <div className="text-xs text-muted-foreground">
-              Most on {championName(duo.topChampion)} ·{" "}
-              {comboCount === 1 ? "1 combo" : `${comboCount} combos`}
+              Most on {championName(duo.topChampion)} ·{' '}
+              {comboCount === 1 ? '1 combo' : `${comboCount} combos`}
             </div>
             {lp && lp.together.games > 0 && <DuoLpLine lp={lp} />}
           </div>
           <div className="text-right tabular-nums">
             <div className="text-sm text-foreground/90">
               <span className="text-emerald-500/80">{duo.wins}</span>
-              <span className="text-muted-foreground/40">{"–"}</span>
+              <span className="text-muted-foreground/40">{'–'}</span>
               <span className="text-rose-500/80">{losses}</span>
             </div>
             <div className="text-xs text-muted-foreground">
@@ -117,8 +115,8 @@ function DuoCard({ duo, lp }: { duo: Duo; lp: DuoLpOverlay | undefined }) {
                 <li
                   key={`${pair.yourChamp}|${pair.teammateChamp}`}
                   className={cn(
-                    "flex items-center gap-2 rounded border border-l-2 bg-background/30 px-2 py-1.5",
-                    accent.rowBorder
+                    'flex items-center gap-2 rounded border border-l-2 bg-background/30 px-2 py-1.5',
+                    accent.rowBorder,
                   )}
                 >
                   <div className="flex shrink-0 -space-x-1.5">
@@ -136,32 +134,23 @@ function DuoCard({ duo, lp }: { duo: Duo; lp: DuoLpOverlay | undefined }) {
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">
                       <span className="truncate text-xs">
-                        {championName(pair.yourChamp)} +{" "}
-                        {championName(pair.teammateChamp)}
+                        {championName(pair.yourChamp)} + {championName(pair.teammateChamp)}
                       </span>
                       <span className="shrink-0 text-[10px] text-muted-foreground/70 tabular-nums">
                         {pair.games}g
                       </span>
                     </div>
                     <div
-                      className={cn("relative mt-1 h-1 rounded-full", accent.rail)}
+                      className={cn('relative mt-1 h-1 rounded-full', accent.rail)}
                       role="presentation"
                     >
                       <div
-                        className={cn(
-                          "absolute inset-y-0 left-0 rounded-full",
-                          accent.bar
-                        )}
+                        className={cn('absolute inset-y-0 left-0 rounded-full', accent.bar)}
                         style={{ width: barWidth }}
                       />
                     </div>
                   </div>
-                  <div
-                    className={cn(
-                      "w-9 shrink-0 text-right text-xs tabular-nums",
-                      accent.text
-                    )}
-                  >
+                  <div className={cn('w-9 shrink-0 text-right text-xs tabular-nums', accent.text)}>
                     {wrPct}
                   </div>
                 </li>
@@ -181,15 +170,13 @@ function DuoLpLine({ lp }: { lp: DuoLpOverlay }) {
   const { together, without } = lp;
   return (
     <div className="text-xs text-muted-foreground tabular-nums">
-      <span
-        className={together.lpDelta >= 0 ? "text-emerald-500/80" : "text-rose-500/80"}
-      >
+      <span className={together.lpDelta >= 0 ? 'text-emerald-500/80' : 'text-rose-500/80'}>
         {formatLpDelta(together.lpDelta)} LP
-      </span>{" "}
+      </span>{' '}
       together over {together.games} ranked
       {without.games > 0 && (
         <>
-          {" · "}
+          {' · '}
           {formatLpDelta(without.lpDelta)} LP in the {without.games} without
         </>
       )}
@@ -204,5 +191,5 @@ const containerVariants: Variants = {
 
 const rowVariants: Variants = {
   hidden: { opacity: 0, x: -8 },
-  show: { opacity: 1, x: 0, transition: { type: "spring", stiffness: 380, damping: 30 } },
+  show: { opacity: 1, x: 0, transition: { type: 'spring', stiffness: 380, damping: 30 } },
 };

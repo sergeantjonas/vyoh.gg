@@ -1,6 +1,6 @@
-import { championTheme } from "@/lol/_shared/assets/champion-theme";
-import { AnimatePresence, type MotionStyle, m } from "motion/react";
-import type { ReactNode } from "react";
+import { championTheme } from '@/lol/_shared/assets/champion-theme';
+import { AnimatePresence, type MotionStyle, m } from 'motion/react';
+import type { ReactNode } from 'react';
 
 /**
  * Compact champion-themed strip that appears below the panel header once the
@@ -33,10 +33,10 @@ export function ChampionStickyStrip({
           initial={{ opacity: 0, y: -8 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -8 }}
-          transition={{ type: "spring", stiffness: 400, damping: 35 }}
+          transition={{ type: 'spring', stiffness: 400, damping: 35 }}
           style={
             {
-              "--theme-color": championTheme(championAlias).dominantHex,
+              '--theme-color': championTheme(championAlias).dominantHex,
             } as MotionStyle
           }
           className="relative border-b border-border/60 bg-card/80 backdrop-blur-md"

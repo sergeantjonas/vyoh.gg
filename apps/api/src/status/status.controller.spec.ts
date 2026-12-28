@@ -1,13 +1,13 @@
-import { Test } from "@nestjs/testing";
-import { EMPTY, type Observable, firstValueFrom } from "rxjs";
-import { describe, expect, it, vi } from "vitest";
-import { AuthService } from "../auth/auth.service";
-import { MatchEventsService } from "../lol/match-events.service";
-import { MatchSyncService } from "../lol/match-sync.service";
-import { PatchService } from "../lol/patch.service";
-import { RateLimiterService } from "../riot/rate-limiter.service";
-import { SyncJobRegistry } from "../sync-jobs/sync-job-registry.service";
-import { StatusController } from "./status.controller";
+import { Test } from '@nestjs/testing';
+import { EMPTY, type Observable, firstValueFrom } from 'rxjs';
+import { describe, expect, it, vi } from 'vitest';
+import { AuthService } from '../auth/auth.service';
+import { MatchEventsService } from '../lol/match-events.service';
+import { MatchSyncService } from '../lol/match-sync.service';
+import { PatchService } from '../lol/patch.service';
+import { RateLimiterService } from '../riot/rate-limiter.service';
+import { SyncJobRegistry } from '../sync-jobs/sync-job-registry.service';
+import { StatusController } from './status.controller';
 
 async function buildController(stubs: {
   matchSync?: Partial<MatchSyncService>;
@@ -37,16 +37,16 @@ async function buildController(stubs: {
   return moduleRef.get(StatusController);
 }
 
-describe("StatusController", () => {
-  it("snapshot() merges match-sync status, cron jobs and the rate-limiter snapshot", async () => {
+describe('StatusController', () => {
+  it('snapshot() merges match-sync status, cron jobs and the rate-limiter snapshot', async () => {
     const syncStatus = { enabled: true, lastTickAt: null };
     const rateLimiterSnapshot = { app: {}, methods: {} };
     const jobs = [
       {
-        name: "steam-owned-games",
-        stream: "steam",
-        label: "Owned games",
-        cron: "*/15 * * * *",
+        name: 'steam-owned-games',
+        stream: 'steam',
+        label: 'Owned games',
+        cron: '*/15 * * * *',
         running: false,
         lastRun: null,
       },
@@ -64,7 +64,7 @@ describe("StatusController", () => {
     });
   });
 
-  it("triggerSync() delegates to MatchSyncService.triggerNow", async () => {
+  it('triggerSync() delegates to MatchSyncService.triggerNow', async () => {
     const triggerNow = vi.fn().mockReturnValue({ triggered: true });
     const controller = await buildController({ matchSync: { triggerNow } });
 
@@ -72,7 +72,7 @@ describe("StatusController", () => {
     expect(triggerNow).toHaveBeenCalledOnce();
   });
 
-  it("pauseSync() sets enabled to false on the sync service", async () => {
+  it('pauseSync() sets enabled to false on the sync service', async () => {
     const setEnabled = vi.fn().mockReturnValue({ enabled: false });
     const controller = await buildController({ matchSync: { setEnabled } });
 
@@ -80,7 +80,7 @@ describe("StatusController", () => {
     expect(setEnabled).toHaveBeenCalledWith(false);
   });
 
-  it("resumeSync() sets enabled to true on the sync service", async () => {
+  it('resumeSync() sets enabled to true on the sync service', async () => {
     const setEnabled = vi.fn().mockReturnValue({ enabled: true });
     const controller = await buildController({ matchSync: { setEnabled } });
 
@@ -88,12 +88,12 @@ describe("StatusController", () => {
     expect(setEnabled).toHaveBeenCalledWith(true);
   });
 
-  it("triggerPatchSync() delegates to PatchService.triggerSync", async () => {
+  it('triggerPatchSync() delegates to PatchService.triggerSync', async () => {
     const job = {
-      name: "lol-patch-notes",
-      stream: "lol",
-      label: "Patch notes",
-      cron: "0 */6 * * *",
+      name: 'lol-patch-notes',
+      stream: 'lol',
+      label: 'Patch notes',
+      cron: '0 */6 * * *',
       running: true,
       lastRun: null,
     };
@@ -106,32 +106,30 @@ describe("StatusController", () => {
 
   // The trigger reports rather than throws when the job is mid-run: the board
   // needs to say "already running", not surface a 500.
-  it("triggerPatchSync() passes through a refused trigger", async () => {
+  it('triggerPatchSync() passes through a refused trigger', async () => {
     const job = {
-      name: "lol-patch-notes",
-      stream: "lol",
-      label: "Patch notes",
-      cron: "0 */6 * * *",
+      name: 'lol-patch-notes',
+      stream: 'lol',
+      label: 'Patch notes',
+      cron: '0 */6 * * *',
       running: true,
       lastRun: null,
     };
     const controller = await buildController({
       patches: {
-        triggerSync: vi
-          .fn()
-          .mockReturnValue({ triggered: false, reason: "already running", job }),
+        triggerSync: vi.fn().mockReturnValue({ triggered: false, reason: 'already running', job }),
       },
     });
 
     expect(controller.triggerPatchSync()).toMatchObject({
       triggered: false,
-      reason: "already running",
+      reason: 'already running',
     });
   });
 
-  it("stream() emits an initial snapshot event without waiting for the interval", async () => {
+  it('stream() emits an initial snapshot event without waiting for the interval', async () => {
     const syncStatus = { enabled: true, running: false, lastTick: null, history: [] };
-    const rateLimiterSnapshot = { app: [], method: [], capturedAt: "now" };
+    const rateLimiterSnapshot = { app: [], method: [], capturedAt: 'now' };
     const controller = await buildController({
       matchSync: { getStatus: vi.fn().mockReturnValue(syncStatus) },
       rateLimiter: { getSnapshot: vi.fn().mockResolvedValue(rateLimiterSnapshot) },
@@ -139,7 +137,7 @@ describe("StatusController", () => {
     });
 
     const first = await firstValueFrom(controller.stream());
-    expect(first.type).toBe("snapshot");
+    expect(first.type).toBe('snapshot');
     expect(first.data).toEqual({
       sync: syncStatus,
       jobs: [],
@@ -153,7 +151,7 @@ describe("StatusController", () => {
 // exposure. Cold observables made every connection build its own 2-second
 // timer and its own snapshot, each of which awaits every rate-limiter
 // reservoir.
-describe("StatusController.stream sharing", () => {
+describe('StatusController.stream sharing', () => {
   function stubs(getSnapshot: ReturnType<typeof vi.fn>) {
     return {
       matchSync: {
@@ -169,7 +167,7 @@ describe("StatusController.stream sharing", () => {
     };
   }
 
-  it("polls once for many concurrent subscribers, not once each", async () => {
+  it('polls once for many concurrent subscribers, not once each', async () => {
     vi.useFakeTimers();
     try {
       const getSnapshot = vi.fn().mockResolvedValue({ app: [], method: [] });
@@ -192,7 +190,7 @@ describe("StatusController.stream sharing", () => {
     }
   });
 
-  it("stops polling once the last subscriber disconnects", async () => {
+  it('stops polling once the last subscriber disconnects', async () => {
     vi.useFakeTimers();
     try {
       const getSnapshot = vi.fn().mockResolvedValue({ app: [], method: [] });
@@ -212,7 +210,7 @@ describe("StatusController.stream sharing", () => {
     }
   });
 
-  it("gives a late subscriber a fresh snapshot rather than a replayed stale one", async () => {
+  it('gives a late subscriber a fresh snapshot rather than a replayed stale one', async () => {
     vi.useFakeTimers();
     try {
       let n = 0;

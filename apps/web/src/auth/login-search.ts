@@ -1,8 +1,8 @@
 /** The three ways `GET /auth/github/callback` can bounce a visitor to `/login`. */
-export type LoginError = "state" | "github" | "forbidden";
+export type LoginError = 'state' | 'github' | 'forbidden';
 
 export function isLoginError(value: unknown): value is LoginError {
-  return value === "state" || value === "github" || value === "forbidden";
+  return value === 'state' || value === 'github' || value === 'forbidden';
 }
 
 /**
@@ -16,11 +16,11 @@ export function isLoginError(value: unknown): value is LoginError {
  * this the login button on that page would point off-site.
  */
 export function safeNext(next: unknown): string | undefined {
-  if (typeof next !== "string" || next === "") return undefined;
-  if (!next.startsWith("/")) return undefined;
+  if (typeof next !== 'string' || next === '') return undefined;
+  if (!next.startsWith('/')) return undefined;
   // `//evil.example` is protocol-relative and leaves the site; browsers
   // normalise the backslash form to the same thing.
-  if (next.startsWith("//") || next.startsWith("/\\")) return undefined;
+  if (next.startsWith('//') || next.startsWith('/\\')) return undefined;
   if (/[\r\n]/.test(next)) return undefined;
   return next;
 }

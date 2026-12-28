@@ -1,44 +1,39 @@
-import { Link } from "@tanstack/react-router";
+import { Link } from '@tanstack/react-router';
 import type {
   RecapChapterFraming,
   SteamGameRecap,
   SteamPlaytimeTrend,
   SteamStandoutUnlock,
   SteamUnlock,
-} from "@vyoh/shared";
+} from '@vyoh/shared';
 import {
   formatElapsedCompact,
   formatPlaytime,
   formatReleaseDateChip,
   verdictParagraphSteam,
-} from "@vyoh/shared";
-import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+} from '@vyoh/shared';
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 
-import { motion } from "motion/react";
+import { motion } from 'motion/react';
 
-import { CountUp } from "@/components/count-up";
-import { firstSentence } from "@/home/_shared/first-sentence";
-import { currentBrusselsHour, paletteForHour } from "@/home/ambient-hero";
-import { STEAM_FEATURED_APPID } from "@/home/landing-config";
-import { formatRarityPercentEditorial } from "@/steam/_shared/rarity-percent";
+import { CountUp } from '@/components/count-up';
+import { firstSentence } from '@/home/_shared/first-sentence';
+import { currentBrusselsHour, paletteForHour } from '@/home/ambient-hero';
+import { STEAM_FEATURED_APPID } from '@/home/landing-config';
+import { formatRarityPercentEditorial } from '@/steam/_shared/rarity-percent';
 import {
   steamAchievementIconUrl,
   steamLibraryHeroLargeUrl,
   steamLibraryLogoUrl,
   steamPageBackgroundUrl,
-} from "@/steam/_shared/steam-image";
-import { useSteamGameRecap } from "@/steam/use-steam-game-recap";
+} from '@/steam/_shared/steam-image';
+import { useSteamGameRecap } from '@/steam/use-steam-game-recap';
 
-import { BeatAccentSlash } from "./beat-accent-slash";
-import {
-  ChapterCloser,
-  ChapterDetail,
-  ChapterOpener,
-  ChapterStats,
-} from "./chapter-bands";
-import { ChapterMultiBeat } from "./chapter-multi-beat";
-import { useChapterGroupNudge } from "./chapter-nudge-contexts";
-import { ChapterReveal } from "./chapter-reveal";
+import { BeatAccentSlash } from './beat-accent-slash';
+import { ChapterCloser, ChapterDetail, ChapterOpener, ChapterStats } from './chapter-bands';
+import { ChapterMultiBeat } from './chapter-multi-beat';
+import { useChapterGroupNudge } from './chapter-nudge-contexts';
+import { ChapterReveal } from './chapter-reveal';
 import {
   SHADOW_ACCENT,
   SHADOW_BODY,
@@ -46,25 +41,25 @@ import {
   SHADOW_MASTHEAD,
   STROKE_ACCENT,
   STROKE_LABEL,
-} from "./chapter-shadows";
-import { MultiBeat } from "./multi-beat";
-import { parseAnimatableNumber } from "./parse-animatable-number";
-import { preloadLinkAsImage } from "./preload-link";
-import { SteamChapterCloserMedia } from "./steam-chapter-closer-media";
-import { UnlocksPerWeekBand } from "./unlocks-per-week-band";
-import { useAssetClaim } from "./use-asset-claim";
-import { useAssetPreload } from "./use-asset-preload";
-import { VerdictProse } from "./verdict-prose";
+} from './chapter-shadows';
+import { MultiBeat } from './multi-beat';
+import { parseAnimatableNumber } from './parse-animatable-number';
+import { preloadLinkAsImage } from './preload-link';
+import { SteamChapterCloserMedia } from './steam-chapter-closer-media';
+import { UnlocksPerWeekBand } from './unlocks-per-week-band';
+import { useAssetClaim } from './use-asset-claim';
+import { useAssetPreload } from './use-asset-preload';
+import { VerdictProse } from './verdict-prose';
 
 // Bucket-aware kicker copy. Mirrors the arc note's "Steam framing" table —
 // the page never lies about recency, so the eyebrow flips honestly with the
 // owner's actual last-play age. Null bucket (no last-played timestamp ever)
 // degrades to a static "STEAM" so the kicker still has a register.
-const EYEBROW_FOR_BUCKET: Record<NonNullable<SteamGameRecap["ageBucket"]>, string> = {
-  current: "Playing lately",
-  recent: "Recently into",
-  season: "This season on",
-  year: "Earlier this year",
+const EYEBROW_FOR_BUCKET: Record<NonNullable<SteamGameRecap['ageBucket']>, string> = {
+  current: 'Playing lately',
+  recent: 'Recently into',
+  season: 'This season on',
+  year: 'Earlier this year',
 };
 
 /**
@@ -81,11 +76,8 @@ function StandoutUnlockBlock({
   standout: SteamStandoutUnlock;
 }) {
   const rarity =
-    standout.globalPercent !== null && standout.globalPercent <= 25
-      ? standout.globalPercent
-      : null;
-  const rarityLabel =
-    rarity !== null ? `${formatRarityPercentEditorial(rarity)} have it` : null;
+    standout.globalPercent !== null && standout.globalPercent <= 25 ? standout.globalPercent : null;
+  const rarityLabel = rarity !== null ? `${formatRarityPercentEditorial(rarity)} have it` : null;
   return (
     <Link
       to="/steam/library/$appid"
@@ -108,11 +100,11 @@ function StandoutUnlockBlock({
           className="text-xs uppercase tracking-[0.2em] text-foreground/80 sm:text-sm"
           style={{
             textShadow: SHADOW_BODY,
-            paintOrder: "stroke",
+            paintOrder: 'stroke',
             WebkitTextStroke: STROKE_LABEL,
           }}
         >
-          {rarity !== null ? "Rarest milestone" : "Latest milestone"}
+          {rarity !== null ? 'Rarest milestone' : 'Latest milestone'}
         </span>
         <span
           className="text-3xl font-semibold leading-tight text-foreground sm:text-5xl"
@@ -147,7 +139,7 @@ function StandoutUnlockBlock({
               </span>
             </>
           ) : null}
-          <span>{standout.daysAgo === 0 ? "today" : `${standout.daysAgo}d ago`}</span>
+          <span>{standout.daysAgo === 0 ? 'today' : `${standout.daysAgo}d ago`}</span>
           <span className="ml-auto opacity-0 transition-opacity group-hover:opacity-100">
             open →
           </span>
@@ -163,17 +155,9 @@ function StandoutUnlockBlock({
  * date) hugs right with shrink-0; separator goes between peer meta fields,
  * not stranded between identity and meta.
  */
-function RecentUnlockRow({
-  appid,
-  unlock,
-}: {
-  appid: number;
-  unlock: SteamUnlock;
-}) {
+function RecentUnlockRow({ appid, unlock }: { appid: number; unlock: SteamUnlock }) {
   const rarityChip =
-    unlock.globalPercent !== null
-      ? formatRarityPercentEditorial(unlock.globalPercent)
-      : null;
+    unlock.globalPercent !== null ? formatRarityPercentEditorial(unlock.globalPercent) : null;
   return (
     <Link
       to="/steam/library/$appid"
@@ -233,8 +217,7 @@ function PeakChip({
   // point) reserves a fixed-width box; right-align fills from the
   // right so the rightmost digit + suffix stay anchored.
   const reservedChars = parsed
-    ? String(Math.floor(parsed.raw)).length +
-      (parsed.decimals > 0 ? 1 + parsed.decimals : 0)
+    ? String(Math.floor(parsed.raw)).length + (parsed.decimals > 0 ? 1 + parsed.decimals : 0)
     : 0;
   return (
     // Scale-in pop + larger rise gives chips a "tile settling into place"
@@ -256,9 +239,9 @@ function PeakChip({
             <>
               <span
                 style={{
-                  display: "inline-block",
+                  display: 'inline-block',
                   minWidth: `${reservedChars}ch`,
-                  textAlign: "right",
+                  textAlign: 'right',
                 }}
               >
                 <CountUp
@@ -321,11 +304,7 @@ function SecondaryStatsCaption({
   }
   if (playtimeTrend !== null) {
     const trendLabel =
-      playtimeTrend === "spike"
-        ? "Spiking"
-        : playtimeTrend === "active"
-          ? "Active"
-          : "Dormant";
+      playtimeTrend === 'spike' ? 'Spiking' : playtimeTrend === 'active' ? 'Active' : 'Dormant';
     parts.push(`${trendLabel} trend`);
   }
   if (parts.length === 0) return null;
@@ -335,7 +314,7 @@ function SecondaryStatsCaption({
         className="text-sm italic text-foreground/85 sm:text-base"
         style={{
           textShadow: SHADOW_BODY,
-          paintOrder: "stroke",
+          paintOrder: 'stroke',
           WebkitTextStroke: STROKE_LABEL,
         }}
       >
@@ -381,7 +360,7 @@ function RemainingRarestLadder({
           className="text-[10px] uppercase tracking-[0.2em] text-foreground/80"
           style={{
             textShadow: SHADOW_BODY,
-            paintOrder: "stroke",
+            paintOrder: 'stroke',
             WebkitTextStroke: STROKE_LABEL,
           }}
         >
@@ -412,9 +391,7 @@ function RemainingRarestLadder({
                 </span>
                 <span className="flex shrink-0 items-center gap-1.5 text-xs text-foreground/80 group-hover:text-foreground/95">
                   <span className="tabular-nums">
-                    {u.globalPercent !== null
-                      ? formatRarityPercentEditorial(u.globalPercent)
-                      : "—"}
+                    {u.globalPercent !== null ? formatRarityPercentEditorial(u.globalPercent) : '—'}
                   </span>
                 </span>
               </Link>
@@ -483,8 +460,8 @@ function SteamChapterTitleCard({
         <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-medium uppercase tracking-[0.18em]">
           <span
             style={{
-              color: "var(--accent, currentColor)",
-              paintOrder: "stroke",
+              color: 'var(--accent, currentColor)',
+              paintOrder: 'stroke',
               WebkitTextStroke: STROKE_ACCENT,
               textShadow: SHADOW_ACCENT,
             }}
@@ -520,7 +497,7 @@ function SteamChapterTitleCard({
               className="max-h-[14dvh] w-auto max-w-full object-contain sm:max-h-[18dvh]"
               style={{
                 filter:
-                  "drop-shadow(0 1px 0 rgba(0,0,0,0.9)) drop-shadow(0 0 6px rgba(0,0,0,0.85)) drop-shadow(0 2px 16px rgba(0,0,0,0.6))",
+                  'drop-shadow(0 1px 0 rgba(0,0,0,0.9)) drop-shadow(0 0 6px rgba(0,0,0,0.85)) drop-shadow(0 2px 16px rgba(0,0,0,0.6))',
               }}
             />
           ) : (
@@ -566,7 +543,7 @@ function SteamChapterTitleCard({
 export function SteamChapter({
   appid = STEAM_FEATURED_APPID,
   framing,
-  priority = "lazy",
+  priority = 'lazy',
 }: {
   appid?: number;
   framing?: RecapChapterFraming | null;
@@ -577,7 +554,7 @@ export function SteamChapter({
    * Ahri anchor) per the recap arc's R-9 budget. "lazy" (default) gates
    * the preload on viewport proximity via `useAssetPreload`.
    */
-  priority?: "critical" | "lazy";
+  priority?: 'critical' | 'lazy';
 } = {}) {
   const outerRef = useRef<HTMLDivElement | null>(null);
   const recapQuery = useSteamGameRecap(appid);
@@ -612,7 +589,7 @@ export function SteamChapter({
       subjectXPercent,
       subjectYPercent,
     }),
-    [splashUrl, palette, accentHex, subjectXPercent, subjectYPercent]
+    [splashUrl, palette, accentHex, subjectXPercent, subjectYPercent],
   );
   useAssetClaim(outerRef, claim);
 
@@ -623,24 +600,23 @@ export function SteamChapter({
   // proximity via `useAssetPreload` so their assets don't compete with
   // the critical-path hero during initial page load.
   useEffect(() => {
-    if (priority !== "critical") return;
+    if (priority !== 'critical') return;
     return preloadLinkAsImage(splashUrl);
   }, [priority, splashUrl]);
-  useAssetPreload(outerRef, priority === "lazy" ? [splashUrl] : []);
+  useAssetPreload(outerRef, priority === 'lazy' ? [splashUrl] : []);
 
   // Defaults so the chapter layout always has *something* to render — the
   // empty-state copy line from verdictParagraphSteam handles the
   // never-played edge structurally without a separate unmount path.
-  const name = framing?.title ?? recap?.name ?? "";
+  const name = framing?.title ?? recap?.name ?? '';
   const tagline = useMemo(() => firstSentence(recap?.shortDescription), [recap]);
   const eyebrow =
-    framing?.eyebrow ??
-    (recap?.ageBucket ? EYEBROW_FOR_BUCKET[recap.ageBucket] : "Steam");
+    framing?.eyebrow ?? (recap?.ageBucket ? EYEBROW_FOR_BUCKET[recap.ageBucket] : 'Steam');
   // Released-when chip — supplementary metadata next to the eyebrow. Pure
   // string from the shared helper so the register matches across chapters.
   const releaseChip = useMemo(
     () => formatReleaseDateChip(recap?.releaseDate ?? null),
-    [recap?.releaseDate]
+    [recap?.releaseDate],
   );
   const standout = recap?.standoutUnlock ?? null;
   const recentUnlocks = recap?.recentUnlocks ?? [];
@@ -656,10 +632,7 @@ export function SteamChapter({
   const playtimeTrend = recap?.playtimeTrend ?? null;
   const isCompleted = completionPct !== null && completionPct >= 1;
 
-  const verdictClauses = useMemo(
-    () => (recap ? verdictParagraphSteam(recap) : []),
-    [recap]
-  );
+  const verdictClauses = useMemo(() => (recap ? verdictParagraphSteam(recap) : []), [recap]);
 
   // Beats are viewport-wide (full-bleed), so we center band content
   // within each beat via a `max-w-4xl` reading column. Also override the
@@ -674,7 +647,7 @@ export function SteamChapter({
   // Without this, beat content's reading column was 2 × px wider than
   // the masthead — the title sat indented from the prose / chips below.
   const BEAT_LAYOUT =
-    "flex flex-col items-center justify-start [&>[data-band]]:!max-w-4xl [&>[data-band]]:!w-full [&>[data-band]]:!px-6 sm:[&>[data-band]]:!px-10 [&>[data-band]]:!pt-8 [&>[data-band]]:!pb-6";
+    'flex flex-col items-center justify-start [&>[data-band]]:!max-w-4xl [&>[data-band]]:!w-full [&>[data-band]]:!px-6 sm:[&>[data-band]]:!px-10 [&>[data-band]]:!pt-8 [&>[data-band]]:!pb-6';
 
   // Beat bodies as render-prop functions so the `nudged` flag (per-beat
   // active state from `<MultiBeat>`) can be threaded into each body's
@@ -708,12 +681,7 @@ export function SteamChapter({
                 opener mark sets up the headline / body that
                 follows, the same way a magazine kicker line
                 precedes its lede. */}
-            <BeatAccentSlash
-              beatIndex={0}
-              delay={0.05}
-              className="mb-3 sm:mb-4"
-              width="14rem"
-            />
+            <BeatAccentSlash beatIndex={0} delay={0.05} className="mb-3 sm:mb-4" width="14rem" />
 
             {/* Verdict prose — curtain-pull entrance, dialed up from
                 the Ahri verdict's settle. Steam game covers carry
@@ -737,7 +705,7 @@ export function SteamChapter({
                 clauses={verdictClauses}
                 style={{ textShadow: SHADOW_BODY }}
                 emphasisStyle={{
-                  paintOrder: "stroke",
+                  paintOrder: 'stroke',
                   WebkitTextStroke: STROKE_ACCENT,
                   textShadow: SHADOW_ACCENT,
                 }}
@@ -770,13 +738,7 @@ export function SteamChapter({
             // beat 1; the directional entrance gives it weight and
             // distinguishes it from the cascade of recent unlocks
             // that follows from the opposite side.
-            <ChapterReveal
-              active={nudged}
-              delay={0.05}
-              slideX={-40}
-              scale={0.96}
-              duration={0.75}
-            >
+            <ChapterReveal active={nudged} delay={0.05} slideX={-40} scale={0.96} duration={0.75}>
               <StandoutUnlockBlock appid={appid} standout={standout} />
             </ChapterReveal>
           ) : null}
@@ -801,7 +763,7 @@ export function SteamChapter({
                   className="text-[10px] uppercase tracking-[0.2em] text-foreground/80"
                   style={{
                     textShadow: SHADOW_BODY,
-                    paintOrder: "stroke",
+                    paintOrder: 'stroke',
                     WebkitTextStroke: STROKE_LABEL,
                   }}
                 >
@@ -844,7 +806,7 @@ export function SteamChapter({
             active={nudged}
             delay={0.08}
             label="Completion"
-            value={completionPct !== null ? `${Math.round(completionPct * 100)}%` : "—"}
+            value={completionPct !== null ? `${Math.round(completionPct * 100)}%` : '—'}
           />
           <PeakChip
             active={nudged}
@@ -855,13 +817,13 @@ export function SteamChapter({
                 ? formatPlaytime(playtime2WeekMin)
                 : playtimeForeverMin > 0
                   ? formatPlaytime(playtimeForeverMin)
-                  : "—"
+                  : '—'
             }
           />
           <PeakChip
             active={nudged}
             delay={0.36}
-            label={standoutGlobalPercent !== null ? "Rarest unlock" : "Unlocks"}
+            label={standoutGlobalPercent !== null ? 'Rarest unlock' : 'Unlocks'}
             value={
               standoutGlobalPercent !== null
                 ? standoutGlobalPercent < 10
@@ -869,7 +831,7 @@ export function SteamChapter({
                   : `${Math.round(standoutGlobalPercent)}%`
                 : recap
                   ? `${recap.achievementsUnlocked}`
-                  : "—"
+                  : '—'
             }
           />
         </ChapterStats>
@@ -890,11 +852,7 @@ export function SteamChapter({
             isCompleted={isCompleted}
           />
           {!isCompleted && remainingRarest.length > 0 ? (
-            <RemainingRarestLadder
-              appid={appid}
-              active={nudged}
-              items={remainingRarest}
-            />
+            <RemainingRarestLadder appid={appid} active={nudged} items={remainingRarest} />
           ) : null}
         </ChapterDetail>
       </>

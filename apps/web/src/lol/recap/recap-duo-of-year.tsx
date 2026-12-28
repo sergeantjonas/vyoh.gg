@@ -1,11 +1,11 @@
-import { ChapterLabel } from "@/components/ui/chapter-label";
-import { useAccountFromSlug } from "@/lol/_shared/account/use-account-from-slug";
+import { ChapterLabel } from '@/components/ui/chapter-label';
+import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
 // Baseline: personal — top duo by shared games from your own match history; WR is within the duo's games only.
-import { ChampionSquareIcon } from "@/lol/_shared/assets/champion-square-icon";
-import { useChampionName } from "@/lol/champions/use-champions";
-import { useDuos } from "@/lol/profile/use-duos";
-import { ChapterShell } from "@/lol/recap/chapter-shell";
-import { formatPercent } from "@vyoh/shared";
+import { ChampionSquareIcon } from '@/lol/_shared/assets/champion-square-icon';
+import { useChampionName } from '@/lol/champions/use-champions';
+import { useDuos } from '@/lol/profile/use-duos';
+import { ChapterShell } from '@/lol/recap/chapter-shell';
+import { formatPercent } from '@vyoh/shared';
 
 const MIN_GAMES_FOR_DUO = 5;
 
@@ -22,8 +22,7 @@ export function RecapDuoOfYear({ accountSlug }: { accountSlug: string }) {
       <ChapterShell>
         <ChapterLabel>Duo of the year</ChapterLabel>
         <p className="text-base text-muted-foreground">
-          Once you've queued five or more games with the same teammate, your duo will land
-          here.
+          Once you've queued five or more games with the same teammate, your duo will land here.
         </p>
       </ChapterShell>
     );

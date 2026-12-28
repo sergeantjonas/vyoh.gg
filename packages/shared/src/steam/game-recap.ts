@@ -1,8 +1,8 @@
-import type { VerdictClause } from "../lol/champion-recap.ts";
-import { OWNER_TIME_ZONE } from "../time-zone.ts";
-import type { SteamGameAchievements } from "./achievements.ts";
-import type { SteamOwnedGame } from "./owned-games.ts";
-import type { SteamScreenshotEntry } from "./screenshots.ts";
+import type { VerdictClause } from '../lol/champion-recap.ts';
+import { OWNER_TIME_ZONE } from '../time-zone.ts';
+import type { SteamGameAchievements } from './achievements.ts';
+import type { SteamOwnedGame } from './owned-games.ts';
+import type { SteamScreenshotEntry } from './screenshots.ts';
 
 /**
  * Slim projection of a single recent unlock — the deriver's row shape for the
@@ -72,7 +72,7 @@ const TREND_SPIKE_MULTIPLIER = 2;
  * Null when the snapshot array is empty (no recent playtime data on
  * file) — chapter hides the trend chip in that case.
  */
-export type SteamPlaytimeTrend = "spike" | "active" | "dormant";
+export type SteamPlaytimeTrend = 'spike' | 'active' | 'dormant';
 
 /** Min 2-week playtime (minutes) to flag the chapter as currently-active. */
 const CURRENT_THRESHOLD_MIN = 300;
@@ -95,7 +95,7 @@ const RARE_UNLOCK_PERCENT_CEILING = 25;
  * the arc note's "Steam framing" column — the chapter picks an eyebrow
  * label based on which bucket the owner's last play falls into.
  */
-export type SteamAgeBucket = "current" | "recent" | "season" | "year";
+export type SteamAgeBucket = 'current' | 'recent' | 'season' | 'year';
 
 /**
  * Full recap shape returned by the deriver. Mirrors the slim+wide tradeoff
@@ -232,12 +232,12 @@ export function deriveSteamGameRecap(
   ownedGame: SteamOwnedGame | null,
   achievements: SteamGameAchievements | null,
   screenshots: readonly SteamScreenshotEntry[],
-  now: Date = new Date()
+  now: Date = new Date(),
 ): SteamGameRecap {
   if (!ownedGame) {
     return {
       appid,
-      name: "",
+      name: '',
       assetTimestamp: null,
       hasLibraryHero: false,
       flipHero: false,
@@ -282,7 +282,7 @@ export function deriveSteamGameRecap(
   // Newest unlocks first — `unlockedAt` is ISO so string-compare descending
   // works without parsing dates per row.
   const newestUnlockFirst = [...unlocked].sort((a, b) =>
-    (b.unlockedAt ?? "").localeCompare(a.unlockedAt ?? "")
+    (b.unlockedAt ?? '').localeCompare(a.unlockedAt ?? ''),
   );
 
   const recentUnlocks: SteamUnlock[] = newestUnlockFirst
@@ -356,7 +356,7 @@ function pickStandoutUnlock(
     unlockedAt: string | null;
     globalPercent: number | null;
   }>,
-  now: Date
+  now: Date,
 ): SteamStandoutUnlock | null {
   if (unlocked.length === 0) return null;
 
@@ -374,14 +374,14 @@ function pickStandoutUnlock(
       const bp = b.globalPercent ?? Number.POSITIVE_INFINITY;
       if (ap !== bp) return ap - bp;
     }
-    return (b.unlockedAt ?? "").localeCompare(a.unlockedAt ?? "");
+    return (b.unlockedAt ?? '').localeCompare(a.unlockedAt ?? '');
   });
 
   const pick = candidates[0];
   if (!pick || !pick.unlockedAt) return null;
 
   const daysAgo = Math.floor(
-    (now.getTime() - new Date(pick.unlockedAt).getTime()) / (1000 * 60 * 60 * 24)
+    (now.getTime() - new Date(pick.unlockedAt).getTime()) / (1000 * 60 * 60 * 24),
   );
 
   return {
@@ -414,17 +414,17 @@ function pickStandoutUnlock(
  */
 export function formatReleaseDateChip(
   releaseDate: string | null,
-  now: Date = new Date()
+  now: Date = new Date(),
 ): string | null {
   if (!releaseDate) return null;
   const released = new Date(releaseDate);
   if (Number.isNaN(released.getTime())) return null;
   const days = Math.floor((now.getTime() - released.getTime()) / (1000 * 60 * 60 * 24));
   if (days < 0) return null;
-  if (days <= 6) return "Released this week";
-  if (days <= 30) return "Released last month";
+  if (days <= 6) return 'Released this week';
+  if (days <= 30) return 'Released last month';
   if (days <= 365) {
-    const month = released.toLocaleString("en-US", { month: "short", timeZone: "UTC" });
+    const month = released.toLocaleString('en-US', { month: 'short', timeZone: 'UTC' });
     return `Released ${month} ${released.getUTCFullYear()}`;
   }
   return `Released ${released.getUTCFullYear()}`;
@@ -448,16 +448,16 @@ export function formatReleaseDateChip(
  * the next.
  */
 function brusselsWeekAnchor(date: Date): Date {
-  const parts = new Intl.DateTimeFormat("en-CA", {
+  const parts = new Intl.DateTimeFormat('en-CA', {
     timeZone: OWNER_TIME_ZONE,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
   }).formatToParts(date);
-  const lookup = (type: string) => parts.find((p) => p.type === type)?.value ?? "0";
-  const year = Number(lookup("year"));
-  const month = Number(lookup("month"));
-  const day = Number(lookup("day"));
+  const lookup = (type: string) => parts.find((p) => p.type === type)?.value ?? '0';
+  const year = Number(lookup('year'));
+  const month = Number(lookup('month'));
+  const day = Number(lookup('day'));
   const calendarNoon = new Date(Date.UTC(year, month - 1, day, 12));
   // getUTCDay: Sun=0..Sat=6 → remap to Mon=0..Sun=6 (project convention).
   const weekdayMonZero = (calendarNoon.getUTCDay() + 6) % 7;
@@ -489,7 +489,7 @@ function weeksBetween(from: Date, to: Date): number {
  */
 function buildUnlocksPerWeek(
   unlocked: ReadonlyArray<{ unlockedAt: string | null }>,
-  now: Date
+  now: Date,
 ): number[] {
   if (unlocked.length === 0) return [];
 
@@ -533,11 +533,9 @@ function buildUnlocksPerWeek(
  * mid-distribution unlock and is the honest editorial summary.
  */
 function computeMedianRarity(
-  unlocked: ReadonlyArray<{ globalPercent: number | null }>
+  unlocked: ReadonlyArray<{ globalPercent: number | null }>,
 ): number | null {
-  const percents = unlocked
-    .map((a) => a.globalPercent)
-    .filter((p): p is number => p !== null);
+  const percents = unlocked.map((a) => a.globalPercent).filter((p): p is number => p !== null);
   if (percents.length === 0) return null;
   percents.sort((a, b) => a - b);
   const mid = Math.floor(percents.length / 2);
@@ -557,7 +555,7 @@ function computeMedianRarity(
  * editorial whiplash that misrepresents progress.
  */
 function computeDaysToCompletion(
-  unlocked: ReadonlyArray<{ unlockedAt: string | null }>
+  unlocked: ReadonlyArray<{ unlockedAt: string | null }>,
 ): number | null {
   const stamps = unlocked
     .map((a) => (a.unlockedAt ? new Date(a.unlockedAt).getTime() : Number.NaN))
@@ -583,14 +581,14 @@ function pickRemainingRarest(
     hidden: boolean;
     unlockedAt: string | null;
     globalPercent: number | null;
-  }>
+  }>,
 ): SteamUnlock[] {
   return schema
     .filter((a) => a.unlockedAt === null && a.globalPercent !== null)
     .sort(
       (a, b) =>
         (a.globalPercent ?? Number.POSITIVE_INFINITY) -
-        (b.globalPercent ?? Number.POSITIVE_INFINITY)
+        (b.globalPercent ?? Number.POSITIVE_INFINITY),
     )
     .slice(0, STEAM_RECAP_REMAINING_LIMIT)
     .map((a) => ({
@@ -602,7 +600,7 @@ function pickRemainingRarest(
       // so the consumer can treat absence with the same "no date" check
       // as elsewhere. SteamUnlock requires a string here for shape
       // consistency with the existing recent-unlocks contract.
-      unlockedAt: "",
+      unlockedAt: '',
       globalPercent: a.globalPercent,
     }));
 }
@@ -615,9 +613,7 @@ function pickRemainingRarest(
  * test for spike before active. Dormant is the catch-all when total
  * recent playtime is below the active threshold.
  */
-function computePlaytimeTrend(
-  recentMinutes: readonly number[]
-): SteamPlaytimeTrend | null {
+function computePlaytimeTrend(recentMinutes: readonly number[]): SteamPlaytimeTrend | null {
   if (recentMinutes.length === 0) return null;
   const total = recentMinutes.reduce((sum, m) => sum + m, 0);
   // Need at least a 7-day tail to compute a spike; degrade gracefully on
@@ -629,53 +625,51 @@ function computePlaytimeTrend(
     const priorDailyAvg = priorDays > 0 ? prior / priorDays : 0;
     const last7DailyAvg = last7 / 7;
     if (priorDailyAvg > 0 && last7DailyAvg >= priorDailyAvg * TREND_SPIKE_MULTIPLIER) {
-      return "spike";
+      return 'spike';
     }
     // Fresh-game case: no prior history, but the last 7 days have real
     // playtime — read as a spike rather than steady-active. Editorial
     // framing for "first weekend of a new title."
     if (priorDailyAvg === 0 && last7 >= TREND_ACTIVE_MIN_MINUTES) {
-      return "spike";
+      return 'spike';
     }
   }
-  return total >= TREND_ACTIVE_MIN_MINUTES ? "active" : "dormant";
+  return total >= TREND_ACTIVE_MIN_MINUTES ? 'active' : 'dormant';
 }
 
 function ageBucketFor(lastPlayedAt: string | null, now: Date): SteamAgeBucket | null {
   if (!lastPlayedAt) return null;
   const days = Math.floor(
-    (now.getTime() - new Date(lastPlayedAt).getTime()) / (1000 * 60 * 60 * 24)
+    (now.getTime() - new Date(lastPlayedAt).getTime()) / (1000 * 60 * 60 * 24),
   );
-  if (days < 0) return "current";
-  if (days <= 7) return "current";
-  if (days <= 30) return "recent";
-  if (days <= DORMANT_THRESHOLD_DAYS) return "season";
-  return "year";
+  if (days < 0) return 'current';
+  if (days <= 7) return 'current';
+  if (days <= 30) return 'recent';
+  if (days <= DORMANT_THRESHOLD_DAYS) return 'season';
+  return 'year';
 }
 
 /**
  * Tag for the primary verdict so the context clause can avoid double-counting
  * a signal that's already been used as an adjective.
  */
-type PrimaryVerdict = "current" | "completionist" | "engrossed" | "dormant" | "dabbling";
+type PrimaryVerdict = 'current' | 'completionist' | 'engrossed' | 'dormant' | 'dabbling';
 
 function pickPrimaryVerdict(recap: SteamGameRecap): PrimaryVerdict {
-  const { playtime2WeeksMinutes, playtimeForeverMinutes, completionPct, ageBucket } =
-    recap;
-  if (completionPct !== null && completionPct >= COMPLETIONIST_THRESHOLD)
-    return "completionist";
-  if ((playtime2WeeksMinutes ?? 0) >= CURRENT_THRESHOLD_MIN) return "current";
-  if (ageBucket === "year") return "dormant";
-  if (playtimeForeverMinutes >= ENGROSSED_THRESHOLD_MIN) return "engrossed";
-  return "dabbling";
+  const { playtime2WeeksMinutes, playtimeForeverMinutes, completionPct, ageBucket } = recap;
+  if (completionPct !== null && completionPct >= COMPLETIONIST_THRESHOLD) return 'completionist';
+  if ((playtime2WeeksMinutes ?? 0) >= CURRENT_THRESHOLD_MIN) return 'current';
+  if (ageBucket === 'year') return 'dormant';
+  if (playtimeForeverMinutes >= ENGROSSED_THRESHOLD_MIN) return 'engrossed';
+  return 'dabbling';
 }
 
 const VERDICT_LABEL: Record<PrimaryVerdict, string> = {
-  current: "Currently in",
-  completionist: "Cleared",
-  engrossed: "Engrossed",
-  dormant: "Dormant",
-  dabbling: "Sampled",
+  current: 'Currently in',
+  completionist: 'Cleared',
+  engrossed: 'Engrossed',
+  dormant: 'Dormant',
+  dabbling: 'Sampled',
 };
 
 /**
@@ -697,9 +691,9 @@ export function verdictParagraphSteam(recap: SteamGameRecap): VerdictClause[] {
   if (recap.playtimeForeverMinutes === 0 && recap.achievementsUnlocked === 0) {
     return [
       [
-        { kind: "text", value: "No tracked " },
-        { kind: "subject", value: recap.name || "this game" },
-        { kind: "text", value: " activity yet." },
+        { kind: 'text', value: 'No tracked ' },
+        { kind: 'subject', value: recap.name || 'this game' },
+        { kind: 'text', value: ' activity yet.' },
       ],
     ];
   }
@@ -719,68 +713,61 @@ export function verdictParagraphSteam(recap: SteamGameRecap): VerdictClause[] {
   return clauses;
 }
 
-function verdictAdjectives(
-  recap: SteamGameRecap,
-  primary: PrimaryVerdict
-): VerdictClause {
+function verdictAdjectives(recap: SteamGameRecap, primary: PrimaryVerdict): VerdictClause {
   const adjectives: string[] = [VERDICT_LABEL[primary]];
 
   // Secondary axis — only "with history" survives as a non-overlapping
   // refinement. Activity-trajectory and completion-proximity adjectives
   // would double-count signals the context clause already handles ("N
   // achievement left", "Picked back up — Nh in the last two weeks").
-  if (primary === "dormant" && recap.playtimeForeverMinutes >= 1200) {
+  if (primary === 'dormant' && recap.playtimeForeverMinutes >= 1200) {
     // Soften the dormant verdict for games the owner sank real time into —
     // it's history, not a failed attempt.
-    adjectives.push("with history");
+    adjectives.push('with history');
   }
 
   const head = adjectives[0];
   const tail = adjectives[1];
-  if (!head) return [{ kind: "text", value: "" }];
+  if (!head) return [{ kind: 'text', value: '' }];
   if (!tail) {
     return [
-      { kind: "emphasis", value: head },
-      { kind: "text", value: "." },
+      { kind: 'emphasis', value: head },
+      { kind: 'text', value: '.' },
     ];
   }
   return [
-    { kind: "emphasis", value: head },
-    { kind: "text", value: ", " },
-    { kind: "emphasis", value: tail },
-    { kind: "text", value: "." },
+    { kind: 'emphasis', value: head },
+    { kind: 'text', value: ', ' },
+    { kind: 'emphasis', value: tail },
+    { kind: 'text', value: '.' },
   ];
 }
 
 function volumeClause(recap: SteamGameRecap): VerdictClause {
   const hours = Math.round(recap.playtimeForeverMinutes / 60);
   const clause: VerdictClause = [
-    { kind: "subject", value: recap.name || "This title" },
-    { kind: "text", value: " has " },
+    { kind: 'subject', value: recap.name || 'This title' },
+    { kind: 'text', value: ' has ' },
     {
-      kind: "number",
+      kind: 'number',
       value: `${hours}h`,
       raw: hours,
     },
-    { kind: "text", value: " logged" },
+    { kind: 'text', value: ' logged' },
   ];
 
   // Only join the achievement half when the schema exists AND there's
   // something unlocked — otherwise the sentence reads as "0% done" which is
   // a weaker editorial beat than just letting the playtime stand alone.
-  if (
-    recap.completionPct !== null &&
-    recap.completionPct > 0 &&
-    recap.achievementsTotal !== null
-  ) {
+  if (recap.completionPct !== null && recap.completionPct > 0 && recap.achievementsTotal !== null) {
     const pct = Math.round(recap.completionPct * 100);
     clause.push(
-      { kind: "text", value: "; " },
-      { kind: "number", value: `${pct}%`, raw: pct },
-      { kind: "text", value: " achievements unlocked." }
+      { kind: 'text', value: '; ' },
+      { kind: 'number', value: `${pct}%`, raw: pct },
+      { kind: 'text', value: ' achievements unlocked.' },
     );
   } else {
-    clause.push({ kind: "text", value: "." });
+    clause.push({ kind: 'text', value: '.' });
   }
 
   return clause;
@@ -793,8 +780,7 @@ function receiptClause(recap: SteamGameRecap): VerdictClause | null {
   // AND the unlock is genuinely rare. A 73%-globally-unlocked achievement
   // labeled "rarest" reads as overclaiming; fall back to "milestone".
   const hasRarity = standout.globalPercent !== null;
-  const isRare =
-    hasRarity && (standout.globalPercent as number) <= RARE_UNLOCK_PERCENT_CEILING;
+  const isRare = hasRarity && (standout.globalPercent as number) <= RARE_UNLOCK_PERCENT_CEILING;
 
   if (isRare) {
     const pct = standout.globalPercent as number;
@@ -803,25 +789,22 @@ function receiptClause(recap: SteamGameRecap): VerdictClause | null {
     // round to integers (no point claiming "12.4%" when "12%" reads cleaner).
     const pctRounded = pct < 10 ? pct.toFixed(1) : String(Math.round(pct));
     return [
-      { kind: "text", value: "Rarest milestone so far: " },
-      { kind: "emphasis", value: standout.displayName },
-      { kind: "text", value: " — only " },
-      { kind: "number", value: `${pctRounded}%`, raw: Number(pctRounded) },
-      { kind: "text", value: " of players have it." },
+      { kind: 'text', value: 'Rarest milestone so far: ' },
+      { kind: 'emphasis', value: standout.displayName },
+      { kind: 'text', value: ' — only ' },
+      { kind: 'number', value: `${pctRounded}%`, raw: Number(pctRounded) },
+      { kind: 'text', value: ' of players have it.' },
     ];
   }
 
   return [
-    { kind: "text", value: "Latest milestone: " },
-    { kind: "emphasis", value: standout.displayName },
-    { kind: "text", value: "." },
+    { kind: 'text', value: 'Latest milestone: ' },
+    { kind: 'emphasis', value: standout.displayName },
+    { kind: 'text', value: '.' },
   ];
 }
 
-function contextClause(
-  recap: SteamGameRecap,
-  primary: PrimaryVerdict
-): VerdictClause | null {
+function contextClause(recap: SteamGameRecap, primary: PrimaryVerdict): VerdictClause | null {
   const {
     completionPct,
     achievementsTotal,
@@ -833,7 +816,7 @@ function contextClause(
   // Near-completion is the strongest signal — narrate it explicitly when the
   // primary verdict didn't already cover it.
   if (
-    primary !== "completionist" &&
+    primary !== 'completionist' &&
     completionPct !== null &&
     completionPct >= 0.9 &&
     achievementsTotal !== null
@@ -841,36 +824,36 @@ function contextClause(
     const remaining = achievementsTotal - achievementsUnlocked;
     if (remaining > 0) {
       return [
-        { kind: "number", value: String(remaining), raw: remaining },
+        { kind: 'number', value: String(remaining), raw: remaining },
         {
-          kind: "text",
-          value: remaining === 1 ? " achievement left." : " achievements left.",
+          kind: 'text',
+          value: remaining === 1 ? ' achievement left.' : ' achievements left.',
         },
       ];
     }
   }
 
   // 2-week ramp — meaningful only when we're not already calling it current.
-  if (primary !== "current" && (playtime2WeeksMinutes ?? 0) >= 120) {
+  if (primary !== 'current' && (playtime2WeeksMinutes ?? 0) >= 120) {
     const hours = Math.round((playtime2WeeksMinutes ?? 0) / 60);
     return [
-      { kind: "text", value: "Picked back up — " },
-      { kind: "number", value: `${hours}h`, raw: hours },
-      { kind: "text", value: " in the last two weeks." },
+      { kind: 'text', value: 'Picked back up — ' },
+      { kind: 'number', value: `${hours}h`, raw: hours },
+      { kind: 'text', value: ' in the last two weeks.' },
     ];
   }
 
   // Quiet stretch — only when we have a timestamp and the primary verdict
   // didn't already call it dormant.
-  if (primary !== "dormant" && lastPlayedAt) {
+  if (primary !== 'dormant' && lastPlayedAt) {
     const days = Math.floor(
-      (Date.now() - new Date(lastPlayedAt).getTime()) / (1000 * 60 * 60 * 24)
+      (Date.now() - new Date(lastPlayedAt).getTime()) / (1000 * 60 * 60 * 24),
     );
     if (days >= 30) {
       return [
-        { kind: "text", value: "Quiet for " },
-        { kind: "number", value: String(days), raw: days },
-        { kind: "text", value: " days." },
+        { kind: 'text', value: 'Quiet for ' },
+        { kind: 'number', value: String(days), raw: days },
+        { kind: 'text', value: ' days.' },
       ];
     }
   }

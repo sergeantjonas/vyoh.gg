@@ -1,12 +1,12 @@
-import { VirtualizerStats } from "@/components/virtualizer-stats";
-import { mainScrollRef } from "@/lib/scroll-container";
-import { useMediaQuery } from "@/lib/use-media-query";
-import { useActiveGame } from "@/steam/library/active-game-context";
-import { LibraryTile } from "@/steam/library/library-tile";
-import { useVirtualizer } from "@tanstack/react-virtual";
-import type { SteamOwnedGame } from "@vyoh/shared";
-import type { CSSProperties } from "react";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { VirtualizerStats } from '@/components/virtualizer-stats';
+import { mainScrollRef } from '@/lib/scroll-container';
+import { useMediaQuery } from '@/lib/use-media-query';
+import { useActiveGame } from '@/steam/library/active-game-context';
+import { LibraryTile } from '@/steam/library/library-tile';
+import { useVirtualizer } from '@tanstack/react-virtual';
+import type { SteamOwnedGame } from '@vyoh/shared';
+import type { CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 // Tile rows are a 2:3 portrait capsule + ~50px name/lifetime line; the
 // height depends on lane width (= container width / lanes). Measured
@@ -27,9 +27,9 @@ const MOUNT_STAGGER_LIMIT = 8;
 // Kept aligned with the static grid classes on the route's row-layout
 // branch so the visual rhythm matches when switching layouts.
 function useLaneCount(): number {
-  const isLg = useMediaQuery("(min-width: 1024px)");
-  const isMd = useMediaQuery("(min-width: 768px)");
-  const isSm = useMediaQuery("(min-width: 640px)");
+  const isLg = useMediaQuery('(min-width: 1024px)');
+  const isMd = useMediaQuery('(min-width: 768px)');
+  const isSm = useMediaQuery('(min-width: 640px)');
   if (isLg) return 5;
   if (isMd) return 4;
   if (isSm) return 3;
@@ -92,7 +92,7 @@ export function LibraryGridVirtual({
     const idx = games.findIndex((g) => g.appid === target);
     if (idx < 0) return;
     coldArrivalScrolledRef.current = true;
-    virtualizer.scrollToIndex(idx, { align: "center" });
+    virtualizer.scrollToIndex(idx, { align: 'center' });
   }, [games, virtualizer, restoredScrollY, scrollMargin]);
 
   const items = virtualizer.getVirtualItems();
@@ -122,14 +122,14 @@ export function LibraryGridVirtual({
             dataIndex={virtualItem.index}
             mountStagger={isInitialMountWindow}
             style={{
-              position: "absolute",
+              position: 'absolute',
               top: 0,
               left: `${virtualItem.lane * lanePct}%`,
               width: `${lanePct}%`,
               transform: `translateY(${virtualItem.start - scrollMargin}px)`,
               padding: 8,
               ...(isInitialMountWindow
-                ? ({ ["--i" as string]: virtualItem.index } as CSSProperties)
+                ? ({ ['--i' as string]: virtualItem.index } as CSSProperties)
                 : {}),
             }}
           />

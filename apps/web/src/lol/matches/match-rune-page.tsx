@@ -1,37 +1,37 @@
-import { SectionTitle } from "@/components/ui/section-title";
-import { usePerks } from "@/lol/_shared/analytics/use-perks";
-import { KeystoneIcon as PerkIcon } from "@/lol/_shared/assets/keystone-icon";
-import type { ParticipantDetail, ParticipantOwnerExtras, RuneTree } from "@vyoh/shared";
-import { m, useReducedMotion } from "motion/react";
+import { SectionTitle } from '@/components/ui/section-title';
+import { usePerks } from '@/lol/_shared/analytics/use-perks';
+import { KeystoneIcon as PerkIcon } from '@/lol/_shared/assets/keystone-icon';
+import type { ParticipantDetail, ParticipantOwnerExtras, RuneTree } from '@vyoh/shared';
+import { m, useReducedMotion } from 'motion/react';
 
 // Y-only entrance, same reason as MatchOwnerStats: the card is frosted and an
 // opacity tween on its ancestor would suppress the backdrop-filter mid-flight.
 const springIn = {
   initial: { y: 8 },
   animate: { y: 0 },
-  transition: { type: "spring", stiffness: 280, damping: 28, delay: 0.2 },
+  transition: { type: 'spring', stiffness: 280, damping: 28, delay: 0.2 },
 } as const;
 
 const SHARD_SLOTS = [
-  { key: "offense", label: "Offense" },
-  { key: "flex", label: "Flex" },
-  { key: "defense", label: "Defense" },
+  { key: 'offense', label: 'Offense' },
+  { key: 'flex', label: 'Flex' },
+  { key: 'defense', label: 'Defense' },
 ] as const;
 
-type Shards = NonNullable<ParticipantOwnerExtras["runes"]>["shards"];
+type Shards = NonNullable<ParticipantOwnerExtras['runes']>['shards'];
 
 function Tree({ tree, primary }: { tree: RuneTree; primary: boolean }) {
   const perks = usePerks();
   const first = tree.perks[0];
   const treeName = first === undefined ? undefined : perks?.get(first)?.path;
-  const label = treeName ?? (primary ? "Primary" : "Secondary");
+  const label = treeName ?? (primary ? 'Primary' : 'Secondary');
   return (
     <div className="flex flex-col gap-2">
       <span className="text-xs text-muted-foreground">{label}</span>
       <ul aria-label={`${label} runes`} className="flex items-center gap-2">
         {tree.perks.map((id, i) => (
           <li key={`${i}-${id}`} className="flex">
-            <PerkIcon id={id} className={primary && i === 0 ? "size-10" : "size-7"} />
+            <PerkIcon id={id} className={primary && i === 0 ? 'size-10' : 'size-7'} />
           </li>
         ))}
       </ul>

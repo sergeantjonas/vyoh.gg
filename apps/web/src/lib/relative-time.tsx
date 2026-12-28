@@ -1,5 +1,5 @@
-import { formatTimeAgo } from "@vyoh/shared";
-import { useEffect, useState } from "react";
+import { formatTimeAgo } from '@vyoh/shared';
+import { useEffect, useState } from 'react';
 
 const MINUTE_MS = 60 * 1000;
 const HOUR_MS = 60 * MINUTE_MS;
@@ -51,16 +51,16 @@ export function RelativeTime({ iso }: { iso: string }) {
       timer = setTimeout(tick, msUntilNextChange(Math.max(0, at - since)));
     };
     const onVisible = () => {
-      if (document.visibilityState !== "visible") return;
+      if (document.visibilityState !== 'visible') return;
       clearTimeout(timer);
       tick();
     };
 
     timer = setTimeout(tick, msUntilNextChange(Math.max(0, Date.now() - since)));
-    document.addEventListener("visibilitychange", onVisible);
+    document.addEventListener('visibilitychange', onVisible);
     return () => {
       clearTimeout(timer);
-      document.removeEventListener("visibilitychange", onVisible);
+      document.removeEventListener('visibilitychange', onVisible);
     };
   }, [iso]);
 

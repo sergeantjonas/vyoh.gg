@@ -1,13 +1,13 @@
-import { render, screen } from "@testing-library/react";
-import { configureAxe } from "jest-axe";
-import { MotionConfig } from "motion/react";
-import { describe, expect, it } from "vitest";
-import { FactCardData } from "./fact-card-data";
+import { render, screen } from '@testing-library/react';
+import { configureAxe } from 'jest-axe';
+import { MotionConfig } from 'motion/react';
+import { describe, expect, it } from 'vitest';
+import { FactCardData } from './fact-card-data';
 
 const axe = configureAxe({
   rules: {
-    "color-contrast": { enabled: false },
-    "aria-hidden-focus": { enabled: false },
+    'color-contrast': { enabled: false },
+    'aria-hidden-focus': { enabled: false },
   },
 });
 
@@ -19,8 +19,8 @@ interface Owned {
   count: number;
 }
 
-describe("FactCardData", () => {
-  it("renders the pending shell while the query is loading", () => {
+describe('FactCardData', () => {
+  it('renders the pending shell while the query is loading', () => {
     renderWithMotion(
       <FactCardData<Owned>
         query={{ data: undefined, isPending: true, isError: false }}
@@ -28,14 +28,14 @@ describe("FactCardData", () => {
         pendingLabel="Loading library…"
       >
         {() => <span>should not render</span>}
-      </FactCardData>
+      </FactCardData>,
     );
-    expect(screen.getByText("Library")).toBeTruthy();
-    expect(screen.getByText("Loading library…")).toBeTruthy();
-    expect(screen.queryByText("should not render")).toBeNull();
+    expect(screen.getByText('Library')).toBeTruthy();
+    expect(screen.getByText('Loading library…')).toBeTruthy();
+    expect(screen.queryByText('should not render')).toBeNull();
   });
 
-  it("renders the error shell when isError is true", () => {
+  it('renders the error shell when isError is true', () => {
     renderWithMotion(
       <FactCardData<Owned>
         query={{ data: undefined, isPending: false, isError: true }}
@@ -43,25 +43,25 @@ describe("FactCardData", () => {
         errorLabel="Library is unavailable right now."
       >
         {() => <span>should not render</span>}
-      </FactCardData>
+      </FactCardData>,
     );
-    expect(screen.getByText("Library is unavailable right now.")).toBeTruthy();
-    expect(screen.queryByText("should not render")).toBeNull();
+    expect(screen.getByText('Library is unavailable right now.')).toBeTruthy();
+    expect(screen.queryByText('should not render')).toBeNull();
   });
 
-  it("falls back to a default error verdict derived from the title", () => {
+  it('falls back to a default error verdict derived from the title', () => {
     renderWithMotion(
       <FactCardData<Owned>
         query={{ data: undefined, isPending: false, isError: true }}
         title="Wishlist"
       >
         {() => <span>nope</span>}
-      </FactCardData>
+      </FactCardData>,
     );
-    expect(screen.getByText("Wishlist is unavailable right now.")).toBeTruthy();
+    expect(screen.getByText('Wishlist is unavailable right now.')).toBeTruthy();
   });
 
-  it("renders the empty shell when isEmpty returns true and emptyLabel is set", () => {
+  it('renders the empty shell when isEmpty returns true and emptyLabel is set', () => {
     renderWithMotion(
       <FactCardData<Owned>
         query={{ data: { count: 0 }, isPending: false, isError: false }}
@@ -71,14 +71,14 @@ describe("FactCardData", () => {
         isEmpty={(d) => d.count === 0}
       >
         {() => <span>should not render</span>}
-      </FactCardData>
+      </FactCardData>,
     );
-    expect(screen.getByText("Nothing yet.")).toBeTruthy();
-    expect(screen.getByText("First poll lands soon.")).toBeTruthy();
-    expect(screen.queryByText("should not render")).toBeNull();
+    expect(screen.getByText('Nothing yet.')).toBeTruthy();
+    expect(screen.getByText('First poll lands soon.')).toBeTruthy();
+    expect(screen.queryByText('should not render')).toBeNull();
   });
 
-  it("delegates to children when the query has data and is not empty", () => {
+  it('delegates to children when the query has data and is not empty', () => {
     renderWithMotion(
       <FactCardData<Owned>
         query={{ data: { count: 42 }, isPending: false, isError: false }}
@@ -86,24 +86,24 @@ describe("FactCardData", () => {
         isEmpty={(d) => d.count === 0}
       >
         {(data) => <span data-testid="success">{data.count} games</span>}
-      </FactCardData>
+      </FactCardData>,
     );
-    expect(screen.getByTestId("success").textContent).toBe("42 games");
+    expect(screen.getByTestId('success').textContent).toBe('42 games');
   });
 
-  it("skips the empty branch when isEmpty is unset (success path is taken)", () => {
+  it('skips the empty branch when isEmpty is unset (success path is taken)', () => {
     renderWithMotion(
       <FactCardData<Owned>
         query={{ data: { count: 0 }, isPending: false, isError: false }}
         title="Library"
       >
         {(data) => <span data-testid="success">count={data.count}</span>}
-      </FactCardData>
+      </FactCardData>,
     );
-    expect(screen.getByTestId("success").textContent).toBe("count=0");
+    expect(screen.getByTestId('success').textContent).toBe('count=0');
   });
 
-  it("passes axe with no violations across the pending/error/empty/success shells", async () => {
+  it('passes axe with no violations across the pending/error/empty/success shells', async () => {
     const cases = [
       <FactCardData<Owned>
         key="pending"

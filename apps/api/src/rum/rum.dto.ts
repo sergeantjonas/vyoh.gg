@@ -6,8 +6,8 @@ import {
   WEB_VITAL_NAVIGATION_TYPES,
   WEB_VITAL_RATINGS,
   type WebVitalSample,
-} from "@vyoh/shared";
-import { Type } from "class-transformer";
+} from '@vyoh/shared';
+import { Type } from 'class-transformer';
 import {
   ArrayMaxSize,
   ArrayMinSize,
@@ -18,7 +18,7 @@ import {
   Max,
   Min,
   ValidateNested,
-} from "class-validator";
+} from 'class-validator';
 
 // web-vitals' id: `v<major>-<epoch ms>-<13 random digits>`. Pinned because it
 // becomes the row's primary key and an anonymous caller supplies it.
@@ -39,7 +39,7 @@ export class WebVitalSampleDto implements WebVitalSample {
   id!: string;
 
   @IsIn(WEB_VITAL_NAMES)
-  name!: WebVitalSample["name"];
+  name!: WebVitalSample['name'];
 
   @IsNumber({ allowNaN: false, allowInfinity: false })
   @Min(0)
@@ -47,7 +47,7 @@ export class WebVitalSampleDto implements WebVitalSample {
   value!: number;
 
   @IsIn(WEB_VITAL_RATINGS)
-  rating!: WebVitalSample["rating"];
+  rating!: WebVitalSample['rating'];
 }
 
 export class RumBeaconDto implements RumBeacon {
@@ -55,10 +55,10 @@ export class RumBeaconDto implements RumBeacon {
   route!: string;
 
   @IsIn(RUM_FORM_FACTORS)
-  formFactor!: RumBeacon["formFactor"];
+  formFactor!: RumBeacon['formFactor'];
 
   @IsIn(WEB_VITAL_NAVIGATION_TYPES)
-  navigationType!: RumBeacon["navigationType"];
+  navigationType!: RumBeacon['navigationType'];
 
   @IsArray()
   @ArrayMinSize(1)

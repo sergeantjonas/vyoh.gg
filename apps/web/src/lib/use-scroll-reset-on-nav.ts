@@ -1,5 +1,5 @@
-import { mainScrollRef } from "@/lib/scroll-container";
-import { useLayoutEffect, useRef } from "react";
+import { mainScrollRef } from '@/lib/scroll-container';
+import { useLayoutEffect, useRef } from 'react';
 
 export type ScrollResetSkip =
   // Back-nav restore: detail page → list. The list drives its own scroll
@@ -21,7 +21,7 @@ export type ScrollResetSkip =
  */
 export function useScrollResetOnNav(
   pathname: string,
-  skips: readonly ScrollResetSkip[] = []
+  skips: readonly ScrollResetSkip[] = [],
 ): void {
   const prevRef = useRef<string | null>(null);
   const skipsRef = useRef(skips);
@@ -31,7 +31,7 @@ export function useScrollResetOnNav(
     prevRef.current = pathname;
     if (prev === null || prev === pathname) return;
     for (const skip of skipsRef.current) {
-      if ("fromPrefix" in skip) {
+      if ('fromPrefix' in skip) {
         if (prev.startsWith(skip.fromPrefix) && pathname === skip.toExact) return;
       } else {
         const { listPath, detailPrefix } = skip;

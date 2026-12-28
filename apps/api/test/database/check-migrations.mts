@@ -6,23 +6,16 @@
 //
 // Dropping a column takes two merges: first the schema and the code go without
 // it, and once that is live a migration drops it.
-import { execFileSync } from "node:child_process";
-import {
-  cpSync,
-  existsSync,
-  mkdtempSync,
-  readFileSync,
-  readdirSync,
-  rmSync,
-} from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { look, misfits } from "./fits.mts";
-import { startPostgres, withClient } from "./postgres.mts";
+import { execFileSync } from 'node:child_process';
+import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { look, misfits } from './fits.mts';
+import { startPostgres, withClient } from './postgres.mts';
 
-const API_ROOT = join(import.meta.dirname, "../..");
-const REPO_ROOT = join(API_ROOT, "../..");
-const FILE = "migration.sql";
+const API_ROOT = join(import.meta.dirname, '../..');
+const REPO_ROOT = join(API_ROOT, '../..');
+const FILE = 'migration.sql';
 
 /**
  * Compares two folders with a `schema.prisma` and `migrations/`, and returns
@@ -32,21 +25,19 @@ export async function checkMigrations(before: string, now: string): Promise<stri
   const old = migrationsIn(before);
   const touched = old.filter((name) => read(now, name) !== read(before, name));
   if (touched.length > 0) {
-    return touched.map(
-      (name) => `${name} is on main already, and was changed or removed`
-    );
+    return touched.map((name) => `${name} is on main already, and was changed or removed`);
   }
   const added = migrationsIn(now).filter((name) => !old.includes(name));
   if (added.length === 0) return [];
 
   const postgres = await startPostgres();
-  const folder = mkdtempSync(join(tmpdir(), "vyoh-migrations-"));
+  const folder = mkdtempSync(join(tmpdir(), 'vyoh-migrations-'));
   try {
     cpSync(before, folder, { recursive: true });
     const known = await postgres.make();
-    const schema = ["--to-schema", join(folder, "schema.prisma"), "--script"];
-    const tables = run("node_modules/.bin/prisma", [
-      ...["migrate", "diff", "--from-empty", ...schema],
+    const schema = ['--to-schema', join(folder, 'schema.prisma'), '--script'];
+    const tables = run('node_modules/.bin/prisma', [
+      ...['migrate', 'diff', '--from-empty', ...schema],
     ]);
     await withClient(known, (db) => db.query(tables));
     const wanted = await withClient(known, look);
@@ -58,7 +49,7 @@ export async function checkMigrations(before: string, now: string): Promise<stri
     const found: string[] = [];
     // One by one, because a column that is dropped and made again lost its data.
     for (const name of added) {
-      cpSync(join(now, "migrations", name), join(folder, "migrations", name), {
+      cpSync(join(now, 'migrations', name), join(folder, 'migrations', name), {
         recursive: true,
       });
       migrate(folder, database);
@@ -76,7 +67,7 @@ export async function checkMigrations(before: string, now: string): Promise<stri
 }
 
 function migrationsIn(folder: string): string[] {
-  const root = join(folder, "migrations");
+  const root = join(folder, 'migrations');
   if (!existsSync(root)) return [];
   return readdirSync(root)
     .filter((name) => existsSync(join(root, name, FILE)))
@@ -84,39 +75,39 @@ function migrationsIn(folder: string): string[] {
 }
 
 function read(folder: string, name: string): string | undefined {
-  const file = join(folder, "migrations", name, FILE);
-  return existsSync(file) ? readFileSync(file, "utf8") : undefined;
+  const file = join(folder, 'migrations', name, FILE);
+  return existsSync(file) ? readFileSync(file, 'utf8') : undefined;
 }
 
 function migrate(folder: string, url: string): void {
-  run(process.execPath, ["prisma/migrate.mts", folder], { DATABASE_URL: url });
+  run(process.execPath, ['prisma/migrate.mts', folder], { DATABASE_URL: url });
 }
 
 function run(command: string, args: string[], env: NodeJS.ProcessEnv = {}): string {
   return execFileSync(command, args, {
     cwd: API_ROOT,
-    encoding: "utf8",
-    env: { ...process.env, CHECKPOINT_DISABLE: "1", ...env },
+    encoding: 'utf8',
+    env: { ...process.env, CHECKPOINT_DISABLE: '1', ...env },
     // What went wrong is in the error too.
-    stdio: "pipe",
+    stdio: 'pipe',
   });
 }
 
 function git(...args: string[]): string {
-  return execFileSync("git", args, { cwd: REPO_ROOT, encoding: "utf8" }).trim();
+  return execFileSync('git', args, { cwd: REPO_ROOT, encoding: 'utf8' }).trim();
 }
 
 async function main(): Promise<void> {
-  const commit = process.argv[2] || git("merge-base", "HEAD", "origin/main");
-  const before = mkdtempSync(join(tmpdir(), "vyoh-before-"));
+  const commit = process.argv[2] || git('merge-base', 'HEAD', 'origin/main');
+  const before = mkdtempSync(join(tmpdir(), 'vyoh-before-'));
   try {
     const archive = execFileSync(
-      "git",
-      ["archive", `${commit}:apps/api/prisma`, "schema.prisma", "migrations"],
-      { cwd: REPO_ROOT, maxBuffer: 64 * 1024 * 1024 }
+      'git',
+      ['archive', `${commit}:apps/api/prisma`, 'schema.prisma', 'migrations'],
+      { cwd: REPO_ROOT, maxBuffer: 64 * 1024 * 1024 },
     );
-    execFileSync("tar", ["-x", "-C", before], { input: archive });
-    const found = await checkMigrations(before, join(API_ROOT, "prisma"));
+    execFileSync('tar', ['-x', '-C', before], { input: archive });
+    const found = await checkMigrations(before, join(API_ROOT, 'prisma'));
     if (found.length === 0) {
       console.log(`The migrations fit ${commit.slice(0, 7)}.`);
       return;

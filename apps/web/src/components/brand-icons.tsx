@@ -1,4 +1,4 @@
-import type { SVGProps } from "react";
+import type { SVGProps } from 'react';
 
 // Brand-mark SVGs sourced from simple-icons.org (CC0 1.0 Universal).
 

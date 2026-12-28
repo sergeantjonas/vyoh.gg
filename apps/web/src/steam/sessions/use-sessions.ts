@@ -1,21 +1,21 @@
-import { useIsOwner } from "@/auth/use-viewer";
-import { viewerScope, viewerScopedQuery } from "@/auth/viewer-scope";
-import { API_URL } from "@/lib/api-url";
-import { HttpError } from "@/lib/http-error";
-import { queryOptions, useQuery } from "@tanstack/react-query";
-import type { SteamSessions } from "@vyoh/shared";
+import { useIsOwner } from '@/auth/use-viewer';
+import { viewerScope, viewerScopedQuery } from '@/auth/viewer-scope';
+import { API_URL } from '@/lib/api-url';
+import { HttpError } from '@/lib/http-error';
+import { queryOptions, useQuery } from '@tanstack/react-query';
+import type { SteamSessions } from '@vyoh/shared';
 
 export const SESSIONS_WEEKS = 12;
 
 async function fetchSessions(weeks: number): Promise<SteamSessions> {
   const res = await fetch(`${API_URL}/steam/sessions?weeks=${weeks}`, {
-    credentials: "include",
+    credentials: 'include',
   });
   if (!res.ok) {
     let message = `HTTP ${res.status}`;
     try {
       const body = (await res.json()) as { message?: string };
-      if (typeof body?.message === "string") message = body.message;
+      if (typeof body?.message === 'string') message = body.message;
     } catch {
       // not JSON — keep fallback
     }
@@ -42,7 +42,7 @@ export const LIVE_REFETCH_MS = 2 * 60 * 1_000;
 
 export function sessionsQueryOptions(isOwner = false, weeks = SESSIONS_WEEKS) {
   return queryOptions({
-    queryKey: ["steam", "sessions", weeks, viewerScope(isOwner)],
+    queryKey: ['steam', 'sessions', weeks, viewerScope(isOwner)],
     queryFn: () => fetchSessions(weeks),
     staleTime: 5 * 60 * 1_000,
     refetchInterval: (query) => (query.state.data?.live ? LIVE_REFETCH_MS : false),

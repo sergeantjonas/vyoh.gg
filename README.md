@@ -13,7 +13,7 @@ Personal cross-platform gaming dashboard, locked to a whitelist of my own accoun
 
 - Multi-account LoL routing under `/lol/$accountSlug/{matches,trends,champions,recap,live}` with deep-link-friendly URLs and a sliding `layoutId` nav indicator. Patch notes are a global surface at `/lol/patches` and `/lol/patches/$version`, not account-scoped.
 - Match detail with full participant breakdown, item tooltips (name + gold + rendered Riot ability markup), nested Recap / Your-game / Timeline tabs, and squad/duo detection.
-- Trends + LP-history backed by Postgres aggregations (no time-series DB), per-champion patch-drift verdicts, and personal-baseline tiles that explain *why* a stat changed.
+- Trends + LP-history backed by Postgres aggregations (no time-series DB), per-champion patch-drift verdicts, and personal-baseline tiles that explain _why_ a stat changed.
 - Steam library with playtime distribution, achievement timeline, wishlist sync, per-game detail at `/steam/library/$appid`, and a server-rendered achievement signature card at `/steam/achievements/signature`.
 - Per-champion theming from build-time Vibrant palette extraction; blurhash placeholders for an instant splash backdrop with zero visible hole; runtime image proxy for League assets (replaced the previous build-time bundle once content cadence outgrew deploy cadence).
 - Background historical backfill via cron + SSE push — new matches surface live across all tabs without coupling renders to Riot latency.
@@ -105,28 +105,28 @@ Which Riot accounts the site follows used to be a committed `accounts.json`, so 
 
 Four actions, on two independent axes — the roster genuinely wants hidden-and-syncing (an alt that shouldn't clutter the nav) and visible-and-paused (a friend who stopped playing), which no single ordered lifecycle expresses:
 
-| Action | Effect | Reversible |
-|---|---|---|
-| **Hide** | Drops the account from the nav. Its pages stay reachable and its data still counts. | Yes |
-| **Pause** | Stops fetching new games. History stays browsable. | Yes |
-| **Remove** | Deletes the roster row only. | Yes — re-adding the same Riot ID re-attaches the history |
-| **Purge** | Deletes the roster row *and* every match, snapshot and cached detail behind it. | **No** |
+| Action     | Effect                                                                              | Reversible                                               |
+| ---------- | ----------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| **Hide**   | Drops the account from the nav. Its pages stay reachable and its data still counts. | Yes                                                      |
+| **Pause**  | Stops fetching new games. History stays browsable.                                  | Yes                                                      |
+| **Remove** | Deletes the roster row only.                                                        | Yes — re-adding the same Riot ID re-attaches the history |
+| **Purge**  | Deletes the roster row _and_ every match, snapshot and cached detail behind it.     | **No**                                                   |
 
 The asymmetry in that last column is the whole design. There is no foreign key from the roster to the history: an account's Riot-ID tuple is the only handle on its data, so removing the row strands it rather than cleaning it up — which is why remove is cheap and needs no confirmation, and why purge exists at all.
 
-Purge is a separate endpoint rather than `DELETE …?purge=true`, wants the slug typed back *and* repeated in the request body, and shows exact per-table counts before it will run. Cache eviction is framed as an orphan sweep — delete the rows no `Match` still references, after the account's matches are gone — so a game two tracked accounts both played keeps its cached detail with no special-casing. It also shipped only once [`scripts/backup.sh`](scripts/backup.sh) and a verified restore drill existed, per the repo's standing rule that destructive data arcs gate on backups.
+Purge is a separate endpoint rather than `DELETE …?purge=true`, wants the slug typed back _and_ repeated in the request body, and shows exact per-table counts before it will run. Cache eviction is framed as an orphan sweep — delete the rows no `Match` still references, after the account's matches are gone — so a game two tracked accounts both played keeps its cached detail with no special-casing. It also shipped only once [`scripts/backup.sh`](scripts/backup.sh) and a verified restore drill existed, per the repo's standing rule that destructive data arcs gate on backups.
 
 ## Tracked metrics
 
 Web bundle size is a deliberate, ongoing budget. Each layer of the bootstrap was recorded so future regressions show up against a real baseline rather than a vibe:
 
-| State                                  |   JS gzip |   CSS gzip |  Build |
-| --------------------------------------- | --------: | ---------: | -----: |
-| empty React app                         |  60.06 kB |          — |   85ms |
-| + Tailwind v4                           |  60.16 kB |    1.77 kB |  112ms |
-| + shadcn/ui (Button)                    |  70.28 kB |    4.43 kB |  172ms |
-| + motion (intro animation)              | 109.33 kB |    4.59 kB |  220ms |
-| + vertical slice (TanStack Query, Input)| 120.45 kB |    5.28 kB |  221ms |
+| State                                    |   JS gzip | CSS gzip | Build |
+| ---------------------------------------- | --------: | -------: | ----: |
+| empty React app                          |  60.06 kB |        — |  85ms |
+| + Tailwind v4                            |  60.16 kB |  1.77 kB | 112ms |
+| + shadcn/ui (Button)                     |  70.28 kB |  4.43 kB | 172ms |
+| + motion (intro animation)               | 109.33 kB |  4.59 kB | 220ms |
+| + vertical slice (TanStack Query, Input) | 120.45 kB |  5.28 kB | 221ms |
 
 Plus the Geist variable font, split into per-script woff2 files: Latin 28.4 kB, Latin-ext 15.3 kB, Cyrillic 14.7 kB — only the matching locale loads per visitor.
 

@@ -1,21 +1,17 @@
-import { cn } from "@/lib/utils";
+import { cn } from '@/lib/utils';
 import {
   steamCapsuleUrl,
   steamLibraryHeroUrl,
   steamMicrotrailerPosterUrl,
   steamMicrotrailerUrl,
-} from "@/steam/_shared/steam-image";
-import { useMatureScreenshotsPref } from "@/steam/_shared/use-mature-screenshots-pref";
-import { HideGameButton } from "@/steam/curation/hide-game-button";
-import { useGameScreenshots } from "@/steam/game/use-game-screenshots";
-import type { SteamOwnedGame } from "@vyoh/shared";
-import {
-  formatPlaytimeVerbose,
-  relativeTimeAgo,
-  steamScreenshotThumbUrl,
-} from "@vyoh/shared";
-import { useReducedMotionConfig } from "motion/react";
-import { useEffect, useMemo, useState } from "react";
+} from '@/steam/_shared/steam-image';
+import { useMatureScreenshotsPref } from '@/steam/_shared/use-mature-screenshots-pref';
+import { HideGameButton } from '@/steam/curation/hide-game-button';
+import { useGameScreenshots } from '@/steam/game/use-game-screenshots';
+import type { SteamOwnedGame } from '@vyoh/shared';
+import { formatPlaytimeVerbose, relativeTimeAgo, steamScreenshotThumbUrl } from '@vyoh/shared';
+import { useReducedMotionConfig } from 'motion/react';
+import { useEffect, useMemo, useState } from 'react';
 
 // Shared hovercard chrome className — same panel treatment whether the
 // trigger is the library tile or the library row. Kept here (next to the
@@ -24,7 +20,7 @@ import { useEffect, useMemo, useState } from "react";
 // so a card opened on a trigger that's partially behind those sticky bands
 // is clipped by them instead of floating over them.
 export const LIBRARY_HOVERCARD_CONTENT_CLASS =
-  "z-30 w-64 overflow-hidden rounded-md border bg-popover/90 text-popover-foreground shadow-xl backdrop-blur-md data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95";
+  'z-30 w-64 overflow-hidden rounded-md border bg-popover/90 text-popover-foreground shadow-xl backdrop-blur-md data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95';
 
 const SCREENSHOT_ROTATION_MS = 2_500;
 
@@ -101,7 +97,7 @@ export function LibraryTileHovercardContent({ game }: { game: SteamOwnedGame }) 
       // Pause cycling while the tab is backgrounded — the popover may still
       // technically be "open" from Radix's perspective if focus left the
       // window mid-hover. Cheap defensive skip rather than an interval clear.
-      if (document.visibilityState === "hidden") return;
+      if (document.visibilityState === 'hidden') return;
       setHasRotated(true);
       setIndex((i) => (i + 1) % screenshots.length);
     }, SCREENSHOT_ROTATION_MS);
@@ -149,7 +145,7 @@ export function LibraryTileHovercardContent({ game }: { game: SteamOwnedGame }) 
           // as the final state and the user sees the static base layer.
           <img
             src={trailerPosterUrl}
-            alt={game.microtrailerName ?? ""}
+            alt={game.microtrailerName ?? ''}
             className="absolute inset-0 h-full w-full object-cover"
           />
         )}
@@ -169,7 +165,7 @@ export function LibraryTileHovercardContent({ game }: { game: SteamOwnedGame }) 
             playsInline
             preload="metadata"
             poster={trailerPosterUrl ?? undefined}
-            aria-label={game.microtrailerName ?? ""}
+            aria-label={game.microtrailerName ?? ''}
             className="absolute inset-0 h-full w-full object-cover"
           >
             <source src={trailerWebmUrl} type="video/webm" />
@@ -187,8 +183,8 @@ export function LibraryTileHovercardContent({ game }: { game: SteamOwnedGame }) 
                 this scrim shows through then, producing a brief blink-to-black. */}
             <div
               className={cn(
-                "absolute inset-0 bg-black transition-opacity duration-300 ease-in-out",
-                hasRotated ? "opacity-100" : "opacity-0"
+                'absolute inset-0 bg-black transition-opacity duration-300 ease-in-out',
+                hasRotated ? 'opacity-100' : 'opacity-0',
               )}
             />
             <div className="absolute inset-0">
@@ -210,10 +206,8 @@ export function LibraryTileHovercardContent({ game }: { game: SteamOwnedGame }) 
                       // mount has no prior opacity-0 state to interpolate
                       // from, so it just snaps in over the hero — exactly
                       // what we want for the first appearance.
-                      "absolute inset-0 h-full w-full object-cover transition-opacity duration-300",
-                      isActive
-                        ? "opacity-100 delay-300 ease-out"
-                        : "opacity-0 delay-0 ease-in"
+                      'absolute inset-0 h-full w-full object-cover transition-opacity duration-300',
+                      isActive ? 'opacity-100 delay-300 ease-out' : 'opacity-0 delay-0 ease-in',
                     )}
                   />
                 );

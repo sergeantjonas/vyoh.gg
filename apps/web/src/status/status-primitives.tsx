@@ -1,6 +1,6 @@
-import { CardTitle } from "@/components/ui/card-title";
-import { cn } from "@/lib/utils";
-import type { ReactNode } from "react";
+import { CardTitle } from '@/components/ui/card-title';
+import { cn } from '@/lib/utils';
+import type { ReactNode } from 'react';
 
 // Every operational zone on the status page is one of these: chromed card,
 // in-card title with optional badges, and either a description or a control
@@ -30,9 +30,7 @@ export function StatusCard({
         </div>
         {action ||
           (description && (
-            <p className="max-w-sm text-right text-xs text-muted-foreground">
-              {description}
-            </p>
+            <p className="max-w-sm text-right text-xs text-muted-foreground">{description}</p>
           ))}
       </div>
       {children}
@@ -42,18 +40,15 @@ export function StatusCard({
 
 // One row of a list inside a StatusCard.
 export const STATUS_ROW_CLASS =
-  "flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-md bg-muted/30 px-3 py-1.5 text-xs";
+  'flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-md bg-muted/30 px-3 py-1.5 text-xs';
 
 // Header row of a bare divider table inside a StatusCard.
-export const STATUS_TABLE_HEAD_CLASS =
-  "text-xs uppercase tracking-wide text-muted-foreground";
+export const STATUS_TABLE_HEAD_CLASS = 'text-xs uppercase tracking-wide text-muted-foreground';
 
 export function Metric({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex flex-col">
-      <span className="text-xs uppercase tracking-wide text-muted-foreground">
-        {label}
-      </span>
+      <span className="text-xs uppercase tracking-wide text-muted-foreground">{label}</span>
       <span className="font-mono">{value}</span>
     </div>
   );
@@ -62,18 +57,19 @@ export function Metric({ label, value }: { label: string; value: string }) {
 export function Badge({
   tone,
   children,
-}: { tone: "ok" | "active" | "muted" | "bad" | "warn"; children: React.ReactNode }) {
+}: {
+  tone: 'ok' | 'active' | 'muted' | 'bad' | 'warn';
+  children: React.ReactNode;
+}) {
   const styles =
-    tone === "ok"
-      ? "bg-emerald-500/15 text-emerald-500"
-      : tone === "active"
-        ? "bg-sky-500/15 text-sky-500 animate-pulse"
-        : tone === "bad"
-          ? "bg-destructive/15 text-destructive"
-          : tone === "warn"
-            ? "bg-amber-400/15 text-amber-300"
-            : "bg-muted text-muted-foreground";
-  return (
-    <span className={cn("rounded-full px-2 py-0.5 font-medium", styles)}>{children}</span>
-  );
+    tone === 'ok'
+      ? 'bg-emerald-500/15 text-emerald-500'
+      : tone === 'active'
+        ? 'bg-sky-500/15 text-sky-500 animate-pulse'
+        : tone === 'bad'
+          ? 'bg-destructive/15 text-destructive'
+          : tone === 'warn'
+            ? 'bg-amber-400/15 text-amber-300'
+            : 'bg-muted text-muted-foreground';
+  return <span className={cn('rounded-full px-2 py-0.5 font-medium', styles)}>{children}</span>;
 }

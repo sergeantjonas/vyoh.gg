@@ -1,7 +1,7 @@
-import { createHash, randomBytes } from "node:crypto";
-import { Inject, Injectable, Logger } from "@nestjs/common";
-import { PrismaService } from "../prisma/prisma.service";
-import { AUTH_CONFIG, type AuthConfig } from "./auth.config";
+import { createHash, randomBytes } from 'node:crypto';
+import { Inject, Injectable, Logger } from '@nestjs/common';
+import { PrismaService } from '../prisma/prisma.service';
+import { AUTH_CONFIG, type AuthConfig } from './auth.config';
 
 /** Sliding window — extended on use so the owner is not logged out mid-week. */
 export const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
@@ -23,7 +23,7 @@ const GITHUB_TIMEOUT_MS = 10_000;
  * exactly: a value that is present and different did not come from the server
  * this handshake was started with.
  */
-export const GITHUB_ISSUER = "https://github.com/login/oauth";
+export const GITHUB_ISSUER = 'https://github.com/login/oauth';
 
 export type GithubIdentity = { id: number; login: string };
 
@@ -35,7 +35,7 @@ export class AuthService {
 
   constructor(
     private readonly prisma: PrismaService,
-    @Inject(AUTH_CONFIG) private readonly config: AuthConfig
+    @Inject(AUTH_CONFIG) private readonly config: AuthConfig,
   ) {}
 
   /**
@@ -50,7 +50,7 @@ export class AuthService {
     const params = new URLSearchParams({
       client_id: this.config.clientId,
       state,
-      allow_signup: "false",
+      allow_signup: 'false',
     });
     return `https://github.com/login/oauth/authorize?${params.toString()}`;
   }
@@ -73,7 +73,7 @@ export class AuthService {
   }
 
   async createSession(identity: GithubIdentity, now: Date): Promise<IssuedSession> {
-    const token = randomBytes(32).toString("base64url");
+    const token = randomBytes(32).toString('base64url');
     const expiresAt = new Date(now.getTime() + SESSION_TTL_MS);
 
     await this.prisma.session.create({
@@ -98,10 +98,7 @@ export class AuthService {
    * "not the owner" in the response only tells an attacker which half of a
    * guess was right.
    */
-  async resolveOwner(
-    token: string | undefined,
-    now: Date
-  ): Promise<GithubIdentity | null> {
+  async resolveOwner(token: string | undefined, now: Date): Promise<GithubIdentity | null> {
     if (!token) return null;
 
     const tokenHash = hashToken(token);
@@ -119,12 +116,7 @@ export class AuthService {
     // not the owner's, whatever the row says.
     if (session.githubUserId !== this.config.ownerGithubUserId) return null;
 
-    await this.extendIfStale(
-      session.tokenHash,
-      session.expiresAt,
-      session.absoluteExpiresAt,
-      now
-    );
+    await this.extendIfStale(session.tokenHash, session.expiresAt, session.absoluteExpiresAt, now);
     return { id: session.githubUserId, login: session.githubLogin };
   }
 
@@ -138,7 +130,7 @@ export class AuthService {
     tokenHash: string,
     expiresAt: Date,
     absoluteExpiresAt: Date,
-    now: Date
+    now: Date,
   ): Promise<void> {
     const extended = new Date(now.getTime() + SESSION_TTL_MS);
     if (extended.getTime() - expiresAt.getTime() < SESSION_EXTEND_AFTER_MS) return;
@@ -157,7 +149,7 @@ export class AuthService {
   }
 
   private async requestAccessToken(code: string): Promise<string | null> {
-    const response = await this.postJson("https://github.com/login/oauth/access_token", {
+    const response = await this.postJson('https://github.com/login/oauth/access_token', {
       client_id: this.config.clientId,
       client_secret: this.config.clientSecret,
       code,
@@ -167,9 +159,9 @@ export class AuthService {
     // GitHub answers 200 with `{ error }` for a bad or replayed code rather
     // than a 4xx, so the status alone does not tell us the exchange worked.
     const token = (response as { access_token?: unknown }).access_token;
-    if (typeof token !== "string" || token === "") {
+    if (typeof token !== 'string' || token === '') {
       this.logger.warn(
-        `GitHub rejected the code exchange: ${String((response as { error?: unknown }).error ?? "no access_token in response")}`
+        `GitHub rejected the code exchange: ${String((response as { error?: unknown }).error ?? 'no access_token in response')}`,
       );
       return null;
     }
@@ -179,10 +171,10 @@ export class AuthService {
   private async requestIdentity(accessToken: string): Promise<GithubIdentity | null> {
     let response: Response;
     try {
-      response = await fetch("https://api.github.com/user", {
+      response = await fetch('https://api.github.com/user', {
         headers: {
           Authorization: `Bearer ${accessToken}`,
-          Accept: "application/vnd.github+json",
+          Accept: 'application/vnd.github+json',
         },
         signal: AbortSignal.timeout(GITHUB_TIMEOUT_MS),
       });
@@ -197,18 +189,15 @@ export class AuthService {
     }
 
     const body = (await response.json()) as { id?: unknown; login?: unknown };
-    if (typeof body.id !== "number" || typeof body.login !== "string") return null;
+    if (typeof body.id !== 'number' || typeof body.login !== 'string') return null;
     return { id: body.id, login: body.login };
   }
 
-  private async postJson(
-    url: string,
-    body: Record<string, string>
-  ): Promise<unknown | null> {
+  private async postJson(url: string, body: Record<string, string>): Promise<unknown | null> {
     try {
       const response = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify(body),
         signal: AbortSignal.timeout(GITHUB_TIMEOUT_MS),
       });
@@ -226,7 +215,7 @@ export class AuthService {
 }
 
 export const hashToken = (token: string): string =>
-  createHash("sha256").update(token).digest("hex");
+  createHash('sha256').update(token).digest('hex');
 
 const describeError = (error: unknown): string =>
   error instanceof Error ? error.message : String(error);

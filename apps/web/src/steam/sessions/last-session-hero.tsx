@@ -1,26 +1,26 @@
-import { EditorialHeading } from "@/components/ui/editorial-heading";
+import { EditorialHeading } from '@/components/ui/editorial-heading';
 import {
   SECTION_CHILD_WILL_CHANGE,
   sectionChildVariants,
   sectionContainerVariants,
   sectionReducedContainerVariants,
-} from "@/components/ui/section-variants";
-import { cn } from "@/lib/utils";
-import { formatRarityPercent } from "@/steam/_shared/rarity-percent";
-import { steamAchievementIconUrl } from "@/steam/_shared/steam-image";
-import { useSteamGameBackdrop } from "@/steam/profile-backdrop";
-import { Link } from "@tanstack/react-router";
-import { OWNER_TIME_ZONE, type SteamSessionUnlock } from "@vyoh/shared";
-import { m, useReducedMotion } from "motion/react";
-import { clockOf, headlineFor, liveHeadlineFor } from "./session-copy";
-import { useElapsedMinutes } from "./use-elapsed-minutes";
-import { SESSIONS_WEEKS, useSteamSessions } from "./use-sessions";
+} from '@/components/ui/section-variants';
+import { cn } from '@/lib/utils';
+import { formatRarityPercent } from '@/steam/_shared/rarity-percent';
+import { steamAchievementIconUrl } from '@/steam/_shared/steam-image';
+import { useSteamGameBackdrop } from '@/steam/profile-backdrop';
+import { Link } from '@tanstack/react-router';
+import { OWNER_TIME_ZONE, type SteamSessionUnlock } from '@vyoh/shared';
+import { m, useReducedMotion } from 'motion/react';
+import { clockOf, headlineFor, liveHeadlineFor } from './session-copy';
+import { useElapsedMinutes } from './use-elapsed-minutes';
+import { SESSIONS_WEEKS, useSteamSessions } from './use-sessions';
 
-const DAY = new Intl.DateTimeFormat("en-GB", {
+const DAY = new Intl.DateTimeFormat('en-GB', {
   timeZone: OWNER_TIME_ZONE,
-  weekday: "long",
-  day: "numeric",
-  month: "long",
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
 });
 
 // The page's opening statement: how long the last session ran, as the
@@ -43,17 +43,15 @@ export function LastSessionHero() {
   const subject = live ?? latest ?? null;
   // Implicit subject: the eyebrow names the game, so the sentence need not.
   const headline = live
-    ? liveHeadlineFor(live, elapsed, "implicit", data?.sessions ?? [], SESSIONS_WEEKS)
+    ? liveHeadlineFor(live, elapsed, 'implicit', data?.sessions ?? [], SESSIONS_WEEKS)
     : latest
-      ? headlineFor(latest, "implicit")
+      ? headlineFor(latest, 'implicit')
       : null;
 
   return (
     <m.div
       className="flex flex-col gap-4"
-      variants={
-        reducedMotion ? sectionReducedContainerVariants : sectionContainerVariants
-      }
+      variants={reducedMotion ? sectionReducedContainerVariants : sectionContainerVariants}
       initial="hidden"
       animate="visible"
     >
@@ -71,7 +69,7 @@ export function LastSessionHero() {
         ) : latest ? (
           `Last session · ${latest.game.name}`
         ) : (
-          "Last session"
+          'Last session'
         )}
       </m.p>
       <EditorialHeading
@@ -79,11 +77,11 @@ export function LastSessionHero() {
         as="h3"
         magnitude="medium"
         className={cn(
-          "font-[680] text-[clamp(2rem,5vw,3.5rem)] leading-[1.05] -tracking-[0.02em] tabular-nums",
+          'font-[680] text-[clamp(2rem,5vw,3.5rem)] leading-[1.05] -tracking-[0.02em] tabular-nums',
           // The accent, while live: the same paint the strip's bars and the
           // section's live chip carry, so "this number is moving" reads
           // before the eyebrow does.
-          live && "text-theme-strong drop-shadow-[0_2px_14px_rgba(0,0,0,0.55)]"
+          live && 'text-theme-strong drop-shadow-[0_2px_14px_rgba(0,0,0,0.55)]',
         )}
       >
         {headline ? headline.masthead : mastheadFor({ isPending, isError })}
@@ -117,7 +115,7 @@ export function LastSessionHero() {
           className="flex flex-col gap-3"
         >
           <p className="text-muted-foreground text-sm tabular-nums">
-            {DAY.format(new Date(latest.startedAt))} · {clockOf(latest.startedAt)} to{" "}
+            {DAY.format(new Date(latest.startedAt))} · {clockOf(latest.startedAt)} to{' '}
             {clockOf(latest.endedAt)}
           </p>
           <Chips chips={headline?.chips ?? []} />
@@ -212,13 +210,13 @@ function UnlockRow({ appid, unlocks }: { appid: number; unlocks: SteamSessionUnl
 }
 
 function mastheadFor({ isPending, isError }: { isPending: boolean; isError: boolean }) {
-  if (isPending) return "Reading the log";
-  if (isError) return "Unavailable";
-  return "No session yet";
+  if (isPending) return 'Reading the log';
+  if (isError) return 'Unavailable';
+  return 'No session yet';
 }
 
 function proseFor({ isPending, isError }: { isPending: boolean; isError: boolean }) {
-  if (isPending) return "Finding the last time a game was open…";
-  if (isError) return "The session log is unavailable right now.";
-  return "No closed session has been observed yet — the presence poller records one per launch while the api is running.";
+  if (isPending) return 'Finding the last time a game was open…';
+  if (isError) return 'The session log is unavailable right now.';
+  return 'No closed session has been observed yet — the presence poller records one per launch while the api is running.';
 }

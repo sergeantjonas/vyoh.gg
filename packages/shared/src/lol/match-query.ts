@@ -1,4 +1,4 @@
-export type MatchOutcomeFilter = "win" | "loss" | null;
+export type MatchOutcomeFilter = 'win' | 'loss' | null;
 
 export type ParsedMatchQuery = {
   withChampions: string[];
@@ -27,7 +27,7 @@ const EMPTY_QUERY: ParsedMatchQuery = {
   until: null,
   kdaGt: null,
   kdaLt: null,
-  freeText: "",
+  freeText: '',
 };
 
 // Relative date tokens: "7d", "24h", "2w". Returns ms offset from `now`,
@@ -39,9 +39,9 @@ function parseRelativeOffsetMs(value: string): number | null {
   const amount = Number(rawAmount);
   if (!Number.isFinite(amount) || amount <= 0) return null;
   const ms =
-    unit === "h"
+    unit === 'h'
       ? amount * 60 * 60 * 1000
-      : unit === "d"
+      : unit === 'd'
         ? amount * 24 * 60 * 60 * 1000
         : amount * 7 * 24 * 60 * 60 * 1000;
   return ms;
@@ -56,10 +56,7 @@ function parseDateBound(value: string, now: number): Date | null {
   return Number.isNaN(iso.getTime()) ? null : iso;
 }
 
-export function parseMatchQuery(
-  input: string,
-  now: number = Date.now()
-): ParsedMatchQuery {
+export function parseMatchQuery(input: string, now: number = Date.now()): ParsedMatchQuery {
   const tokens = input.toLowerCase().split(/\s+/).filter(Boolean);
   if (tokens.length === 0) return EMPTY_QUERY;
 
@@ -77,70 +74,70 @@ export function parseMatchQuery(
   const freeTokens: string[] = [];
 
   for (const token of tokens) {
-    if (token === "wins") {
-      outcome = "win";
+    if (token === 'wins') {
+      outcome = 'win';
       continue;
     }
-    if (token === "losses") {
-      outcome = "loss";
+    if (token === 'losses') {
+      outcome = 'loss';
       continue;
     }
-    if (token.startsWith("with:")) {
-      const value = token.slice("with:".length);
+    if (token.startsWith('with:')) {
+      const value = token.slice('with:'.length);
       if (value) withChampions.push(value);
       continue;
     }
-    if (token.startsWith("vs:")) {
-      const value = token.slice("vs:".length);
+    if (token.startsWith('vs:')) {
+      const value = token.slice('vs:'.length);
       if (value) vsChampions.push(value);
       continue;
     }
-    if (token.startsWith("queue:")) {
-      const value = token.slice("queue:".length);
+    if (token.startsWith('queue:')) {
+      const value = token.slice('queue:'.length);
       if (value) queues.push(value);
       continue;
     }
-    if (token.startsWith("role:")) {
-      const value = token.slice("role:".length);
+    if (token.startsWith('role:')) {
+      const value = token.slice('role:'.length);
       if (value) roles.push(value);
       continue;
     }
-    if (token.startsWith("patch:")) {
-      const value = token.slice("patch:".length);
+    if (token.startsWith('patch:')) {
+      const value = token.slice('patch:'.length);
       if (value) patches.push(value);
       continue;
     }
-    if (token.startsWith("duo:")) {
-      const value = token.slice("duo:".length);
+    if (token.startsWith('duo:')) {
+      const value = token.slice('duo:'.length);
       if (value) duos.push(value);
       continue;
     }
-    if (token.startsWith("since:")) {
-      const value = token.slice("since:".length);
+    if (token.startsWith('since:')) {
+      const value = token.slice('since:'.length);
       if (value) {
         const parsed = parseDateBound(value, now);
         if (parsed) since = parsed;
       }
       continue;
     }
-    if (token.startsWith("until:")) {
-      const value = token.slice("until:".length);
+    if (token.startsWith('until:')) {
+      const value = token.slice('until:'.length);
       if (value) {
         const parsed = parseDateBound(value, now);
         if (parsed) until = parsed;
       }
       continue;
     }
-    if (token.startsWith("kda>")) {
-      const raw = token.slice("kda>".length);
+    if (token.startsWith('kda>')) {
+      const raw = token.slice('kda>'.length);
       if (raw) {
         const value = Number(raw);
         if (Number.isFinite(value)) kdaGt = value;
       }
       continue;
     }
-    if (token.startsWith("kda<")) {
-      const raw = token.slice("kda<".length);
+    if (token.startsWith('kda<')) {
+      const raw = token.slice('kda<'.length);
       if (raw) {
         const value = Number(raw);
         if (Number.isFinite(value)) kdaLt = value;
@@ -162,6 +159,6 @@ export function parseMatchQuery(
     until,
     kdaGt,
     kdaLt,
-    freeText: freeTokens.join(" "),
+    freeText: freeTokens.join(' '),
   };
 }

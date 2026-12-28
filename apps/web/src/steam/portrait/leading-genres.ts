@@ -1,5 +1,5 @@
-import type { GenreShare } from "@vyoh/shared";
-import { isThinGenre } from "@vyoh/shared";
+import type { GenreShare } from '@vyoh/shared';
+import { isThinGenre } from '@vyoh/shared';
 
 const LEADING_GENRES = 3;
 
@@ -26,8 +26,8 @@ export function leadingGenres(genres: readonly GenreShare[]): GenreShare[] {
 
 export function joinGenres(genres: readonly GenreShare[]): string {
   const names = genres.map((genre) => genre.tag);
-  if (names.length <= 1) return names[0] ?? "";
-  return `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
+  if (names.length <= 1) return names[0] ?? '';
+  return `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
 }
 
 export function shareOf(genres: readonly GenreShare[]): number {

@@ -1,7 +1,7 @@
-import { cn } from "@/lib/utils";
-import { type CSSProperties, useRef, useState } from "react";
+import { cn } from '@/lib/utils';
+import { type CSSProperties, useRef, useState } from 'react';
 
-const ORB_SRC = "/vyoh-orb-mark.svg";
+const ORB_SRC = '/vyoh-orb-mark.svg';
 
 type Orbit = {
   angle: number;
@@ -21,32 +21,32 @@ type Ember = {
 };
 
 const SPARKLES: Sparkle[] = [
-  { angle: 12, radius: 47, size: 3, duration: 16, color: "rgba(186,230,253,0.95)" },
+  { angle: 12, radius: 47, size: 3, duration: 16, color: 'rgba(186,230,253,0.95)' },
   {
     angle: 78,
     radius: 55,
     size: 4,
     duration: 22,
     reverse: true,
-    color: "rgba(224,242,254,0.9)",
+    color: 'rgba(224,242,254,0.9)',
   },
-  { angle: 145, radius: 49, size: 2.5, duration: 14, color: "rgba(125,211,252,0.85)" },
+  { angle: 145, radius: 49, size: 2.5, duration: 14, color: 'rgba(125,211,252,0.85)' },
   {
     angle: 210,
     radius: 58,
     size: 3.5,
     duration: 19,
     reverse: true,
-    color: "rgba(186,230,253,0.9)",
+    color: 'rgba(186,230,253,0.9)',
   },
-  { angle: 270, radius: 45, size: 2, duration: 12, color: "rgba(224,242,254,0.85)" },
+  { angle: 270, radius: 45, size: 2, duration: 12, color: 'rgba(224,242,254,0.85)' },
   {
     angle: 325,
     radius: 60,
     size: 3,
     duration: 26,
     reverse: true,
-    color: "rgba(125,211,252,0.9)",
+    color: 'rgba(125,211,252,0.9)',
   },
 ];
 
@@ -59,7 +59,7 @@ const EMBERS: Ember[] = [
     angle: 35,
     radius: 36,
     size: 2.2,
-    color: "rgba(244,114,182,0.95)",
+    color: 'rgba(244,114,182,0.95)',
     duration: 1.3,
     delay: 0,
   },
@@ -67,7 +67,7 @@ const EMBERS: Ember[] = [
     angle: 215,
     radius: 32,
     size: 1.8,
-    color: "rgba(236,72,153,0.9)",
+    color: 'rgba(236,72,153,0.9)',
     duration: 1.1,
     delay: 0.5,
   },
@@ -75,7 +75,7 @@ const EMBERS: Ember[] = [
     angle: 105,
     radius: 38,
     size: 2,
-    color: "rgba(186,230,253,0.95)",
+    color: 'rgba(186,230,253,0.95)',
     duration: 0.9,
     delay: 0.2,
   },
@@ -83,7 +83,7 @@ const EMBERS: Ember[] = [
     angle: 290,
     radius: 34,
     size: 2.4,
-    color: "rgba(125,211,252,0.9)",
+    color: 'rgba(125,211,252,0.9)',
     duration: 1.4,
     delay: 0.7,
   },
@@ -91,7 +91,7 @@ const EMBERS: Ember[] = [
     angle: 160,
     radius: 40,
     size: 1.6,
-    color: "rgba(254,202,202,0.85)",
+    color: 'rgba(254,202,202,0.85)',
     duration: 1,
     delay: 0.3,
   },
@@ -131,20 +131,17 @@ export function OrbMark({ className, entranceDelay = 0 }: OrbMarkProps) {
     <div
       ref={wrapperRef}
       className={cn(
-        "relative aspect-square select-none orb-entrance",
-        !entranceDone && "orb-children-paused",
-        className
+        'relative aspect-square select-none orb-entrance',
+        !entranceDone && 'orb-children-paused',
+        className,
       )}
-      style={{ "--orb-entrance-delay": `${entranceDelay}s` } as CSSProperties}
+      style={{ '--orb-entrance-delay': `${entranceDelay}s` } as CSSProperties}
       onAnimationEnd={(e) => {
         // Match both the base and the Firefox-gated keyframe name — the
         // stylesheet swaps the animation there, and without checking both,
         // Firefox would never flip `entranceDone` and the descendant
         // animations would stay paused indefinitely.
-        if (
-          e.animationName === "orb-entrance" ||
-          e.animationName === "orb-entrance-firefox"
-        ) {
+        if (e.animationName === 'orb-entrance' || e.animationName === 'orb-entrance-firefox') {
           setEntranceDone(true);
         }
       }}
@@ -167,13 +164,13 @@ export function OrbMark({ className, entranceDelay = 0 }: OrbMarkProps) {
           className="orb-sparkle"
           style={
             {
-              "--orb-sparkle-angle": `${p.angle}deg`,
-              "--orb-sparkle-orbit-duration": `${p.duration}s`,
-              "--orb-sparkle-pulse-duration": `${p.duration / 4}s`,
-              "--orb-sparkle-direction": p.reverse ? "reverse" : "normal",
-              "--orb-sparkle-radius": `${p.radius}%`,
-              "--orb-sparkle-size": `${p.size}px`,
-              "--orb-sparkle-color": p.color,
+              '--orb-sparkle-angle': `${p.angle}deg`,
+              '--orb-sparkle-orbit-duration': `${p.duration}s`,
+              '--orb-sparkle-pulse-duration': `${p.duration / 4}s`,
+              '--orb-sparkle-direction': p.reverse ? 'reverse' : 'normal',
+              '--orb-sparkle-radius': `${p.radius}%`,
+              '--orb-sparkle-size': `${p.size}px`,
+              '--orb-sparkle-color': p.color,
             } as CSSProperties
           }
         >
@@ -187,12 +184,12 @@ export function OrbMark({ className, entranceDelay = 0 }: OrbMarkProps) {
           className="orb-ember"
           style={
             {
-              "--orb-ember-angle": `${e.angle}deg`,
-              "--orb-ember-radius": `${e.radius}%`,
-              "--orb-ember-size": `${e.size}px`,
-              "--orb-ember-color": e.color,
-              "--orb-ember-duration": `${e.duration}s`,
-              "--orb-ember-delay": `${-e.delay}s`,
+              '--orb-ember-angle': `${e.angle}deg`,
+              '--orb-ember-radius': `${e.radius}%`,
+              '--orb-ember-size': `${e.size}px`,
+              '--orb-ember-color': e.color,
+              '--orb-ember-duration': `${e.duration}s`,
+              '--orb-ember-delay': `${-e.delay}s`,
             } as CSSProperties
           }
         >

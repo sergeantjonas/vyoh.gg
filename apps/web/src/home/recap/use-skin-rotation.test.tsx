@@ -1,16 +1,16 @@
-import { act, renderHook } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { act, renderHook } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock("motion/react", async () => {
-  const actual = await vi.importActual<typeof import("motion/react")>("motion/react");
+vi.mock('motion/react', async () => {
+  const actual = await vi.importActual<typeof import('motion/react')>('motion/react');
   return {
     ...actual,
     useReducedMotion: vi.fn(() => false),
   };
 });
 
-import { useReducedMotion } from "motion/react";
-import { FADE_HALF_MS, HOLD_MS, useSkinRotation } from "./use-skin-rotation";
+import { useReducedMotion } from 'motion/react';
+import { FADE_HALF_MS, HOLD_MS, useSkinRotation } from './use-skin-rotation';
 
 const useReducedMotionMock = vi.mocked(useReducedMotion);
 
@@ -24,14 +24,14 @@ afterEach(() => {
   useReducedMotionMock.mockReset();
 });
 
-describe("useSkinRotation", () => {
-  it("starts on activeIndex 0 with bloom blur at 0", () => {
+describe('useSkinRotation', () => {
+  it('starts on activeIndex 0 with bloom blur at 0', () => {
     const { result } = renderHook(() => useSkinRotation(4));
     expect(result.current.activeIndex).toBe(0);
     expect(result.current.bloomBlurPx.get()).toBe(0);
   });
 
-  it("advances activeIndex at the midpoint of each crossfade", () => {
+  it('advances activeIndex at the midpoint of each crossfade', () => {
     const { result } = renderHook(() => useSkinRotation(4));
     // Hold elapses → enters phase 1 (blur ramping up), but index hasn't
     // changed yet.
@@ -46,7 +46,7 @@ describe("useSkinRotation", () => {
     expect(result.current.activeIndex).toBe(1);
   });
 
-  it("cycles modulo skinCount across multiple transitions", () => {
+  it('cycles modulo skinCount across multiple transitions', () => {
     const { result } = renderHook(() => useSkinRotation(3));
     const cyclesToWrap = 3;
     for (let i = 0; i < cyclesToWrap; i++) {
@@ -63,7 +63,7 @@ describe("useSkinRotation", () => {
     expect(result.current.activeIndex).toBe(0);
   });
 
-  it("does not cycle when skinCount is 1 — no scheduler, no bloom", () => {
+  it('does not cycle when skinCount is 1 — no scheduler, no bloom', () => {
     const { result } = renderHook(() => useSkinRotation(1));
     act(() => {
       vi.advanceTimersByTime(HOLD_MS * 4);
@@ -72,7 +72,7 @@ describe("useSkinRotation", () => {
     expect(result.current.bloomBlurPx.get()).toBe(0);
   });
 
-  it("pauses entirely under reduced motion — activeIndex stays at 0", () => {
+  it('pauses entirely under reduced motion — activeIndex stays at 0', () => {
     useReducedMotionMock.mockReturnValue(true);
     const { result } = renderHook(() => useSkinRotation(5));
     act(() => {
@@ -82,7 +82,7 @@ describe("useSkinRotation", () => {
     expect(result.current.bloomBlurPx.get()).toBe(0);
   });
 
-  it("does not start the timer while disabled — activeIndex stays at 0", () => {
+  it('does not start the timer while disabled — activeIndex stays at 0', () => {
     const { result } = renderHook(() => useSkinRotation(4, false));
     act(() => {
       vi.advanceTimersByTime(HOLD_MS * 4);
@@ -91,7 +91,7 @@ describe("useSkinRotation", () => {
     expect(result.current.bloomBlurPx.get()).toBe(0);
   });
 
-  it("begins cycling once enabled flips true after mount", () => {
+  it('begins cycling once enabled flips true after mount', () => {
     let enabled = false;
     const { result, rerender } = renderHook(() => useSkinRotation(4, enabled));
     act(() => {
@@ -108,7 +108,7 @@ describe("useSkinRotation", () => {
     expect(result.current.activeIndex).toBe(1);
   });
 
-  it("clears the pending timer + resets bloom on unmount", () => {
+  it('clears the pending timer + resets bloom on unmount', () => {
     const { result, unmount } = renderHook(() => useSkinRotation(3));
     act(() => {
       vi.advanceTimersByTime(HOLD_MS);

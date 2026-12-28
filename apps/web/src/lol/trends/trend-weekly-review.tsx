@@ -1,11 +1,11 @@
-import { ConclusionCard } from "@/lol/_shared/ui/conclusion-card";
+import { ConclusionCard } from '@/lol/_shared/ui/conclusion-card';
 // Baseline: personal — top two insights pulled from your tilt/game-length/hour-slot habits.
-import { computeHabitsStats } from "@/lol/profile/use-habits-stats";
-import type { HabitsStats } from "@/lol/profile/use-habits-stats";
-import { type MatchSummary, excludeRemakes, formatPercent } from "@vyoh/shared";
-import { useMemo } from "react";
+import { computeHabitsStats } from '@/lol/profile/use-habits-stats';
+import type { HabitsStats } from '@/lol/profile/use-habits-stats';
+import { type MatchSummary, excludeRemakes, formatPercent } from '@vyoh/shared';
+import { useMemo } from 'react';
 
-const DAY_LABELS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const DAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 function pickInsights(stats: HabitsStats): string[] {
   const insights: Array<{ score: number; text: string }> = [];
@@ -32,9 +32,7 @@ function pickInsights(stats: HabitsStats): string[] {
   // Game length
   const bucketsWithData = stats.gameLength.filter((b) => b.games >= 3);
   if (bucketsWithData.length >= 2) {
-    const sorted = [...bucketsWithData].sort(
-      (a, b) => b.wins / b.games - a.wins / a.games
-    );
+    const sorted = [...bucketsWithData].sort((a, b) => b.wins / b.games - a.wins / a.games);
     const best = sorted[0];
     const worst = sorted.at(-1);
     if (best && worst) {
@@ -51,9 +49,7 @@ function pickInsights(stats: HabitsStats): string[] {
 
   // Best hour slot
   const hotspotsWithData = stats.hourDay.filter((s) => s.games >= 3);
-  const bestHotspot = [...hotspotsWithData].sort(
-    (a, b) => b.wins / b.games - a.wins / a.games
-  )[0];
+  const bestHotspot = [...hotspotsWithData].sort((a, b) => b.wins / b.games - a.wins / a.games)[0];
   if (bestHotspot) {
     const slotWR = bestHotspot.wins / bestHotspot.games;
     const margin = slotWR - stats.overallWinRate;
@@ -97,12 +93,10 @@ export function TrendWeeklyReview({ current }: { current: MatchSummary[] }) {
     <ConclusionCard
       title="Briefing"
       sampleSize={sampleSize}
-      verdict={first ?? ""}
-      verdictMarkdown={first ?? ""}
+      verdict={first ?? ''}
+      verdictMarkdown={first ?? ''}
       evidence={
-        second !== undefined ? (
-          <p className="text-sm text-foreground/70">{second}</p>
-        ) : undefined
+        second !== undefined ? <p className="text-sm text-foreground/70">{second}</p> : undefined
       }
     />
   );

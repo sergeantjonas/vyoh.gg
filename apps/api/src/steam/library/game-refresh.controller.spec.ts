@@ -1,9 +1,9 @@
-import { Test } from "@nestjs/testing";
-import type { SteamGameRefreshResult } from "@vyoh/shared";
-import { describe, expect, it, vi } from "vitest";
-import { AuthService } from "../../auth/auth.service";
-import { SteamGameRefreshController } from "./game-refresh.controller";
-import { SteamGameRefreshService } from "./game-refresh.service";
+import { Test } from '@nestjs/testing';
+import type { SteamGameRefreshResult } from '@vyoh/shared';
+import { describe, expect, it, vi } from 'vitest';
+import { AuthService } from '../../auth/auth.service';
+import { SteamGameRefreshController } from './game-refresh.controller';
+import { SteamGameRefreshService } from './game-refresh.service';
 
 async function buildController(refresh: ReturnType<typeof vi.fn>) {
   const moduleRef = await Test.createTestingModule({
@@ -18,9 +18,9 @@ async function buildController(refresh: ReturnType<typeof vi.fn>) {
   return moduleRef.get(SteamGameRefreshController);
 }
 
-describe("SteamGameRefreshController", () => {
-  it("delegates to the refresh service with the parsed appid and returns its result", async () => {
-    const result: SteamGameRefreshResult = { ran: false, reason: "already running" };
+describe('SteamGameRefreshController', () => {
+  it('delegates to the refresh service with the parsed appid and returns its result', async () => {
+    const result: SteamGameRefreshResult = { ran: false, reason: 'already running' };
     const refresh = vi.fn().mockResolvedValue(result);
     const controller = await buildController(refresh);
 

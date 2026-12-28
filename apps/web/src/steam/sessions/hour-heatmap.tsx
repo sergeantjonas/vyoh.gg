@@ -1,25 +1,17 @@
-import { type ChartDataColumn, ChartDataTable } from "@/components/chart-data-table";
-import { TOOLTIP_CONTENT_COMPACT } from "@/lib/tooltip";
-import { FactCard } from "@/steam/_shared/fact-card";
-import { FactCardData } from "@/steam/_shared/fact-card-data";
-import * as TooltipPrimitive from "@radix-ui/react-tooltip";
-import { formatHoursMinutes, hourMatrixTotalMinutes } from "@vyoh/shared";
-import type { CSSProperties } from "react";
-import { useSteamSessions } from "./use-sessions";
+import { type ChartDataColumn, ChartDataTable } from '@/components/chart-data-table';
+import { TOOLTIP_CONTENT_COMPACT } from '@/lib/tooltip';
+import { FactCard } from '@/steam/_shared/fact-card';
+import { FactCardData } from '@/steam/_shared/fact-card-data';
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import { formatHoursMinutes, hourMatrixTotalMinutes } from '@vyoh/shared';
+import type { CSSProperties } from 'react';
+import { useSteamSessions } from './use-sessions';
 
-const TITLE = "When you play";
-const DAY_LABELS = [
-  "Monday",
-  "Tuesday",
-  "Wednesday",
-  "Thursday",
-  "Friday",
-  "Saturday",
-  "Sunday",
-];
-const DAYS = DAY_LABELS.map((name, weekday) => ({ name, short: name[0] ?? "", weekday }));
+const TITLE = 'When you play';
+const DAY_LABELS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const DAYS = DAY_LABELS.map((name, weekday) => ({ name, short: name[0] ?? '', weekday }));
 const HOURS = Array.from({ length: 24 }, (_, h) => h);
-const GRID_COLS = "1.75rem repeat(24, 1fr)";
+const GRID_COLS = '1.75rem repeat(24, 1fr)';
 
 /** Below this the matrix is a handful of dots, not a rhythm. */
 const MIN_TOTAL_MINUTES = 5 * 60;
@@ -44,21 +36,13 @@ function cellStyle(minutes: number, max: number): CSSProperties {
 }
 
 function cellLabel(cell: Cell): string {
-  return `${DAY_LABELS[cell.weekday] ?? "?"} ${String(cell.hour).padStart(2, "0")}:00 · ${formatHoursMinutes(cell.minutes)}`;
+  return `${DAY_LABELS[cell.weekday] ?? '?'} ${String(cell.hour).padStart(2, '0')}:00 · ${formatHoursMinutes(cell.minutes)}`;
 }
 
-function HeatmapCell({
-  cell,
-  max,
-  highlight,
-}: {
-  cell: Cell;
-  max: number;
-  highlight: boolean;
-}) {
+function HeatmapCell({ cell, max, highlight }: { cell: Cell; max: number; highlight: boolean }) {
   const box = (
     <div
-      className={`aspect-square rounded-sm ${cell.minutes === 0 ? "bg-muted/20" : ""} ${highlight ? "ring-1 ring-foreground/40 ring-offset-[1px]" : ""}`}
+      className={`aspect-square rounded-sm ${cell.minutes === 0 ? 'bg-muted/20' : ''} ${highlight ? 'ring-1 ring-foreground/40 ring-offset-[1px]' : ''}`}
       style={cellStyle(cell.minutes, max)}
     />
   );
@@ -67,11 +51,7 @@ function HeatmapCell({
     <TooltipPrimitive.Root>
       <TooltipPrimitive.Trigger asChild>{box}</TooltipPrimitive.Trigger>
       <TooltipPrimitive.Portal>
-        <TooltipPrimitive.Content
-          side="top"
-          sideOffset={4}
-          className={TOOLTIP_CONTENT_COMPACT}
-        >
+        <TooltipPrimitive.Content side="top" sideOffset={4} className={TOOLTIP_CONTENT_COMPACT}>
           {cellLabel(cell)}
         </TooltipPrimitive.Content>
       </TooltipPrimitive.Portal>
@@ -81,11 +61,11 @@ function HeatmapCell({
 
 const TABLE_COLUMNS: ChartDataColumn<Cell>[] = [
   {
-    key: "slot",
-    header: "Slot",
-    cell: (c) => `${DAY_LABELS[c.weekday] ?? "?"} ${c.hour}:00`,
+    key: 'slot',
+    header: 'Slot',
+    cell: (c) => `${DAY_LABELS[c.weekday] ?? '?'} ${c.hour}:00`,
   },
-  { key: "minutes", header: "Played", cell: (c) => formatHoursMinutes(c.minutes) },
+  { key: 'minutes', header: 'Played', cell: (c) => formatHoursMinutes(c.minutes) },
 ];
 
 function toCells(matrix: number[][]): Cell[] {
@@ -100,7 +80,7 @@ function toCells(matrix: number[][]): Cell[] {
 function fullestCell(cells: readonly Cell[]): Cell | null {
   return cells.reduce<Cell | null>(
     (acc, c) => (c.minutes > 0 && (acc === null || c.minutes > acc.minutes) ? c : acc),
-    null
+    null,
   );
 }
 
@@ -119,7 +99,7 @@ function HeatmapGrid({ matrix, best }: { matrix: number[][]; best: Cell | null }
             key={`hour-${h}`}
             className="text-center text-[9px] text-muted-foreground/60 leading-none"
           >
-            {h % 6 === 0 ? String(h) : ""}
+            {h % 6 === 0 ? String(h) : ''}
           </div>
         ))}
       </div>
@@ -139,9 +119,7 @@ function HeatmapGrid({ matrix, best }: { matrix: number[][]; best: Cell | null }
                 key={`cell-${weekday}-${hour}`}
                 cell={cell}
                 max={max}
-                highlight={
-                  best !== null && best.weekday === weekday && best.hour === hour
-                }
+                highlight={best !== null && best.weekday === weekday && best.hour === hour}
               />
             );
           })}
@@ -178,10 +156,10 @@ export function HourHeatmapCard() {
           <FactCard
             title={TITLE}
             metric={sessionWindow.sessionCount}
-            metricLabel={{ singular: "session", plural: "sessions" }}
+            metricLabel={{ singular: 'session', plural: 'sessions' }}
             verdict={
               best
-                ? `Usual slot: ${DAY_LABELS[best.weekday]} around ${String(best.hour).padStart(2, "0")}:00 — ${formatHoursMinutes(best.minutes)} of ${formatHoursMinutes(total)} in the window.`
+                ? `Usual slot: ${DAY_LABELS[best.weekday]} around ${String(best.hour).padStart(2, '0')}:00 — ${formatHoursMinutes(best.minutes)} of ${formatHoursMinutes(total)} in the window.`
                 : `${formatHoursMinutes(total)} observed in the window.`
             }
             evidence={

@@ -4,22 +4,14 @@ import {
   ROLE_LABEL,
   aggregateByRole,
   primaryRole,
-} from "@/lol/_shared/analytics/role-baselines";
-import { ConclusionCard } from "@/lol/_shared/ui/conclusion-card";
-import type { MatchSummary } from "@vyoh/shared";
-import { useMemo } from "react";
+} from '@/lol/_shared/analytics/role-baselines';
+import { ConclusionCard } from '@/lol/_shared/ui/conclusion-card';
+import type { MatchSummary } from '@vyoh/shared';
+import { useMemo } from 'react';
 
 const MIN_SAMPLE = 5;
 
-function CsBar({
-  user,
-  expected,
-  label,
-}: {
-  user: number;
-  expected: number;
-  label: string;
-}) {
+function CsBar({ user, expected, label }: { user: number; expected: number; label: string }) {
   const axisMax = Math.max(expected * 1.4, 100);
   const userWidth = `${Math.min(100, (user / axisMax) * 100)}%`;
   const expectedX = `${Math.min(100, (expected / axisMax) * 100)}%`;
@@ -69,10 +61,7 @@ export function TrendLanePhasePrognosis({
     // pull the average down to zero. Also drops sub-10-min remakes naturally.
     const buckets = aggregateByRole(current, (m) => m.csAt10);
     const cs = (buckets.get(role) ?? []).filter((v) => v > 0);
-    const total = [...buckets.values()].reduce(
-      (s, arr) => s + arr.filter((v) => v > 0).length,
-      0
-    );
+    const total = [...buckets.values()].reduce((s, arr) => s + arr.filter((v) => v > 0).length, 0);
     if (cs.length === 0) {
       return { role, avgCs: 0, games: 0, totalRiftGames: total };
     }
@@ -83,7 +72,7 @@ export function TrendLanePhasePrognosis({
   // Support's CS@10 is meaningless as a comparison metric — the role isn't
   // farm-driven. Surface a different empty-state instead of a misleading
   // verdict.
-  if (role === "UTILITY") {
+  if (role === 'UTILITY') {
     return (
       <ConclusionCard
         title="Lane phase prognosis"
@@ -119,8 +108,7 @@ export function TrendLanePhasePrognosis({
     verdict = `CS@10 on ${label} averages ${Math.round(avgCs)} — ${Math.abs(deltaInt)} behind typical, early lane needs work.`;
   }
 
-  const prescription =
-    deltaInt <= -10 ? "Practice last-hitting in the practice tool." : undefined;
+  const prescription = deltaInt <= -10 ? 'Practice last-hitting in the practice tool.' : undefined;
 
   return (
     <ConclusionCard

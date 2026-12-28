@@ -1,10 +1,10 @@
-import { Injectable, Logger } from "@nestjs/common";
-import { requireEnv } from "../env";
-import type { MethodFamily } from "./method-families";
-import { RateLimiterService } from "./rate-limiter.service";
-import type { Platform, Regional } from "./regions";
-import { platformToRegional } from "./regions";
-import { RiotError } from "./riot.error";
+import { Injectable, Logger } from '@nestjs/common';
+import { requireEnv } from '../env';
+import type { MethodFamily } from './method-families';
+import { RateLimiterService } from './rate-limiter.service';
+import type { Platform, Regional } from './regions';
+import { platformToRegional } from './regions';
+import { RiotError } from './riot.error';
 import type {
   RiotAccount,
   RiotActiveGame,
@@ -14,12 +14,11 @@ import type {
   RiotMatch,
   RiotMatchTimeline,
   RiotSummoner,
-} from "./types";
+} from './types';
 
 const MAX_RETRIES = 2;
 const FETCH_TIMEOUT_MS = 10_000;
-const sleep = (ms: number): Promise<void> =>
-  new Promise((resolve) => setTimeout(resolve, ms));
+const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
 @Injectable()
 export class RiotService {
@@ -27,18 +26,18 @@ export class RiotService {
   private readonly apiKey: string;
 
   constructor(private readonly limiter: RateLimiterService) {
-    this.apiKey = requireEnv("RIOT_API_KEY");
+    this.apiKey = requireEnv('RIOT_API_KEY');
   }
 
   async getAccountByRiotId(
     gameName: string,
     tagLine: string,
-    host: Regional
+    host: Regional,
   ): Promise<RiotAccount> {
     return this.fetch<RiotAccount>(
       host,
-      "account-by-riot-id",
-      `/riot/account/v1/accounts/by-riot-id/${encodeURIComponent(gameName)}/${encodeURIComponent(tagLine)}`
+      'account-by-riot-id',
+      `/riot/account/v1/accounts/by-riot-id/${encodeURIComponent(gameName)}/${encodeURIComponent(tagLine)}`,
     );
   }
 
@@ -50,84 +49,75 @@ export class RiotService {
       count?: number;
       queue?: number;
       endTime?: number;
-    } = {}
+    } = {},
   ): Promise<string[]> {
     const params = new URLSearchParams();
-    if (options.start !== undefined) params.set("start", String(options.start));
-    if (options.count !== undefined) params.set("count", String(options.count));
-    if (options.queue !== undefined) params.set("queue", String(options.queue));
+    if (options.start !== undefined) params.set('start', String(options.start));
+    if (options.count !== undefined) params.set('count', String(options.count));
+    if (options.queue !== undefined) params.set('queue', String(options.queue));
     // Riot's `endTime` is epoch seconds, exclusive: returns matches strictly
     // older than the boundary. The historical worker uses this to walk
     // backwards from the oldest match in the DB without drifting when new
     // games are appended at the head.
-    if (options.endTime !== undefined) params.set("endTime", String(options.endTime));
-    const query = params.size > 0 ? `?${params}` : "";
+    if (options.endTime !== undefined) params.set('endTime', String(options.endTime));
+    const query = params.size > 0 ? `?${params}` : '';
     return this.fetch<string[]>(
       host,
-      "match-ids-by-puuid",
-      `/lol/match/v5/matches/by-puuid/${puuid}/ids${query}`
+      'match-ids-by-puuid',
+      `/lol/match/v5/matches/by-puuid/${puuid}/ids${query}`,
     );
   }
 
   async getMatchById(matchId: string, host: Regional): Promise<RiotMatch> {
-    return this.fetch<RiotMatch>(host, "match-by-id", `/lol/match/v5/matches/${matchId}`);
+    return this.fetch<RiotMatch>(host, 'match-by-id', `/lol/match/v5/matches/${matchId}`);
   }
 
-  async getMatchTimelineById(
-    matchId: string,
-    host: Regional
-  ): Promise<RiotMatchTimeline> {
+  async getMatchTimelineById(matchId: string, host: Regional): Promise<RiotMatchTimeline> {
     return this.fetch<RiotMatchTimeline>(
       host,
-      "match-timeline-by-id",
-      `/lol/match/v5/matches/${matchId}/timeline`
+      'match-timeline-by-id',
+      `/lol/match/v5/matches/${matchId}/timeline`,
     );
   }
 
-  async getLeagueEntriesByPuuid(
-    puuid: string,
-    platform: Platform
-  ): Promise<RiotLeagueEntry[]> {
+  async getLeagueEntriesByPuuid(puuid: string, platform: Platform): Promise<RiotLeagueEntry[]> {
     const rateKey = platformToRegional(platform);
-    return this.limiter.schedule(rateKey, "league-entries-by-puuid", () =>
+    return this.limiter.schedule(rateKey, 'league-entries-by-puuid', () =>
       this.fetchWithRetry<RiotLeagueEntry[]>(
         platform,
         rateKey,
-        "league-entries-by-puuid",
+        'league-entries-by-puuid',
         `/lol/league/v4/entries/by-puuid/${puuid}`,
-        0
-      )
+        0,
+      ),
     );
   }
 
   async getSummonerByPuuid(puuid: string, platform: Platform): Promise<RiotSummoner> {
     const rateKey = platformToRegional(platform);
-    return this.limiter.schedule(rateKey, "summoner-by-puuid", () =>
+    return this.limiter.schedule(rateKey, 'summoner-by-puuid', () =>
       this.fetchWithRetry<RiotSummoner>(
         platform,
         rateKey,
-        "summoner-by-puuid",
+        'summoner-by-puuid',
         `/lol/summoner/v4/summoners/by-puuid/${puuid}`,
-        0
-      )
+        0,
+      ),
     );
   }
 
   // Returns null when the player is not in an active game (404 is expected).
-  async getActiveGameByPuuid(
-    puuid: string,
-    platform: Platform
-  ): Promise<RiotActiveGame | null> {
+  async getActiveGameByPuuid(puuid: string, platform: Platform): Promise<RiotActiveGame | null> {
     const rateKey = platformToRegional(platform);
     const path = `/lol/spectator/v5/active-games/by-summoner/${puuid}`;
-    return this.limiter.schedule(rateKey, "active-game-by-puuid", async () => {
+    return this.limiter.schedule(rateKey, 'active-game-by-puuid', async () => {
       try {
         return await this.fetchWithRetry<RiotActiveGame>(
           platform,
           rateKey,
-          "active-game-by-puuid",
+          'active-game-by-puuid',
           path,
-          0
+          0,
         );
       } catch (err) {
         if (err instanceof RiotError && err.status === 404) return null;
@@ -140,18 +130,18 @@ export class RiotService {
   // the owner's main account, measured 2026-09-25.
   async getChampionMasteries(
     puuid: string,
-    platform: Platform
+    platform: Platform,
   ): Promise<RiotChampionMasteryEntry[]> {
     const rateKey = platformToRegional(platform);
     const path = `/lol/champion-mastery/v4/champion-masteries/by-puuid/${puuid}`;
-    return this.limiter.schedule(rateKey, "champion-masteries-by-puuid", () =>
+    return this.limiter.schedule(rateKey, 'champion-masteries-by-puuid', () =>
       this.fetchWithRetry<RiotChampionMasteryEntry[]>(
         platform,
         rateKey,
-        "champion-masteries-by-puuid",
+        'champion-masteries-by-puuid',
         path,
-        0
-      )
+        0,
+      ),
     );
   }
 
@@ -159,18 +149,18 @@ export class RiotService {
   async getChampionMasteryByChampion(
     puuid: string,
     platform: Platform,
-    championId: number
+    championId: number,
   ): Promise<RiotChampionMastery | null> {
     const rateKey = platformToRegional(platform);
     const path = `/lol/champion-mastery/v4/champion-masteries/by-puuid/${puuid}/by-champion/${championId}`;
-    return this.limiter.schedule(rateKey, "champion-mastery-by-champion", async () => {
+    return this.limiter.schedule(rateKey, 'champion-mastery-by-champion', async () => {
       try {
         return await this.fetchWithRetry<RiotChampionMastery>(
           platform,
           rateKey,
-          "champion-mastery-by-champion",
+          'champion-mastery-by-champion',
           path,
-          0
+          0,
         );
       } catch (err) {
         if (err instanceof RiotError && err.status === 404) return null;
@@ -181,7 +171,7 @@ export class RiotService {
 
   private async fetch<T>(host: Regional, family: MethodFamily, path: string): Promise<T> {
     return this.limiter.schedule(host, family, () =>
-      this.fetchWithRetry<T>(host, host, family, path, 0)
+      this.fetchWithRetry<T>(host, host, family, path, 0),
     );
   }
 
@@ -190,7 +180,7 @@ export class RiotService {
     rateKey: Regional,
     family: MethodFamily,
     path: string,
-    attempt: number
+    attempt: number,
   ): Promise<T> {
     const start = performance.now();
     const url = `https://${host}.api.riotgames.com${path}`;
@@ -214,19 +204,17 @@ export class RiotService {
     let res: Response;
     const ctrl = new AbortController();
     const timeoutErr = new Error(`fetch timeout after ${FETCH_TIMEOUT_MS}ms`);
-    timeoutErr.name = "TimeoutError";
+    timeoutErr.name = 'TimeoutError';
     let timeoutHandle: ReturnType<typeof setTimeout> | undefined;
     const hardTimeout = new Promise<never>((_, reject) => {
       timeoutHandle = setTimeout(() => {
-        this.logger.warn(
-          `${host} ${path} → hardTimeout setTimeout fired at ${FETCH_TIMEOUT_MS}ms`
-        );
+        this.logger.warn(`${host} ${path} → hardTimeout setTimeout fired at ${FETCH_TIMEOUT_MS}ms`);
         ctrl.abort(timeoutErr);
         reject(timeoutErr);
       }, FETCH_TIMEOUT_MS);
     });
     const fetchPromise = fetch(url, {
-      headers: { "X-Riot-Token": this.apiKey },
+      headers: { 'X-Riot-Token': this.apiKey },
       signal: ctrl.signal,
     });
 
@@ -234,14 +222,12 @@ export class RiotService {
       res = await Promise.race([fetchPromise, hardTimeout]);
     } catch (err) {
       const duration = Math.round(performance.now() - start);
-      this.logger.warn(
-        `${host} ${path} → fetch error after ${duration}ms: ${formatError(err)}`
-      );
+      this.logger.warn(`${host} ${path} → fetch error after ${duration}ms: ${formatError(err)}`);
       if (isAbortTimeout(err)) {
         throw new RiotError(
           `Riot API fetch timeout after ${FETCH_TIMEOUT_MS}ms on ${path}`,
           504,
-          path
+          path,
         );
       }
       throw err;
@@ -255,21 +241,17 @@ export class RiotService {
     await this.limiter.syncFromHeaders(rateKey, family, res.headers);
 
     if (res.status === 429 && attempt < MAX_RETRIES) {
-      const retryAfter = Number(res.headers.get("Retry-After")) || 1;
-      const limitType = res.headers.get("X-Rate-Limit-Type") ?? "unknown";
+      const retryAfter = Number(res.headers.get('Retry-After')) || 1;
+      const limitType = res.headers.get('X-Rate-Limit-Type') ?? 'unknown';
       this.logger.warn(
-        `429 (${limitType}) on ${path} — retrying in ${retryAfter}s (attempt ${attempt + 1}/${MAX_RETRIES})`
+        `429 (${limitType}) on ${path} — retrying in ${retryAfter}s (attempt ${attempt + 1}/${MAX_RETRIES})`,
       );
       await sleep(retryAfter * 1000);
       return this.fetchWithRetry(host, rateKey, family, path, attempt + 1);
     }
 
     if (!res.ok) {
-      throw new RiotError(
-        `Riot API ${res.status} ${res.statusText} on ${path}`,
-        res.status,
-        path
-      );
+      throw new RiotError(`Riot API ${res.status} ${res.statusText} on ${path}`, res.status, path);
     }
     return res.json() as Promise<T>;
   }
@@ -277,12 +259,12 @@ export class RiotService {
 
 function isAbortTimeout(err: unknown): boolean {
   if (!(err instanceof Error)) return false;
-  return err.name === "TimeoutError" || err.name === "AbortError";
+  return err.name === 'TimeoutError' || err.name === 'AbortError';
 }
 
 function formatError(err: unknown): string {
   if (err instanceof Error) {
-    const cause = err.cause instanceof Error ? ` (cause: ${err.cause.name})` : "";
+    const cause = err.cause instanceof Error ? ` (cause: ${err.cause.name})` : '';
     return `${err.name}: ${err.message}${cause}`;
   }
   return String(err);

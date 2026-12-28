@@ -5,11 +5,11 @@ import {
   RoleIcon,
   type RolePosition,
   isRolePosition,
-} from "@/lol/_shared/assets/role-icon";
-import { ConclusionCard } from "@/lol/_shared/ui/conclusion-card";
-import { formatPercent } from "@vyoh/shared";
-import { type MatchSummary, excludeRemakes } from "@vyoh/shared";
-import { useMemo } from "react";
+} from '@/lol/_shared/assets/role-icon';
+import { ConclusionCard } from '@/lol/_shared/ui/conclusion-card';
+import { formatPercent } from '@vyoh/shared';
+import { type MatchSummary, excludeRemakes } from '@vyoh/shared';
+import { useMemo } from 'react';
 
 const MIN_BAR_SAMPLE = 3;
 const MIN_PRESCRIPTION_SAMPLE = 5;
@@ -48,7 +48,7 @@ function aggregate(matches: MatchSummary[]): {
     });
   }
   const rows = ROLE_ORDER.map(
-    (position) => map.get(position) ?? { position, games: 0, wins: 0, wr: 0 }
+    (position) => map.get(position) ?? { position, games: 0, wins: 0, wr: 0 },
   ).map((r) => ({ ...r, wr: r.games === 0 ? 0 : r.wins / r.games }));
   rows.sort((a, b) => b.games - a.games);
   return { rows, positioned, total };
@@ -61,10 +61,10 @@ function RoleBar({ row }: { row: RoleStat }) {
     <div className="flex items-center gap-2 text-xs">
       <RoleIcon
         position={row.position}
-        className={insufficient ? "size-5 opacity-35" : "size-5 opacity-90"}
+        className={insufficient ? 'size-5 opacity-35' : 'size-5 opacity-90'}
       />
       <span
-        className={`w-12 shrink-0 ${insufficient ? "text-muted-foreground/50" : "text-muted-foreground"}`}
+        className={`w-12 shrink-0 ${insufficient ? 'text-muted-foreground/50' : 'text-muted-foreground'}`}
       >
         {ROLE_LABEL[row.position]}
       </span>
@@ -78,13 +78,11 @@ function RoleBar({ row }: { row: RoleStat }) {
       </div>
       {insufficient ? (
         <span className="w-20 shrink-0 text-right text-[10px] text-muted-foreground/50">
-          {row.games === 0 ? "no games" : "too few games"}
+          {row.games === 0 ? 'no games' : 'too few games'}
         </span>
       ) : (
         <>
-          <span className="w-9 tabular-nums text-right text-muted-foreground/80">
-            {wrPct}
-          </span>
+          <span className="w-9 tabular-nums text-right text-muted-foreground/80">{wrPct}</span>
           <span className="w-7 tabular-nums text-right text-[10px] text-muted-foreground/60">
             {row.games}g
           </span>
@@ -110,7 +108,7 @@ export function TrendRolePerformance({
         sampleSize={0}
         verdict={
           total === 0
-            ? "Not enough games yet."
+            ? 'Not enough games yet.'
             : "ARAM and Arena games don't carry role data — play a Rift game to see this."
         }
         empty
@@ -129,7 +127,7 @@ export function TrendRolePerformance({
         sampleSize={positioned}
         verdict={
           heavyAram
-            ? "Mostly ARAM in this window — not enough Rift games on any single role yet."
+            ? 'Mostly ARAM in this window — not enough Rift games on any single role yet.'
             : `Need ${MIN_BAR_SAMPLE}+ games on a role to read its WR.`
         }
         empty
@@ -156,7 +154,7 @@ export function TrendRolePerformance({
     );
   }
   const wrPct = formatPercent(best.wr);
-  const gamesLabel = `${best.games} game${best.games === 1 ? "" : "s"}`;
+  const gamesLabel = `${best.games} game${best.games === 1 ? '' : 's'}`;
   // Heavy-ARAM windows still get a real "strongest role" verdict — the bars
   // below show the underlying data either way — but we tag it so the user
   // knows the Rift sample is the minority of the window. Prescription stays

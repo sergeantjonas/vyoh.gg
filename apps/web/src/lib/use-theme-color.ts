@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect } from 'react';
 
 const META_SELECTOR = 'meta[name="theme-color"]';
 
@@ -19,20 +19,20 @@ export function useThemeColor(color: string | null | undefined): void {
     // override the page's claimed theme color for its lifetime, and the
     // previously-claimed color comes back when the panel closes — without
     // forcing the parent claimant to re-run any effect.
-    const previousVar = root.style.getPropertyValue("--theme-color");
+    const previousVar = root.style.getPropertyValue('--theme-color');
 
     if (color) {
-      root.style.setProperty("--theme-color", color);
+      root.style.setProperty('--theme-color', color);
       if (meta) meta.content = color;
     } else {
-      root.style.removeProperty("--theme-color");
+      root.style.removeProperty('--theme-color');
     }
 
     return () => {
       if (previousVar) {
-        root.style.setProperty("--theme-color", previousVar);
+        root.style.setProperty('--theme-color', previousVar);
       } else {
-        root.style.removeProperty("--theme-color");
+        root.style.removeProperty('--theme-color');
       }
       if (meta && previousMeta !== undefined) meta.content = previousMeta;
     };

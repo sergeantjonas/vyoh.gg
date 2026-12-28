@@ -1,5 +1,5 @@
-import { useSteamReviewCount } from "@/admin/use-admin-steam-games";
-import { useIsOwner } from "@/auth/use-viewer";
+import { useSteamReviewCount } from '@/admin/use-admin-steam-games';
+import { useIsOwner } from '@/auth/use-viewer';
 
 /**
  * A dot on the Steam nav item while newly-purchased games are still
@@ -26,7 +26,7 @@ export function SteamReviewDot() {
     <span className="absolute top-1 right-1.5 z-10 size-2 rounded-full bg-amber-400 ring-2 ring-background">
       <span className="sr-only">
         {pending === 1
-          ? "1 new game is waiting for you to decide whether it is public"
+          ? '1 new game is waiting for you to decide whether it is public'
           : `${pending} new games are waiting for you to decide whether they are public`}
       </span>
     </span>

@@ -1,24 +1,19 @@
-import { ForbiddenException, Injectable, Logger } from "@nestjs/common";
-import { Cron, CronExpression } from "@nestjs/schedule";
-import * as Sentry from "@sentry/nestjs";
-import type {
-  SyncStatus,
-  SyncTick,
-  SyncTickAccountResult,
-  SyncTriggerResult,
-} from "@vyoh/shared";
-import type { OnListening } from "../background/background-work.service";
-import { IdentityService } from "../identity/identity.service";
-import { RiotError } from "../riot/riot.error";
-import { LolService } from "./lol.service";
-import { MatchEventsService } from "./match-events.service";
+import { ForbiddenException, Injectable, Logger } from '@nestjs/common';
+import { Cron, CronExpression } from '@nestjs/schedule';
+import * as Sentry from '@sentry/nestjs';
+import type { SyncStatus, SyncTick, SyncTickAccountResult, SyncTriggerResult } from '@vyoh/shared';
+import type { OnListening } from '../background/background-work.service';
+import { IdentityService } from '../identity/identity.service';
+import { RiotError } from '../riot/riot.error';
+import { LolService } from './lol.service';
+import { MatchEventsService } from './match-events.service';
 
 const HISTORY_LIMIT = 10;
 
 function isSyncEnabledFromEnv(): boolean {
   const v = process.env.MATCH_SYNC_ENABLED;
   if (v === undefined) return true;
-  return v.toLowerCase() !== "false" && v !== "0";
+  return v.toLowerCase() !== 'false' && v !== '0';
 }
 
 @Injectable()
@@ -34,11 +29,11 @@ export class MatchSyncService implements OnListening {
   constructor(
     private readonly lol: LolService,
     private readonly identity: IdentityService,
-    private readonly events: MatchEventsService
+    private readonly events: MatchEventsService,
   ) {
     this.enabled = isSyncEnabledFromEnv();
     if (!this.enabled) {
-      this.logger.warn("disabled via MATCH_SYNC_ENABLED=false");
+      this.logger.warn('disabled via MATCH_SYNC_ENABLED=false');
     }
   }
 
@@ -65,7 +60,7 @@ export class MatchSyncService implements OnListening {
   setEnabled(enabled: boolean): SyncStatus {
     if (this.enabled !== enabled) {
       this.enabled = enabled;
-      this.logger.log(enabled ? "resumed" : "paused");
+      this.logger.log(enabled ? 'resumed' : 'paused');
     }
     return this.getStatus();
   }
@@ -75,10 +70,10 @@ export class MatchSyncService implements OnListening {
   // Honours the `enabled` flag — pausing must be explicitly reversed.
   triggerNow(): SyncTriggerResult {
     if (!this.enabled) {
-      return { triggered: false, reason: "paused", status: this.getStatus() };
+      return { triggered: false, reason: 'paused', status: this.getStatus() };
     }
     if (this.running) {
-      return { triggered: false, reason: "already running", status: this.getStatus() };
+      return { triggered: false, reason: 'already running', status: this.getStatus() };
     }
     void this.syncAll().catch((err) => {
       this.logger.warn(`manual sync failed: ${err}`);
@@ -86,14 +81,14 @@ export class MatchSyncService implements OnListening {
     return { triggered: true, status: this.getStatus() };
   }
 
-  @Cron(CronExpression.EVERY_5_MINUTES, { name: "match-sync" })
+  @Cron(CronExpression.EVERY_5_MINUTES, { name: 'match-sync' })
   async syncAll(): Promise<void> {
     // Sentry reports a failure by itself and gives every run a scope of its own.
     // The tag is the one that `SyncJobRegistry` sets for the other jobs.
-    Sentry.getIsolationScope().setTag("syncJob", "match-sync");
+    Sentry.getIsolationScope().setTag('syncJob', 'match-sync');
     if (!this.enabled) return;
     if (this.running) {
-      this.logger.warn("previous tick still running — skipping");
+      this.logger.warn('previous tick still running — skipping');
       return;
     }
     this.running = true;
@@ -112,8 +107,8 @@ export class MatchSyncService implements OnListening {
         const result: SyncTickAccountResult = {
           slug: account.slug,
           label,
-          head: { error: "skipped" },
-          historical: { error: "skipped" },
+          head: { error: 'skipped' },
+          historical: { error: 'skipped' },
         };
 
         // Capture rank snapshot before syncing matches so the LP value is
@@ -165,12 +160,10 @@ export class MatchSyncService implements OnListening {
             // No-op tick (no matches yet, or already done) — silent.
           } else if (hist.done) {
             this.logger.log(
-              `${label}: historical done (last page +${hist.backfilled} of ${hist.idCount})`
+              `${label}: historical done (last page +${hist.backfilled} of ${hist.idCount})`,
             );
           } else {
-            this.logger.log(
-              `${label}: historical +${hist.backfilled} of ${hist.idCount}`
-            );
+            this.logger.log(`${label}: historical +${hist.backfilled} of ${hist.idCount}`);
           }
         } catch (err) {
           result.historical = { error: safeSyncError(err) };
@@ -216,11 +209,11 @@ function errMsg(err: unknown): string {
 // the logs at every call site below.
 function safeSyncError(err: unknown): string {
   if (err instanceof RiotError) return `riot ${err.status}`;
-  if (err instanceof ForbiddenException) return "account not whitelisted";
-  if (err instanceof Error && err.name === "TimeoutError") return "timeout";
+  if (err instanceof ForbiddenException) return 'account not whitelisted';
+  if (err instanceof Error && err.name === 'TimeoutError') return 'timeout';
   // Prisma's known-request errors are `P` followed by four digits. The code
   // identifies the failure class without quoting the connection string.
   const code = (err as { code?: unknown } | null)?.code;
-  if (typeof code === "string" && /^P\d{4}$/.test(code)) return `database ${code}`;
-  return "sync failed";
+  if (typeof code === 'string' && /^P\d{4}$/.test(code)) return `database ${code}`;
+  return 'sync failed';
 }

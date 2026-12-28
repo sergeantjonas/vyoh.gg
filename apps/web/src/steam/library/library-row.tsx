@@ -1,25 +1,25 @@
-import { useIsOwner } from "@/auth/use-viewer";
-import { Sparkline } from "@/components/ui/sparkline";
-import { useHoverPrefetch } from "@/lib/use-hover-prefetch";
-import { useMediaQuery } from "@/lib/use-media-query";
-import { supportsViewTransitions } from "@/lib/view-transition-nav";
-import { SteamGameRowShell } from "@/steam/_shared/steam-game-row";
-import { gameAchievementsQueryOptions } from "@/steam/game/use-game-achievements";
-import type { GameOrigin } from "@/steam/library/active-game-context";
-import { useActiveGame } from "@/steam/library/active-game-context";
-import { prefetchSteamGameBackdrop } from "@/steam/profile-backdrop";
-import * as HoverCardPrimitive from "@radix-ui/react-hover-card";
-import { useQueryClient } from "@tanstack/react-query";
-import { Link, useNavigate } from "@tanstack/react-router";
-import { formatPlaytime, relativeTimeAgo } from "@vyoh/shared";
-import type { SteamOwnedGame } from "@vyoh/shared";
-import { useReducedMotion } from "motion/react";
-import type { CSSProperties } from "react";
-import { useLayoutEffect, useRef } from "react";
+import { useIsOwner } from '@/auth/use-viewer';
+import { Sparkline } from '@/components/ui/sparkline';
+import { useHoverPrefetch } from '@/lib/use-hover-prefetch';
+import { useMediaQuery } from '@/lib/use-media-query';
+import { supportsViewTransitions } from '@/lib/view-transition-nav';
+import { SteamGameRowShell } from '@/steam/_shared/steam-game-row';
+import { gameAchievementsQueryOptions } from '@/steam/game/use-game-achievements';
+import type { GameOrigin } from '@/steam/library/active-game-context';
+import { useActiveGame } from '@/steam/library/active-game-context';
+import { prefetchSteamGameBackdrop } from '@/steam/profile-backdrop';
+import * as HoverCardPrimitive from '@radix-ui/react-hover-card';
+import { useQueryClient } from '@tanstack/react-query';
+import { Link, useNavigate } from '@tanstack/react-router';
+import { formatPlaytime, relativeTimeAgo } from '@vyoh/shared';
+import type { SteamOwnedGame } from '@vyoh/shared';
+import { useReducedMotion } from 'motion/react';
+import type { CSSProperties } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import {
   LIBRARY_HOVERCARD_CONTENT_CLASS,
   LibraryTileHovercardContent,
-} from "./library-tile-hovercard";
+} from './library-tile-hovercard';
 
 // Hovercard only renders when there's room outside the max-w-4xl container
 // for the popout to land in the side gutter without overflow. Below this
@@ -28,7 +28,7 @@ import {
 // makes vertical placement read as a disconnected island), suppress the
 // hovercard entirely — the row already exposes hero, logo, lifetime, and
 // last-played inline; only the screenshot rotation is lost.
-const HOVERCARD_VIEWPORT_QUERY = "(min-width: 1536px)";
+const HOVERCARD_VIEWPORT_QUERY = '(min-width: 1536px)';
 
 export function LibraryRow({
   game,
@@ -97,7 +97,7 @@ export function LibraryRow({
   useLayoutEffect(() => {
     if (!savedOrigin.current) {
       const o = originRectRef.current;
-      if (o?.appid !== game.appid || o.direction !== "backward") return;
+      if (o?.appid !== game.appid || o.direction !== 'backward') return;
       savedOrigin.current = o;
     }
     const origin = savedOrigin.current;
@@ -121,14 +121,14 @@ export function LibraryRow({
     if (!chromeEl) return;
     // Lift the active LI's z-index so the morphing chrome paints above
     // any neighbouring rows it overlaps in flight.
-    if (liEl) liEl.style.zIndex = "50";
+    if (liEl) liEl.style.zIndex = '50';
     // Force opacity:1 inline on the hero img so the morph has visible
     // content. Tailwind defaults the img to `opacity-0` until `onLoad`
     // flips `heroLoaded`, which can land 1–3 frames after mount even on
     // a cache hit — without this override the chrome morphs around an
     // invisible image for the first frames.
-    heroEl.style.opacity = "1";
-    if (logoEl) logoEl.style.opacity = "1";
+    heroEl.style.opacity = '1';
+    if (logoEl) logoEl.style.opacity = '1';
     // Consume the origin synchronously so a re-render of this row (e.g.
     // a virtualizer remount) doesn't try to start a second morph.
     setOriginRect(null);
@@ -146,21 +146,21 @@ export function LibraryRow({
       [
         {
           transform: `translate(${dx}px, ${dy}px) scaleX(${sx}) scaleY(${sy})`,
-          transformOrigin: "0 0",
+          transformOrigin: '0 0',
         },
-        { transform: "none", transformOrigin: "0 0" },
+        { transform: 'none', transformOrigin: '0 0' },
       ],
-      { duration: 550, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "none" }
+      { duration: 550, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'none' },
     );
     const restore = () => {
-      if (liEl) liEl.style.zIndex = "";
+      if (liEl) liEl.style.zIndex = '';
     };
     anim.onfinish = restore;
     return () => {
       anim.cancel();
       restore();
-      heroEl.style.opacity = "";
-      if (logoEl) logoEl.style.opacity = "";
+      heroEl.style.opacity = '';
+      if (logoEl) logoEl.style.opacity = '';
     };
   }, []);
 
@@ -182,14 +182,10 @@ export function LibraryRow({
     <Link
       to="/steam/library/$appid"
       params={{ appid: String(game.appid) }}
-      onMouseEnter={() =>
-        prefetchSteamGameBackdrop(game.appid, game.assetTimestamp, game.flipHero)
-      }
+      onMouseEnter={() => prefetchSteamGameBackdrop(game.appid, game.assetTimestamp, game.flipHero)}
       onPointerEnter={prefetch.onPointerEnter}
       onPointerLeave={prefetch.onPointerLeave}
-      onFocus={() =>
-        prefetchSteamGameBackdrop(game.appid, game.assetTimestamp, game.flipHero)
-      }
+      onFocus={() => prefetchSteamGameBackdrop(game.appid, game.assetTimestamp, game.flipHero)}
       onPointerDown={() => {
         prefetch.onPointerDown();
         // Save list scroll + flag the active game on press so the
@@ -214,7 +210,7 @@ export function LibraryRow({
           appid: game.appid,
           heroRect,
           logoRect,
-          direction: "forward",
+          direction: 'forward',
         });
       }}
       onClick={(e) => {
@@ -238,8 +234,8 @@ export function LibraryRow({
         // fade-out — reading as a flicker of "remnant cards" against the
         // root crossfade. Clearing them collapses every non-clicked row
         // into the root group's single unified fade.
-        for (const el of document.querySelectorAll<HTMLElement>("[data-list-item-vt]")) {
-          el.style.viewTransitionName = "";
+        for (const el of document.querySelectorAll<HTMLElement>('[data-list-item-vt]')) {
+          el.style.viewTransitionName = '';
         }
         const base = `steam-game-${game.appid}`;
         if (heroRef.current) heroRef.current.style.viewTransitionName = `${base}-hero`;
@@ -248,14 +244,14 @@ export function LibraryRow({
           startViewTransition?: (cb: () => Promise<void>) => unknown;
         };
         doc.startViewTransition?.(async () => {
-          if (heroRef.current) heroRef.current.style.viewTransitionName = "";
-          if (logoRef.current) logoRef.current.style.viewTransitionName = "";
+          if (heroRef.current) heroRef.current.style.viewTransitionName = '';
+          if (logoRef.current) logoRef.current.style.viewTransitionName = '';
           // Opt out of router-level `defaultViewTransition` (router.tsx) —
           // this click already drives its own startViewTransition for the
           // per-element morph. Nesting the two collides the snapshot
           // pairs and breaks the forward morph.
           await navigate({
-            to: "/steam/library/$appid",
+            to: '/steam/library/$appid',
             params: { appid: String(game.appid) },
             viewTransition: false,
           });
@@ -277,9 +273,9 @@ export function LibraryRow({
         meta={
           <span className="inline-flex items-center gap-2 align-middle">
             <span>
-              {lifetime ? `${lifetime} lifetime` : "Never launched"}
-              {twoWeeks ? ` · ${twoWeeks} last two weeks` : ""}
-              {lastPlayed ? ` · last played ${lastPlayed}` : ""}
+              {lifetime ? `${lifetime} lifetime` : 'Never launched'}
+              {twoWeeks ? ` · ${twoWeeks} last two weeks` : ''}
+              {lastPlayed ? ` · last played ${lastPlayed}` : ''}
             </span>
             {game.recentPlaytimeMinutes.length >= 5 &&
               Math.max(...game.recentPlaytimeMinutes) > 0 && (
@@ -320,7 +316,7 @@ export function LibraryRow({
         style={liStyle}
         data-index={dataIndex}
         data-list-item-vt
-        data-mount-stagger={mountStagger ? "" : undefined}
+        data-mount-stagger={mountStagger ? '' : undefined}
       >
         {link}
       </li>
@@ -332,7 +328,7 @@ export function LibraryRow({
       style={liStyle}
       data-index={dataIndex}
       data-list-item-vt
-      data-mount-stagger={mountStagger ? "" : undefined}
+      data-mount-stagger={mountStagger ? '' : undefined}
     >
       <HoverCardPrimitive.Root
         openDelay={250}

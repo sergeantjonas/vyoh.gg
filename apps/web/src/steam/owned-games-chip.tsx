@@ -1,7 +1,7 @@
-import { Link } from "@tanstack/react-router";
-import { FactCard } from "./_shared/fact-card";
-import { FactCardData } from "./_shared/fact-card-data";
-import { useSteamOwnedGames } from "./use-owned-games";
+import { Link } from '@tanstack/react-router';
+import { FactCard } from './_shared/fact-card';
+import { FactCardData } from './_shared/fact-card-data';
+import { useSteamOwnedGames } from './use-owned-games';
 
 function minutesToHours(minutes: number): number {
   return Math.round(minutes / 60);
@@ -28,11 +28,11 @@ export function OwnedGamesChip() {
           <FactCard
             title="Most played"
             metric={lifetimeHours}
-            metricLabel={{ singular: "hour", plural: "hours" }}
-            verdict={`${lifetimeHours.toLocaleString("en-US")}h into ${top.name}.`}
+            metricLabel={{ singular: 'hour', plural: 'hours' }}
+            verdict={`${lifetimeHours.toLocaleString('en-US')}h into ${top.name}.`}
             prescription={
               recentHours > 0
-                ? `${recentHours.toLocaleString("en-US")}h in the last two weeks.`
+                ? `${recentHours.toLocaleString('en-US')}h in the last two weeks.`
                 : undefined
             }
             evidence={

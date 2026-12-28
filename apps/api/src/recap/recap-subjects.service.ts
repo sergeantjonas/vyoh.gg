@@ -1,21 +1,17 @@
-import { Injectable } from "@nestjs/common";
-import type {
-  RecapCandidate,
-  RecapChapterDescriptor,
-  SteamCurationSets,
-} from "@vyoh/shared";
+import { Injectable } from '@nestjs/common';
+import type { RecapCandidate, RecapChapterDescriptor, SteamCurationSets } from '@vyoh/shared';
 import {
   ageBucketFromDaysSince,
   excludeUnfeaturedGames,
   recapScore,
   selectChapters,
-} from "@vyoh/shared";
+} from '@vyoh/shared';
 
-import { PrismaService } from "../prisma/prisma.service";
-import { SteamGameCurationService } from "../steam/library/game-curation.service";
-import { SteamOwnedGamesService } from "../steam/library/owned-games.service";
-import { LolMomentsService } from "./lol-moments.service";
-import { SteamMomentsService } from "./steam-moments.service";
+import { PrismaService } from '../prisma/prisma.service';
+import { SteamGameCurationService } from '../steam/library/game-curation.service';
+import { SteamOwnedGamesService } from '../steam/library/owned-games.service';
+import { LolMomentsService } from './lol-moments.service';
+import { SteamMomentsService } from './steam-moments.service';
 
 /** Lifetime-hours threshold for the dormant top-up. A game must carry
  *  meaningful historical engagement to surface in the no-recent-activity
@@ -95,7 +91,7 @@ export class RecapSubjectsService {
     private readonly prisma: PrismaService,
     private readonly lolMoments: LolMomentsService,
     private readonly steamMoments: SteamMomentsService,
-    private readonly curation: SteamGameCurationService
+    private readonly curation: SteamGameCurationService,
   ) {}
 
   /**
@@ -116,12 +112,11 @@ export class RecapSubjectsService {
     // `selectChapters` handles per-kind capping + cross-kind ordering, so
     // merging the lists raw before the selector is sufficient.
     const curation = await this.curationForChapters();
-    const [steamCandidates, lolMomentCandidates, steamMomentCandidates] =
-      await Promise.all([
-        this.collectSteamSubjectCandidates(now),
-        this.lolMoments.detectAll(now),
-        this.steamMoments.detectAll(now, curation),
-      ]);
+    const [steamCandidates, lolMomentCandidates, steamMomentCandidates] = await Promise.all([
+      this.collectSteamSubjectCandidates(now),
+      this.lolMoments.detectAll(now),
+      this.steamMoments.detectAll(now, curation),
+    ]);
 
     // Several moment types can fire on one appid: a launch title the owner
     // binged produces an ACHIEVEMENT_CLUSTER, a LAUNCH_RARITY_DRIFT and a
@@ -135,7 +130,7 @@ export class RecapSubjectsService {
     // the cap isn't burned on a row that's about to be dropped.
     const bestMomentByAppid = new Map<number, RecapCandidate>();
     for (const c of steamMomentCandidates) {
-      if (c.kind !== "steam-moment") continue;
+      if (c.kind !== 'steam-moment') continue;
       // FIRST_TIME_GAME is deliberately out of scope. Its baseSignal is
       // play-minutes / 15 — uncapped, on no shared ceiling, and systematically
       // under-observed because the poller only ever sees part of the play — so
@@ -143,21 +138,20 @@ export class RecapSubjectsService {
       // precisely the game where it is the story. It would also strand the
       // moment ↔ subject suppression below, which needs the first-time
       // candidate to still exist to know it should drop the subject.
-      if (c.momentType === "FIRST_TIME_GAME") continue;
+      if (c.momentType === 'FIRST_TIME_GAME') continue;
       const held = bestMomentByAppid.get(c.appid);
       if (
         !held ||
-        recapScore(c.baseSignal, c.daysSince) >
-          recapScore(held.baseSignal, held.daysSince)
+        recapScore(c.baseSignal, c.daysSince) > recapScore(held.baseSignal, held.daysSince)
       ) {
         bestMomentByAppid.set(c.appid, c);
       }
     }
     const dedupedMomentCandidates = steamMomentCandidates.filter(
       (c) =>
-        c.kind !== "steam-moment" ||
-        c.momentType === "FIRST_TIME_GAME" ||
-        bestMomentByAppid.get(c.appid) === c
+        c.kind !== 'steam-moment' ||
+        c.momentType === 'FIRST_TIME_GAME' ||
+        bestMomentByAppid.get(c.appid) === c,
     );
 
     // Steam-moment ↔ steam-subject dedup, momentType-scoped. FIRST_TIME_GAME
@@ -185,18 +179,17 @@ export class RecapSubjectsService {
     // that's about to be dropped.
     const firstTimeByAppid = new Map<number, RecapCandidate>();
     for (const c of dedupedMomentCandidates) {
-      if (c.kind === "steam-moment" && c.momentType === "FIRST_TIME_GAME") {
+      if (c.kind === 'steam-moment' && c.momentType === 'FIRST_TIME_GAME') {
         firstTimeByAppid.set(c.appid, c);
       }
     }
     const outscoredMomentAppids = new Set<number>();
     const filteredSteamCandidates = steamCandidates.filter((c) => {
-      if (c.kind !== "steam-subject") return true;
+      if (c.kind !== 'steam-subject') return true;
       const moment = firstTimeByAppid.get(c.appid);
       if (!moment) return true;
       if (
-        recapScore(c.baseSignal, c.daysSince) <=
-        recapScore(moment.baseSignal, moment.daysSince)
+        recapScore(c.baseSignal, c.daysSince) <= recapScore(moment.baseSignal, moment.daysSince)
       ) {
         return false;
       }
@@ -205,9 +198,9 @@ export class RecapSubjectsService {
     });
     const filteredSteamMomentCandidates = dedupedMomentCandidates.filter(
       (c) =>
-        c.kind !== "steam-moment" ||
-        c.momentType !== "FIRST_TIME_GAME" ||
-        !outscoredMomentAppids.has(c.appid)
+        c.kind !== 'steam-moment' ||
+        c.momentType !== 'FIRST_TIME_GAME' ||
+        !outscoredMomentAppids.has(c.appid),
     );
 
     const active = selectChapters([
@@ -227,7 +220,7 @@ export class RecapSubjectsService {
     // register. Dormant rows sit AFTER active rows inside the Steam block so
     // the reader sees the fresh-engagement story first.
     const activeSteamSubjectAppids = new Set(
-      active.filter((c) => c.kind === "steam-subject").map((c) => c.appid)
+      active.filter((c) => c.kind === 'steam-subject').map((c) => c.appid),
     );
     // Dormant exclusion is momentType-scoped for the same reason the
     // subject dedup above is. A rendered FIRST_TIME_GAME already tells this
@@ -256,26 +249,21 @@ export class RecapSubjectsService {
     // candidate list.
     const renderedFirstTimeAppids = new Set(
       active
-        .filter((c) => c.kind === "steam-moment" && c.momentType === "FIRST_TIME_GAME")
-        .map((c) => (c.kind === "steam-moment" ? c.appid : -1))
+        .filter((c) => c.kind === 'steam-moment' && c.momentType === 'FIRST_TIME_GAME')
+        .map((c) => (c.kind === 'steam-moment' ? c.appid : -1)),
     );
-    const excludeAppids = new Set([
-      ...activeSteamSubjectAppids,
-      ...renderedFirstTimeAppids,
-    ]);
+    const excludeAppids = new Set([...activeSteamSubjectAppids, ...renderedFirstTimeAppids]);
     const steamSlack = STEAM_SUBJECT_HARD_CAP - activeSteamSubjectAppids.size;
     const dormant =
-      steamSlack > 0
-        ? await this.collectDormantTopUp(now, steamSlack, excludeAppids)
-        : [];
+      steamSlack > 0 ? await this.collectDormantTopUp(now, steamSlack, excludeAppids) : [];
 
     // Recompose with the platform-clustered ordering:
     //   lol-moment → steam-subject (active first, then dormant) → steam-moment.
     // `selectChapters` already produced the kinds in that order; we just
     // splice the dormant chapters in trailing the active steam-subjects.
-    const lolMoments = active.filter((c) => c.kind === "lol-moment");
-    const steamSubjects = active.filter((c) => c.kind === "steam-subject");
-    const steamMoments = active.filter((c) => c.kind === "steam-moment");
+    const lolMoments = active.filter((c) => c.kind === 'lol-moment');
+    const steamSubjects = active.filter((c) => c.kind === 'steam-subject');
+    const steamMoments = active.filter((c) => c.kind === 'steam-moment');
     return [...lolMoments, ...steamSubjects, ...dormant, ...steamMoments];
   }
 
@@ -293,21 +281,21 @@ export class RecapSubjectsService {
     const [ownedGames, lastUnlockRows, recentUnlockRows] = await Promise.all([
       this.ownedGames.getOwnedGames(curation),
       this.prisma.steamPlayerUnlock.groupBy({
-        by: ["appid"],
+        by: ['appid'],
         _max: { unlockedAt: true },
       }),
       this.prisma.steamPlayerUnlock.groupBy({
-        by: ["appid"],
+        by: ['appid'],
         where: { unlockedAt: { gte: recentUnlockCutoff } },
         _count: { apiName: true },
       }),
     ]);
 
     const lastUnlockByAppid = new Map<number, Date | null>(
-      lastUnlockRows.map((row) => [row.appid, row._max.unlockedAt ?? null])
+      lastUnlockRows.map((row) => [row.appid, row._max.unlockedAt ?? null]),
     );
     const recentUnlockCountByAppid = new Map<number, number>(
-      recentUnlockRows.map((row) => [row.appid, row._count.apiName])
+      recentUnlockRows.map((row) => [row.appid, row._count.apiName]),
     );
 
     const candidates: RecapCandidate[] = [];
@@ -333,10 +321,7 @@ export class RecapSubjectsService {
       // candidate pool small and avoids fighting `Math.exp(NaN)`.
       if (freshest === null) continue;
 
-      const daysSince = Math.max(
-        0,
-        Math.floor((now.getTime() - freshest) / (1000 * 60 * 60 * 24))
-      );
+      const daysSince = Math.max(0, Math.floor((now.getTime() - freshest) / (1000 * 60 * 60 * 24)));
 
       // baseSignal models *recent engagement*, not historical depth. An
       // earlier formulation used `playtimeForeverMinutes + lifetimeUnlocks
@@ -358,7 +343,7 @@ export class RecapSubjectsService {
       const baseSignal = recentPlaytimeHours * 1.0 + recentUnlockCount * 0.5;
 
       candidates.push({
-        kind: "steam-subject",
+        kind: 'steam-subject',
         slug: `steam-${game.appid}`,
         appid: game.appid,
         name: game.name,
@@ -381,7 +366,7 @@ export class RecapSubjectsService {
   private async collectDormantTopUp(
     now: Date,
     take: number,
-    excludeAppids: Set<number>
+    excludeAppids: Set<number>,
   ): Promise<RecapChapterDescriptor[]> {
     // Only the unfiltered lastUnlock groupBy is needed here — dormant
     // ranking is by `freshest`, not by recent activity, so the 14d-window
@@ -395,20 +380,19 @@ export class RecapSubjectsService {
     // express. Bounded by achievements-per-owned-game (~1.5k rows on a
     // 200-game library) and this endpoint is cached, so the trade is fine.
     // The same rows answer whether achievements remain, which needs the count.
-    const [ownedGames, unlockRows, playtime2WRows, achievementMetaRows] =
-      await Promise.all([
-        this.ownedGames.getOwnedGames(curation),
-        this.prisma.steamPlayerUnlock.findMany({
-          select: { appid: true, unlockedAt: true },
-        }),
-        this.prisma.steamPlaytimeSnapshot.findMany({
-          where: { playtime2WeeksMinutes: { gt: 0 } },
-          select: { appid: true, snapshotDate: true, playtime2WeeksMinutes: true },
-        }),
-        this.prisma.steamGameAchievementMeta.findMany({
-          select: { appid: true, achievementCount: true },
-        }),
-      ]);
+    const [ownedGames, unlockRows, playtime2WRows, achievementMetaRows] = await Promise.all([
+      this.ownedGames.getOwnedGames(curation),
+      this.prisma.steamPlayerUnlock.findMany({
+        select: { appid: true, unlockedAt: true },
+      }),
+      this.prisma.steamPlaytimeSnapshot.findMany({
+        where: { playtime2WeeksMinutes: { gt: 0 } },
+        select: { appid: true, snapshotDate: true, playtime2WeeksMinutes: true },
+      }),
+      this.prisma.steamGameAchievementMeta.findMany({
+        select: { appid: true, achievementCount: true },
+      }),
+    ]);
 
     // Descending, so [0] is the latest and a `find` walks backwards in time.
     const unlocksByAppid = new Map<number, number[]>();
@@ -421,7 +405,7 @@ export class RecapSubjectsService {
     for (const times of unlocksByAppid.values()) times.sort((a, b) => b - a);
 
     const achievementCountByAppid = new Map<number, number | null>(
-      achievementMetaRows.map((row) => [row.appid, row.achievementCount])
+      achievementMetaRows.map((row) => [row.appid, row.achievementCount]),
     );
 
     const playtime2WHistory = new Map<number, Array<{ at: number; minutes: number }>>();
@@ -461,8 +445,7 @@ export class RecapSubjectsService {
       // real playthroughs (Witcher 1, Fallout 3 GOTY) predate achievements
       // entirely, and a 100% game has nothing to show for another session
       // either. Both keep the ordinary floor below.
-      const achievementsRemain =
-        achievementCount !== null && unlockTimes.length < achievementCount;
+      const achievementsRemain = achievementCount !== null && unlockTimes.length < achievementCount;
 
       const lastPlayedAtMs = game.rtimeLastPlayedAt
         ? new Date(game.rtimeLastPlayedAt).getTime()
@@ -492,16 +475,14 @@ export class RecapSubjectsService {
           lastPlayedAtMs !== null && entry.at >= lastPlayedAtMs
             ? Math.max(max, entry.minutes)
             : max,
-        0
+        0,
       );
       const playtime2W = Math.max(game.playtime2WeeksMinutes ?? 0, observed2W);
       // The last unlock predating the session under test. Both the staleness
       // measure and the fallback date want the same value: the last time this
       // game demonstrably went somewhere before it was opened again.
       const priorUnlockMs =
-        lastPlayedAtMs !== null
-          ? (unlockTimes.find((at) => at < lastPlayedAtMs) ?? null)
-          : null;
+        lastPlayedAtMs !== null ? (unlockTimes.find((at) => at < lastPlayedAtMs) ?? null) : null;
       // Progress frozen for a year while achievements were still there to earn:
       // the benchmark signature, and the case a flat completion gate could only
       // approximate — it read Cyberpunk's 19% as abandonment, and charged eight
@@ -518,9 +499,7 @@ export class RecapSubjectsService {
         lastPlayedAtMs !== null &&
         (priorUnlockMs === null ||
           lastPlayedAtMs - priorUnlockMs > STALE_PROGRESS_DAYS * 24 * 60 * 60 * 1000);
-      const sessionFloor = progressStale
-        ? STALE_RETURN_2W_MINUTES
-        : BRIEF_LAUNCH_2W_MINUTES;
+      const sessionFloor = progressStale ? STALE_RETURN_2W_MINUTES : BRIEF_LAUNCH_2W_MINUTES;
       const insubstantialLaunch = playtime2W > 0 && playtime2W < sessionFloor;
       const lastPlayedMs = insubstantialLaunch ? null : lastPlayedAtMs;
       // The unlock half has to obey the same floor, or the guard above is
@@ -528,19 +507,14 @@ export class RecapSubjectsService {
       // achievement popped during a ten-minute launch carries today's date
       // straight past a nulled `lastPlayedMs` and re-tops the lane.
       const lastUnlockMs =
-        insubstantialLaunch && lastPlayedAtMs !== null
-          ? priorUnlockMs
-          : (unlockTimes[0] ?? null);
+        insubstantialLaunch && lastPlayedAtMs !== null ? priorUnlockMs : (unlockTimes[0] ?? null);
       const freshest =
         lastUnlockMs !== null && lastPlayedMs !== null
           ? Math.max(lastUnlockMs, lastPlayedMs)
           : (lastUnlockMs ?? lastPlayedMs);
       if (freshest === null) continue;
 
-      const daysSince = Math.max(
-        0,
-        Math.floor((now.getTime() - freshest) / (1000 * 60 * 60 * 24))
-      );
+      const daysSince = Math.max(0, Math.floor((now.getTime() - freshest) / (1000 * 60 * 60 * 24)));
 
       ranked.push({
         appid: game.appid,
@@ -554,7 +528,7 @@ export class RecapSubjectsService {
     ranked.sort((a, b) => b.freshest - a.freshest);
 
     return ranked.slice(0, take).map(({ appid, name, lifetimeHours, daysSince }) => ({
-      kind: "steam-subject" as const,
+      kind: 'steam-subject' as const,
       slug: `steam-${appid}`,
       appid,
       name,

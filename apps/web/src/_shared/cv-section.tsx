@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ReactNode } from 'react';
 
 // Section wrapper that defers layout + paint until the section is scroll-near.
 // `content-visibility: auto` lets the browser skip rendering work for any
@@ -13,13 +13,7 @@ import type { ReactNode } from "react";
 // detail panel (chunk 2). When more surfaces need this, leave the inline
 // classname pattern — extracting further (e.g. accepting an `as` prop or
 // merging className) is premature until the call sites need the polymorphism.
-export function CvSection({
-  minHeight,
-  children,
-}: {
-  minHeight: number;
-  children: ReactNode;
-}) {
+export function CvSection({ minHeight, children }: { minHeight: number; children: ReactNode }) {
   return (
     <div
       className="[content-visibility:auto]"

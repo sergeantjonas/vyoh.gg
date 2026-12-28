@@ -1,4 +1,4 @@
-import type { GenreExample, GenreFingerprint } from "@vyoh/shared";
+import type { GenreExample, GenreFingerprint } from '@vyoh/shared';
 
 export type BounceRate = {
   tag: string;
@@ -30,10 +30,7 @@ const LEADING_BOUNCES = 3;
  * throughout: inside a cohort capped at 59 minutes the minute-weighted `share`
  * a fingerprint sorts by is noise.
  */
-export function bounceRates(
-  tasted: GenreFingerprint,
-  lifetime: GenreFingerprint
-): BounceRate[] {
+export function bounceRates(tasted: GenreFingerprint, lifetime: GenreFingerprint): BounceRate[] {
   const stuckWith = new Map(lifetime.genres.map((genre) => [genre.tag, genre.gameCount]));
 
   return tasted.genres
@@ -56,6 +53,6 @@ export function bounceShare(rate: BounceRate): number {
 
 /** "tried 2 JRPGs, bounced off both" — the second half only. */
 export function describeBounce(rate: BounceRate): string {
-  if (rate.bounced === rate.tried) return rate.tried === 2 ? "both" : "every one";
+  if (rate.bounced === rate.tried) return rate.tried === 2 ? 'both' : 'every one';
   return `${rate.bounced}`;
 }

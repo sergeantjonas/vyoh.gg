@@ -1,13 +1,13 @@
-import { Injectable, Logger } from "@nestjs/common";
-import { Cron } from "@nestjs/schedule";
-import { OWNER_TIME_ZONE } from "@vyoh/shared";
-import type { OnListening } from "../../background/background-work.service";
-import { PrismaService } from "../../prisma/prisma.service";
-import { SyncJobRegistry } from "../../sync-jobs/sync-job-registry.service";
-import { SYNC_JOBS } from "../../sync-jobs/sync-jobs.catalog";
-import { SteamPlayerUnlocksService } from "./player-unlocks.service";
+import { Injectable, Logger } from '@nestjs/common';
+import { Cron } from '@nestjs/schedule';
+import { OWNER_TIME_ZONE } from '@vyoh/shared';
+import type { OnListening } from '../../background/background-work.service';
+import { PrismaService } from '../../prisma/prisma.service';
+import { SyncJobRegistry } from '../../sync-jobs/sync-job-registry.service';
+import { SYNC_JOBS } from '../../sync-jobs/sync-jobs.catalog';
+import { SteamPlayerUnlocksService } from './player-unlocks.service';
 
-const JOB = "steam-player-unlocks";
+const JOB = 'steam-player-unlocks';
 
 // Daily per-owner unlock sync. Steam's `unlocktime` is real historical data —
 // every poll backfills retroactively, so the table reflects the full unlock
@@ -25,7 +25,7 @@ export class SteamPlayerUnlocksPoller implements OnListening {
   constructor(
     private readonly prisma: PrismaService,
     private readonly service: SteamPlayerUnlocksService,
-    private readonly jobs: SyncJobRegistry
+    private readonly jobs: SyncJobRegistry,
   ) {}
 
   async onListening(): Promise<void> {
@@ -48,9 +48,7 @@ export class SteamPlayerUnlocksPoller implements OnListening {
     // Routed through the registry like the tick: the boot pass does the same
     // reconciliation, and it is the pass that actually runs on a machine that
     // is not alive at the cron's wall-clock hour.
-    await this.jobs.run(JOB, () =>
-      this.service.syncUnlocks(candidates.map((g) => g.appid))
-    );
+    await this.jobs.run(JOB, () => this.service.syncUnlocks(candidates.map((g) => g.appid)));
   }
 
   // Every 4 hours at xx:05 (00:05, 04:05, 08:05, 12:05, 16:05, 20:05). Was

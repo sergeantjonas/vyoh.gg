@@ -12,7 +12,7 @@
 // hand-rolling a `<video canPlayType>` call which gives weaker answers
 // (returns "maybe" / "probably" / "" rather than a hard bool).
 const cached: boolean = (() => {
-  if (typeof MediaSource === "undefined") return false;
+  if (typeof MediaSource === 'undefined') return false;
   return MediaSource.isTypeSupported('video/mp4; codecs="av01.0.05M.08"');
 })();
 

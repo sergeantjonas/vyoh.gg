@@ -1,8 +1,8 @@
-import { Readable, type Writable } from "node:stream";
-import { pipeline } from "node:stream/promises";
-import type { ReadableStream as WebReadableStream } from "node:stream/web";
-import sharp from "sharp";
-import { runImageWork } from "./image-work";
+import { Readable, type Writable } from 'node:stream';
+import { pipeline } from 'node:stream/promises';
+import type { ReadableStream as WebReadableStream } from 'node:stream/web';
+import sharp from 'sharp';
+import { runImageWork } from './image-work';
 
 // sharp picks 1 by itself on glibc's allocator, but one thread per core once it
 // sees the jemalloc the container preloads (see the Dockerfile). Conversions
@@ -37,7 +37,7 @@ export class UpstreamError extends Error {
     public override readonly cause: unknown,
     // Set only when the upstream answered with an error status. A timeout, a
     // refused redirect or a network failure leaves it unset.
-    public readonly status?: number
+    public readonly status?: number,
   ) {
     super(`upstream fetch failed for ${url}: ${String(cause)}`);
   }
@@ -47,7 +47,7 @@ export class UpstreamError extends Error {
 // upstream says 404 — probed 2026-09-25. Only there, though: Akamai answers a
 // WAF or IP block with 403 as well, and reading that as "missing" would blank
 // every Steam image behind cached 404s with nothing reported.
-const DDRAGON_HOST = "ddragon.leagueoflegends.com";
+const DDRAGON_HOST = 'ddragon.leagueoflegends.com';
 
 // A missing asset is an answer to relay, not an outage to report.
 export function isMissingAsset(err: UpstreamError): boolean {
@@ -59,7 +59,7 @@ export function upstreamHost(url: string): string {
   try {
     return new URL(url).host;
   } catch {
-    return "unknown";
+    return 'unknown';
   }
 }
 
@@ -71,20 +71,20 @@ export function upstreamHost(url: string): string {
 // not produce it today, but it costs nothing and the alternative is a silently
 // followed redirect if that ever changes.
 function isRedirect(res: Response): boolean {
-  return res.type === "opaqueredirect" || (res.status >= 300 && res.status < 400);
+  return res.type === 'opaqueredirect' || (res.status >= 300 && res.status < 400);
 }
 
 export async function fetchUpstream(url: string): Promise<Buffer> {
   const ac = new AbortController();
   const timer = setTimeout(() => ac.abort(), FETCH_TIMEOUT_MS);
   try {
-    const res = await fetch(url, { signal: ac.signal, redirect: "manual" });
+    const res = await fetch(url, { signal: ac.signal, redirect: 'manual' });
     if (isRedirect(res)) throw new UpstreamError(url, `refused redirect ${res.status}`);
     if (!res.ok) throw new UpstreamError(url, `HTTP ${res.status}`, res.status);
 
     // Refuse on the declared length when there is one, so an oversized asset
     // costs a header round-trip rather than a full download.
-    const declared = Number(res.headers.get("content-length"));
+    const declared = Number(res.headers.get('content-length'));
     if (Number.isFinite(declared) && declared > MAX_UPSTREAM_BYTES) {
       throw new UpstreamError(url, `body too large (${declared} bytes)`);
     }
@@ -108,7 +108,7 @@ export async function fetchUpstream(url: string): Promise<Buffer> {
 export interface TranscodeParams {
   width?: number;
   height?: number;
-  fit?: "cover" | "contain" | "fill" | "inside" | "outside";
+  fit?: 'cover' | 'contain' | 'fill' | 'inside' | 'outside';
   quality?: number;
   blur?: number;
   // Crops the upper 50% of the source before resizing. Used for CDragon's
@@ -151,10 +151,7 @@ export interface TranscodeParams {
   sharpen?: { sigma: number };
 }
 
-export function transcodeToWebp(
-  input: Buffer,
-  params: TranscodeParams = {}
-): Promise<Buffer> {
+export function transcodeToWebp(input: Buffer, params: TranscodeParams = {}): Promise<Buffer> {
   return runImageWork(() => convertToWebp(input, params));
 }
 
@@ -195,7 +192,7 @@ async function convertToWebp(input: Buffer, params: TranscodeParams): Promise<Bu
       width,
       height,
       fit,
-      withoutEnlargement: !enlarge && fit !== "cover",
+      withoutEnlargement: !enlarge && fit !== 'cover',
     });
   }
   if (sharpen) pipeline = pipeline.sharpen({ sigma: sharpen.sigma });
@@ -219,30 +216,27 @@ export interface StreamUpstreamResult {
   body: Readable;
 }
 
-export async function streamUpstream(
-  url: string,
-  range?: string
-): Promise<StreamUpstreamResult> {
+export async function streamUpstream(url: string, range?: string): Promise<StreamUpstreamResult> {
   const ac = new AbortController();
   const timer = setTimeout(() => ac.abort(), FETCH_TIMEOUT_MS);
   try {
     const headers: Record<string, string> = {};
     if (range) headers.Range = range;
-    const res = await fetch(url, { signal: ac.signal, headers, redirect: "manual" });
+    const res = await fetch(url, { signal: ac.signal, headers, redirect: 'manual' });
     if (isRedirect(res)) throw new UpstreamError(url, `refused redirect ${res.status}`);
     // 206 Partial Content is a success for `Range` requests; treat it like 200.
     if (!res.ok && res.status !== 206) {
       throw new UpstreamError(url, `HTTP ${res.status}`, res.status);
     }
     if (!res.body) {
-      throw new UpstreamError(url, "no body");
+      throw new UpstreamError(url, 'no body');
     }
     return {
       status: res.status,
-      contentType: res.headers.get("content-type"),
-      contentLength: res.headers.get("content-length"),
-      contentRange: res.headers.get("content-range"),
-      acceptRanges: res.headers.get("accept-ranges"),
+      contentType: res.headers.get('content-type'),
+      contentLength: res.headers.get('content-length'),
+      contentRange: res.headers.get('content-range'),
+      acceptRanges: res.headers.get('accept-ranges'),
       body: Readable.fromWeb(res.body as WebReadableStream),
     };
   } catch (err) {
@@ -258,17 +252,13 @@ export async function streamUpstream(
 // - An upstream that breaks off emits an error, and one that nobody listens for
 //   ends the whole process.
 // - A visitor who leaves would keep the download, and its connection, open.
-export async function relayBody(
-  url: string,
-  body: Readable,
-  res: Writable
-): Promise<void> {
+export async function relayBody(url: string, body: Readable, res: Writable): Promise<void> {
   try {
     await pipeline(body, res);
   } catch (err) {
     // The visitor left, which is no failure of the upstream. One that stalls ends
     // here too, once nginx gives up after a minute, and is not reported.
-    if ((err as NodeJS.ErrnoException).code === "ERR_STREAM_PREMATURE_CLOSE") return;
+    if ((err as NodeJS.ErrnoException).code === 'ERR_STREAM_PREMATURE_CLOSE') return;
     throw new UpstreamError(url, err);
   }
 }
@@ -295,5 +285,5 @@ export async function fetchUpstreamChain(urls: string[]): Promise<Buffer> {
   const lastErr = failure ?? missing;
   throw lastErr instanceof Error
     ? lastErr
-    : new UpstreamError(urls[urls.length - 1] ?? "", lastErr);
+    : new UpstreamError(urls[urls.length - 1] ?? '', lastErr);
 }

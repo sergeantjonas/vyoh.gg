@@ -1,14 +1,10 @@
-import { fireEvent, render, screen } from "@testing-library/react";
-import { type ReactNode, useEffect } from "react";
-import { describe, expect, it, vi } from "vitest";
-import {
-  ActiveGameProvider,
-  type GameOrigin,
-  useActiveGame,
-} from "./active-game-context";
-import { GameBreadcrumb } from "./game-breadcrumb";
+import { fireEvent, render, screen } from '@testing-library/react';
+import { type ReactNode, useEffect } from 'react';
+import { describe, expect, it, vi } from 'vitest';
+import { ActiveGameProvider, type GameOrigin, useActiveGame } from './active-game-context';
+import { GameBreadcrumb } from './game-breadcrumb';
 
-vi.mock("@tanstack/react-router", () => ({
+vi.mock('@tanstack/react-router', () => ({
   Link: ({ children, ...props }: { children: ReactNode } & Record<string, unknown>) => (
     <a {...(props as Record<string, unknown>)}>{children}</a>
   ),
@@ -17,16 +13,12 @@ vi.mock("@tanstack/react-router", () => ({
 // Default the persisted prefs to "rows" so the breadcrumb's layout gate
 // passes; the second describe block overrides it to "tiles" to exercise
 // the skip path.
-const layoutMock = { current: "rows" as "rows" | "tiles" };
-vi.mock("./use-library-prefs", () => ({
+const layoutMock = { current: 'rows' as 'rows' | 'tiles' };
+vi.mock('./use-library-prefs', () => ({
   useLibraryPrefs: () => [{ layout: layoutMock.current }, vi.fn()],
 }));
 
-function CaptureOrigin({
-  onMount,
-}: {
-  onMount: (read: () => GameOrigin | null) => void;
-}) {
+function CaptureOrigin({ onMount }: { onMount: (read: () => GameOrigin | null) => void }) {
   const { originRectRef } = useActiveGame();
   useEffect(() => {
     onMount(() => originRectRef.current);
@@ -34,9 +26,9 @@ function CaptureOrigin({
   return null;
 }
 
-describe("GameBreadcrumb (rows layout)", () => {
+describe('GameBreadcrumb (rows layout)', () => {
   it("captures the hero + logo rects with direction='backward' on click", () => {
-    layoutMock.current = "rows";
+    layoutMock.current = 'rows';
     const holder: { read: (() => GameOrigin | null) | null } = { read: null };
     render(
       <ActiveGameProvider>
@@ -49,21 +41,21 @@ describe("GameBreadcrumb (rows layout)", () => {
             holder.read = r;
           }}
         />
-      </ActiveGameProvider>
+      </ActiveGameProvider>,
     );
-    const link = screen.getByText("Library").closest("a");
-    if (!link) throw new Error("expected library link");
+    const link = screen.getByText('Library').closest('a');
+    if (!link) throw new Error('expected library link');
     fireEvent.click(link);
 
     const origin = holder.read?.() ?? null;
     expect(origin?.appid).toBe(730);
-    expect(origin?.direction).toBe("backward");
+    expect(origin?.direction).toBe('backward');
     expect(origin?.heroRect).toBeDefined();
     expect(origin?.logoRect).toBeDefined();
   });
 
-  it("captures a null logoRect when no logo element is mounted (text-fallback case)", () => {
-    layoutMock.current = "rows";
+  it('captures a null logoRect when no logo element is mounted (text-fallback case)', () => {
+    layoutMock.current = 'rows';
     const holder: { read: (() => GameOrigin | null) | null } = { read: null };
     render(
       <ActiveGameProvider>
@@ -75,10 +67,10 @@ describe("GameBreadcrumb (rows layout)", () => {
             holder.read = r;
           }}
         />
-      </ActiveGameProvider>
+      </ActiveGameProvider>,
     );
-    const link = screen.getByText("Library").closest("a");
-    if (!link) throw new Error("expected library link");
+    const link = screen.getByText('Library').closest('a');
+    if (!link) throw new Error('expected library link');
     fireEvent.click(link);
 
     const origin = holder.read?.() ?? null;
@@ -86,8 +78,8 @@ describe("GameBreadcrumb (rows layout)", () => {
     expect(origin?.logoRect).toBeNull();
   });
 
-  it("is a no-op when no hero element is mounted (defensive)", () => {
-    layoutMock.current = "rows";
+  it('is a no-op when no hero element is mounted (defensive)', () => {
+    layoutMock.current = 'rows';
     const holder: { read: (() => GameOrigin | null) | null } = { read: null };
     render(
       <ActiveGameProvider>
@@ -97,18 +89,18 @@ describe("GameBreadcrumb (rows layout)", () => {
             holder.read = r;
           }}
         />
-      </ActiveGameProvider>
+      </ActiveGameProvider>,
     );
-    const link = screen.getByText("Library").closest("a");
-    if (!link) throw new Error("expected library link");
+    const link = screen.getByText('Library').closest('a');
+    if (!link) throw new Error('expected library link');
     fireEvent.click(link);
     expect(holder.read?.() ?? null).toBeNull();
   });
 });
 
-describe("GameBreadcrumb (tiles layout)", () => {
-  it("skips setting an origin rect — tile layout intentionally has no backward morph", () => {
-    layoutMock.current = "tiles";
+describe('GameBreadcrumb (tiles layout)', () => {
+  it('skips setting an origin rect — tile layout intentionally has no backward morph', () => {
+    layoutMock.current = 'tiles';
     const holder: { read: (() => GameOrigin | null) | null } = { read: null };
     render(
       <ActiveGameProvider>
@@ -120,10 +112,10 @@ describe("GameBreadcrumb (tiles layout)", () => {
             holder.read = r;
           }}
         />
-      </ActiveGameProvider>
+      </ActiveGameProvider>,
     );
-    const link = screen.getByText("Library").closest("a");
-    if (!link) throw new Error("expected library link");
+    const link = screen.getByText('Library').closest('a');
+    if (!link) throw new Error('expected library link');
     fireEvent.click(link);
     expect(holder.read?.() ?? null).toBeNull();
   });

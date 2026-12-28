@@ -1,10 +1,10 @@
 // Baseline: personal — pair-level WR among your own matchups; no external comparison.
-import { ChampionSquareIcon } from "@/lol/_shared/assets/champion-square-icon";
-import { ConclusionCard } from "@/lol/_shared/ui/conclusion-card";
-import { useChampionName } from "@/lol/champions/use-champions";
-import { Link } from "@tanstack/react-router";
-import { type MatchSummary, excludeRemakes, formatPercent } from "@vyoh/shared";
-import { useMemo } from "react";
+import { ChampionSquareIcon } from '@/lol/_shared/assets/champion-square-icon';
+import { ConclusionCard } from '@/lol/_shared/ui/conclusion-card';
+import { useChampionName } from '@/lol/champions/use-champions';
+import { Link } from '@tanstack/react-router';
+import { type MatchSummary, excludeRemakes, formatPercent } from '@vyoh/shared';
+import { useMemo } from 'react';
 
 const MIN_SAMPLE = 3;
 const BAN_WR_THRESHOLD = 0.25;
@@ -66,15 +66,13 @@ function MatchupRowView({
       >
         <ChampionSquareIcon
           championName={row.oppChamp}
-          className={`size-5 shrink-0 rounded-sm ${isWorst ? "ring-1 ring-rose-500/50" : ""}`}
+          className={`size-5 shrink-0 rounded-sm ${isWorst ? 'ring-1 ring-rose-500/50' : ''}`}
         />
       </Link>
-      <span className="flex-1 truncate text-foreground/80">
-        {championName(row.oppChamp)}
-      </span>
+      <span className="flex-1 truncate text-foreground/80">{championName(row.oppChamp)}</span>
       <span className="tabular-nums text-muted-foreground/80">
         <span className="text-emerald-500/80">{row.wins}</span>
-        <span className="text-muted-foreground/40">{"–"}</span>
+        <span className="text-muted-foreground/40">{'–'}</span>
         <span className="text-rose-500/80">{losses}</span>
       </span>
       <span className="w-9 tabular-nums text-right text-muted-foreground/60">
@@ -142,8 +140,7 @@ export function TrendWorstMatchup({
   const losses = worst.games - worst.wins;
   const oppName = championName(worst.oppChamp);
   const verdict = `${worst.wins}–${losses} into ${oppName} across this window.`;
-  const prescription =
-    worst.wr <= BAN_WR_THRESHOLD ? `Consider banning ${oppName}.` : undefined;
+  const prescription = worst.wr <= BAN_WR_THRESHOLD ? `Consider banning ${oppName}.` : undefined;
 
   return (
     <ConclusionCard

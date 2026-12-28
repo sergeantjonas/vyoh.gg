@@ -1,11 +1,11 @@
-import { Injectable, NotFoundException } from "@nestjs/common";
-import { PrismaService } from "../prisma/prisma.service";
-import { achievementIconCandidates } from "../steam/client/achievement-icon-url";
-import type { Resolved } from "./lol-image.service";
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { PrismaService } from '../prisma/prisma.service';
+import { achievementIconCandidates } from '../steam/client/achievement-icon-url';
+import type { Resolved } from './lol-image.service';
 
-const STEAM_CDN_HOST = "https://shared.akamai.steamstatic.com";
-const STEAM_STORE_ASSETS_PATH = "store_item_assets";
-const STEAM_STORE_BG_HOST = "https://store.akamai.steamstatic.com";
+const STEAM_CDN_HOST = 'https://shared.akamai.steamstatic.com';
+const STEAM_STORE_ASSETS_PATH = 'store_item_assets';
+const STEAM_STORE_BG_HOST = 'https://store.akamai.steamstatic.com';
 
 // Compose the hashed → legacy fallback chain for a single Steam asset. When
 // enrichment has a content-hashed path the proxy hits it first (immutable,
@@ -18,11 +18,11 @@ function composeAssetUrls(
   appid: number,
   hashedPath: string | null | undefined,
   timestamp: bigint | null | undefined,
-  legacyFilename: string
+  legacyFilename: string,
 ): string[] {
   const legacy = `${STEAM_CDN_HOST}/${STEAM_STORE_ASSETS_PATH}/steam/apps/${appid}/${legacyFilename}`;
   if (!hashedPath) return [legacy];
-  const t = timestamp != null ? `?t=${timestamp.toString()}` : "";
+  const t = timestamp != null ? `?t=${timestamp.toString()}` : '';
   const hashed = `${STEAM_CDN_HOST}/${STEAM_STORE_ASSETS_PATH}/steam/apps/${appid}/${hashedPath}${t}`;
   return [hashed, legacy];
 }
@@ -78,8 +78,8 @@ export class SteamImageService {
   async capsule(appid: number): Promise<Resolved> {
     const row = await this.resolveAssetRow(appid);
     return {
-      urls: composeAssetUrls(appid, row?.headerPath, row?.assetTimestamp, "header.jpg"),
-      params: { width: 231, height: 87, fit: "cover", quality: 85 },
+      urls: composeAssetUrls(appid, row?.headerPath, row?.assetTimestamp, 'header.jpg'),
+      params: { width: 231, height: 87, fit: 'cover', quality: 85 },
     };
   }
 
@@ -92,7 +92,7 @@ export class SteamImageService {
   async capsuleLarge(appid: number): Promise<Resolved> {
     const row = await this.resolveAssetRow(appid);
     return {
-      urls: composeAssetUrls(appid, row?.headerPath, row?.assetTimestamp, "header.jpg"),
+      urls: composeAssetUrls(appid, row?.headerPath, row?.assetTimestamp, 'header.jpg'),
       params: { width: 460, quality: 88 },
     };
   }
@@ -104,7 +104,7 @@ export class SteamImageService {
         appid,
         row?.libraryCapsulePath,
         row?.assetTimestamp,
-        "library_600x900.jpg"
+        'library_600x900.jpg',
       ),
       params: { width: 300, quality: 85 },
     };
@@ -121,13 +121,8 @@ export class SteamImageService {
     // common path.
     return {
       urls: [
-        ...composeAssetUrls(
-          appid,
-          row?.libraryHeroPath,
-          row?.assetTimestamp,
-          "library_hero.jpg"
-        ),
-        ...composeAssetUrls(appid, row?.headerPath, row?.assetTimestamp, "header.jpg"),
+        ...composeAssetUrls(appid, row?.libraryHeroPath, row?.assetTimestamp, 'library_hero.jpg'),
+        ...composeAssetUrls(appid, row?.headerPath, row?.assetTimestamp, 'header.jpg'),
       ],
       // `enlarge: true` lets Sharp upscale the 460-wide header source to
       // 1280 when it's the only available banner. For 1920-wide
@@ -168,20 +163,15 @@ export class SteamImageService {
       appid,
       row?.libraryHero2xPath,
       row?.assetTimestamp,
-      "library_hero_2x.jpg"
+      'library_hero_2x.jpg',
     );
     const oneX = composeAssetUrls(
       appid,
       row?.libraryHeroPath,
       row?.assetTimestamp,
-      "library_hero.jpg"
+      'library_hero.jpg',
     );
-    const header = composeAssetUrls(
-      appid,
-      row?.headerPath,
-      row?.assetTimestamp,
-      "header.jpg"
-    );
+    const header = composeAssetUrls(appid, row?.headerPath, row?.assetTimestamp, 'header.jpg');
     const sgdb = row?.sgdbHeroUrl ? [row.sgdbHeroUrl] : [];
     return {
       urls: [...sgdb, ...twoX, ...oneX, ...header],
@@ -204,7 +194,7 @@ export class SteamImageService {
       select: { logoPath: true },
     });
     return {
-      urls: composeAssetUrls(appid, row?.logoPath, null, "logo.png"),
+      urls: composeAssetUrls(appid, row?.logoPath, null, 'logo.png'),
       // `trim: true` strips transparent padding from the upstream PNG before
       // resize, normalising the displayed size across publishers. Without
       // this, logos with built-in 30%+ alpha padding (NieR Replicant,
@@ -238,12 +228,12 @@ export class SteamImageService {
       where: { appid },
       select: { libraryHeroPath: true, assetTimestamp: true },
     });
-    const t = row?.assetTimestamp != null ? `?t=${row.assetTimestamp.toString()}` : "";
+    const t = row?.assetTimestamp != null ? `?t=${row.assetTimestamp.toString()}` : '';
     const heroUrls = composeAssetUrls(
       appid,
       row?.libraryHeroPath,
       row?.assetTimestamp,
-      "library_hero.jpg"
+      'library_hero.jpg',
     );
     return {
       urls: [

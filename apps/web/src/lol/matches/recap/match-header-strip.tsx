@@ -1,15 +1,9 @@
-import { GoldIcon, KillsIcon } from "@/components/game-icons";
-import { useMatchTimeline } from "@/lol/matches/use-match-timeline";
-import type { TeamSummary } from "@vyoh/shared";
-import { SoulChip, TeamObjectiveStrip, computeSoul } from "./team-objective-strip";
+import { GoldIcon, KillsIcon } from '@/components/game-icons';
+import { useMatchTimeline } from '@/lol/matches/use-match-timeline';
+import type { TeamSummary } from '@vyoh/shared';
+import { SoulChip, TeamObjectiveStrip, computeSoul } from './team-objective-strip';
 
-export function MatchHeaderStrip({
-  matchId,
-  teams,
-}: {
-  matchId: string;
-  teams: TeamSummary[];
-}) {
+export function MatchHeaderStrip({ matchId, teams }: { matchId: string; teams: TeamSummary[] }) {
   const timeline = useMatchTimeline(matchId);
   const soul = computeSoul(timeline.data);
   const blue = teams.find((t) => t.teamId === 100);
@@ -24,16 +18,12 @@ export function MatchHeaderStrip({
       <div className="flex flex-col gap-1.5">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <span className="flex items-center gap-1.5">
-            <span className="text-lg font-bold tabular-nums text-blue-400">
-              {blue.totalKills}
-            </span>
+            <span className="text-lg font-bold tabular-nums text-blue-400">{blue.totalKills}</span>
             <KillsIcon className="size-4" />
           </span>
           <span className="flex items-center gap-1 text-amber-400/80">
             <GoldIcon className="size-3.5" />
-            <span className="font-mono text-xs tabular-nums">
-              {fmtGold(blue.totalGold)}
-            </span>
+            <span className="font-mono text-xs tabular-nums">{fmtGold(blue.totalGold)}</span>
           </span>
           {blue.objectives.champion.first && (
             <span className="rounded bg-red-400/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-red-400">
@@ -70,16 +60,12 @@ export function MatchHeaderStrip({
             </span>
           )}
           <span className="flex items-center gap-1 text-amber-400/80">
-            <span className="font-mono text-xs tabular-nums">
-              {fmtGold(red.totalGold)}
-            </span>
+            <span className="font-mono text-xs tabular-nums">{fmtGold(red.totalGold)}</span>
             <GoldIcon className="size-3.5" />
           </span>
           <span className="flex items-center gap-1.5">
             <KillsIcon className="size-4" />
-            <span className="text-lg font-bold tabular-nums text-red-400">
-              {red.totalKills}
-            </span>
+            <span className="text-lg font-bold tabular-nums text-red-400">{red.totalKills}</span>
           </span>
         </div>
         <div className="flex justify-end">

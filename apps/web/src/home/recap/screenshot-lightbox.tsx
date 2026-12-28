@@ -1,12 +1,12 @@
-import { usePrefersReducedMotion } from "@/lib/use-prefers-reduced-motion";
-import * as DialogPrimitive from "@radix-ui/react-dialog";
+import { usePrefersReducedMotion } from '@/lib/use-prefers-reduced-motion';
+import * as DialogPrimitive from '@radix-ui/react-dialog';
 import {
   type SteamScreenshotEntry,
   steamScreenshotFullUrl,
   steamScreenshotThumbUrl,
-} from "@vyoh/shared";
-import { ChevronLeft, ChevronRight, X } from "lucide-react";
-import { type CSSProperties, useCallback, useEffect, useState } from "react";
+} from '@vyoh/shared';
+import { ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { type CSSProperties, useCallback, useEffect, useState } from 'react';
 
 /**
  * Chapter-closer screenshot strip with a Radix Dialog lightbox. Scoped to
@@ -33,7 +33,7 @@ import { type CSSProperties, useCallback, useEffect, useState } from "react";
 export function ScreenshotLightboxStrip({
   appid,
   screenshots,
-  thumbClassName = "h-20 w-auto",
+  thumbClassName = 'h-20 w-auto',
   nudged = true,
   baseDelay = 0,
 }: {
@@ -68,7 +68,7 @@ export function ScreenshotLightboxStrip({
         return next;
       });
     },
-    [screenshots.length]
+    [screenshots.length],
   );
 
   // Keyboard navigation — ESC closes via Radix's built-in handling, ←/→
@@ -77,16 +77,16 @@ export function ScreenshotLightboxStrip({
   useEffect(() => {
     if (openIndex === null) return;
     function onKey(e: KeyboardEvent) {
-      if (e.key === "ArrowRight") {
+      if (e.key === 'ArrowRight') {
         e.preventDefault();
         step(1);
-      } else if (e.key === "ArrowLeft") {
+      } else if (e.key === 'ArrowLeft') {
         e.preventDefault();
         step(-1);
       }
     }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
   }, [openIndex, step]);
 
   if (screenshots.length === 0) return null;
@@ -102,10 +102,10 @@ export function ScreenshotLightboxStrip({
   // invisible to assistive tech and to test queries).
   const renderThumb = (s: SteamScreenshotEntry, i: number) => {
     const delay = baseDelay + i * 0.04;
-    const indexLabel = `S${String(i + 1).padStart(2, "0")}`;
+    const indexLabel = `S${String(i + 1).padStart(2, '0')}`;
     const reveal: CSSProperties = {
       opacity: nudged ? 1 : 0,
-      transform: nudged ? "translateY(0)" : "translateY(8px)",
+      transform: nudged ? 'translateY(0)' : 'translateY(8px)',
       transition: `opacity 600ms ease-out ${delay}s, transform 600ms ease-out ${delay}s`,
     };
     return (
@@ -130,7 +130,7 @@ export function ScreenshotLightboxStrip({
         <p
           aria-hidden="true"
           className="mt-1.5 text-center font-mono text-[10px] tabular-nums text-foreground/55 uppercase tracking-[0.18em]"
-          style={{ textShadow: "0 1px 2px rgba(0,0,0,0.7)" }}
+          style={{ textShadow: '0 1px 2px rgba(0,0,0,0.7)' }}
         >
           {indexLabel}
         </p>
@@ -176,14 +176,12 @@ export function ScreenshotLightboxStrip({
             data-screenshot-marquee=""
             className="flex w-max items-start gap-2 px-3 py-1"
             style={{
-              animation: "recap-marquee 60s linear infinite",
-              animationPlayState: driftRunning ? "running" : "paused",
-              willChange: "transform",
+              animation: 'recap-marquee 60s linear infinite',
+              animationPlayState: driftRunning ? 'running' : 'paused',
+              willChange: 'transform',
             }}
           >
-            <ul className="flex flex-nowrap items-start gap-2">
-              {screenshots.map(renderThumb)}
-            </ul>
+            <ul className="flex flex-nowrap items-start gap-2">{screenshots.map(renderThumb)}</ul>
             {/* Aria-hidden duplicate — required for the seamless loop
                 (track translates by -50% of its width, the duplicate
                 lands where the original was). Aria-hidden + tabIndex=-1
@@ -210,9 +208,9 @@ export function ScreenshotLightboxStrip({
                   <p
                     aria-hidden="true"
                     className="mt-1.5 text-center font-mono text-[10px] tabular-nums text-foreground/55 uppercase tracking-[0.18em]"
-                    style={{ textShadow: "0 1px 2px rgba(0,0,0,0.7)" }}
+                    style={{ textShadow: '0 1px 2px rgba(0,0,0,0.7)' }}
                   >
-                    S{String(i + 1).padStart(2, "0")}
+                    S{String(i + 1).padStart(2, '0')}
                   </p>
                 </li>
               ))}
@@ -225,9 +223,7 @@ export function ScreenshotLightboxStrip({
         <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0" />
         <DialogPrimitive.Content className="-translate-x-1/2 -translate-y-1/2 fixed top-1/2 left-1/2 z-50 max-h-[95vh] max-w-[95vw] shadow-none outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95">
           <DialogPrimitive.Title className="sr-only">
-            {active
-              ? `Screenshot ${(openIndex ?? 0) + 1} of ${screenshots.length}`
-              : "Screenshot"}
+            {active ? `Screenshot ${(openIndex ?? 0) + 1} of ${screenshots.length}` : 'Screenshot'}
           </DialogPrimitive.Title>
           {active ? (
             // width/height reserve the layout box before pixels arrive so

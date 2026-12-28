@@ -24,7 +24,7 @@ const CORPORATE_SUFFIX_RE =
   /(,?\s*(?:Inc\.?|Ltd\.?|LLC|Limited|GmbH|Co\.,?\s*Ltd\.?|Corporation|Corp\.?|Entertainment|Games|Studios?|Interactive))+\s*$/i;
 
 function tidyEntityName(name: string): string {
-  return name.replace(CORPORATE_SUFFIX_RE, "").trim() || name;
+  return name.replace(CORPORATE_SUFFIX_RE, '').trim() || name;
 }
 
 // Drop duplicates AFTER tidying — a publisher list that already names the
@@ -58,12 +58,12 @@ export function CreditsLine({ developers, publishers, franchises }: CreditsLineP
   const tidyFranchises = tidyList(franchises);
 
   const segments: { label: string; values: string[] }[] = [];
-  if (tidyDevs.length > 0) segments.push({ label: "by", values: tidyDevs });
+  if (tidyDevs.length > 0) segments.push({ label: 'by', values: tidyDevs });
   if (tidyPubs.length > 0) {
-    segments.push({ label: "Published by", values: tidyPubs });
+    segments.push({ label: 'Published by', values: tidyPubs });
   }
   if (tidyFranchises.length > 0) {
-    segments.push({ label: "Franchise", values: tidyFranchises });
+    segments.push({ label: 'Franchise', values: tidyFranchises });
   }
   if (segments.length === 0) return null;
   return (
@@ -72,7 +72,7 @@ export function CreditsLine({ developers, publishers, franchises }: CreditsLineP
         <span key={segment.label}>
           {i > 0 && <span className="px-1.5 opacity-50">·</span>}
           <span className="opacity-75">{segment.label} </span>
-          <span className="text-foreground/80">{segment.values.join(", ")}</span>
+          <span className="text-foreground/80">{segment.values.join(', ')}</span>
         </span>
       ))}
     </p>

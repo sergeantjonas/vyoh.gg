@@ -1,35 +1,29 @@
-import { cn } from "@/lib/utils";
-import { roleIconUrl } from "@/lol/_shared/assets/champion-icon";
-import { type RolePosition, isRolePosition } from "@vyoh/shared";
-import { useState } from "react";
+import { cn } from '@/lib/utils';
+import { roleIconUrl } from '@/lol/_shared/assets/champion-icon';
+import { type RolePosition, isRolePosition } from '@vyoh/shared';
+import { useState } from 'react';
 
 // The type and its guard live in shared so the api can run the same champion
 // aggregation; re-exported here because every LoL surface reaches for them
 // alongside the icon.
 export { isRolePosition, type RolePosition };
 
-export const ROLE_ORDER: RolePosition[] = [
-  "TOP",
-  "JUNGLE",
-  "MIDDLE",
-  "BOTTOM",
-  "UTILITY",
-];
+export const ROLE_ORDER: RolePosition[] = ['TOP', 'JUNGLE', 'MIDDLE', 'BOTTOM', 'UTILITY'];
 
 export const ROLE_LABEL: Record<RolePosition, string> = {
-  TOP: "Top",
-  JUNGLE: "Jungle",
-  MIDDLE: "Mid",
-  BOTTOM: "Bot",
-  UTILITY: "Support",
+  TOP: 'Top',
+  JUNGLE: 'Jungle',
+  MIDDLE: 'Mid',
+  BOTTOM: 'Bot',
+  UTILITY: 'Support',
 };
 
 const POSITION_SLUG: Record<RolePosition, string> = {
-  TOP: "top",
-  JUNGLE: "jungle",
-  MIDDLE: "middle",
-  BOTTOM: "bottom",
-  UTILITY: "utility",
+  TOP: 'top',
+  JUNGLE: 'jungle',
+  MIDDLE: 'middle',
+  BOTTOM: 'bottom',
+  UTILITY: 'utility',
 };
 
 export function rolePositionIconUrl(position: RolePosition): string {
@@ -56,54 +50,40 @@ function RoleIconFallback({ position, className, title }: RoleIconProps) {
       strokeWidth={1.4}
       strokeLinecap="round"
       strokeLinejoin="round"
-      className={cn("inline-block shrink-0", className)}
+      className={cn('inline-block shrink-0', className)}
       role="img"
       aria-label={title ?? ROLE_LABEL[position]}
     >
-      {position === "TOP" && (
+      {position === 'TOP' && (
         <>
           <path d="M2.5 2.5h6" />
           <path d="M2.5 2.5v6" />
           <path d="M13.5 13.5l-9-9" strokeOpacity="0.45" />
         </>
       )}
-      {position === "JUNGLE" && (
+      {position === 'JUNGLE' && (
         <>
           <circle cx="5.5" cy="6.5" r="1.2" fill="currentColor" stroke="none" />
           <circle cx="9.5" cy="5.5" r="1.2" fill="currentColor" stroke="none" />
-          <circle
-            cx="7.5"
-            cy="10"
-            r="1.2"
-            fill="currentColor"
-            stroke="none"
-            opacity="0.7"
-          />
-          <circle
-            cx="11"
-            cy="10.5"
-            r="1.2"
-            fill="currentColor"
-            stroke="none"
-            opacity="0.5"
-          />
+          <circle cx="7.5" cy="10" r="1.2" fill="currentColor" stroke="none" opacity="0.7" />
+          <circle cx="11" cy="10.5" r="1.2" fill="currentColor" stroke="none" opacity="0.5" />
         </>
       )}
-      {position === "MIDDLE" && (
+      {position === 'MIDDLE' && (
         <>
           <path d="M2.5 13.5l11-11" />
           <path d="M3 8.5l4.5-4.5" strokeOpacity="0.45" />
           <path d="M8.5 12.5L13 8" strokeOpacity="0.45" />
         </>
       )}
-      {position === "BOTTOM" && (
+      {position === 'BOTTOM' && (
         <>
           <path d="M13.5 13.5h-6" />
           <path d="M13.5 13.5v-6" />
           <path d="M2.5 2.5l9 9" strokeOpacity="0.45" />
         </>
       )}
-      {position === "UTILITY" && (
+      {position === 'UTILITY' && (
         <>
           <path d="M8 3v10" />
           <path d="M3 8h10" />
@@ -124,7 +104,7 @@ export function RoleIcon({ position, className, title }: RoleIconProps) {
       src={rolePositionIconUrl(position)}
       alt={title ?? ROLE_LABEL[position]}
       onError={() => setErrored(true)}
-      className={cn("inline-block shrink-0 select-none", className)}
+      className={cn('inline-block shrink-0 select-none', className)}
       draggable={false}
     />
   );

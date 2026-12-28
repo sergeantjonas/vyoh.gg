@@ -1,7 +1,7 @@
-import { isWebKit } from "@/lib/is-webkit";
-import { topLevelScope } from "@/lib/top-level-scope";
-import { supportsViewTransitions } from "@/lib/view-transition-nav";
-import { steamTabIndex } from "@/steam/tabs";
+import { isWebKit } from '@/lib/is-webkit';
+import { topLevelScope } from '@/lib/top-level-scope';
+import { supportsViewTransitions } from '@/lib/view-transition-nav';
+import { steamTabIndex } from '@/steam/tabs';
 
 // LoL's slide order. It keeps the index ("") so a navigation to or from the
 // profile still has a direction, while the rendered strip (`LOL_STRIP_TABS`
@@ -9,35 +9,31 @@ import { steamTabIndex } from "@/steam/tabs";
 // link. Steam keeps the same split between `STEAM_TAB_SEGMENTS` and
 // `STEAM_STRIP_SEGMENTS`. If the two orders are ever folded, fold them as a
 // pair the way Steam's are, not by dropping the index from this one.
-const LOL_TAB_ORDER = ["", "matches", "trends", "champions", "live"] as const;
+const LOL_TAB_ORDER = ['', 'matches', 'trends', 'champions', 'live'] as const;
 
 type ParsedLocationLike = { pathname: string };
 
 export type NavigationType =
-  | "slide-left"
-  | "slide-right"
-  | "intra-section"
-  | "cross-section"
-  | "account-swap";
+  'slide-left' | 'slide-right' | 'intra-section' | 'cross-section' | 'account-swap';
 
 function lolTabIndex(pathname: string, slug: string): number {
   const base = `/lol/${slug}`;
   if (pathname === base || pathname === `${base}/`) return 0;
   if (!pathname.startsWith(`${base}/`)) return -1;
   const rest = pathname.slice(base.length + 1);
-  const seg = rest.split("/")[0] ?? "";
+  const seg = rest.split('/')[0] ?? '';
   const idx = LOL_TAB_ORDER.indexOf(seg as (typeof LOL_TAB_ORDER)[number]);
   return idx === -1 ? -1 : idx;
 }
 
 function lolSlug(pathname: string): string | null {
-  if (!pathname.startsWith("/lol/")) return null;
-  const seg = pathname.slice("/lol/".length).split("/")[0];
+  if (!pathname.startsWith('/lol/')) return null;
+  const seg = pathname.slice('/lol/'.length).split('/')[0];
   return seg || null;
 }
 
 function isLolListDetailPair(from: string, to: string, slug: string): boolean {
-  for (const sub of ["matches", "champions"]) {
+  for (const sub of ['matches', 'champions']) {
     const root = `/lol/${slug}/${sub}`;
     const fromIn = from === root || from.startsWith(`${root}/`);
     const toIn = to === root || to.startsWith(`${root}/`);
@@ -47,7 +43,7 @@ function isLolListDetailPair(from: string, to: string, slug: string): boolean {
 }
 
 function isSteamLibraryPair(from: string, to: string): boolean {
-  const inLib = (p: string) => p === "/steam/library" || p.startsWith("/steam/library/");
+  const inLib = (p: string) => p === '/steam/library' || p.startsWith('/steam/library/');
   return inLib(from) && inLib(to);
 }
 
@@ -60,7 +56,7 @@ function isSteamLibraryPair(from: string, to: string): boolean {
  */
 export function getNavigationType(
   from: ParsedLocationLike | undefined,
-  to: ParsedLocationLike
+  to: ParsedLocationLike,
 ): Array<string> | false {
   if (!from) return false;
   if (from.pathname === to.pathname) return false;
@@ -74,13 +70,13 @@ export function getNavigationType(
 
   const fromScope = topLevelScope(from.pathname);
   const toScope = topLevelScope(to.pathname);
-  if (fromScope !== toScope) return ["cross-section"];
+  if (fromScope !== toScope) return ['cross-section'];
 
-  if (fromScope === "/lol") {
+  if (fromScope === '/lol') {
     const fromSlug = lolSlug(from.pathname);
     const toSlug = lolSlug(to.pathname);
-    if (!fromSlug || !toSlug) return ["cross-section"];
-    if (fromSlug !== toSlug) return ["account-swap"];
+    if (!fromSlug || !toSlug) return ['cross-section'];
+    if (fromSlug !== toSlug) return ['account-swap'];
     // List ↔ detail pairs are owned end-to-end by per-element handlers
     // (hand-rolled startViewTransition on the forward card click, rect-based
     // `el.animate()` on the back-mount). Returning a type here would wrap
@@ -92,13 +88,13 @@ export function getNavigationType(
     if (isLolListDetailPair(from.pathname, to.pathname, toSlug)) return false;
     const fromIdx = lolTabIndex(from.pathname, fromSlug);
     const toIdx = lolTabIndex(to.pathname, toSlug);
-    if (fromIdx < 0 || toIdx < 0) return ["intra-section"];
-    if (toIdx > fromIdx) return ["slide-left"];
-    if (toIdx < fromIdx) return ["slide-right"];
-    return ["intra-section"];
+    if (fromIdx < 0 || toIdx < 0) return ['intra-section'];
+    if (toIdx > fromIdx) return ['slide-left'];
+    if (toIdx < fromIdx) return ['slide-right'];
+    return ['intra-section'];
   }
 
-  if (fromScope === "/steam") {
+  if (fromScope === '/steam') {
     // See comment on the matching LoL branch — list ↔ game pairs are owned
     // end-to-end by per-element handlers; router VT here only adds freeze.
     if (isSteamLibraryPair(from.pathname, to.pathname)) return false;
@@ -114,11 +110,11 @@ export function getNavigationType(
     if (isWebKit()) return false;
     const fromIdx = steamTabIndex(from.pathname);
     const toIdx = steamTabIndex(to.pathname);
-    if (fromIdx < 0 || toIdx < 0) return ["intra-section"];
-    if (toIdx > fromIdx) return ["slide-left"];
-    if (toIdx < fromIdx) return ["slide-right"];
-    return ["intra-section"];
+    if (fromIdx < 0 || toIdx < 0) return ['intra-section'];
+    if (toIdx > fromIdx) return ['slide-left'];
+    if (toIdx < fromIdx) return ['slide-right'];
+    return ['intra-section'];
   }
 
-  return ["cross-section"];
+  return ['cross-section'];
 }

@@ -8,5 +8,5 @@
 // Exactly one element may own each id at a time — see the single-mount logic in
 // both call sites, gated on `compact` (scroll state) + `isProfileIndex`. The
 // constants live here so the two files can't drift apart on the literal.
-export const IDENTITY_AVATAR_MORPH_ID = "lol-identity-avatar";
-export const IDENTITY_NAME_MORPH_ID = "lol-identity-name";
+export const IDENTITY_AVATAR_MORPH_ID = 'lol-identity-avatar';
+export const IDENTITY_NAME_MORPH_ID = 'lol-identity-name';

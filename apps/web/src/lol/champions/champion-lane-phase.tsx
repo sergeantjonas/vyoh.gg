@@ -1,8 +1,8 @@
-import { cn } from "@/lib/utils";
-import { useAccountFromSlug } from "@/lol/_shared/account/use-account-from-slug";
-import { ConclusionCard } from "@/lol/_shared/ui/conclusion-card";
-import { useChampionLanePhase } from "@/lol/champions/use-champion-lane-phase";
-import type { LanePhaseMetric } from "@vyoh/shared";
+import { cn } from '@/lib/utils';
+import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
+import { ConclusionCard } from '@/lol/_shared/ui/conclusion-card';
+import { useChampionLanePhase } from '@/lol/champions/use-champion-lane-phase';
+import type { LanePhaseMetric } from '@vyoh/shared';
 
 // Total games on the champion (with a lane opponent + 10-min frame) needed before
 // the tile is worth rendering — mirrors the other champion-detail tiles.
@@ -14,28 +14,16 @@ function fmtSigned(diff: number): string {
   return r > 0 ? `+${r}` : String(r);
 }
 
-function LaneStatTile({
-  label,
-  metric,
-}: {
-  label: string;
-  metric: LanePhaseMetric;
-}) {
+function LaneStatTile({ label, metric }: { label: string; metric: LanePhaseMetric }) {
   const rounded = Math.round(metric.diff);
   const tone =
-    rounded > 0
-      ? "text-emerald-400"
-      : rounded < 0
-        ? "text-rose-400"
-        : "text-muted-foreground";
+    rounded > 0 ? 'text-emerald-400' : rounded < 0 ? 'text-rose-400' : 'text-muted-foreground';
   return (
     // Transparent recipe (bg-card/50): these tiles are nested inside the frosted
     // ConclusionCard — one level of glass (see repo-conventions).
     <div className="flex flex-col gap-1 rounded-md border bg-card/50 p-3">
-      <span className="text-[10px] uppercase tracking-wide text-muted-foreground/70">
-        {label}
-      </span>
-      <span className={cn("text-2xl font-semibold tabular-nums", tone)}>
+      <span className="text-[10px] uppercase tracking-wide text-muted-foreground/70">{label}</span>
+      <span className={cn('text-2xl font-semibold tabular-nums', tone)}>
         {fmtSigned(metric.diff)}
       </span>
       <span className="text-[10px] text-muted-foreground/60">

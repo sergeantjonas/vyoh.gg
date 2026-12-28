@@ -1,7 +1,7 @@
-import { Injectable } from "@nestjs/common";
-import type { HomeActivityIntensity } from "@vyoh/shared";
-import { OWNER_TIME_ZONE, excludeBlipSessions } from "@vyoh/shared";
-import { PrismaService } from "../prisma/prisma.service";
+import { Injectable } from '@nestjs/common';
+import type { HomeActivityIntensity } from '@vyoh/shared';
+import { OWNER_TIME_ZONE, excludeBlipSessions } from '@vyoh/shared';
+import { PrismaService } from '../prisma/prisma.service';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const MIN_MS = 60_000;
@@ -18,28 +18,22 @@ export interface PlaySessionInterval {
   endedAt: Date | null;
 }
 
-export function computeIntensity(
-  lolMatches24h: number,
-  steamMinutesToday: number
-): number {
+export function computeIntensity(lolMatches24h: number, steamMinutesToday: number): number {
   const lolNorm = Math.min(1, Math.max(0, lolMatches24h) / LOL_SATURATION_MATCHES);
-  const steamNorm = Math.min(
-    1,
-    Math.max(0, steamMinutesToday) / STEAM_SATURATION_MINUTES
-  );
+  const steamNorm = Math.min(1, Math.max(0, steamMinutesToday) / STEAM_SATURATION_MINUTES);
   return Math.max(lolNorm, steamNorm);
 }
 
 function tzOffsetMs(instant: Date, timeZone: string): number {
-  const parts = new Intl.DateTimeFormat("en-US", {
+  const parts = new Intl.DateTimeFormat('en-US', {
     timeZone,
-    hourCycle: "h23",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
+    hourCycle: 'h23',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
   }).formatToParts(instant);
   const m: Record<string, string> = {};
   for (const p of parts) m[p.type] = p.value;
@@ -49,7 +43,7 @@ function tzOffsetMs(instant: Date, timeZone: string): number {
     Number(m.day),
     Number(m.hour),
     Number(m.minute),
-    Number(m.second)
+    Number(m.second),
   );
   return asUTC - instant.getTime();
 }
@@ -60,15 +54,15 @@ function tzOffsetMs(instant: Date, timeZone: string): number {
  * so the single offset correction below is always correct.
  */
 export function startOfLocalDay(now: Date, timeZone: string): Date {
-  const dateParts = new Intl.DateTimeFormat("en-CA", {
+  const dateParts = new Intl.DateTimeFormat('en-CA', {
     timeZone,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
   }).formatToParts(now);
-  const y = Number(dateParts.find((p) => p.type === "year")?.value);
-  const m = Number(dateParts.find((p) => p.type === "month")?.value);
-  const d = Number(dateParts.find((p) => p.type === "day")?.value);
+  const y = Number(dateParts.find((p) => p.type === 'year')?.value);
+  const m = Number(dateParts.find((p) => p.type === 'month')?.value);
+  const d = Number(dateParts.find((p) => p.type === 'day')?.value);
   const candidate = new Date(Date.UTC(y, m - 1, d));
   const offset = tzOffsetMs(candidate, timeZone);
   return new Date(candidate.getTime() - offset);
@@ -83,7 +77,7 @@ export function startOfLocalDay(now: Date, timeZone: string): Date {
 export function clipSessionMinutes(
   intervals: PlaySessionInterval[],
   dayStart: Date,
-  now: Date
+  now: Date,
 ): number {
   const startMs = dayStart.getTime();
   const endMs = now.getTime();
@@ -122,11 +116,7 @@ export class HomeActivityIntensityService {
     ]);
 
     const lolMatches24h = matchRows.length;
-    const steamMinutesToday = clipSessionMinutes(
-      excludeBlipSessions(sessionRows),
-      dayStart,
-      now
-    );
+    const steamMinutesToday = clipSessionMinutes(excludeBlipSessions(sessionRows), dayStart, now);
     const intensity = computeIntensity(lolMatches24h, steamMinutesToday);
 
     return {

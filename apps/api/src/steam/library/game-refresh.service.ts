@@ -1,14 +1,14 @@
-import { Injectable, Logger, NotFoundException } from "@nestjs/common";
-import type { SteamGameRefreshResult, SteamGameRefreshRun } from "@vyoh/shared";
-import { PrismaService } from "../../prisma/prisma.service";
-import { SyncJobRegistry } from "../../sync-jobs/sync-job-registry.service";
-import { SteamAchievementSchemaService } from "../achievements/achievement-schema.service";
-import { SteamGlobalRarityService } from "../achievements/global-rarity.service";
-import { SteamPlayerUnlocksService } from "../achievements/player-unlocks.service";
-import { SteamEnrichmentService } from "../enrichment/enrichment.service";
-import { SteamOwnedGamesService } from "./owned-games.service";
+import { Injectable, Logger, NotFoundException } from '@nestjs/common';
+import type { SteamGameRefreshResult, SteamGameRefreshRun } from '@vyoh/shared';
+import { PrismaService } from '../../prisma/prisma.service';
+import { SyncJobRegistry } from '../../sync-jobs/sync-job-registry.service';
+import { SteamAchievementSchemaService } from '../achievements/achievement-schema.service';
+import { SteamGlobalRarityService } from '../achievements/global-rarity.service';
+import { SteamPlayerUnlocksService } from '../achievements/player-unlocks.service';
+import { SteamEnrichmentService } from '../enrichment/enrichment.service';
+import { SteamOwnedGamesService } from './owned-games.service';
 
-const JOB = "steam-game-refresh";
+const JOB = 'steam-game-refresh';
 
 // The owner's per-game "fetch now": every poller's leg for one appid, in the
 // order the foreign keys need (schema before unlocks and rarity), reported
@@ -26,7 +26,7 @@ export class SteamGameRefreshService {
     private readonly unlocks: SteamPlayerUnlocksService,
     private readonly rarity: SteamGlobalRarityService,
     private readonly enrichment: SteamEnrichmentService,
-    private readonly ownedGames: SteamOwnedGamesService
+    private readonly ownedGames: SteamOwnedGamesService,
   ) {}
 
   async refresh(appid: number): Promise<SteamGameRefreshResult> {
@@ -38,7 +38,7 @@ export class SteamGameRefreshService {
       throw new NotFoundException(`Steam app ${appid} is not in the tracked library.`);
     }
     const outcome = await this.jobs.execute(JOB, () => this.runLegs(appid));
-    return outcome.ran ? outcome.result : { ran: false, reason: "already running" };
+    return outcome.ran ? outcome.result : { ran: false, reason: 'already running' };
   }
 
   private async runLegs(appid: number): Promise<SteamGameRefreshRun> {
@@ -60,7 +60,7 @@ export class SteamGameRefreshService {
       ? await this.rarity.refreshRarity([appid])
       : { rowsWritten: 0, failed: 0 };
 
-    let enrichment: SteamGameRefreshRun["legs"]["enrichment"];
+    let enrichment: SteamGameRefreshRun['legs']['enrichment'];
     try {
       enrichment = {
         written: (await this.enrichment.enrichApps([appid])) > 0,
@@ -80,9 +80,7 @@ export class SteamGameRefreshService {
       this.logger.warn(`owned-games snapshot for appid=${appid} failed: ${err}`);
       playtimeFailed = true;
     }
-    const afterMinutes = playtimeFailed
-      ? beforeMinutes
-      : await this.latestPlaytime(appid);
+    const afterMinutes = playtimeFailed ? beforeMinutes : await this.latestPlaytime(appid);
 
     return {
       ran: true,
@@ -109,7 +107,7 @@ export class SteamGameRefreshService {
   private async latestPlaytime(appid: number): Promise<number | null> {
     const row = await this.prisma.steamPlaytimeSnapshot.findFirst({
       where: { appid },
-      orderBy: { snapshotDate: "desc" },
+      orderBy: { snapshotDate: 'desc' },
       select: { playtimeForeverMinutes: true },
     });
     return row?.playtimeForeverMinutes ?? null;

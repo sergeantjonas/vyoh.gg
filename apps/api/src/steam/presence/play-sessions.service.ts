@@ -1,6 +1,6 @@
-import { Injectable, Logger } from "@nestjs/common";
-import { PrismaService } from "../../prisma/prisma.service";
-import { SteamPlayerUnlocksService } from "../achievements/player-unlocks.service";
+import { Injectable, Logger } from '@nestjs/common';
+import { PrismaService } from '../../prisma/prisma.service';
+import { SteamPlayerUnlocksService } from '../achievements/player-unlocks.service';
 
 // Inputs to the transition state machine. `openSession` is the currently
 // open row in the DB (if any); `previous` is the prior player-state row
@@ -33,11 +33,11 @@ export interface TransitionInput {
 export const SESSION_POLL_GAP_MAX_MS = 60 * 60 * 1000;
 
 export type TransitionAction =
-  | { type: "noop" }
-  | { type: "open"; appid: number; name: string }
-  | { type: "close"; openId: string; closedAppid: number; endedAt: Date }
+  | { type: 'noop' }
+  | { type: 'open'; appid: number; name: string }
+  | { type: 'close'; openId: string; closedAppid: number; endedAt: Date }
   | {
-      type: "closeAndOpen";
+      type: 'closeAndOpen';
       openId: string;
       closedAppid: number;
       endedAt: Date;
@@ -69,9 +69,9 @@ export function computeTransition(input: TransitionInput): TransitionAction {
       : now;
 
   if (openSession === null) {
-    if (targetAppid === null) return { type: "noop" };
+    if (targetAppid === null) return { type: 'noop' };
     return {
-      type: "open",
+      type: 'open',
       appid: targetAppid,
       name: next.gameName ?? `App ${targetAppid}`,
     };
@@ -82,12 +82,12 @@ export function computeTransition(input: TransitionInput): TransitionAction {
       previous !== null && openSession.appid === previous.appid
         ? now.getTime() - previous.lastPolledAt.getTime()
         : 0;
-    if (unobservedFor <= SESSION_POLL_GAP_MAX_MS) return { type: "noop" };
+    if (unobservedFor <= SESSION_POLL_GAP_MAX_MS) return { type: 'noop' };
     // Same game after a long silence: whatever ran in between is unknown,
     // so the row that was open ends where observation did, and this tick
     // opens a fresh one.
     return {
-      type: "closeAndOpen",
+      type: 'closeAndOpen',
       openId: openSession.id,
       closedAppid: openSession.appid,
       endedAt: closeEndedAt,
@@ -98,7 +98,7 @@ export function computeTransition(input: TransitionInput): TransitionAction {
 
   if (targetAppid === null) {
     return {
-      type: "close",
+      type: 'close',
       openId: openSession.id,
       closedAppid: openSession.appid,
       endedAt: closeEndedAt,
@@ -106,7 +106,7 @@ export function computeTransition(input: TransitionInput): TransitionAction {
   }
 
   return {
-    type: "closeAndOpen",
+    type: 'closeAndOpen',
     openId: openSession.id,
     closedAppid: openSession.appid,
     endedAt: closeEndedAt,
@@ -121,7 +121,7 @@ export class SteamPlaySessionsService {
 
   constructor(
     private readonly prisma: PrismaService,
-    private readonly playerUnlocks: SteamPlayerUnlocksService
+    private readonly playerUnlocks: SteamPlayerUnlocksService,
   ) {}
 
   // Called once per player-state tick after the upsert. Looks up the
@@ -134,7 +134,7 @@ export class SteamPlaySessionsService {
   }): Promise<void> {
     const openSession = await this.prisma.steamPlaySession.findFirst({
       where: { endedAt: null },
-      orderBy: { startedAt: "desc" },
+      orderBy: { startedAt: 'desc' },
       select: { id: true, appid: true },
     });
 
@@ -146,15 +146,15 @@ export class SteamPlaySessionsService {
     });
 
     switch (action.type) {
-      case "noop":
+      case 'noop':
         return;
-      case "open":
+      case 'open':
         await this.prisma.steamPlaySession.create({
           data: { appid: action.appid, gameNameSnapshot: action.name },
         });
         this.logger.log(`session open: appid=${action.appid} (${action.name})`);
         return;
-      case "close":
+      case 'close':
         await this.prisma.steamPlaySession.update({
           where: { id: action.openId },
           data: { endedAt: action.endedAt },
@@ -162,7 +162,7 @@ export class SteamPlaySessionsService {
         this.logger.log(`session close: id=${action.openId}`);
         this.fireUnlockRefresh(action.closedAppid);
         return;
-      case "closeAndOpen":
+      case 'closeAndOpen':
         await this.prisma.$transaction([
           this.prisma.steamPlaySession.update({
             where: { id: action.openId },
@@ -173,7 +173,7 @@ export class SteamPlaySessionsService {
           }),
         ]);
         this.logger.log(
-          `session switch: closed id=${action.openId}, opened appid=${action.openAppid} (${action.name})`
+          `session switch: closed id=${action.openId}, opened appid=${action.openAppid} (${action.name})`,
         );
         this.fireUnlockRefresh(action.closedAppid);
         return;

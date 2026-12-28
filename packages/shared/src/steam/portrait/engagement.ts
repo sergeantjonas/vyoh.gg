@@ -42,11 +42,11 @@ export type EngagementInput = {
 
 export type EngagementCohort =
   /** Cleared the floor — the only cohort identity claims may read. */
-  | "meaningful"
+  | 'meaningful'
   /** Launched, gave up. `0 < playtime < 60` with no multi-day rescue. */
-  | "tasted"
+  | 'tasted'
   /** Owned, never launched. */
-  | "ghost";
+  | 'ghost';
 
 export type EngagementSummary = {
   owned: number;
@@ -69,8 +69,8 @@ export function isMeaningfullyPlayed(game: EngagementInput): boolean {
 }
 
 export function engagementCohort(game: EngagementInput): EngagementCohort {
-  if (isMeaningfullyPlayed(game)) return "meaningful";
-  return game.playtimeForeverMinutes > 0 ? "tasted" : "ghost";
+  if (isMeaningfullyPlayed(game)) return 'meaningful';
+  return game.playtimeForeverMinutes > 0 ? 'tasted' : 'ghost';
 }
 
 /** The cleaned cohort every identity aggregation must run over. */
@@ -90,7 +90,7 @@ export function isRecentlyEngaged(windowMinutes: number): boolean {
 
 /** The recency counterpart of `excludeBarelyTouched`. */
 export function excludeBarelyPlayedInWindow<T extends { windowMinutes: number }>(
-  games: Iterable<T>
+  games: Iterable<T>,
 ): T[] {
   return [...games].filter((game) => isRecentlyEngaged(game.windowMinutes));
 }
@@ -102,7 +102,7 @@ export function excludeBarelyPlayedInWindow<T extends { windowMinutes: number }>
  */
 export function selectEngagementCohort<T extends EngagementInput>(
   games: Iterable<T>,
-  cohort: EngagementCohort
+  cohort: EngagementCohort,
 ): T[] {
   return [...games].filter((game) => engagementCohort(game) === cohort);
 }
@@ -126,10 +126,10 @@ export function summariseEngagement(games: Iterable<EngagementInput>): Engagemen
     summary.totalMinutes += game.playtimeForeverMinutes;
 
     const cohort = engagementCohort(game);
-    if (cohort === "meaningful") {
+    if (cohort === 'meaningful') {
       summary.meaningful += 1;
       summary.meaningfulMinutes += game.playtimeForeverMinutes;
-    } else if (cohort === "tasted") {
+    } else if (cohort === 'tasted') {
       summary.tasted += 1;
     } else {
       summary.ghosts += 1;

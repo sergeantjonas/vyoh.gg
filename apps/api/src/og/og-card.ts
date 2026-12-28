@@ -1,8 +1,8 @@
-import { renderAsync } from "@resvg/resvg-js";
-import satori from "satori";
-import { runImageWork } from "../img/image-work";
-import { ORB_MARK_DATA_URL } from "./og-assets";
-import { fonts } from "./og-fonts";
+import { renderAsync } from '@resvg/resvg-js';
+import satori from 'satori';
+import { runImageWork } from '../img/image-work';
+import { ORB_MARK_DATA_URL } from './og-assets';
+import { fonts } from './og-fonts';
 
 // Every OG card renders at the canonical OG aspect (1200×630). One constant so
 // future surface additions don't drift, and the Satori `width`/`height` opts
@@ -123,7 +123,7 @@ async function fetchAsDataUrl(urls: readonly string[]): Promise<string> {
       // only fetch in the api with neither guard.
       const res = await fetch(url, {
         signal: AbortSignal.timeout(OG_FETCH_TIMEOUT_MS),
-        redirect: "manual",
+        redirect: 'manual',
       });
       if (res.status >= 300 && res.status < 400) {
         lastError = new Error(`fetch ${url} → refused redirect ${res.status}`);
@@ -134,13 +134,13 @@ async function fetchAsDataUrl(urls: readonly string[]): Promise<string> {
         continue;
       }
       const buf = Buffer.from(await res.arrayBuffer());
-      const mime = res.headers.get("content-type") ?? "image/jpeg";
-      return `data:${mime};base64,${buf.toString("base64")}`;
+      const mime = res.headers.get('content-type') ?? 'image/jpeg';
+      return `data:${mime};base64,${buf.toString('base64')}`;
     } catch (err) {
       lastError = err;
     }
   }
-  throw lastError ?? new Error("no OG splash URL produced a response");
+  throw lastError ?? new Error('no OG splash URL produced a response');
 }
 
 type Element = { type: string; props: Record<string, unknown> };
@@ -161,17 +161,17 @@ function e(
 // consistent in size, weight, and color. Positioned by the caller's wrapper.
 function wordmark(): Element {
   return e(
-    "div",
+    'div',
     {
       style: {
-        display: "flex",
+        display: 'flex',
         fontSize: 26,
         fontWeight: 600,
-        letterSpacing: "0.02em",
+        letterSpacing: '0.02em',
       },
     },
-    e("span", { style: { color: "#a78bfa" } }, "vyoh"),
-    e("span", { style: { color: "#a1a1aa" } }, ".gg")
+    e('span', { style: { color: '#a78bfa' } }, 'vyoh'),
+    e('span', { style: { color: '#a1a1aa' } }, '.gg'),
   );
 }
 
@@ -204,50 +204,50 @@ async function svgToPng(card: Element): Promise<Buffer> {
 
 export async function renderMatchCard(data: MatchCardData): Promise<Buffer> {
   const splashDataUrl = await fetchAsDataUrl(data.splashUrls);
-  const accent = data.win ? "#34d399" : "#f87171";
+  const accent = data.win ? '#34d399' : '#f87171';
 
   const card = e(
-    "div",
+    'div',
     {
       style: {
-        display: "flex",
-        position: "relative",
+        display: 'flex',
+        position: 'relative',
         width: OG_WIDTH,
         height: OG_HEIGHT,
-        backgroundColor: "#0a0a0a",
-        color: "#f4f4f5",
-        fontFamily: "Geist",
+        backgroundColor: '#0a0a0a',
+        color: '#f4f4f5',
+        fontFamily: 'Geist',
       },
     },
-    e("img", {
+    e('img', {
       src: splashDataUrl,
       style: {
-        position: "absolute",
+        position: 'absolute',
         top: 0,
         left: 0,
         width: 740,
         height: OG_HEIGHT,
-        objectFit: "cover",
-        objectPosition: "center top",
-        filter: "saturate(0.9)",
+        objectFit: 'cover',
+        objectPosition: 'center top',
+        filter: 'saturate(0.9)',
       },
     }),
-    e("div", {
+    e('div', {
       style: {
-        display: "flex",
-        position: "absolute",
+        display: 'flex',
+        position: 'absolute',
         top: 0,
         left: 0,
         width: 740,
         height: OG_HEIGHT,
         backgroundImage:
-          "linear-gradient(to right, rgba(10,10,10,0.15) 0%, rgba(10,10,10,0.4) 60%, rgba(10,10,10,1) 100%)",
+          'linear-gradient(to right, rgba(10,10,10,0.15) 0%, rgba(10,10,10,0.4) 60%, rgba(10,10,10,1) 100%)',
       },
     }),
-    e("div", {
+    e('div', {
       style: {
-        display: "flex",
-        position: "absolute",
+        display: 'flex',
+        position: 'absolute',
         left: 0,
         bottom: 0,
         width: OG_WIDTH,
@@ -257,108 +257,108 @@ export async function renderMatchCard(data: MatchCardData): Promise<Buffer> {
       },
     }),
     e(
-      "div",
+      'div',
       {
         style: {
-          position: "absolute",
+          position: 'absolute',
           right: 0,
           top: 0,
           width: 540,
           height: OG_HEIGHT,
-          display: "flex",
-          flexDirection: "column",
-          padding: "88px 64px",
-          boxSizing: "border-box",
-          justifyContent: "space-between",
+          display: 'flex',
+          flexDirection: 'column',
+          padding: '88px 64px',
+          boxSizing: 'border-box',
+          justifyContent: 'space-between',
         },
       },
       wordmark(),
       e(
-        "div",
+        'div',
         {
-          style: { display: "flex", flexDirection: "column", gap: 18 },
+          style: { display: 'flex', flexDirection: 'column', gap: 18 },
         },
         e(
-          "div",
+          'div',
           {
             style: {
-              display: "flex",
+              display: 'flex',
               fontSize: 60,
               fontWeight: 600,
               lineHeight: 1.05,
-              color: "#f4f4f5",
+              color: '#f4f4f5',
             },
           },
-          data.championName
+          data.championName,
         ),
         e(
-          "div",
+          'div',
           {
             style: {
-              display: "flex",
+              display: 'flex',
               fontSize: 72,
               fontWeight: 600,
-              fontVariantNumeric: "tabular-nums",
-              alignItems: "center",
+              fontVariantNumeric: 'tabular-nums',
+              alignItems: 'center',
             },
           },
-          e("span", { style: { color: "#34d399" } }, String(data.kills)),
-          e("span", { style: { color: "#52525b", padding: "0 14px" } }, "/"),
-          e("span", { style: { color: "#f87171" } }, String(data.deaths)),
-          e("span", { style: { color: "#52525b", padding: "0 14px" } }, "/"),
-          e("span", { style: { color: "#fbbf24" } }, String(data.assists))
+          e('span', { style: { color: '#34d399' } }, String(data.kills)),
+          e('span', { style: { color: '#52525b', padding: '0 14px' } }, '/'),
+          e('span', { style: { color: '#f87171' } }, String(data.deaths)),
+          e('span', { style: { color: '#52525b', padding: '0 14px' } }, '/'),
+          e('span', { style: { color: '#fbbf24' } }, String(data.assists)),
         ),
         e(
-          "div",
+          'div',
           {
             style: {
-              display: "flex",
-              alignItems: "center",
+              display: 'flex',
+              alignItems: 'center',
               gap: 16,
             },
           },
           e(
-            "div",
+            'div',
             {
               style: {
-                display: "flex",
+                display: 'flex',
                 fontSize: 22,
                 fontWeight: 600,
                 color: accent,
-                letterSpacing: "0.16em",
-                textTransform: "uppercase",
+                letterSpacing: '0.16em',
+                textTransform: 'uppercase',
               },
             },
-            data.win ? "Win" : "Loss"
+            data.win ? 'Win' : 'Loss',
           ),
           e(
-            "div",
+            'div',
             {
               style: {
-                display: "flex",
+                display: 'flex',
                 fontSize: 22,
-                color: "#71717a",
+                color: '#71717a',
               },
             },
-            `· ${data.queueLabel} · ${data.durationLabel}`
-          )
-        )
+            `· ${data.queueLabel} · ${data.durationLabel}`,
+          ),
+        ),
       ),
       e(
-        "div",
+        'div',
         {
           style: {
-            display: "flex",
+            display: 'flex',
             fontSize: 22,
-            color: "#a1a1aa",
-            letterSpacing: "0.02em",
+            color: '#a1a1aa',
+            letterSpacing: '0.02em',
           },
         },
         data.accountLabel,
-        e("span", { style: { color: "#52525b", padding: "0 10px" } }, "·"),
-        e("span", { style: { color: "#71717a" } }, data.region)
-      )
-    )
+        e('span', { style: { color: '#52525b', padding: '0 10px' } }, '·'),
+        e('span', { style: { color: '#71717a' } }, data.region),
+      ),
+    ),
   );
 
   return svgToPng(card);
@@ -374,104 +374,104 @@ export async function renderChampionCard(data: ChampionCardData): Promise<Buffer
   const splashDataUrl = await fetchAsDataUrl(data.splashUrls);
 
   const card = e(
-    "div",
+    'div',
     {
       style: {
-        display: "flex",
-        position: "relative",
+        display: 'flex',
+        position: 'relative',
         width: OG_WIDTH,
         height: OG_HEIGHT,
-        backgroundColor: "#0a0a0a",
-        color: "#f4f4f5",
-        fontFamily: "Geist",
+        backgroundColor: '#0a0a0a',
+        color: '#f4f4f5',
+        fontFamily: 'Geist',
       },
     },
     // Full-bleed splash. `centered` framing already isolates the subject; we
     // cover-fit it to OG dims and dim slightly so the headline reads.
-    e("img", {
+    e('img', {
       src: splashDataUrl,
       style: {
-        position: "absolute",
+        position: 'absolute',
         top: 0,
         left: 0,
         width: OG_WIDTH,
         height: OG_HEIGHT,
-        objectFit: "cover",
-        objectPosition: "center top",
-        filter: "saturate(0.95)",
+        objectFit: 'cover',
+        objectPosition: 'center top',
+        filter: 'saturate(0.95)',
       },
     }),
     // Vertical bottom-darken gradient — keeps the bottom-anchored headline
     // legible without flattening the splash's depth. Sharper than the match
     // card's horizontal gradient because the headline lives below, not right.
-    e("div", {
+    e('div', {
       style: {
-        display: "flex",
-        position: "absolute",
+        display: 'flex',
+        position: 'absolute',
         top: 0,
         left: 0,
         width: OG_WIDTH,
         height: OG_HEIGHT,
         backgroundImage:
-          "linear-gradient(to bottom, rgba(10,10,10,0.15) 0%, rgba(10,10,10,0) 35%, rgba(10,10,10,0.65) 75%, rgba(10,10,10,0.95) 100%)",
+          'linear-gradient(to bottom, rgba(10,10,10,0.15) 0%, rgba(10,10,10,0) 35%, rgba(10,10,10,0.65) 75%, rgba(10,10,10,0.95) 100%)',
       },
     }),
     // Wordmark anchored top-right; same treatment as match card.
     e(
-      "div",
+      'div',
       {
         style: {
-          position: "absolute",
+          position: 'absolute',
           top: 48,
           right: 64,
-          display: "flex",
+          display: 'flex',
         },
       },
-      wordmark()
+      wordmark(),
     ),
     // Bottom-anchored headline. Two-line block: champion name (display),
     // sub-label (role/class). Padding mirrors the match card's right panel
     // (88px 64px) so the editorial corner alignment is consistent.
     e(
-      "div",
+      'div',
       {
         style: {
-          position: "absolute",
+          position: 'absolute',
           left: 64,
           bottom: 72,
-          display: "flex",
-          flexDirection: "column",
+          display: 'flex',
+          flexDirection: 'column',
           gap: 16,
         },
       },
       e(
-        "div",
+        'div',
         {
           style: {
-            display: "flex",
+            display: 'flex',
             fontSize: 96,
             fontWeight: 600,
             lineHeight: 1,
-            letterSpacing: "-0.02em",
-            color: "#f4f4f5",
+            letterSpacing: '-0.02em',
+            color: '#f4f4f5',
           },
         },
-        data.championName
+        data.championName,
       ),
       e(
-        "div",
+        'div',
         {
           style: {
-            display: "flex",
+            display: 'flex',
             fontSize: 26,
-            color: "#d4d4d8",
-            letterSpacing: "0.16em",
-            textTransform: "uppercase",
+            color: '#d4d4d8',
+            letterSpacing: '0.16em',
+            textTransform: 'uppercase',
           },
         },
-        data.subLabel
-      )
-    )
+        data.subLabel,
+      ),
+    ),
   );
 
   return svgToPng(card);
@@ -487,183 +487,182 @@ export async function renderChampionCard(data: ChampionCardData): Promise<Buffer
 // -----------------------------------------------------------------------------
 
 export async function renderProfileCard(data: ProfileCardData): Promise<Buffer> {
-  const splashDataUrl =
-    data.splashUrls.length > 0 ? await fetchAsDataUrl(data.splashUrls) : null;
+  const splashDataUrl = data.splashUrls.length > 0 ? await fetchAsDataUrl(data.splashUrls) : null;
   const children: Array<Element | string | number> = [];
 
   if (splashDataUrl) {
     children.push(
-      e("img", {
+      e('img', {
         src: splashDataUrl,
         style: {
-          position: "absolute",
+          position: 'absolute',
           top: 0,
           left: 0,
           width: OG_WIDTH,
           height: OG_HEIGHT,
-          objectFit: "cover",
-          objectPosition: "center top",
-          filter: "saturate(0.95)",
+          objectFit: 'cover',
+          objectPosition: 'center top',
+          filter: 'saturate(0.95)',
         },
       }),
       // Vertical bottom-darken: clears the splash up top, anchors the
       // editorial block down below. Same gradient stops as the champion
       // card so the two splash-backed surfaces share an aesthetic.
-      e("div", {
+      e('div', {
         style: {
-          display: "flex",
-          position: "absolute",
+          display: 'flex',
+          position: 'absolute',
           top: 0,
           left: 0,
           width: OG_WIDTH,
           height: OG_HEIGHT,
           backgroundImage:
-            "linear-gradient(to bottom, rgba(10,10,10,0.2) 0%, rgba(10,10,10,0) 30%, rgba(10,10,10,0.7) 70%, rgba(10,10,10,0.96) 100%)",
+            'linear-gradient(to bottom, rgba(10,10,10,0.2) 0%, rgba(10,10,10,0) 30%, rgba(10,10,10,0.7) 70%, rgba(10,10,10,0.96) 100%)',
         },
-      })
+      }),
     );
   }
 
   // Wordmark anchored top-right; identical positioning to the champion card.
   children.push(
     e(
-      "div",
+      'div',
       {
         style: {
-          position: "absolute",
+          position: 'absolute',
           top: 48,
           right: 64,
-          display: "flex",
+          display: 'flex',
         },
       },
-      wordmark()
-    )
+      wordmark(),
+    ),
   );
 
   // Bottom editorial block — account label (huge), rank line, KPI row.
   children.push(
     e(
-      "div",
+      'div',
       {
         style: {
-          position: "absolute",
+          position: 'absolute',
           left: 64,
           right: 64,
           bottom: 64,
-          display: "flex",
-          flexDirection: "column",
+          display: 'flex',
+          flexDirection: 'column',
           gap: 28,
         },
       },
       e(
-        "div",
+        'div',
         {
-          style: { display: "flex", flexDirection: "column", gap: 12 },
+          style: { display: 'flex', flexDirection: 'column', gap: 12 },
         },
         e(
-          "div",
+          'div',
           {
             style: {
-              display: "flex",
+              display: 'flex',
               fontSize: 80,
               fontWeight: 600,
               lineHeight: 1,
-              letterSpacing: "-0.02em",
-              color: "#f4f4f5",
+              letterSpacing: '-0.02em',
+              color: '#f4f4f5',
             },
           },
-          data.accountLabel
+          data.accountLabel,
         ),
         e(
-          "div",
+          'div',
           {
             style: {
-              display: "flex",
+              display: 'flex',
               fontSize: 28,
-              color: data.rankLine ? "#c4b5fd" : "#a1a1aa",
-              letterSpacing: "0.04em",
+              color: data.rankLine ? '#c4b5fd' : '#a1a1aa',
+              letterSpacing: '0.04em',
             },
           },
-          data.rankLine ?? "Unranked"
-        )
+          data.rankLine ?? 'Unranked',
+        ),
       ),
       e(
-        "div",
+        'div',
         {
           style: {
-            display: "flex",
-            flexDirection: "row",
+            display: 'flex',
+            flexDirection: 'row',
             gap: 56,
-            alignItems: "flex-end",
-            justifyContent: "space-between",
+            alignItems: 'flex-end',
+            justifyContent: 'space-between',
           },
         },
         ...data.kpis.map((kpi) =>
           e(
-            "div",
+            'div',
             {
-              style: { display: "flex", flexDirection: "column", gap: 4 },
+              style: { display: 'flex', flexDirection: 'column', gap: 4 },
             },
             e(
-              "div",
+              'div',
               {
                 style: {
-                  display: "flex",
+                  display: 'flex',
                   fontSize: 48,
                   fontWeight: 600,
-                  fontVariantNumeric: "tabular-nums",
-                  color: "#f4f4f5",
+                  fontVariantNumeric: 'tabular-nums',
+                  color: '#f4f4f5',
                   lineHeight: 1,
                 },
               },
-              kpi.value
+              kpi.value,
             ),
             e(
-              "div",
+              'div',
               {
                 style: {
-                  display: "flex",
+                  display: 'flex',
                   fontSize: 16,
-                  color: "#d4d4d8",
-                  letterSpacing: "0.16em",
-                  textTransform: "uppercase",
+                  color: '#d4d4d8',
+                  letterSpacing: '0.16em',
+                  textTransform: 'uppercase',
                 },
               },
-              kpi.label
-            )
-          )
+              kpi.label,
+            ),
+          ),
         ),
         e(
-          "div",
+          'div',
           {
             style: {
-              display: "flex",
+              display: 'flex',
               fontSize: 16,
-              color: "#a1a1aa",
-              letterSpacing: "0.16em",
-              textTransform: "uppercase",
+              color: '#a1a1aa',
+              letterSpacing: '0.16em',
+              textTransform: 'uppercase',
             },
           },
-          data.region
-        )
-      )
-    )
+          data.region,
+        ),
+      ),
+    ),
   );
 
   const card = e(
-    "div",
+    'div',
     {
       style: {
-        display: "flex",
-        position: "relative",
+        display: 'flex',
+        position: 'relative',
         width: OG_WIDTH,
         height: OG_HEIGHT,
-        backgroundColor: "#0a0a0a",
-        color: "#f4f4f5",
-        fontFamily: "Geist",
+        backgroundColor: '#0a0a0a',
+        color: '#f4f4f5',
+        fontFamily: 'Geist',
       },
     },
-    ...children
+    ...children,
   );
 
   return svgToPng(card);
@@ -684,19 +683,19 @@ export async function renderHomeCard(data: HomeCardData): Promise<Buffer> {
   // intended; the loss of theme-color tinting is acceptable for a static
   // home surface (the route has no per-entity accent to convey anyway).
   const card = e(
-    "div",
+    'div',
     {
       style: {
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        justifyContent: "center",
-        position: "relative",
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        position: 'relative',
         width: OG_WIDTH,
         height: OG_HEIGHT,
-        backgroundColor: "#0a0a0a",
-        color: "#f4f4f5",
-        fontFamily: "Geist",
+        backgroundColor: '#0a0a0a',
+        color: '#f4f4f5',
+        fontFamily: 'Geist',
         gap: 24,
       },
     },
@@ -709,63 +708,63 @@ export async function renderHomeCard(data: HomeCardData): Promise<Buffer> {
     // as the halo makes the column taller than the canvas, which leaves the
     // tagline on the bottom edge or past it.
     e(
-      "div",
+      'div',
       {
         style: {
-          display: "flex",
+          display: 'flex',
           width: 320,
           height: 320,
-          position: "relative",
+          position: 'relative',
         },
       },
-      e("div", {
+      e('div', {
         style: {
-          position: "absolute",
+          position: 'absolute',
           top: -80,
           left: -80,
           width: 480,
           height: 480,
           borderRadius: 240,
           backgroundImage:
-            "radial-gradient(circle, rgba(167,139,250,0.45) 0%, rgba(167,139,250,0.18) 40%, rgba(167,139,250,0) 70%)",
+            'radial-gradient(circle, rgba(167,139,250,0.45) 0%, rgba(167,139,250,0.18) 40%, rgba(167,139,250,0) 70%)',
         },
       }),
-      e("img", {
+      e('img', {
         src: ORB_MARK_DATA_URL,
         style: {
           width: 320,
           height: 320,
-          objectFit: "contain",
+          objectFit: 'contain',
         },
-      })
+      }),
     ),
     // Wordmark at home-OG scale (much larger than the corner mark used in
     // other cards) — it's the focal lockup, not a corner accent.
     e(
-      "div",
+      'div',
       {
         style: {
-          display: "flex",
+          display: 'flex',
           fontSize: 96,
           fontWeight: 600,
-          letterSpacing: "-0.02em",
+          letterSpacing: '-0.02em',
         },
       },
-      e("span", { style: { color: "#a78bfa" } }, "vyoh"),
-      e("span", { style: { color: "#a1a1aa" } }, ".gg")
+      e('span', { style: { color: '#a78bfa' } }, 'vyoh'),
+      e('span', { style: { color: '#a1a1aa' } }, '.gg'),
     ),
     e(
-      "div",
+      'div',
       {
         style: {
-          display: "flex",
+          display: 'flex',
           fontSize: 28,
-          color: "#a1a1aa",
-          letterSpacing: "0.04em",
+          color: '#a1a1aa',
+          letterSpacing: '0.04em',
         },
       },
-      data.tagline
-    )
+      data.tagline,
+    ),
   );
 
   return svgToPng(card);
@@ -781,169 +780,169 @@ export async function renderSteamGameCard(data: SteamGameCardData): Promise<Buff
   const heroDataUrl = await fetchAsDataUrl(data.heroUrls);
 
   const card = e(
-    "div",
+    'div',
     {
       style: {
-        display: "flex",
-        position: "relative",
+        display: 'flex',
+        position: 'relative',
         width: OG_WIDTH,
         height: OG_HEIGHT,
-        backgroundColor: "#0a0a0a",
-        color: "#f4f4f5",
-        fontFamily: "Geist",
+        backgroundColor: '#0a0a0a',
+        color: '#f4f4f5',
+        fontFamily: 'Geist',
       },
     },
-    e("img", {
+    e('img', {
       src: heroDataUrl,
       style: {
-        position: "absolute",
+        position: 'absolute',
         top: 0,
         left: 0,
         width: 740,
         height: OG_HEIGHT,
-        objectFit: "cover",
-        objectPosition: "center center",
-        filter: "saturate(0.95)",
+        objectFit: 'cover',
+        objectPosition: 'center center',
+        filter: 'saturate(0.95)',
       },
     }),
-    e("div", {
+    e('div', {
       style: {
-        display: "flex",
-        position: "absolute",
+        display: 'flex',
+        position: 'absolute',
         top: 0,
         left: 0,
         width: 740,
         height: OG_HEIGHT,
         backgroundImage:
-          "linear-gradient(to right, rgba(10,10,10,0.15) 0%, rgba(10,10,10,0.4) 60%, rgba(10,10,10,1) 100%)",
+          'linear-gradient(to right, rgba(10,10,10,0.15) 0%, rgba(10,10,10,0.4) 60%, rgba(10,10,10,1) 100%)',
       },
     }),
     // Steam blue bottom accent — mirrors the LoL match card's win/loss
     // accent strip but in Steam's brand teal so the surface telegraphs the
     // source platform at a glance.
-    e("div", {
+    e('div', {
       style: {
-        display: "flex",
-        position: "absolute",
+        display: 'flex',
+        position: 'absolute',
         left: 0,
         bottom: 0,
         width: OG_WIDTH,
         height: 4,
-        backgroundColor: "#66c0f4",
+        backgroundColor: '#66c0f4',
         opacity: 0.5,
       },
     }),
     e(
-      "div",
+      'div',
       {
         style: {
-          position: "absolute",
+          position: 'absolute',
           right: 0,
           top: 0,
           width: 540,
           height: OG_HEIGHT,
-          display: "flex",
-          flexDirection: "column",
-          padding: "88px 64px",
-          boxSizing: "border-box",
-          justifyContent: "space-between",
+          display: 'flex',
+          flexDirection: 'column',
+          padding: '88px 64px',
+          boxSizing: 'border-box',
+          justifyContent: 'space-between',
         },
       },
       wordmark(),
       e(
-        "div",
+        'div',
         {
-          style: { display: "flex", flexDirection: "column", gap: 24 },
+          style: { display: 'flex', flexDirection: 'column', gap: 24 },
         },
         e(
-          "div",
+          'div',
           {
             style: {
-              display: "flex",
+              display: 'flex',
               fontSize: 52,
               fontWeight: 600,
               lineHeight: 1.05,
-              letterSpacing: "-0.01em",
-              color: "#f4f4f5",
+              letterSpacing: '-0.01em',
+              color: '#f4f4f5',
             },
           },
-          data.gameName
+          data.gameName,
         ),
         // Marketing blurb — hidden when null. The card stays composable so
         // titles without enrichment data still render cleanly (KPIs do the
         // lifting in that case).
         data.shortDescription
           ? e(
-              "div",
+              'div',
               {
                 style: {
-                  display: "flex",
+                  display: 'flex',
                   fontSize: 22,
-                  color: "#a1a1aa",
+                  color: '#a1a1aa',
                   lineHeight: 1.4,
                   // Truncate long blurbs at ~3 visual lines; the right panel is
                   // 540×~250 in this block. Satori doesn't support line-clamp,
                   // so callers should pre-truncate; we set a max-height so a
                   // stray long blurb never pushes the KPI strip off-canvas.
                   maxHeight: 130,
-                  overflow: "hidden",
+                  overflow: 'hidden',
                 },
               },
-              data.shortDescription
+              data.shortDescription,
             )
-          : e("div", { style: { display: "flex", height: 0 } })
+          : e('div', { style: { display: 'flex', height: 0 } }),
       ),
       e(
-        "div",
+        'div',
         {
           style: {
-            display: "flex",
-            flexDirection: "row",
+            display: 'flex',
+            flexDirection: 'row',
             gap: 32,
-            alignItems: "flex-end",
+            alignItems: 'flex-end',
           },
         },
         ...data.kpis.map((kpi) =>
           e(
-            "div",
+            'div',
             {
               style: {
-                display: "flex",
-                flexDirection: "column",
+                display: 'flex',
+                flexDirection: 'column',
                 gap: 4,
               },
             },
             e(
-              "div",
+              'div',
               {
                 style: {
-                  display: "flex",
+                  display: 'flex',
                   fontSize: 34,
                   fontWeight: 600,
-                  fontVariantNumeric: "tabular-nums",
-                  color: "#f4f4f5",
+                  fontVariantNumeric: 'tabular-nums',
+                  color: '#f4f4f5',
                   lineHeight: 1,
                 },
               },
-              kpi.value
+              kpi.value,
             ),
             e(
-              "div",
+              'div',
               {
                 style: {
-                  display: "flex",
+                  display: 'flex',
                   fontSize: 15,
-                  color: "#a1a1aa",
-                  letterSpacing: "0.16em",
-                  textTransform: "uppercase",
+                  color: '#a1a1aa',
+                  letterSpacing: '0.16em',
+                  textTransform: 'uppercase',
                 },
               },
-              kpi.label
-            )
-          )
-        )
-      )
-    )
+              kpi.label,
+            ),
+          ),
+        ),
+      ),
+    ),
   );
 
   return svgToPng(card);
@@ -955,33 +954,31 @@ export async function renderSteamGameCard(data: SteamGameCardData): Promise<Buff
 // share preview teases the exact image the click-through delivers.
 // -----------------------------------------------------------------------------
 
-export async function renderRecapChapterCard(
-  data: RecapChapterCardData
-): Promise<Buffer> {
+export async function renderRecapChapterCard(data: RecapChapterCardData): Promise<Buffer> {
   // Rasterise the ridge through the same resvg path the finished card uses and
   // embed it as PNG. Embedding the raw SVG string as a data URL would lean on
   // satori's nested-SVG image handling; PNG keeps the contract to what every
   // other card already exercises (bitmap in, bitmap out).
   const ridgePng = (await runImageWork(() => renderAsync(data.ridgeSvg))).asPng();
-  const ridgeDataUrl = `data:image/png;base64,${Buffer.from(ridgePng).toString("base64")}`;
+  const ridgeDataUrl = `data:image/png;base64,${Buffer.from(ridgePng).toString('base64')}`;
 
   const card = e(
-    "div",
+    'div',
     {
       style: {
-        display: "flex",
-        position: "relative",
+        display: 'flex',
+        position: 'relative',
         width: OG_WIDTH,
         height: OG_HEIGHT,
-        backgroundColor: "#0a0a0a",
-        color: "#f4f4f5",
-        fontFamily: "Geist",
+        backgroundColor: '#0a0a0a',
+        color: '#f4f4f5',
+        fontFamily: 'Geist',
       },
     },
-    e("img", {
+    e('img', {
       src: ridgeDataUrl,
       style: {
-        position: "absolute",
+        position: 'absolute',
         top: 0,
         left: 0,
         width: OG_WIDTH,
@@ -990,159 +987,159 @@ export async function renderRecapChapterCard(
     }),
     // Same gradient stops as the champion/profile cards: clears the artwork up
     // top, anchors the editorial block below.
-    e("div", {
+    e('div', {
       style: {
-        display: "flex",
-        position: "absolute",
+        display: 'flex',
+        position: 'absolute',
         top: 0,
         left: 0,
         width: OG_WIDTH,
         height: OG_HEIGHT,
         backgroundImage:
-          "linear-gradient(to bottom, rgba(10,10,10,0.2) 0%, rgba(10,10,10,0) 30%, rgba(10,10,10,0.7) 70%, rgba(10,10,10,0.96) 100%)",
+          'linear-gradient(to bottom, rgba(10,10,10,0.2) 0%, rgba(10,10,10,0) 30%, rgba(10,10,10,0.7) 70%, rgba(10,10,10,0.96) 100%)',
       },
     }),
     e(
-      "div",
+      'div',
       {
         style: {
-          position: "absolute",
+          position: 'absolute',
           top: 48,
           right: 64,
-          display: "flex",
+          display: 'flex',
         },
       },
-      wordmark()
+      wordmark(),
     ),
     e(
-      "div",
+      'div',
       {
         style: {
-          position: "absolute",
+          position: 'absolute',
           left: 64,
           right: 64,
           bottom: 64,
-          display: "flex",
-          flexDirection: "column",
+          display: 'flex',
+          flexDirection: 'column',
           gap: 28,
         },
       },
       e(
-        "div",
+        'div',
         {
-          style: { display: "flex", flexDirection: "column", gap: 12 },
+          style: { display: 'flex', flexDirection: 'column', gap: 12 },
         },
         e(
-          "div",
+          'div',
           {
             style: {
-              display: "flex",
+              display: 'flex',
               fontSize: 20,
               color: data.accentHex,
-              letterSpacing: "0.16em",
-              textTransform: "uppercase",
+              letterSpacing: '0.16em',
+              textTransform: 'uppercase',
             },
           },
-          data.eyebrow
+          data.eyebrow,
         ),
         e(
-          "div",
+          'div',
           {
             style: {
-              display: "flex",
-              alignItems: "baseline",
+              display: 'flex',
+              alignItems: 'baseline',
               gap: 20,
             },
           },
           e(
-            "div",
+            'div',
             {
               style: {
-                display: "flex",
+                display: 'flex',
                 fontSize: 80,
                 fontWeight: 600,
                 lineHeight: 1,
-                letterSpacing: "-0.02em",
-                color: "#f4f4f5",
+                letterSpacing: '-0.02em',
+                color: '#f4f4f5',
               },
             },
-            data.title
+            data.title,
           ),
           e(
-            "div",
+            'div',
             {
               style: {
-                display: "flex",
+                display: 'flex',
                 fontSize: 28,
-                color: "#a1a1aa",
-                letterSpacing: "0.02em",
+                color: '#a1a1aa',
+                letterSpacing: '0.02em',
               },
             },
-            data.subtitle
-          )
-        )
+            data.subtitle,
+          ),
+        ),
       ),
       e(
-        "div",
+        'div',
         {
           style: {
-            display: "flex",
-            flexDirection: "row",
+            display: 'flex',
+            flexDirection: 'row',
             gap: 56,
-            alignItems: "flex-end",
-            justifyContent: "space-between",
+            alignItems: 'flex-end',
+            justifyContent: 'space-between',
           },
         },
         ...data.kpis.map((kpi) =>
           e(
-            "div",
+            'div',
             {
-              style: { display: "flex", flexDirection: "column", gap: 4 },
+              style: { display: 'flex', flexDirection: 'column', gap: 4 },
             },
             e(
-              "div",
+              'div',
               {
                 style: {
-                  display: "flex",
+                  display: 'flex',
                   fontSize: 48,
                   fontWeight: 600,
-                  fontVariantNumeric: "tabular-nums",
-                  color: "#f4f4f5",
+                  fontVariantNumeric: 'tabular-nums',
+                  color: '#f4f4f5',
                   lineHeight: 1,
                 },
               },
-              kpi.value
+              kpi.value,
             ),
             e(
-              "div",
+              'div',
               {
                 style: {
-                  display: "flex",
+                  display: 'flex',
                   fontSize: 16,
-                  color: "#d4d4d8",
-                  letterSpacing: "0.16em",
-                  textTransform: "uppercase",
+                  color: '#d4d4d8',
+                  letterSpacing: '0.16em',
+                  textTransform: 'uppercase',
                 },
               },
-              kpi.label
-            )
-          )
+              kpi.label,
+            ),
+          ),
         ),
         e(
-          "div",
+          'div',
           {
             style: {
-              display: "flex",
+              display: 'flex',
               fontSize: 16,
-              color: "#a1a1aa",
-              letterSpacing: "0.16em",
-              textTransform: "uppercase",
+              color: '#a1a1aa',
+              letterSpacing: '0.16em',
+              textTransform: 'uppercase',
             },
           },
-          data.threadLabel
-        )
-      )
-    )
+          data.threadLabel,
+        ),
+      ),
+    ),
   );
 
   return svgToPng(card);

@@ -1,11 +1,11 @@
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { cn } from "@/lib/utils";
-import { useSteamTags } from "@/steam/use-tags";
-import type { SteamOwnedGame } from "@vyoh/shared";
-import { Check, Tag, X } from "lucide-react";
-import { useMemo, useState } from "react";
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { cn } from '@/lib/utils';
+import { useSteamTags } from '@/steam/use-tags';
+import type { SteamOwnedGame } from '@vyoh/shared';
+import { Check, Tag, X } from 'lucide-react';
+import { useMemo, useState } from 'react';
 
 // Floor: surface only tags that show up on at least this many owned titles.
 // Picked low enough to keep genre-shaped tags ("Roguelike", "Co-op") visible
@@ -19,13 +19,9 @@ interface TagFilterPopoverProps {
   onChange: (next: number[]) => void;
 }
 
-export function TagFilterPopover({
-  games,
-  selectedTagIds,
-  onChange,
-}: TagFilterPopoverProps) {
+export function TagFilterPopover({ games, selectedTagIds, onChange }: TagFilterPopoverProps) {
   const { data: catalog, isPending, isError } = useSteamTags();
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState('');
 
   // Derive { id, name, count } from owned games. Frequency is the count of
   // currently-loaded games carrying the tag; floor filters out the long tail.
@@ -55,14 +51,13 @@ export function TagFilterPopover({
       const bSel = selectedSet.has(b.id) ? 1 : 0;
       if (aSel !== bSel) return bSel - aSel;
       if (a.count !== b.count) return b.count - a.count;
-      return a.name.localeCompare(b.name, "en", { sensitivity: "base" });
+      return a.name.localeCompare(b.name, 'en', { sensitivity: 'base' });
     });
     return list;
   }, [games, catalog, selectedSet]);
 
   const q = query.trim().toLowerCase();
-  const visible =
-    q === "" ? options : options.filter((o) => o.name.toLowerCase().includes(q));
+  const visible = q === '' ? options : options.filter((o) => o.name.toLowerCase().includes(q));
 
   const toggle = (id: number) => {
     if (selectedSet.has(id)) {
@@ -88,8 +83,8 @@ export function TagFilterPopover({
           <span
             aria-hidden={selectedTagIds.length === 0 || undefined}
             className={cn(
-              "min-w-5 rounded-sm bg-primary px-1.5 text-center text-xs font-medium text-primary-foreground tabular-nums",
-              selectedTagIds.length === 0 && "invisible"
+              'min-w-5 rounded-sm bg-primary px-1.5 text-center text-xs font-medium text-primary-foreground tabular-nums',
+              selectedTagIds.length === 0 && 'invisible',
             )}
           >
             {selectedTagIds.length}
@@ -111,10 +106,7 @@ export function TagFilterPopover({
        * (PopoverContent only renders then), so closed-popover sort/filter
        * morphs are unaffected.
        */}
-      <PopoverContent
-        className="w-80 p-0"
-        style={{ viewTransitionName: "tag-filter-popover" }}
-      >
+      <PopoverContent className="w-80 p-0" style={{ viewTransitionName: 'tag-filter-popover' }}>
         <div className="flex items-center gap-2 border-b p-2">
           <Input
             type="search"
@@ -137,15 +129,13 @@ export function TagFilterPopover({
           )}
         </div>
         <div className="max-h-72 overflow-y-auto p-1">
-          {isPending && (
-            <p className="px-3 py-4 text-xs text-muted-foreground">Loading tags…</p>
-          )}
+          {isPending && <p className="px-3 py-4 text-xs text-muted-foreground">Loading tags…</p>}
           {isError && (
             <p className="px-3 py-4 text-xs text-destructive">Tag catalog unavailable.</p>
           )}
           {!isPending && !isError && visible.length === 0 && (
             <p className="px-3 py-4 text-xs text-muted-foreground">
-              {q === "" ? "No tags reach the frequency floor yet." : "No matches."}
+              {q === '' ? 'No tags reach the frequency floor yet.' : 'No matches.'}
             </p>
           )}
           {visible.map((opt) => {
@@ -161,16 +151,14 @@ export function TagFilterPopover({
                 <span
                   aria-hidden
                   className={cn(
-                    "flex size-4 shrink-0 items-center justify-center rounded-sm border border-input",
-                    checked && "bg-primary text-primary-foreground border-primary"
+                    'flex size-4 shrink-0 items-center justify-center rounded-sm border border-input',
+                    checked && 'bg-primary text-primary-foreground border-primary',
                   )}
                 >
                   {checked && <Check className="size-3.5" strokeWidth={3} />}
                 </span>
                 <span className="min-w-0 flex-1 truncate">{opt.name}</span>
-                <span className="text-xs text-muted-foreground tabular-nums">
-                  {opt.count}
-                </span>
+                <span className="text-xs text-muted-foreground tabular-nums">{opt.count}</span>
               </button>
             );
           })}

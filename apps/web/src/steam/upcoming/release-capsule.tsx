@@ -1,13 +1,13 @@
-import { TOOLTIP_CONTENT_RICH } from "@/lib/tooltip";
-import { cn } from "@/lib/utils";
-import { steamCapsuleUrl } from "@/steam/_shared/steam-image";
-import { HIDDEN_FROM_VISITORS, HiddenMark } from "@/steam/curation/hidden-mark";
-import { useGameCuration } from "@/steam/curation/use-game-curation";
-import { isPreOrdered } from "@/steam/upcoming/bucketing";
-import { PreOrderedMark } from "@/steam/upcoming/pre-ordered-mark";
-import * as TooltipPrimitive from "@radix-ui/react-tooltip";
-import type { SteamUpcomingItem } from "@vyoh/shared";
-import { useState } from "react";
+import { TOOLTIP_CONTENT_RICH } from '@/lib/tooltip';
+import { cn } from '@/lib/utils';
+import { steamCapsuleUrl } from '@/steam/_shared/steam-image';
+import { HIDDEN_FROM_VISITORS, HiddenMark } from '@/steam/curation/hidden-mark';
+import { useGameCuration } from '@/steam/curation/use-game-curation';
+import { isPreOrdered } from '@/steam/upcoming/bucketing';
+import { PreOrderedMark } from '@/steam/upcoming/pre-ordered-mark';
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import type { SteamUpcomingItem } from '@vyoh/shared';
+import { useState } from 'react';
 
 interface ReleaseCapsuleProps {
   item: SteamUpcomingItem;
@@ -42,16 +42,16 @@ export function ReleaseCapsule({ item, detail, ghost, className }: ReleaseCapsul
           rel="noreferrer"
           aria-label={[
             `${name} on Steam`,
-            preOrdered ? "pre-ordered" : null,
+            preOrdered ? 'pre-ordered' : null,
             hidden ? HIDDEN_FROM_VISITORS : null,
           ]
             .filter(Boolean)
-            .join(" — ")}
-          data-ghost={ghost ? "" : undefined}
+            .join(' — ')}
+          data-ghost={ghost ? '' : undefined}
           className={cn(
-            "group/cap relative block aspect-[231/87] overflow-hidden rounded-md border border-border/40 bg-card outline-none transition focus-visible:ring-3 focus-visible:ring-ring/50",
-            ghost && "opacity-60 grayscale",
-            className
+            'group/cap relative block aspect-[231/87] overflow-hidden rounded-md border border-border/40 bg-card outline-none transition focus-visible:ring-3 focus-visible:ring-ring/50',
+            ghost && 'opacity-60 grayscale',
+            className,
           )}
         >
           {failed ? (
@@ -75,16 +75,10 @@ export function ReleaseCapsule({ item, detail, ghost, className }: ReleaseCapsul
         </a>
       </TooltipPrimitive.Trigger>
       <TooltipPrimitive.Portal>
-        <TooltipPrimitive.Content
-          side="top"
-          sideOffset={6}
-          className={TOOLTIP_CONTENT_RICH}
-        >
+        <TooltipPrimitive.Content side="top" sideOffset={6} className={TOOLTIP_CONTENT_RICH}>
           <p className="font-medium text-foreground">{name}</p>
           {detail ? <p className="mt-0.5 text-muted-foreground">{detail}</p> : null}
-          {hidden ? (
-            <p className="mt-0.5 text-amber-300/90">Hidden from visitors</p>
-          ) : null}
+          {hidden ? <p className="mt-0.5 text-amber-300/90">Hidden from visitors</p> : null}
         </TooltipPrimitive.Content>
       </TooltipPrimitive.Portal>
     </TooltipPrimitive.Root>
@@ -97,8 +91,8 @@ export function ReleaseCapsule({ item, detail, ghost, className }: ReleaseCapsul
  */
 export function dayCountdownLabel(daysUntil: number): string {
   if (daysUntil > 1) return `in ${daysUntil} days`;
-  if (daysUntil === 1) return "tomorrow";
-  if (daysUntil === 0) return "today";
-  if (daysUntil === -1) return "released yesterday";
+  if (daysUntil === 1) return 'tomorrow';
+  if (daysUntil === 0) return 'today';
+  if (daysUntil === -1) return 'released yesterday';
   return `released ${-daysUntil} days ago`;
 }

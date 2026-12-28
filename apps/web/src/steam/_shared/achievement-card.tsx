@@ -1,7 +1,7 @@
-import { cn } from "@/lib/utils";
-import { RarityPercent } from "@/steam/_shared/rarity-percent";
-import { steamAchievementIconUrl } from "@/steam/_shared/steam-image";
-import type { ReactNode } from "react";
+import { cn } from '@/lib/utils';
+import { RarityPercent } from '@/steam/_shared/rarity-percent';
+import { steamAchievementIconUrl } from '@/steam/_shared/steam-image';
+import type { ReactNode } from 'react';
 
 // Steam's own client highlights very-rare unlocks distinctly; on a dense list
 // this is the readability difference between "row 23 of 87" and "wait, that's
@@ -62,16 +62,16 @@ export function AchievementCardInner({
         src={steamAchievementIconUrl(appid, apiName, !unlocked)}
         alt=""
         loading="lazy"
-        className={cn("size-16 shrink-0 rounded-md", !unlocked && "opacity-70")}
+        className={cn('size-16 shrink-0 rounded-md', !unlocked && 'opacity-70')}
       />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <div className="flex items-baseline justify-between gap-2">
           <p
             className={cn(
-              "truncate text-base font-medium",
-              unlocked ? "text-foreground" : "text-muted-foreground",
-              isVeryRare && "text-amber-300",
-              isRare && "text-amber-200"
+              'truncate text-base font-medium',
+              unlocked ? 'text-foreground' : 'text-muted-foreground',
+              isVeryRare && 'text-amber-300',
+              isRare && 'text-amber-200',
             )}
           >
             {isVeryRare && (
@@ -79,36 +79,34 @@ export function AchievementCardInner({
                 ★
               </span>
             )}
-            {masked ? "???" : displayName}
+            {masked ? '???' : displayName}
           </p>
           {globalPercent !== null && (
             <RarityPercent
               percent={globalPercent}
-              prefix={isVeryRare ? "Very rare · " : isRare ? "Rare · " : undefined}
+              prefix={isVeryRare ? 'Very rare · ' : isRare ? 'Rare · ' : undefined}
               className={cn(
-                "shrink-0 text-xs",
+                'shrink-0 text-xs',
                 isVeryRare
-                  ? "font-semibold text-amber-300 decoration-amber-300/40"
+                  ? 'font-semibold text-amber-300 decoration-amber-300/40'
                   : isRare
-                    ? "font-semibold text-amber-200 decoration-amber-200/40"
-                    : "text-muted-foreground/70"
+                    ? 'font-semibold text-amber-200 decoration-amber-200/40'
+                    : 'text-muted-foreground/70',
               )}
             />
           )}
         </div>
-        {(masked || description !== "") && (
+        {(masked || description !== '') && (
           <p
             className={cn(
-              "line-clamp-2 text-sm leading-snug",
-              unlocked ? "text-muted-foreground" : "text-muted-foreground/60"
+              'line-clamp-2 text-sm leading-snug',
+              unlocked ? 'text-muted-foreground' : 'text-muted-foreground/60',
             )}
           >
-            {masked ? "Hidden — click to reveal name" : description}
+            {masked ? 'Hidden — click to reveal name' : description}
           </p>
         )}
-        {metaLine && (
-          <p className="text-xs tabular-nums text-muted-foreground/60">{metaLine}</p>
-        )}
+        {metaLine && <p className="text-xs tabular-nums text-muted-foreground/60">{metaLine}</p>}
       </div>
     </>
   );

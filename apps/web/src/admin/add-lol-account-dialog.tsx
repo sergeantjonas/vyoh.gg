@@ -1,19 +1,19 @@
-import { Button } from "@/components/ui/button";
+import { Button } from '@/components/ui/button';
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { toastSuccess } from "@/lib/toast";
-import { PLATFORMS } from "@vyoh/shared";
-import { Plus } from "lucide-react";
-import { type ReactNode, type SubmitEvent, useState } from "react";
-import { useCreateLolAccount } from "./use-admin-accounts";
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { toastSuccess } from '@/lib/toast';
+import { PLATFORMS } from '@vyoh/shared';
+import { Plus } from 'lucide-react';
+import { type ReactNode, type SubmitEvent, useState } from 'react';
+import { useCreateLolAccount } from './use-admin-accounts';
 
-const EMPTY = { slug: "", gameName: "", tagLine: "", region: "euw1", isOwner: false };
+const EMPTY = { slug: '', gameName: '', tagLine: '', region: 'euw1', isOwner: false };
 
 /**
  * Add-account form.
@@ -132,16 +132,11 @@ export function AddLolAccountDialog() {
           )}
 
           <div className="flex justify-end gap-2 pt-1">
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => setOpen(false)}
-            >
+            <Button type="button" variant="ghost" size="sm" onClick={() => setOpen(false)}>
               Cancel
             </Button>
             <Button type="submit" size="sm" disabled={create.isPending}>
-              {create.isPending ? "Checking with Riot…" : "Add account"}
+              {create.isPending ? 'Checking with Riot…' : 'Add account'}
             </Button>
           </div>
         </form>

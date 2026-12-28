@@ -1,9 +1,9 @@
-import { CardShell } from "@/components/card-shell";
-import { TOOLTIP_CONTENT_COMPACT } from "@/lib/tooltip";
-import { cn } from "@/lib/utils";
-import * as TooltipPrimitive from "@radix-ui/react-tooltip";
-import { formatPercent } from "@vyoh/shared";
-import { useGameAchievements } from "./use-game-achievements";
+import { CardShell } from '@/components/card-shell';
+import { TOOLTIP_CONTENT_COMPACT } from '@/lib/tooltip';
+import { cn } from '@/lib/utils';
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import { formatPercent } from '@vyoh/shared';
+import { useGameAchievements } from './use-game-achievements';
 
 interface CompletionVerdictCardProps {
   appid: number;
@@ -17,19 +17,16 @@ interface CompletionVerdictCardProps {
 // at low percentages. 100% gets a distinct line because it's a different
 // shape of accomplishment.
 function verdictFor(unlocked: number, total: number, pct: number): string {
-  if (total === 0) return "No achievements defined.";
-  if (unlocked === 0) return "Owned but untouched on the achievement front.";
-  if (pct === 1) return "100% complete — every achievement earned.";
+  if (total === 0) return 'No achievements defined.';
+  if (unlocked === 0) return 'Owned but untouched on the achievement front.';
+  if (pct === 1) return '100% complete — every achievement earned.';
   if (pct >= 0.75) return `Closing in — ${total - unlocked} to go.`;
-  if (pct >= 0.5) return "Past the halfway mark.";
-  if (pct >= 0.25) return "Working through it.";
-  return "Just getting started.";
+  if (pct >= 0.5) return 'Past the halfway mark.';
+  if (pct >= 0.25) return 'Working through it.';
+  return 'Just getting started.';
 }
 
-export function CompletionVerdictCard({
-  appid,
-  frosted = true,
-}: CompletionVerdictCardProps) {
+export function CompletionVerdictCard({ appid, frosted = true }: CompletionVerdictCardProps) {
   // Same query key as AchievementPanel — TanStack Query dedupes the fetch,
   // so this self-contained data dependency costs nothing on the wire.
   const { data, isPending } = useGameAchievements(appid);
@@ -55,18 +52,18 @@ export function CompletionVerdictCard({
   // weekly rarity poller hasn't covered a row yet (newly-added game),
   // those are excluded from the count rather than treated as 0.
   const rareUnlocked = achievements.filter(
-    (a) => a.unlockedAt !== null && a.globalPercent !== null && a.globalPercent < 5
+    (a) => a.unlockedAt !== null && a.globalPercent !== null && a.globalPercent < 5,
   ).length;
   const veryRareUnlocked = achievements.filter(
-    (a) => a.unlockedAt !== null && a.globalPercent !== null && a.globalPercent < 1
+    (a) => a.unlockedAt !== null && a.globalPercent !== null && a.globalPercent < 1,
   ).length;
 
   const evidence = rareUnlocked > 0 && (
     <p className="text-xs text-muted-foreground">
       {veryRareUnlocked > 0 ? (
         <>
-          <span className="font-medium text-amber-400">{veryRareUnlocked} very rare</span>{" "}
-          (under 1% global)
+          <span className="font-medium text-amber-400">{veryRareUnlocked} very rare</span> (under 1%
+          global)
           {rareUnlocked > veryRareUnlocked && (
             <> + {rareUnlocked - veryRareUnlocked} rare (under 5%)</>
           )}
@@ -74,7 +71,7 @@ export function CompletionVerdictCard({
       ) : (
         <>
           <span className="font-medium text-amber-400">{rareUnlocked} rare</span> unlock
-          {rareUnlocked === 1 ? "" : "s"} under 5% global
+          {rareUnlocked === 1 ? '' : 's'} under 5% global
         </>
       )}
     </p>
@@ -94,10 +91,9 @@ export function CompletionVerdictCard({
             <TooltipPrimitive.Content
               side="top"
               sideOffset={4}
-              className={cn(TOOLTIP_CONTENT_COMPACT, "max-w-xs")}
+              className={cn(TOOLTIP_CONTENT_COMPACT, 'max-w-xs')}
             >
-              Your completion: {unlocked} of {total} achievements unlocked (
-              {formatPercent(pct)}).
+              Your completion: {unlocked} of {total} achievements unlocked ({formatPercent(pct)}).
             </TooltipPrimitive.Content>
           </TooltipPrimitive.Portal>
         </TooltipPrimitive.Root>

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from 'react';
 
 const noop = () => {};
 
@@ -7,14 +7,11 @@ type SaveDataNavigator = Navigator & {
 };
 
 function isSaveDataEnabled(): boolean {
-  if (typeof navigator === "undefined") return false;
+  if (typeof navigator === 'undefined') return false;
   return (navigator as SaveDataNavigator).connection?.saveData === true;
 }
 
-export function useHoverPrefetch(
-  trigger: () => void,
-  { delay = 150 }: { delay?: number } = {}
-) {
+export function useHoverPrefetch(trigger: () => void, { delay = 150 }: { delay?: number } = {}) {
   const timer = useRef<number | null>(null);
   const triggerRef = useRef(trigger);
   triggerRef.current = trigger;

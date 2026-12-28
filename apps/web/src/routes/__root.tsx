@@ -1,33 +1,29 @@
-import { CommandPalette } from "@/components/command-palette";
-import { CommandPaletteProvider } from "@/components/command-palette-context";
-import {
-  AppErrorFallback,
-  ErrorBoundary,
-  WidgetBoundary,
-} from "@/components/error-boundary";
-import { FetchProgress } from "@/components/fetch-progress";
-import { Nav } from "@/components/nav";
-import { NotFound } from "@/components/not-found";
-import { RouteErrorFallback } from "@/components/route-error";
-import { ScrollProgress } from "@/components/scroll-progress";
-import { ScrollToTop } from "@/components/scroll-to-top";
-import { meQueryOptions } from "@/identity/use-me";
-import { API_PUBLIC_URL } from "@/lib/api-url";
-import { PresenceMounts } from "@/lib/presence-mounts";
-import { primeQuietly } from "@/lib/prime-quietly";
-import { routeOwnsEntry } from "@/lib/route-owns-entry";
-import { mainScrollRef } from "@/lib/scroll-container";
-import { canonicalUrl } from "@/lib/site-url";
-import { topLevelScope } from "@/lib/top-level-scope";
-import { useAudio, useAudioHydration } from "@/lib/use-audio";
-import { useAudioShortcut } from "@/lib/use-audio-shortcut";
-import { useFaviconDot } from "@/lib/use-favicon-dot";
-import { usePerfFlag } from "@/lib/use-perf-flag";
-import { reportWebVitals } from "@/lib/web-vitals";
-import { SplashProvider } from "@/lol/_shared/assets/splash-backdrop";
-import { primeDDragonVersion } from "@/lol/_shared/patch/use-ddragon-version";
-import * as TooltipPrimitive from "@radix-ui/react-tooltip";
-import type { QueryClient } from "@tanstack/react-query";
+import { CommandPalette } from '@/components/command-palette';
+import { CommandPaletteProvider } from '@/components/command-palette-context';
+import { AppErrorFallback, ErrorBoundary, WidgetBoundary } from '@/components/error-boundary';
+import { FetchProgress } from '@/components/fetch-progress';
+import { Nav } from '@/components/nav';
+import { NotFound } from '@/components/not-found';
+import { RouteErrorFallback } from '@/components/route-error';
+import { ScrollProgress } from '@/components/scroll-progress';
+import { ScrollToTop } from '@/components/scroll-to-top';
+import { meQueryOptions } from '@/identity/use-me';
+import { API_PUBLIC_URL } from '@/lib/api-url';
+import { PresenceMounts } from '@/lib/presence-mounts';
+import { primeQuietly } from '@/lib/prime-quietly';
+import { routeOwnsEntry } from '@/lib/route-owns-entry';
+import { mainScrollRef } from '@/lib/scroll-container';
+import { canonicalUrl } from '@/lib/site-url';
+import { topLevelScope } from '@/lib/top-level-scope';
+import { useAudio, useAudioHydration } from '@/lib/use-audio';
+import { useAudioShortcut } from '@/lib/use-audio-shortcut';
+import { useFaviconDot } from '@/lib/use-favicon-dot';
+import { usePerfFlag } from '@/lib/use-perf-flag';
+import { reportWebVitals } from '@/lib/web-vitals';
+import { SplashProvider } from '@/lol/_shared/assets/splash-backdrop';
+import { primeDDragonVersion } from '@/lol/_shared/patch/use-ddragon-version';
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import type { QueryClient } from '@tanstack/react-query';
 import {
   type ErrorComponentProps,
   HeadContent,
@@ -36,35 +32,35 @@ import {
   createRootRouteWithContext,
   useRouter,
   useRouterState,
-} from "@tanstack/react-router";
-import { m } from "motion/react";
-import { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState } from "react";
-import appCss from "../index.css?url";
+} from '@tanstack/react-router';
+import { m } from 'motion/react';
+import { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import appCss from '../index.css?url';
 // `?url` rather than a bare side-effect import: the shell needs a real
 // <link rel="stylesheet"> in the server-rendered HTML. A bare import works in
 // the browser but leaves the first server response unstyled until the client
 // bundle evaluates, which is a full-page flash on every cold load.
-import motionCss from "../styles/motion.css?url";
-import viewTransitionsCss from "../styles/view-transitions.css?url";
+import motionCss from '../styles/motion.css?url';
+import viewTransitionsCss from '../styles/view-transitions.css?url';
 
 // Recharts ResponsiveContainer initialises with { width: -1, height: -1 } as a
 // sentinel before ResizeObserver fires, producing a noisy but harmless warning.
 if (import.meta.env.DEV) {
   const _warn = console.warn.bind(console);
   console.warn = (...args: unknown[]) => {
-    if (typeof args[0] === "string" && args[0].startsWith("The width(-1)")) return;
+    if (typeof args[0] === 'string' && args[0].startsWith('The width(-1)')) return;
     _warn(...args);
   };
 }
 
 const SITE_DESCRIPTION =
-  "Personal cross-platform gaming dashboard — League of Legends, Steam, and more, stitched into one self-portrait.";
+  'Personal cross-platform gaming dashboard — League of Legends, Steam, and more, stitched into one self-portrait.';
 
 // Debug-only web-vitals overlay. Gated on usePerfFlag() at the mount site so
 // the chunk is only fetched when ?perf / localStorage opt-in is set — keeps it
 // out of the eager bundle for the 99% of visits that never enable it.
 const PerfOverlay = lazy(() =>
-  import("@/components/perf-overlay").then((mod) => ({ default: mod.PerfOverlay }))
+  import('@/components/perf-overlay').then((mod) => ({ default: mod.PerfOverlay })),
 );
 
 // Declares the shape of the router context so route `loader`s can reach the
@@ -111,43 +107,43 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   // site-wide default.
   head: () => ({
     meta: [
-      { charSet: "UTF-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1.0" },
-      { name: "theme-color", content: "#0a0a0a" },
-      { name: "color-scheme", content: "dark" },
-      { title: "vyoh.gg" },
-      { name: "description", content: SITE_DESCRIPTION },
-      { name: "apple-mobile-web-app-capable", content: "yes" },
+      { charSet: 'UTF-8' },
+      { name: 'viewport', content: 'width=device-width, initial-scale=1.0' },
+      { name: 'theme-color', content: '#0a0a0a' },
+      { name: 'color-scheme', content: 'dark' },
+      { title: 'vyoh.gg' },
+      { name: 'description', content: SITE_DESCRIPTION },
+      { name: 'apple-mobile-web-app-capable', content: 'yes' },
       {
-        name: "apple-mobile-web-app-status-bar-style",
-        content: "black-translucent",
+        name: 'apple-mobile-web-app-status-bar-style',
+        content: 'black-translucent',
       },
-      { name: "apple-mobile-web-app-title", content: "vyoh" },
-      { property: "og:type", content: "website" },
-      { property: "og:site_name", content: "vyoh.gg" },
-      { property: "og:title", content: "vyoh.gg" },
-      { property: "og:description", content: SITE_DESCRIPTION },
+      { name: 'apple-mobile-web-app-title', content: 'vyoh' },
+      { property: 'og:type', content: 'website' },
+      { property: 'og:site_name', content: 'vyoh.gg' },
+      { property: 'og:title', content: 'vyoh.gg' },
+      { property: 'og:description', content: SITE_DESCRIPTION },
       // Default site-wide OG image — overridden per-route by head() on routes
       // that ship their own template (match/champion/profile/Steam game).
       // Endpoint renders dynamically; HTTP cache absorbs the cost.
-      { property: "og:image", content: `${API_PUBLIC_URL}/og/home.png` },
-      { property: "og:image:width", content: "1200" },
-      { property: "og:image:height", content: "630" },
+      { property: 'og:image', content: `${API_PUBLIC_URL}/og/home.png` },
+      { property: 'og:image:width', content: '1200' },
+      { property: 'og:image:height', content: '630' },
       {
-        name: "robots",
-        content: "index, follow, max-image-preview:large, max-snippet:-1",
+        name: 'robots',
+        content: 'index, follow, max-image-preview:large, max-snippet:-1',
       },
-      { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:image", content: `${API_PUBLIC_URL}/og/home.png` },
+      { name: 'twitter:card', content: 'summary_large_image' },
+      { name: 'twitter:image', content: `${API_PUBLIC_URL}/og/home.png` },
     ],
     links: [
-      { rel: "stylesheet", href: appCss },
-      { rel: "stylesheet", href: viewTransitionsCss },
-      { rel: "stylesheet", href: motionCss },
+      { rel: 'stylesheet', href: appCss },
+      { rel: 'stylesheet', href: viewTransitionsCss },
+      { rel: 'stylesheet', href: motionCss },
       // No canonical here — see <CanonicalUrl /> below.
-      { rel: "icon", type: "image/svg+xml", href: "/vyoh-orb-favicon.svg" },
-      { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
-      { rel: "manifest", href: "/manifest.json" },
+      { rel: 'icon', type: 'image/svg+xml', href: '/vyoh-orb-favicon.svg' },
+      { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
+      { rel: 'manifest', href: '/manifest.json' },
     ],
   }),
 });
@@ -262,7 +258,7 @@ function RootLayout() {
     const main = mainScrollRef.current;
     if (!main) return;
     const update = () => {
-      main.style.setProperty("--main-h", `${main.clientHeight}px`);
+      main.style.setProperty('--main-h', `${main.clientHeight}px`);
     };
     const observer = new ResizeObserver(update);
     observer.observe(main);
@@ -281,7 +277,7 @@ function RootLayout() {
   // selector observes mid-VT). Router events fire regardless.
   useEffect(() => {
     let prev: string | null = null;
-    const unsub = router.subscribe("onResolved", ({ toLocation }) => {
+    const unsub = router.subscribe('onResolved', ({ toLocation }) => {
       const next = toLocation.pathname;
       if (prev === null) {
         prev = next;
@@ -289,16 +285,16 @@ function RootLayout() {
       }
       if (prev === next) return;
       prev = next;
-      play("nav.transition");
+      play('nav.transition');
     });
     return unsub;
   }, [router, play]);
   useEffect(() => {
     const preload = () => {
-      router.preloadRoute({ to: "/steam" }).catch(() => {});
-      router.preloadRoute({ to: "/lol" }).catch(() => {});
+      router.preloadRoute({ to: '/steam' }).catch(() => {});
+      router.preloadRoute({ to: '/lol' }).catch(() => {});
     };
-    if (typeof window.requestIdleCallback === "function") {
+    if (typeof window.requestIdleCallback === 'function') {
       const id = window.requestIdleCallback(preload, { timeout: 2000 });
       return () => window.cancelIdleCallback(id);
     }
@@ -313,10 +309,10 @@ function RootLayout() {
     if (!import.meta.env.PROD) return;
     const route = router.state.matches.at(-1)?.routeId;
     // A route id that is not a path (the root's not-found match) names no page.
-    if (!route?.startsWith("/")) return;
+    if (!route?.startsWith('/')) return;
     let stop: (() => void) | undefined;
     let cancelled = false;
-    void import("@/lib/rum-reporter").then(({ startRumReporter }) => {
+    void import('@/lib/rum-reporter').then(({ startRumReporter }) => {
       if (!cancelled) stop = startRumReporter(route);
     });
     return () => {
@@ -368,7 +364,7 @@ function RootLayout() {
                 // first painted frame is already correct. ResizeObserver below
                 // keeps it current on viewport / browser-chrome changes.
                 if (el) {
-                  el.style.setProperty("--main-h", `${el.clientHeight}px`);
+                  el.style.setProperty('--main-h', `${el.clientHeight}px`);
                 }
               }}
               data-vt-main=""
@@ -393,12 +389,9 @@ function RootLayout() {
               <div className="mx-auto max-w-4xl p-6">
                 <ErrorBoundary
                   tier="page"
-                  onError={() => play("error.toast")}
+                  onError={() => play('error.toast')}
                   fallback={(error) => (
-                    <AppErrorFallback
-                      error={error}
-                      title="Something broke on this page."
-                    />
+                    <AppErrorFallback error={error} title="Something broke on this page." />
                   )}
                 >
                   <m.div
@@ -419,7 +412,7 @@ function RootLayout() {
                     // where it was always meant to run.
                     initial={ownsEntry || !hydrated ? false : { opacity: 0 }}
                     animate={{ opacity: 1 }}
-                    transition={{ duration: 0.35, ease: "easeOut" }}
+                    transition={{ duration: 0.35, ease: 'easeOut' }}
                   >
                     <Outlet />
                   </m.div>

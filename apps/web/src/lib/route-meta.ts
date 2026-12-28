@@ -9,7 +9,7 @@ interface RouteMetaOptions {
   title: string;
   description: string;
   ogImage?: string;
-  ogType?: "website" | "article" | "profile";
+  ogType?: 'website' | 'article' | 'profile';
   /**
    * Override the root's site-wide `index, follow`. For routes that exist for
    * one person and say nothing a search result should carry.
@@ -23,29 +23,29 @@ interface RouteMetaOptions {
 }
 
 export function routeMeta(opts: RouteMetaOptions) {
-  const { title, description, ogImage, ogType = "website", noindex = false } = opts;
+  const { title, description, ogImage, ogType = 'website', noindex = false } = opts;
   const meta: Array<Record<string, string>> = [
     { title },
-    { name: "description", content: description },
-    { property: "og:title", content: title },
-    { property: "og:description", content: description },
-    { property: "og:type", content: ogType },
-    { name: "twitter:title", content: title },
-    { name: "twitter:description", content: description },
+    { name: 'description', content: description },
+    { property: 'og:title', content: title },
+    { property: 'og:description', content: description },
+    { property: 'og:type', content: ogType },
+    { name: 'twitter:title', content: title },
+    { name: 'twitter:description', content: description },
   ];
   if (ogImage) {
     meta.push(
-      { property: "og:image", content: ogImage },
-      { property: "og:image:width", content: "1200" },
-      { property: "og:image:height", content: "630" },
-      { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:image", content: ogImage }
+      { property: 'og:image', content: ogImage },
+      { property: 'og:image:width', content: '1200' },
+      { property: 'og:image:height', content: '630' },
+      { name: 'twitter:card', content: 'summary_large_image' },
+      { name: 'twitter:image', content: ogImage },
     );
   } else {
-    meta.push({ name: "twitter:card", content: "summary" });
+    meta.push({ name: 'twitter:card', content: 'summary' });
   }
   // Merges over the root's `robots` entry by name, so it has to be the same key
   // rather than an additional tag — two `robots` metas is undefined behaviour.
-  if (noindex) meta.push({ name: "robots", content: "noindex, nofollow" });
+  if (noindex) meta.push({ name: 'robots', content: 'noindex, nofollow' });
   return { meta };
 }

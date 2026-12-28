@@ -1,11 +1,11 @@
-import { FactCard } from "@/steam/_shared/fact-card";
-import { FactCardData } from "@/steam/_shared/fact-card-data";
-import { Link } from "@tanstack/react-router";
-import { type SteamPortraitSleeping, formatPlaytime } from "@vyoh/shared";
+import { FactCard } from '@/steam/_shared/fact-card';
+import { FactCardData } from '@/steam/_shared/fact-card-data';
+import { Link } from '@tanstack/react-router';
+import { type SteamPortraitSleeping, formatPlaytime } from '@vyoh/shared';
 
-import { useSteamPortrait } from "./use-portrait";
+import { useSteamPortrait } from './use-portrait';
 
-const TITLE = "Sleeping on this genre";
+const TITLE = 'Sleeping on this genre';
 
 export function SleepingGenreCard() {
   const query = useSteamPortrait();

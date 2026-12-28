@@ -1,8 +1,8 @@
-import { isFirefox } from "@/lib/is-firefox";
-import { isWebKit } from "@/lib/is-webkit";
-import { useNavigate } from "@tanstack/react-router";
-import { useCallback, useSyncExternalStore } from "react";
-import { flushSync } from "react-dom";
+import { isFirefox } from '@/lib/is-firefox';
+import { isWebKit } from '@/lib/is-webkit';
+import { useNavigate } from '@tanstack/react-router';
+import { useCallback, useSyncExternalStore } from 'react';
+import { flushSync } from 'react-dom';
 
 /**
  * View Transitions API integration for TanStack Router navigations.
@@ -42,8 +42,8 @@ export function useViewTransitionsSupported(): boolean {
 }
 
 export function supportsViewTransitions(): boolean {
-  if (typeof document === "undefined") return false;
-  if (!("startViewTransition" in document)) return false;
+  if (typeof document === 'undefined') return false;
+  if (!('startViewTransition' in document)) return false;
   // ── Firefox engine-gate ─────────────────────────────────────────────────
   // Firefox's snapshot pipeline (used by both screenshots AND View
   // Transitions) runs through an old non-WebRender codepath that does not
@@ -98,7 +98,7 @@ export function supportsViewTransitions(): boolean {
  * it deliberately when diagnosing a VT issue, then disable it again.
  */
 function installViewTransitionLifecycleLogger(): void {
-  if (typeof document === "undefined") return;
+  if (typeof document === 'undefined') return;
   const doc = document as DocumentWithVT & {
     __vtLoggerInstalled?: boolean;
   };
@@ -117,7 +117,7 @@ function installViewTransitionLifecycleLogger(): void {
     };
     transition.updateCallbackDone?.then(
       () => console.info(`${label} updateCallbackDone resolved`),
-      (err) => console.warn(`${label} updateCallbackDone rejected:`, err)
+      (err) => console.warn(`${label} updateCallbackDone rejected:`, err),
     );
     transition.ready?.then(
       () => console.info(`${label} ready (snapshots captured)`),
@@ -127,22 +127,20 @@ function installViewTransitionLifecycleLogger(): void {
         // a name-collision rejection means two share one and we need to know
         // which two. Cheap and only fires on failure.
         const offenders: Array<{ el: Element; name: string }> = [];
-        for (const el of Array.from(document.querySelectorAll("*"))) {
+        for (const el of Array.from(document.querySelectorAll('*'))) {
           const name = window.getComputedStyle(el).viewTransitionName;
-          if (name && name !== "none") offenders.push({ el, name });
+          if (name && name !== 'none') offenders.push({ el, name });
         }
         if (offenders.length > 0) {
-          console.group(
-            `${label} elements with view-transition-name (${offenders.length}):`
-          );
+          console.group(`${label} elements with view-transition-name (${offenders.length}):`);
           for (const { el, name } of offenders) console.log(name, el);
           console.groupEnd();
         }
-      }
+      },
     );
     transition.finished?.then(
       () => console.info(`${label} finished (transition complete)`),
-      (err) => console.warn(`${label} finished rejected:`, err)
+      (err) => console.warn(`${label} finished rejected:`, err),
     );
     return transition;
   };
@@ -151,15 +149,12 @@ function installViewTransitionLifecycleLogger(): void {
   // a structural subset which is fine in practice.
   doc.startViewTransition = wrapped as unknown as typeof native;
   doc.__vtLoggerInstalled = true;
-  console.info("[vt] lifecycle logger installed");
+  console.info('[vt] lifecycle logger installed');
 }
 
 if (import.meta.env.DEV) {
   try {
-    if (
-      typeof window !== "undefined" &&
-      window.localStorage?.getItem("vt-debug") === "1"
-    ) {
+    if (typeof window !== 'undefined' && window.localStorage?.getItem('vt-debug') === '1') {
       installViewTransitionLifecycleLogger();
     }
   } catch {
@@ -176,7 +171,7 @@ if (import.meta.env.DEV) {
  * captures a skeleton.
  */
 export async function navigateWithViewTransition(
-  navigateFn: () => void | Promise<void>
+  navigateFn: () => void | Promise<void>,
 ): Promise<void> {
   if (!supportsViewTransitions()) {
     await navigateFn();
@@ -246,7 +241,7 @@ export function withReorderViewTransition(update: () => void): void {
     // object-form of startViewTransition is (Chrome 125+, Safari 18.2+);
     // on older engines the Set is absent and we fall through to UA
     // defaults, which is acceptable.
-    transition?.types?.add("intra-section");
+    transition?.types?.add('intra-section');
   });
 }
 
@@ -257,8 +252,7 @@ export function withReorderViewTransition(update: () => void): void {
 export function useViewTransitionNavigate() {
   const navigate = useNavigate();
   return useCallback(
-    (opts: Parameters<typeof navigate>[0]) =>
-      navigateWithViewTransition(() => navigate(opts)),
-    [navigate]
+    (opts: Parameters<typeof navigate>[0]) => navigateWithViewTransition(() => navigate(opts)),
+    [navigate],
   );
 }

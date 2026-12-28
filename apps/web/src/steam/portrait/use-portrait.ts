@@ -1,17 +1,17 @@
-import { useIsOwner } from "@/auth/use-viewer";
-import { viewerScope, viewerScopedQuery } from "@/auth/viewer-scope";
-import { API_URL } from "@/lib/api-url";
-import { HttpError } from "@/lib/http-error";
-import { queryOptions, useQuery } from "@tanstack/react-query";
-import type { SteamPortrait } from "@vyoh/shared";
+import { useIsOwner } from '@/auth/use-viewer';
+import { viewerScope, viewerScopedQuery } from '@/auth/viewer-scope';
+import { API_URL } from '@/lib/api-url';
+import { HttpError } from '@/lib/http-error';
+import { queryOptions, useQuery } from '@tanstack/react-query';
+import type { SteamPortrait } from '@vyoh/shared';
 
 async function fetchPortrait(): Promise<SteamPortrait> {
-  const res = await fetch(`${API_URL}/steam/portrait`, { credentials: "include" });
+  const res = await fetch(`${API_URL}/steam/portrait`, { credentials: 'include' });
   if (!res.ok) {
     let message = `HTTP ${res.status}`;
     try {
       const body = (await res.json()) as { message?: string };
-      if (typeof body?.message === "string") message = body.message;
+      if (typeof body?.message === 'string') message = body.message;
     } catch {
       // not JSON — keep fallback
     }
@@ -31,7 +31,7 @@ async function fetchPortrait(): Promise<SteamPortrait> {
 // "daily" framing used to describe.
 export function portraitQueryOptions(isOwner = false) {
   return queryOptions({
-    queryKey: ["steam", "portrait", viewerScope(isOwner)],
+    queryKey: ['steam', 'portrait', viewerScope(isOwner)],
     queryFn: fetchPortrait,
     staleTime: 30 * 60 * 1_000,
     ...viewerScopedQuery,

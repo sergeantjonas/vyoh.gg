@@ -1,10 +1,10 @@
-import { Button } from "@/components/ui/button";
-import { TOOLTIP_CONTENT_COMPACT } from "@/lib/tooltip";
-import { useMatureScreenshotsPref } from "@/steam/_shared/use-mature-screenshots-pref";
-import * as TooltipPrimitive from "@radix-ui/react-tooltip";
-import { SlidersHorizontal } from "lucide-react";
-import { AnimatePresence, m, useReducedMotion } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import { Button } from '@/components/ui/button';
+import { TOOLTIP_CONTENT_COMPACT } from '@/lib/tooltip';
+import { useMatureScreenshotsPref } from '@/steam/_shared/use-mature-screenshots-pref';
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import { SlidersHorizontal } from 'lucide-react';
+import { AnimatePresence, m, useReducedMotion } from 'motion/react';
+import { useEffect, useRef, useState } from 'react';
 
 // Steam section preferences popover — owner-facing controls that affect the
 // whole stream, mounted in the section nav next to the tab row (parallel to
@@ -28,13 +28,13 @@ export function SteamPreferences() {
       }
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key === 'Escape') setOpen(false);
     };
-    document.addEventListener("pointerdown", onPointerDown);
-    document.addEventListener("keydown", onKey);
+    document.addEventListener('pointerdown', onPointerDown);
+    document.addEventListener('keydown', onKey);
     return () => {
-      document.removeEventListener("pointerdown", onPointerDown);
-      document.removeEventListener("keydown", onKey);
+      document.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('keydown', onKey);
     };
   }, [open]);
 
@@ -72,7 +72,7 @@ export function SteamPreferences() {
             initial={reduced ? false : { opacity: 0, y: -4 }}
             animate={{ opacity: 1, y: 0 }}
             {...(!reduced ? { exit: { opacity: 0, y: -4 } } : {})}
-            transition={{ duration: 0.15, ease: "easeOut" }}
+            transition={{ duration: 0.15, ease: 'easeOut' }}
             className="absolute right-0 top-full z-50 mt-2 w-72 rounded-lg border bg-popover/95 p-3 shadow-xl backdrop-blur-md"
           >
             <div className="text-xs font-medium text-foreground">Steam preferences</div>
@@ -90,10 +90,9 @@ export function SteamPreferences() {
                 <span className="flex flex-col">
                   <span className="text-foreground/90">Show mature content</span>
                   <span className="text-[11px] leading-snug text-muted-foreground/80">
-                    Includes Steam's `mature_content_screenshots` bucket in the
-                    game-detail strip and library-tile hovercard rotation. Publishers use
-                    this bucket inconsistently — some dump all screenshots in it for
-                    violence labeling.
+                    Includes Steam's `mature_content_screenshots` bucket in the game-detail strip
+                    and library-tile hovercard rotation. Publishers use this bucket inconsistently —
+                    some dump all screenshots in it for violence labeling.
                   </span>
                 </span>
               </label>

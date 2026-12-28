@@ -1,5 +1,5 @@
-import { mainScrollRef } from "@/lib/scroll-container";
-import { useEffect, useRef } from "react";
+import { mainScrollRef } from '@/lib/scroll-container';
+import { useEffect, useRef } from 'react';
 
 // 2px hairline placed between section-header-slot and <main> in __root.tsx
 // (sibling of <main>, not inside it). Living outside <main> means the bar
@@ -22,13 +22,8 @@ export function ScrollProgress() {
     // this bar (which sits OUTSIDE <main>) — owner's contract is that this
     // bar works in Firefox, so we don't rely on CSS feature-detection here.
     // Chrome / Safari fall through to the early return and use the CSS path.
-    const isFirefox =
-      typeof navigator !== "undefined" && /Firefox\//.test(navigator.userAgent);
-    if (
-      !isFirefox &&
-      typeof CSS !== "undefined" &&
-      CSS.supports("animation-timeline: scroll()")
-    ) {
+    const isFirefox = typeof navigator !== 'undefined' && /Firefox\//.test(navigator.userAgent);
+    if (!isFirefox && typeof CSS !== 'undefined' && CSS.supports('animation-timeline: scroll()')) {
       return;
     }
     const main = mainScrollRef.current;
@@ -39,16 +34,16 @@ export function ScrollProgress() {
       raf = 0;
       const max = main.scrollHeight - main.clientHeight;
       const progress = max > 0 ? main.scrollTop / max : 0;
-      el.style.setProperty("--progress-width", `${progress * 100}%`);
+      el.style.setProperty('--progress-width', `${progress * 100}%`);
     };
     const onScroll = () => {
       if (raf) return;
       raf = requestAnimationFrame(update);
     };
     update();
-    main.addEventListener("scroll", onScroll, { passive: true });
+    main.addEventListener('scroll', onScroll, { passive: true });
     return () => {
-      main.removeEventListener("scroll", onScroll);
+      main.removeEventListener('scroll', onScroll);
       if (raf) cancelAnimationFrame(raf);
     };
   }, []);

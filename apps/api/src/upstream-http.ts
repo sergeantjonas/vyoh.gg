@@ -1,4 +1,4 @@
-import { Agent, setGlobalDispatcher } from "undici";
+import { Agent, setGlobalDispatcher } from 'undici';
 
 // Node's `fetch` speaks HTTP/2 since version 26, and puts everything for one host
 // on a single connection. The 242 pictures of a few pages took 7 seconds that way

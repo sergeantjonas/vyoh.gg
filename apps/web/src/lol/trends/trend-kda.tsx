@@ -1,21 +1,21 @@
 // Baseline: personal — your KDA trajectory across the window with a fitted trend line.
-import { type ChartDataColumn, ChartDataTable } from "@/components/chart-data-table";
-import { ChartTooltipShell } from "@/components/chart-tooltip";
+import { type ChartDataColumn, ChartDataTable } from '@/components/chart-data-table';
+import { ChartTooltipShell } from '@/components/chart-tooltip';
 import {
   CHART_AXIS,
   CHART_CURSOR,
   CHART_GRID,
   CHART_SERIES,
   CHART_TREND,
-} from "@/lib/chart-palette";
-import { findPatchBoundaries } from "@/lol/_shared/patch/patch-version";
-import { ConclusionCard } from "@/lol/_shared/ui/conclusion-card";
-import { computeKdaSeries } from "@/lol/trends/trend-stats";
-import type { KdaPoint } from "@/lol/trends/trend-stats";
-import { computeTrendSummary } from "@vyoh/shared";
-import { type MatchSummary, excludeRemakes, formatKda } from "@vyoh/shared";
-import { useReducedMotion } from "motion/react";
-import { useMemo } from "react";
+} from '@/lib/chart-palette';
+import { findPatchBoundaries } from '@/lol/_shared/patch/patch-version';
+import { ConclusionCard } from '@/lol/_shared/ui/conclusion-card';
+import { computeKdaSeries } from '@/lol/trends/trend-stats';
+import type { KdaPoint } from '@/lol/trends/trend-stats';
+import { computeTrendSummary } from '@vyoh/shared';
+import { type MatchSummary, excludeRemakes, formatKda } from '@vyoh/shared';
+import { useReducedMotion } from 'motion/react';
+import { useMemo } from 'react';
 import {
   CartesianGrid,
   Line,
@@ -25,7 +25,7 @@ import {
   Tooltip,
   XAxis,
   YAxis,
-} from "recharts";
+} from 'recharts';
 
 interface ChartBoundary {
   gameIndex: number;
@@ -36,8 +36,8 @@ interface ChartBoundary {
 type KdaPointWithTrend = KdaPoint & { trendKda: number };
 
 const KDA_TABLE_COLUMNS: ChartDataColumn<KdaPoint>[] = [
-  { key: "game", header: "Game", cell: (p) => `Game ${p.game}` },
-  { key: "kda", header: "KDA", cell: (p) => formatKda(p.kda) },
+  { key: 'game', header: 'Game', cell: (p) => `Game ${p.game}` },
+  { key: 'kda', header: 'KDA', cell: (p) => formatKda(p.kda) },
 ];
 
 function addTrendLine(points: KdaPoint[]): KdaPointWithTrend[] {
@@ -89,15 +89,8 @@ function KdaChart({
         <LineChart data={points} aria-label="KDA trend across recent games">
           <CartesianGrid strokeDasharray="3 3" stroke={CHART_GRID} />
           <XAxis dataKey="game" tick={{ fill: CHART_AXIS, fontSize: 11 }} />
-          <YAxis
-            tick={{ fill: CHART_AXIS, fontSize: 11 }}
-            width={30}
-            domain={["auto", "auto"]}
-          />
-          <Tooltip
-            content={<KdaTooltip />}
-            cursor={{ stroke: CHART_CURSOR, strokeWidth: 1 }}
-          />
+          <YAxis tick={{ fill: CHART_AXIS, fontSize: 11 }} width={30} domain={['auto', 'auto']} />
+          <Tooltip content={<KdaTooltip />} cursor={{ stroke: CHART_CURSOR, strokeWidth: 1 }} />
           {boundaries.map((b) => (
             <ReferenceLine
               key={`${b.fromPatch}-${b.toPatch}`}
@@ -108,8 +101,8 @@ function KdaChart({
               ifOverflow="hidden"
               label={{
                 value: b.toPatch,
-                position: "insideTopRight",
-                fill: "var(--muted-foreground)",
+                position: 'insideTopRight',
+                fill: 'var(--muted-foreground)',
                 fontSize: 10,
               }}
               className="text-muted-foreground"
@@ -159,24 +152,17 @@ export function TrendKda({
     return findPatchBoundaries(
       chrono,
       (m) => m.gameVersion,
-      (m) => new Date(m.playedAt).getTime()
+      (m) => new Date(m.playedAt).getTime(),
     );
   }, [current]);
   const currentSummary = useMemo(() => computeTrendSummary(current), [current]);
   const prevSummary = useMemo(
     () => (previous.length > 0 ? computeTrendSummary(previous) : null),
-    [previous]
+    [previous],
   );
 
   if (points.length === 0) {
-    return (
-      <ConclusionCard
-        title="KDA trend"
-        sampleSize={0}
-        verdict="No match data yet."
-        empty
-      />
-    );
+    return <ConclusionCard title="KDA trend" sampleSize={0} verdict="No match data yet." empty />;
   }
 
   const sampleSize = currentSummary.games;
@@ -190,7 +176,7 @@ export function TrendKda({
         ? `KDA up ${abs} vs prior window — improving.`
         : `KDA down ${abs} vs prior window.`;
   } else {
-    verdict = `Avg KDA: ${formatKda(currentSummary.avgKda)} over ${sampleSize} game${sampleSize !== 1 ? "s" : ""}.`;
+    verdict = `Avg KDA: ${formatKda(currentSummary.avgKda)} over ${sampleSize} game${sampleSize !== 1 ? 's' : ''}.`;
   }
 
   return (

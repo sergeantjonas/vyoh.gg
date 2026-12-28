@@ -1,13 +1,13 @@
-import { SectionTitle } from "@/components/ui/section-title";
-import { CHART_SERIES } from "@/lib/chart-palette";
-import { TOOLTIP_CONTENT_COMPACT } from "@/lib/tooltip";
-import { cn } from "@/lib/utils";
-import { ChampionSquareIcon } from "@/lol/_shared/assets/champion-square-icon";
-import * as TooltipPrimitive from "@radix-ui/react-tooltip";
-import { Group } from "@visx/group";
-import { ParentSize } from "@visx/responsive";
-import { scaleLinear } from "@visx/scale";
-import { LinePath } from "@visx/shape";
+import { SectionTitle } from '@/components/ui/section-title';
+import { CHART_SERIES } from '@/lib/chart-palette';
+import { TOOLTIP_CONTENT_COMPACT } from '@/lib/tooltip';
+import { cn } from '@/lib/utils';
+import { ChampionSquareIcon } from '@/lol/_shared/assets/champion-square-icon';
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import { Group } from '@visx/group';
+import { ParentSize } from '@visx/responsive';
+import { scaleLinear } from '@visx/scale';
+import { LinePath } from '@visx/shape';
 import {
   type LolAccount,
   type MatchBaseline,
@@ -19,9 +19,9 @@ import {
   formatKda,
   formatPercent,
   queueLabel,
-} from "@vyoh/shared";
-import { m, useReducedMotion } from "motion/react";
-import { type MouseEvent, useMemo, useState } from "react";
+} from '@vyoh/shared';
+import { m, useReducedMotion } from 'motion/react';
+import { type MouseEvent, useMemo, useState } from 'react';
 import {
   type GoldPoint,
   type HighlightChip,
@@ -30,15 +30,15 @@ import {
   getLaningVerdict,
   getLateVerdict,
   getMidVerdict,
-} from "./match-review-logic";
-import { type NarrativeSentence, buildNarrativeSentences } from "./narrativeTemplates";
-import { useMatchBaseline } from "./use-match-baseline";
+} from './match-review-logic';
+import { type NarrativeSentence, buildNarrativeSentences } from './narrativeTemplates';
+import { useMatchBaseline } from './use-match-baseline';
 
 // --- Data helpers ---
 
 type AnnotationEvent = {
   tSec: number;
-  type: "kill" | "death" | "assist";
+  type: 'kill' | 'death' | 'assist';
   championName: string | undefined;
 };
 
@@ -59,58 +59,54 @@ function clusterEvents(events: AnnotationEvent[], windowSec = 45): EventCluster[
 }
 
 function clusterDotFill(events: AnnotationEvent[]): string {
-  if (events.some((e) => e.type === "death")) return "#f87171";
-  if (events.some((e) => e.type === "kill")) return "#34d399";
-  return "#fbbf24";
+  if (events.some((e) => e.type === 'death')) return '#f87171';
+  if (events.some((e) => e.type === 'kill')) return '#34d399';
+  return '#fbbf24';
 }
 
 function buildAnnotationEvents(
   timeline: MatchTimelineProjection,
   detail: MatchDetail,
-  ownerPuuid: string
+  ownerPuuid: string,
 ): AnnotationEvent[] {
   const ownerTlEntry = timeline.participants.find((p) => p.puuid === ownerPuuid);
   if (!ownerTlEntry) return [];
   const ownerPid = ownerTlEntry.participantId;
-  const puuidToChampion = new Map(
-    detail.participants.map((p) => [p.puuid, p.championName])
-  );
+  const puuidToChampion = new Map(detail.participants.map((p) => [p.puuid, p.championName]));
   const pidToChampion = new Map(
-    timeline.participants.map((p) => [p.participantId, puuidToChampion.get(p.puuid)])
+    timeline.participants.map((p) => [p.participantId, puuidToChampion.get(p.puuid)]),
   );
   return timeline.kills.flatMap((kill): AnnotationEvent[] => {
     const tSec = kill.ts / 1000;
     if (kill.killerId === ownerPid) {
-      return [{ tSec, type: "kill", championName: pidToChampion.get(kill.victimId) }];
+      return [{ tSec, type: 'kill', championName: pidToChampion.get(kill.victimId) }];
     }
     if (kill.victimId === ownerPid) {
-      return [{ tSec, type: "death", championName: pidToChampion.get(kill.killerId) }];
+      return [{ tSec, type: 'death', championName: pidToChampion.get(kill.killerId) }];
     }
     if (kill.assistIds.includes(ownerPid)) {
-      return [{ tSec, type: "assist", championName: pidToChampion.get(kill.victimId) }];
+      return [{ tSec, type: 'assist', championName: pidToChampion.get(kill.victimId) }];
     }
     return [];
   });
 }
 
 function buildOwnerTeamPids(
-  timelineParticipants: MatchTimelineProjection["participants"],
-  detailParticipants: MatchDetail["participants"],
-  ownerTeamId: number
+  timelineParticipants: MatchTimelineProjection['participants'],
+  detailParticipants: MatchDetail['participants'],
+  ownerTeamId: number,
 ): Set<number> {
   const ownerPuuids = new Set(
-    detailParticipants.filter((p) => p.teamId === ownerTeamId).map((p) => p.puuid)
+    detailParticipants.filter((p) => p.teamId === ownerTeamId).map((p) => p.puuid),
   );
   return new Set(
-    timelineParticipants
-      .filter((p) => ownerPuuids.has(p.puuid))
-      .map((p) => p.participantId)
+    timelineParticipants.filter((p) => ownerPuuids.has(p.puuid)).map((p) => p.participantId),
   );
 }
 
 function buildGoldDiffSeries(
   timeline: MatchTimelineProjection,
-  teamPids: Set<number>
+  teamPids: Set<number>,
 ): GoldPoint[] {
   return timeline.frames.map((frame) => {
     let ownerGold = 0;
@@ -137,7 +133,7 @@ function nearestDiff(series: GoldPoint[], minVal: number): number {
 
 function fmtGoldDiff(gold: number): string {
   const abs = Math.abs(gold);
-  const sign = gold >= 0 ? "+" : "−";
+  const sign = gold >= 0 ? '+' : '−';
   if (abs >= 1000) return `${sign}${(abs / 1000).toFixed(1)}k`;
   return `${sign}${abs}`;
 }
@@ -178,33 +174,29 @@ function ChartTooltip({ tooltip }: { tooltip: EventTooltip }) {
   return (
     <div
       className="pointer-events-none absolute z-10 flex flex-col gap-2 rounded-lg border border-border/60 bg-popover/90 px-2.5 py-2 shadow-lg backdrop-blur-sm"
-      style={{ left: x, top: y, transform: "translate(-50%, -115%)" }}
+      style={{ left: x, top: y, transform: 'translate(-50%, -115%)' }}
     >
       {cluster.events.map((event) => {
         const min = Math.floor(event.tSec / 60);
         const sec = Math.floor(event.tSec % 60);
-        const timeStr = `${min}:${sec.toString().padStart(2, "0")}`;
-        const label =
-          event.type === "kill" ? "Kill" : event.type === "death" ? "Death" : "Assist";
+        const timeStr = `${min}:${sec.toString().padStart(2, '0')}`;
+        const label = event.type === 'kill' ? 'Kill' : event.type === 'death' ? 'Death' : 'Assist';
         const labelColor =
-          event.type === "kill"
-            ? "text-emerald-400"
-            : event.type === "death"
-              ? "text-red-400"
-              : "text-amber-400";
+          event.type === 'kill'
+            ? 'text-emerald-400'
+            : event.type === 'death'
+              ? 'text-red-400'
+              : 'text-amber-400';
         return (
           <div
-            key={`${event.type}-${event.tSec}-${event.championName ?? ""}`}
+            key={`${event.type}-${event.tSec}-${event.championName ?? ''}`}
             className="flex items-center gap-2"
           >
             {event.championName && (
-              <ChampionSquareIcon
-                championName={event.championName}
-                className="size-8 rounded-sm"
-              />
+              <ChampionSquareIcon championName={event.championName} className="size-8 rounded-sm" />
             )}
             <div className="flex flex-col gap-0.5">
-              <span className={cn("text-xs font-semibold", labelColor)}>{label}</span>
+              <span className={cn('text-xs font-semibold', labelColor)}>{label}</span>
               <span className="font-mono text-xs text-muted-foreground">{timeStr}</span>
             </div>
           </div>
@@ -214,18 +206,12 @@ function ChartTooltip({ tooltip }: { tooltip: EventTooltip }) {
   );
 }
 
-function GameArcChart({
-  series,
-  events,
-}: {
-  series: GoldPoint[];
-  events: AnnotationEvent[];
-}) {
+function GameArcChart({ series, events }: { series: GoldPoint[]; events: AnnotationEvent[] }) {
   const [tooltip, setTooltip] = useState<EventTooltip | null>(null);
 
   const handleHover = (e: MouseEvent<SVGCircleElement>, cluster: EventCluster) => {
     const circle = e.currentTarget;
-    const container = circle.closest("[data-chart-container]");
+    const container = circle.closest('[data-chart-container]');
     if (!container) return;
     const cr = circle.getBoundingClientRect();
     const pr = container.getBoundingClientRect();
@@ -233,11 +219,7 @@ function GameArcChart({
   };
 
   return (
-    <div
-      className="relative"
-      data-chart-container=""
-      onMouseLeave={() => setTooltip(null)}
-    >
+    <div className="relative" data-chart-container="" onMouseLeave={() => setTooltip(null)}>
       <ParentSize debounceTime={0}>
         {({ width }) => {
           const innerW = width - CHART_MARGIN.left - CHART_MARGIN.right;
@@ -346,18 +328,18 @@ function VerdictCard({ phase, verdict, tone }: PhaseVerdict) {
   return (
     <div
       className={cn(
-        "flex flex-col gap-1.5 rounded-lg border p-3 backdrop-blur-sm",
-        tone === "positive" && "border-emerald-500/20 bg-emerald-500/5",
-        tone === "warning" && "border-red-500/20 bg-red-500/5",
-        tone === "neutral" && "border-border/50 bg-card/60"
+        'flex flex-col gap-1.5 rounded-lg border p-3 backdrop-blur-sm',
+        tone === 'positive' && 'border-emerald-500/20 bg-emerald-500/5',
+        tone === 'warning' && 'border-red-500/20 bg-red-500/5',
+        tone === 'neutral' && 'border-border/50 bg-card/60',
       )}
     >
       <span
         className={cn(
-          "text-xs font-semibold uppercase tracking-wider",
-          tone === "positive" && "text-emerald-400",
-          tone === "warning" && "text-red-400",
-          tone === "neutral" && "text-muted-foreground"
+          'text-xs font-semibold uppercase tracking-wider',
+          tone === 'positive' && 'text-emerald-400',
+          tone === 'warning' && 'text-red-400',
+          tone === 'neutral' && 'text-muted-foreground',
         )}
       >
         {phase}
@@ -377,10 +359,10 @@ function PhaseVerdictStrip({ verdicts }: { verdicts: PhaseVerdict[] }) {
   );
 }
 
-const CHIP_TONE_CLASSES: Record<HighlightChip["tone"], string> = {
-  positive: "border-emerald-400/30 bg-emerald-400/10 text-emerald-400",
-  survival: "border-sky-400/30 bg-sky-400/10 text-sky-400",
-  cc: "border-violet-400/30 bg-violet-400/10 text-violet-400",
+const CHIP_TONE_CLASSES: Record<HighlightChip['tone'], string> = {
+  positive: 'border-emerald-400/30 bg-emerald-400/10 text-emerald-400',
+  survival: 'border-sky-400/30 bg-sky-400/10 text-sky-400',
+  cc: 'border-violet-400/30 bg-violet-400/10 text-violet-400',
 };
 
 function MomentHighlightsStrip({ owner }: { owner: ParticipantOwnerExtras | undefined }) {
@@ -399,8 +381,8 @@ function MomentHighlightsStrip({ owner }: { owner: ParticipantOwnerExtras | unde
                 <TooltipPrimitive.Trigger asChild>
                   <div
                     className={cn(
-                      "flex cursor-default items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium",
-                      CHIP_TONE_CLASSES[chip.tone]
+                      'flex cursor-default items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium',
+                      CHIP_TONE_CLASSES[chip.tone],
                     )}
                   >
                     <Icon className="size-3 shrink-0" aria-hidden />
@@ -438,7 +420,7 @@ type BaselineTile = {
 function fmtSeconds(v: number): string {
   return v < 60
     ? `${Math.round(v)}s`
-    : `${Math.floor(v / 60)}m ${String(Math.round(v % 60)).padStart(2, "0")}s`;
+    : `${Math.floor(v / 60)}m ${String(Math.round(v % 60)).padStart(2, '0')}s`;
 }
 
 function buildBaselineTiles(
@@ -449,37 +431,32 @@ function buildBaselineTiles(
     visionScore: number;
     timeDead: number | undefined;
   },
-  baseline: MatchBaseline
+  baseline: MatchBaseline,
 ): BaselineTile[] {
-  if (
-    !baseline.kda ||
-    !baseline.damageShare ||
-    !baseline.csAt10 ||
-    !baseline.visionScore
-  ) {
+  if (!baseline.kda || !baseline.damageShare || !baseline.csAt10 || !baseline.visionScore) {
     return [];
   }
   const tiles: BaselineTile[] = [
     {
-      label: "KDA",
+      label: 'KDA',
       thisGame: thisGame.kda,
       baseline: baseline.kda,
       format: formatKda,
     },
     {
-      label: "Damage share",
+      label: 'Damage share',
       thisGame: thisGame.damageShare,
       baseline: baseline.damageShare,
       format: (v) => formatPercent(v),
     },
     {
-      label: "CS @ 10",
+      label: 'CS @ 10',
       thisGame: thisGame.csAt10,
       baseline: baseline.csAt10,
       format: (v) => String(Math.round(v)),
     },
     {
-      label: "Vision score",
+      label: 'Vision score',
       thisGame: thisGame.visionScore,
       baseline: baseline.visionScore,
       format: (v) => String(Math.round(v)),
@@ -487,7 +464,7 @@ function buildBaselineTiles(
   ];
   if (thisGame.timeDead !== undefined && baseline.timeDead !== undefined) {
     tiles.push({
-      label: "Time dead",
+      label: 'Time dead',
       thisGame: thisGame.timeDead,
       baseline: baseline.timeDead,
       format: fmtSeconds,
@@ -519,24 +496,22 @@ function BaselineDeviationPanel({
   isPending: boolean;
 }) {
   const ROLE_LABEL: Record<string, string> = {
-    TOP: "Top",
-    JUNGLE: "Jungle",
-    MIDDLE: "Mid",
-    BOTTOM: "Bot",
-    UTILITY: "Support",
+    TOP: 'Top',
+    JUNGLE: 'Jungle',
+    MIDDLE: 'Mid',
+    BOTTOM: 'Bot',
+    UTILITY: 'Support',
   };
 
   const tiles =
-    baseline &&
-    thisGame &&
-    (baseline.state === "full" || baseline.state === "champion-only")
+    baseline && thisGame && (baseline.state === 'full' || baseline.state === 'champion-only')
       ? buildBaselineTiles(thisGame, baseline)
       : [];
 
   const subtext =
-    baseline?.state === "full"
-      ? `vs. your ${baseline.sampleSize} games as ${championAlias} ${ROLE_LABEL[role ?? ""] ?? role}`
-      : baseline?.state === "champion-only"
+    baseline?.state === 'full'
+      ? `vs. your ${baseline.sampleSize} games as ${championAlias} ${ROLE_LABEL[role ?? ''] ?? role}`
+      : baseline?.state === 'champion-only'
         ? `vs. your ${baseline.sampleSize} ${championAlias} games (any role)`
         : null;
 
@@ -548,24 +523,21 @@ function BaselineDeviationPanel({
       </div>
       {isPending && !baseline ? (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-          {(["KDA", "Damage share", "CS @ 10", "Vision score", "Time dead"] as const).map(
+          {(['KDA', 'Damage share', 'CS @ 10', 'Vision score', 'Time dead'] as const).map(
             (label) => (
               <div
                 key={label}
                 className="h-16 animate-pulse rounded-lg border border-border/50 bg-muted/30"
               />
-            )
+            ),
           )}
         </div>
-      ) : baseline?.state === "first-game" ? (
-        <p className="text-sm italic text-muted-foreground">
-          First tracked game on this champion.
-        </p>
+      ) : baseline?.state === 'first-game' ? (
+        <p className="text-sm italic text-muted-foreground">First tracked game on this champion.</p>
       ) : tiles.length > 0 ? (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
           {tiles.map((tile) => {
-            const rel =
-              (tile.thisGame - tile.baseline) / Math.max(0.01, Math.abs(tile.baseline));
+            const rel = (tile.thisGame - tile.baseline) / Math.max(0.01, Math.abs(tile.baseline));
             const showDelta = Math.abs(rel) >= 0.05;
             const better = tile.lowerIsBetter ? rel <= 0 : rel >= 0;
             return (
@@ -581,11 +553,11 @@ function BaselineDeviationPanel({
                   {showDelta && (
                     <span
                       className={cn(
-                        "text-xs font-medium tabular-nums",
-                        better ? "text-emerald-400" : "text-red-400"
+                        'text-xs font-medium tabular-nums',
+                        better ? 'text-emerald-400' : 'text-red-400',
                       )}
                     >
-                      {rel >= 0 ? "+" : ""}
+                      {rel >= 0 ? '+' : ''}
                       {formatPercent(rel)}
                     </span>
                   )}
@@ -604,10 +576,10 @@ function BaselineDeviationPanel({
 
 // --- Decision narrative ---
 
-const TONE_CLASS: Record<NarrativeSentence["tone"], string> = {
-  positive: "text-emerald-400",
-  warning: "text-amber-400",
-  neutral: "text-muted-foreground",
+const TONE_CLASS: Record<NarrativeSentence['tone'], string> = {
+  positive: 'text-emerald-400',
+  warning: 'text-amber-400',
+  neutral: 'text-muted-foreground',
 };
 
 function DecisionNarrativePanel({
@@ -638,7 +610,7 @@ function DecisionNarrativePanel({
       <SectionTitle className="mb-2">Decision quality</SectionTitle>
       <div className="space-y-1.5">
         {sentences.map((s) => (
-          <p key={s.text} className={cn("text-sm", TONE_CLASS[s.tone])}>
+          <p key={s.text} className={cn('text-sm', TONE_CLASS[s.tone])}>
             {s.text}
           </p>
         ))}
@@ -664,28 +636,20 @@ export function MatchReviewView({
 }) {
   const reduced = useReducedMotion();
 
-  const ownerDetail = myPuuid
-    ? detail.participants.find((p) => p.puuid === myPuuid)
-    : undefined;
+  const ownerDetail = myPuuid ? detail.participants.find((p) => p.puuid === myPuuid) : undefined;
 
   const { data: baseline, isPending: baselinePending } = useMatchBaseline(
     account,
     ownerDetail?.championName,
-    ownerDetail?.teamPosition
+    ownerDetail?.teamPosition,
   );
   const ownerTeamId = ownerDetail?.teamId;
   const ownerTeam =
-    ownerTeamId !== undefined
-      ? detail.teams.find((t) => t.teamId === ownerTeamId)
-      : undefined;
+    ownerTeamId !== undefined ? detail.teams.find((t) => t.teamId === ownerTeamId) : undefined;
 
   const goldDiffSeries = useMemo((): GoldPoint[] => {
     if (!timeline || ownerTeamId === undefined) return [];
-    const teamPids = buildOwnerTeamPids(
-      timeline.participants,
-      detail.participants,
-      ownerTeamId
-    );
+    const teamPids = buildOwnerTeamPids(timeline.participants, detail.participants, ownerTeamId);
     return buildGoldDiffSeries(timeline, teamPids);
   }, [timeline, detail.participants, ownerTeamId]);
 
@@ -701,12 +665,12 @@ export function MatchReviewView({
     const mid =
       goldDiffSeries.length >= 2
         ? getMidVerdict(goldDiffSeries, summary.deathTimings)
-        : { verdict: "No timeline data for mid phase.", tone: "neutral" as const };
+        : { verdict: 'No timeline data for mid phase.', tone: 'neutral' as const };
     const late = getLateVerdict(summary, ownerTeam?.objectives, goldDiffSeries);
     return [
-      { phase: "Laning", ...laning },
-      { phase: "Mid game", ...mid },
-      { phase: "Late game", ...late },
+      { phase: 'Laning', ...laning },
+      { phase: 'Mid game', ...mid },
+      { phase: 'Late game', ...late },
     ];
   }, [summary, ownerDetail, goldDiffSeries, ownerTeam]);
 
@@ -736,7 +700,7 @@ export function MatchReviewView({
     <m.div
       initial={reduced ? false : { y: 8 }}
       animate={{ y: 0 }}
-      transition={{ duration: 0.3, ease: "easeOut" }}
+      transition={{ duration: 0.3, ease: 'easeOut' }}
       className="flex flex-col gap-6"
     >
       <section aria-label="Team gold advantage over time">
@@ -749,33 +713,22 @@ export function MatchReviewView({
             <GameArcChart series={goldDiffSeries} events={annotationEvents} />
             <div className="mt-2 flex items-center gap-4 text-xs text-muted-foreground">
               <span className="flex items-center gap-1">
-                <span
-                  className="inline-block size-2 rounded-full bg-emerald-400"
-                  aria-hidden
-                />
+                <span className="inline-block size-2 rounded-full bg-emerald-400" aria-hidden />
                 Kills
               </span>
               <span className="flex items-center gap-1">
-                <span
-                  className="inline-block size-2 rounded-full bg-amber-400"
-                  aria-hidden
-                />
+                <span className="inline-block size-2 rounded-full bg-amber-400" aria-hidden />
                 Assists
               </span>
               <span className="flex items-center gap-1">
-                <span
-                  className="inline-block size-2 rounded-full bg-red-400"
-                  aria-hidden
-                />
+                <span className="inline-block size-2 rounded-full bg-red-400" aria-hidden />
                 Deaths
               </span>
             </div>
           </>
         ) : (
           <div className="flex h-[100px] items-center justify-center rounded-lg border border-dashed border-border/50">
-            <p className="text-sm text-muted-foreground">
-              No timeline data for this match.
-            </p>
+            <p className="text-sm text-muted-foreground">No timeline data for this match.</p>
           </div>
         )}
       </section>

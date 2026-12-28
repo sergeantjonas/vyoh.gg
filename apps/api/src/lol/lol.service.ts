@@ -5,15 +5,15 @@ import {
   Logger,
   type MessageEvent,
   NotFoundException,
-} from "@nestjs/common";
-import { Prisma } from "@prisma/client";
+} from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import {
   RANKED_QUEUE_KEYS,
   RANKED_QUEUE_KEY_TO_TYPE,
   RANKED_QUEUE_MAP,
   RANKED_QUEUE_TYPE_TO_KEY,
   emptyRankHistory,
-} from "@vyoh/shared";
+} from '@vyoh/shared';
 import type {
   CachedMatchesResult,
   ComparableRank,
@@ -26,23 +26,23 @@ import type {
   RankEntry,
   RankHistoryResponse,
   SummonerProfile,
-} from "@vyoh/shared";
-import { pickHigherRank } from "@vyoh/shared/lol/rank-history";
-import { type Observable, interval, map, merge } from "rxjs";
-import { IdentityService } from "../identity/identity.service";
-import { PrismaService } from "../prisma/prisma.service";
-import { type Platform, type Regional, platformToRegional } from "../riot/regions";
-import { RiotService } from "../riot/riot.service";
-import type { RiotMatchTimeline } from "../riot/types";
-import { LiveGamePollerService } from "./live-game-poller.service";
-import { MatchEventsService } from "./match-events.service";
-import { extractItems, riotMatchToDetail, riotMatchToSummary } from "./match-mapper";
-import { projectMatchForStorage } from "./match-projection";
-import { riotTimelineToProjection } from "./timeline-mapper";
+} from '@vyoh/shared';
+import { pickHigherRank } from '@vyoh/shared/lol/rank-history';
+import { type Observable, interval, map, merge } from 'rxjs';
+import { IdentityService } from '../identity/identity.service';
+import { PrismaService } from '../prisma/prisma.service';
+import { type Platform, type Regional, platformToRegional } from '../riot/regions';
+import { RiotService } from '../riot/riot.service';
+import type { RiotMatchTimeline } from '../riot/types';
+import { LiveGamePollerService } from './live-game-poller.service';
+import { MatchEventsService } from './match-events.service';
+import { extractItems, riotMatchToDetail, riotMatchToSummary } from './match-mapper';
+import { projectMatchForStorage } from './match-projection';
+import { riotTimelineToProjection } from './timeline-mapper';
 import {
   type TimelineSummaryMetrics,
   riotTimelineToSummaryMetrics,
-} from "./timeline-summary-mapper";
+} from './timeline-summary-mapper';
 
 const DEFAULT_MATCH_COUNT = 20;
 const MATCH_IDS_TTL_MS = 30_000;
@@ -62,7 +62,7 @@ export class LolService {
     private readonly riot: RiotService,
     private readonly identity: IdentityService,
     private readonly events: MatchEventsService,
-    private readonly livePoller: LiveGamePollerService
+    private readonly livePoller: LiveGamePollerService,
   ) {}
 
   async getMatchesForSummoner(
@@ -71,10 +71,10 @@ export class LolService {
     tagLine: string,
     start = 0,
     count: number = DEFAULT_MATCH_COUNT,
-    queue?: number
+    queue?: number,
   ): Promise<MatchSummary[]> {
     if (!this.identity.isLolAccountAllowed(gameName, tagLine, region)) {
-      throw new ForbiddenException("Account not in whitelist");
+      throw new ForbiddenException('Account not in whitelist');
     }
 
     const summoner = await this.resolveSummoner(region, gameName, tagLine);
@@ -94,7 +94,7 @@ export class LolService {
 
     const rows = await this.prisma.match.findMany({
       where: { puuid: summoner.puuid, matchId: { in: matchIds } },
-      orderBy: { playedAt: "desc" },
+      orderBy: { playedAt: 'desc' },
       select: {
         matchId: true,
         queueId: true,
@@ -154,8 +154,8 @@ export class LolService {
         ...(snapshotTierBefore != null ? { snapshotTierBefore } : {}),
         ...(snapshotRankBefore != null ? { snapshotRankBefore } : {}),
         ...(snapshotLpBefore != null ? { snapshotLpBefore } : {}),
-        laneOpponent: laneOpponent as MatchSummary["laneOpponent"],
-      })
+        laneOpponent: laneOpponent as MatchSummary['laneOpponent'],
+      }),
     );
   }
 
@@ -165,10 +165,10 @@ export class LolService {
     tagLine: string,
     start: number,
     count: number,
-    queue?: number
+    queue?: number,
   ): Promise<CachedMatchesResult> {
     if (!this.identity.isLolAccountAllowed(gameName, tagLine, region)) {
-      throw new ForbiddenException("Account not in whitelist");
+      throw new ForbiddenException('Account not in whitelist');
     }
 
     const summoner = await this.prisma.summoner.findUnique({
@@ -190,7 +190,7 @@ export class LolService {
       this.prisma.match.count({ where }),
       this.prisma.match.findMany({
         where,
-        orderBy: { playedAt: "desc" },
+        orderBy: { playedAt: 'desc' },
         skip: start,
         take: count,
         select: {
@@ -253,8 +253,8 @@ export class LolService {
         ...(snapshotTierBefore != null ? { snapshotTierBefore } : {}),
         ...(snapshotRankBefore != null ? { snapshotRankBefore } : {}),
         ...(snapshotLpBefore != null ? { snapshotLpBefore } : {}),
-        laneOpponent: laneOpponent as MatchSummary["laneOpponent"],
-      })
+        laneOpponent: laneOpponent as MatchSummary['laneOpponent'],
+      }),
     );
 
     return { matches, total };
@@ -263,17 +263,17 @@ export class LolService {
   async syncForSummoner(
     region: string,
     gameName: string,
-    tagLine: string
+    tagLine: string,
   ): Promise<MatchSyncResult> {
     if (!this.identity.isLolAccountAllowed(gameName, tagLine, region)) {
-      throw new ForbiddenException("Account not in whitelist");
+      throw new ForbiddenException('Account not in whitelist');
     }
-    const account = { slug: "", region, gameName, tagLine };
+    const account = { slug: '', region, gameName, tagLine };
     // Capture a fresh snapshot so the manually-triggered sync attaches
     // post-game LP rather than whatever the cron last recorded.
     await this.captureRankSnapshot(account).catch((err: unknown) => {
       this.logger.warn(
-        `rank snapshot failed during manual sync: ${err instanceof Error ? err.message : String(err)}`
+        `rank snapshot failed during manual sync: ${err instanceof Error ? err.message : String(err)}`,
       );
     });
     return this.syncAccountMatches(account);
@@ -281,14 +281,10 @@ export class LolService {
 
   async syncAccountMatches(
     account: LolAccount,
-    count: number = DEFAULT_MATCH_COUNT
+    count: number = DEFAULT_MATCH_COUNT,
   ): Promise<{ idCount: number; backfilled: number }> {
     const regional = platformToRegional(account.region);
-    const summoner = await this.resolveSummoner(
-      account.region,
-      account.gameName,
-      account.tagLine
-    );
+    const summoner = await this.resolveSummoner(account.region, account.gameName, account.tagLine);
 
     // Bypass the in-memory ID cache — sync is the canonical source of truth
     // for "what matches exist", so we always ask Riot directly. The TTL cache
@@ -313,7 +309,7 @@ export class LolService {
 
     const backfilled = after - before;
     if (backfilled > 0) {
-      this.events.emit({ puuid: summoner.puuid, added: backfilled, source: "head" });
+      this.events.emit({ puuid: summoner.puuid, added: backfilled, source: 'head' });
     }
     return { idCount: ids.length, backfilled };
   }
@@ -324,15 +320,9 @@ export class LolService {
   // Returns `done: true` when Riot's reply is shorter than the page size,
   // which we treat as "reached genesis" and persist to skip future ticks.
   async syncAccountHistorical(
-    account: LolAccount
+    account: LolAccount,
   ): Promise<{ idCount: number; backfilled: number; done: boolean; skipped: boolean }> {
-    if (
-      !this.identity.isLolAccountAllowed(
-        account.gameName,
-        account.tagLine,
-        account.region
-      )
-    ) {
+    if (!this.identity.isLolAccountAllowed(account.gameName, account.tagLine, account.region)) {
       return { idCount: 0, backfilled: 0, done: false, skipped: true };
     }
 
@@ -358,7 +348,7 @@ export class LolService {
 
     const oldest = await this.prisma.match.findFirst({
       where: { puuid: summoner.puuid },
-      orderBy: { playedAt: "asc" },
+      orderBy: { playedAt: 'asc' },
       select: { playedAt: true },
     });
 
@@ -401,7 +391,7 @@ export class LolService {
       this.events.emit({
         puuid: summoner.puuid,
         added: backfilled,
-        source: "historical",
+        source: 'historical',
       });
     }
     return { idCount: ids.length, backfilled, done, skipped: false };
@@ -410,10 +400,10 @@ export class LolService {
   async getSummonerProfile(
     region: string,
     gameName: string,
-    tagLine: string
+    tagLine: string,
   ): Promise<SummonerProfile> {
     if (!this.identity.isLolAccountAllowed(gameName, tagLine, region)) {
-      throw new ForbiddenException("Account not in whitelist");
+      throw new ForbiddenException('Account not in whitelist');
     }
 
     const summoner = await this.prisma.summoner.findUnique({
@@ -425,9 +415,9 @@ export class LolService {
       RANKED_QUEUE_KEYS.map((key) =>
         this.prisma.rankSnapshot.findFirst({
           where: { puuid: summoner.puuid, queueId: RANKED_QUEUE_KEY_TO_TYPE[key] },
-          orderBy: { capturedAt: "desc" },
-        })
-      )
+          orderBy: { capturedAt: 'desc' },
+        }),
+      ),
     );
 
     const rankEntries: RankEntry[] = [];
@@ -455,10 +445,10 @@ export class LolService {
     region: string,
     gameName: string,
     tagLine: string,
-    days?: number
+    days?: number,
   ): Promise<RankHistoryResponse> {
     if (!this.identity.isLolAccountAllowed(gameName, tagLine, region)) {
-      throw new ForbiddenException("Account not in whitelist");
+      throw new ForbiddenException('Account not in whitelist');
     }
 
     const summoner = await this.prisma.summoner.findUnique({
@@ -467,16 +457,14 @@ export class LolService {
     if (!summoner) return emptyRankHistory();
 
     const since =
-      days !== undefined && days > 0
-        ? new Date(Date.now() - days * 86_400_000)
-        : undefined;
+      days !== undefined && days > 0 ? new Date(Date.now() - days * 86_400_000) : undefined;
 
     const snapshots = await this.prisma.rankSnapshot.findMany({
       where: {
         puuid: summoner.puuid,
         ...(since && { capturedAt: { gte: since } }),
       },
-      orderBy: { capturedAt: "asc" },
+      orderBy: { capturedAt: 'asc' },
     });
 
     // Reads the whole snapshot table for the account and routes each row by its
@@ -525,7 +513,7 @@ export class LolService {
 
       const latest = await this.prisma.rankSnapshot.findFirst({
         where: { puuid: summoner.puuid, queueId: entry.queueType },
-        orderBy: { capturedAt: "desc" },
+        orderBy: { capturedAt: 'desc' },
       });
 
       const changed =
@@ -548,7 +536,7 @@ export class LolService {
           },
         });
         this.logger.log(
-          `rank snapshot: ${account.gameName}#${account.tagLine} ${entry.queueType} → ${entry.tier} ${entry.rank} ${entry.leaguePoints}LP`
+          `rank snapshot: ${account.gameName}#${account.tagLine} ${entry.queueType} → ${entry.tier} ${entry.rank} ${entry.leaguePoints}LP`,
         );
         wroteSnapshot = true;
       }
@@ -576,15 +564,15 @@ export class LolService {
           const queueId = RANKED_QUEUE_KEY_TO_TYPE[key];
           const latest = await this.prisma.rankSnapshot.findFirst({
             where: { puuid, queueId },
-            orderBy: { capturedAt: "desc" },
+            orderBy: { capturedAt: 'desc' },
             select: { tier: true, rank: true, leaguePoints: true },
           });
           return latest && { ...latest, queueId };
-        })
+        }),
       ),
       this.prisma.match.findFirst({
         where: { puuid, remake: false },
-        orderBy: { playedAt: "desc" },
+        orderBy: { playedAt: 'desc' },
         select: { champion: true },
       }),
     ]);
@@ -594,7 +582,7 @@ export class LolService {
     // over flex over the premade ladder, matching the UI's display preference.
     const higher = latestPerQueue.reduce<ComparableRank | null>(
       (best, next) => pickHigherRank(best, next),
-      null
+      null,
     );
 
     await this.prisma.summoner.update({
@@ -642,10 +630,10 @@ export class LolService {
   async subscribeToMatchEvents(
     region: string,
     gameName: string,
-    tagLine: string
+    tagLine: string,
   ): Promise<Observable<MessageEvent>> {
     if (!this.identity.isLolAccountAllowed(gameName, tagLine, region)) {
-      throw new ForbiddenException("Account not in whitelist");
+      throw new ForbiddenException('Account not in whitelist');
     }
 
     const summoner = await this.prisma.summoner.findUnique({
@@ -653,7 +641,7 @@ export class LolService {
     });
 
     const heartbeat: Observable<MessageEvent> = interval(SSE_HEARTBEAT_MS).pipe(
-      map(() => ({ type: "heartbeat", data: {} satisfies object }))
+      map(() => ({ type: 'heartbeat', data: {} satisfies object })),
     );
 
     // Summoner not yet resolved — keep the connection open with heartbeats
@@ -663,18 +651,14 @@ export class LolService {
 
     const updates: Observable<MessageEvent> = this.events
       .forPuuid(summoner.puuid)
-      .pipe(map((event) => ({ type: "match-updated", data: event })));
+      .pipe(map((event) => ({ type: 'match-updated', data: event })));
 
     return merge(updates, heartbeat);
   }
 
-  async getLiveGame(
-    region: string,
-    gameName: string,
-    tagLine: string
-  ): Promise<LiveMatch | null> {
+  async getLiveGame(region: string, gameName: string, tagLine: string): Promise<LiveMatch | null> {
     if (!this.identity.isLolAccountAllowed(gameName, tagLine, region)) {
-      throw new ForbiddenException("Account not in whitelist");
+      throw new ForbiddenException('Account not in whitelist');
     }
     const summoner = await this.prisma.summoner.findUnique({
       where: { gameName_tagLine_region: { gameName, tagLine, region } },
@@ -687,21 +671,21 @@ export class LolService {
   async subscribeLiveEvents(
     region: string,
     gameName: string,
-    tagLine: string
+    tagLine: string,
   ): Promise<Observable<MessageEvent>> {
     if (!this.identity.isLolAccountAllowed(gameName, tagLine, region)) {
-      throw new ForbiddenException("Account not in whitelist");
+      throw new ForbiddenException('Account not in whitelist');
     }
     const summoner = await this.prisma.summoner.findUnique({
       where: { gameName_tagLine_region: { gameName, tagLine, region } },
     });
     const heartbeat: Observable<MessageEvent> = interval(SSE_HEARTBEAT_MS).pipe(
-      map(() => ({ type: "heartbeat", data: {} satisfies object }))
+      map(() => ({ type: 'heartbeat', data: {} satisfies object })),
     );
     if (!summoner) return heartbeat;
     const liveUpdates: Observable<MessageEvent> = this.events
       .forLiveGame(summoner.puuid)
-      .pipe(map((event) => ({ type: "live-game-updated", data: event })));
+      .pipe(map((event) => ({ type: 'live-game-updated', data: event })));
     return merge(liveUpdates, heartbeat);
   }
 
@@ -710,9 +694,7 @@ export class LolService {
       where: { matchId },
     });
     if (cached)
-      return riotMatchToDetail(
-        cached.detail as unknown as Parameters<typeof riotMatchToDetail>[0]
-      );
+      return riotMatchToDetail(cached.detail as unknown as Parameters<typeof riotMatchToDetail>[0]);
 
     await this.assertTrackedMatch(matchId);
 
@@ -733,7 +715,7 @@ export class LolService {
     });
     if (cached)
       return riotTimelineToProjection(
-        cached.timeline as unknown as Parameters<typeof riotTimelineToProjection>[0]
+        cached.timeline as unknown as Parameters<typeof riotTimelineToProjection>[0],
       );
 
     await this.assertTrackedMatch(matchId);
@@ -769,7 +751,7 @@ export class LolService {
   // surfaces as a 500. The id shape passes DTO validation long before we know
   // whether the platform is real, so map it to a 400 here.
   private regionalForMatch(matchId: string): Regional {
-    const platform = matchId.split("_")[0]?.toLowerCase();
+    const platform = matchId.split('_')[0]?.toLowerCase();
     if (!platform) throw new BadRequestException(`Malformed match id ${matchId}`);
     try {
       return platformToRegional(platform);
@@ -790,10 +772,10 @@ export class LolService {
   async resolveSummoner(
     region: string,
     gameName: string,
-    tagLine: string
+    tagLine: string,
   ): Promise<{ puuid: string }> {
     if (!this.identity.isLolAccountAllowed(gameName, tagLine, region)) {
-      throw new ForbiddenException("Account not in whitelist");
+      throw new ForbiddenException('Account not in whitelist');
     }
 
     const cached = await this.prisma.summoner.findUnique({
@@ -804,9 +786,7 @@ export class LolService {
       return cached;
     }
 
-    this.logger.log(
-      `summoner cache MISS for ${gameName}#${tagLine} — fetching Account-V1`
-    );
+    this.logger.log(`summoner cache MISS for ${gameName}#${tagLine} — fetching Account-V1`);
     const regional = platformToRegional(region);
     const account = await this.riot.getAccountByRiotId(gameName, tagLine, regional);
 
@@ -830,9 +810,9 @@ export class LolService {
   private async getMatchIds(
     puuid: string,
     regional: Regional,
-    options: { start: number; count: number; queue?: number }
+    options: { start: number; count: number; queue?: number },
   ): Promise<string[]> {
-    const queue = options.queue ?? "all";
+    const queue = options.queue ?? 'all';
     const key = `${puuid}:${regional}:${queue}`;
     const requestedEnd = options.start + options.count;
 
@@ -843,7 +823,7 @@ export class LolService {
     const cached = this.matchIdsCache.get(key);
     if (cached && cached.expiry > Date.now() && requestedEnd <= cached.coveredCount) {
       this.logger.log(
-        `match-ids cache HIT for ${puuid} (queue=${queue}, slice ${options.start}..${requestedEnd})`
+        `match-ids cache HIT for ${puuid} (queue=${queue}, slice ${options.start}..${requestedEnd})`,
       );
       return cached.ids.slice(options.start, requestedEnd);
     }
@@ -894,7 +874,7 @@ export class LolService {
       // trends fields are populated as new matches stream in. Set false on
       // historical-paging where the bulk extra calls aren't justified.
       fetchTimeline?: boolean;
-    } = {}
+    } = {},
   ): Promise<void> {
     if (matchIds.length === 0) return;
 
@@ -912,9 +892,7 @@ export class LolService {
     const have = new Set(fullysynced.map((m) => m.matchId));
     const missing = matchIds.filter((id) => !have.has(id));
 
-    this.logger.log(
-      `match cache: ${have.size} hit, ${missing.length} missing for ${puuid}`
-    );
+    this.logger.log(`match cache: ${have.size} hit, ${missing.length} missing for ${puuid}`);
 
     if (missing.length === 0) return;
 
@@ -939,9 +917,7 @@ export class LolService {
             rawTimeline = await this.riot.getMatchTimelineById(matchId, regional);
             timelineMetrics = riotTimelineToSummaryMetrics(rawTimeline, puuid);
           } catch (err) {
-            this.logger.warn(
-              `timeline fetch failed for ${matchId}: ${(err as Error).message}`
-            );
+            this.logger.warn(`timeline fetch failed for ${matchId}: ${(err as Error).message}`);
           }
         }
 
@@ -950,7 +926,7 @@ export class LolService {
           : baseSummary;
 
         return { matchId, raw, summary, items, rawTimeline };
-      })
+      }),
     );
 
     // Phase 2 (historical path only): find the chronologically newest match
@@ -964,7 +940,7 @@ export class LolService {
       // collide today, but the bucket key should not depend on that.
       const newestPerQueue = new Map<number, { matchId: string; playedAt: string }>();
       for (const r of fetched) {
-        if (r.status !== "fulfilled") continue;
+        if (r.status !== 'fulfilled') continue;
         const { matchId, raw, summary } = r.value;
         if (!RANKED_QUEUE_MAP[raw.info.queueId]) continue;
         const prev = newestPerQueue.get(summary.queueId);
@@ -983,7 +959,7 @@ export class LolService {
     // Phase 3: upsert all fetched matches.
     const results = await Promise.allSettled(
       fetched.map(async (r) => {
-        if (r.status === "rejected") throw r.reason;
+        if (r.status === 'rejected') throw r.reason;
         const { matchId, raw, summary, items, rawTimeline } = r.value;
 
         let snapshotTier: string | undefined;
@@ -996,12 +972,11 @@ export class LolService {
         const rankedQueueId = RANKED_QUEUE_MAP[raw.info.queueId];
         if (rankedQueueId) {
           const shouldAttach =
-            opts.attachSnapshot ||
-            (opts.attachSnapshotToNewest && snapshotMatchIds.has(matchId));
+            opts.attachSnapshot || (opts.attachSnapshotToNewest && snapshotMatchIds.has(matchId));
           if (shouldAttach) {
             const snap = await this.prisma.rankSnapshot.findFirst({
               where: { puuid, queueId: rankedQueueId },
-              orderBy: { capturedAt: "desc" },
+              orderBy: { capturedAt: 'desc' },
               select: { tier: true, rank: true, leaguePoints: true },
             });
             if (snap) {
@@ -1023,7 +998,7 @@ export class LolService {
               queueId: rankedQueueId,
               capturedAt: { lt: new Date(summary.playedAt) },
             },
-            orderBy: { capturedAt: "desc" },
+            orderBy: { capturedAt: 'desc' },
             select: { tier: true, rank: true, leaguePoints: true },
           });
           if (before) {
@@ -1074,13 +1049,13 @@ export class LolService {
               })
             : Promise.resolve(),
         ]);
-      })
+      }),
     );
 
-    const failed = results.filter((r) => r.status === "rejected");
+    const failed = results.filter((r) => r.status === 'rejected');
     if (failed.length > 0) {
       this.logger.warn(
-        `backfill: ${failed.length}/${missing.length} matches failed for ${puuid} — partial results returned`
+        `backfill: ${failed.length}/${missing.length} matches failed for ${puuid} — partial results returned`,
       );
     }
 
@@ -1090,7 +1065,7 @@ export class LolService {
     // above, so reaching this point means at least one match was attempted.
     // Even a partial failure path still updates because the surviving
     // upserts may have changed the last-played champion.
-    if (results.some((r) => r.status === "fulfilled")) {
+    if (results.some((r) => r.status === 'fulfilled')) {
       await this.refreshAccountSummary(puuid);
     }
   }

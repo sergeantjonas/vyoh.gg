@@ -1,11 +1,11 @@
-import { type Variants, m } from "motion/react";
-import type * as React from "react";
+import { type Variants, m } from 'motion/react';
+import type * as React from 'react';
 
-import { usePrefersReducedMotion } from "@/lib/use-prefers-reduced-motion";
-import { cn } from "@/lib/utils";
+import { usePrefersReducedMotion } from '@/lib/use-prefers-reduced-motion';
+import { cn } from '@/lib/utils';
 
-type EditorialHeadingElement = "h1" | "h2" | "h3" | "h4";
-type EditorialHeadingMagnitude = "small" | "medium" | "large";
+type EditorialHeadingElement = 'h1' | 'h2' | 'h3' | 'h4';
+type EditorialHeadingMagnitude = 'small' | 'medium' | 'large';
 
 // Block-level reveal: each heading (or each line of a multi-line heading)
 // animates as one unit on opacity + y + blur. No per-word stagger — Linear /
@@ -25,7 +25,7 @@ const MAGNITUDE: Record<
 
 const REDUCED_FADE_DURATION = 0.15;
 const EASE = [0.16, 1, 0.3, 1] as const;
-const HEADING_WILL_CHANGE = "transform, opacity, filter";
+const HEADING_WILL_CHANGE = 'transform, opacity, filter';
 
 type EditorialHeadingProps = {
   as?: EditorialHeadingElement;
@@ -35,25 +35,25 @@ type EditorialHeadingProps = {
   lineClassName?: (string | undefined)[];
   delegated?: boolean;
   id?: string;
-  "aria-label"?: string;
+  'aria-label'?: string;
   ref?: React.Ref<HTMLHeadingElement>;
 };
 
 function EditorialHeading({
-  as: Tag = "h1",
-  magnitude = "medium",
+  as: Tag = 'h1',
+  magnitude = 'medium',
   children,
   className,
   lineClassName,
   delegated = false,
   id,
-  "aria-label": ariaLabel,
+  'aria-label': ariaLabel,
   ref,
 }: EditorialHeadingProps) {
   const reducedMotion = usePrefersReducedMotion();
   const lines = Array.isArray(children) ? children : [children];
   const MotionTag = m[Tag] as typeof m.h1;
-  const lineClassFor = (i: number) => cn("block", lineClassName?.[i]);
+  const lineClassFor = (i: number) => cn('block', lineClassName?.[i]);
 
   if (reducedMotion) {
     const fadeProps = delegated
@@ -95,13 +95,13 @@ function EditorialHeading({
     visible: {
       opacity: 1,
       y: 0,
-      filter: "blur(0px)",
+      filter: 'blur(0px)',
       transition: { duration: spec.duration, ease: EASE },
     },
   };
   const orchestrationProps = delegated
     ? { variants: containerVariants }
-    : { variants: containerVariants, initial: "hidden", animate: "visible" };
+    : { variants: containerVariants, initial: 'hidden', animate: 'visible' };
 
   return (
     <MotionTag
@@ -121,7 +121,7 @@ function EditorialHeading({
           variants={lineVariants}
           // Not when a parent drives the entrance: it may fade in once the
           // preference is known, and lines shown before that would flash.
-          className={cn(!delegated && "motion-entrance", lineClassFor(lineIdx))}
+          className={cn(!delegated && 'motion-entrance', lineClassFor(lineIdx))}
           style={{ willChange: HEADING_WILL_CHANGE }}
           data-slot="editorial-line"
         >

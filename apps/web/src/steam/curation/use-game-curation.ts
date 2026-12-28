@@ -1,5 +1,5 @@
-import { useAdminSteamGames } from "@/admin/use-admin-steam-games";
-import { useIsOwner } from "@/auth/use-viewer";
+import { useAdminSteamGames } from '@/admin/use-admin-steam-games';
+import { useIsOwner } from '@/auth/use-viewer';
 
 export interface GameCurationState {
   /** Only the owner has curation state to read; everyone else gets `false`s. */

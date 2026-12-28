@@ -1,5 +1,5 @@
-declare module "steam-user" {
-  import type { EventEmitter } from "node:events";
+declare module 'steam-user' {
+  import type { EventEmitter } from 'node:events';
 
   type LogonOptions = { anonymous?: boolean };
 
@@ -22,7 +22,7 @@ declare module "steam-user" {
     getProductInfo(
       appids: number[],
       packageids: number[],
-      inclTokens?: boolean
+      inclTokens?: boolean,
     ): Promise<ProductInfoResponse>;
   }
 

@@ -1,5 +1,5 @@
-import { LogoutButton } from "./logout-button";
-import { useViewer } from "./use-viewer";
+import { LogoutButton } from './logout-button';
+import { useViewer } from './use-viewer';
 
 /**
  * The only chrome that says a session exists. Renders nothing at all for

@@ -13,21 +13,21 @@
 //   node dist/src/scripts/reproject-match-cache.js
 // Lives under src/ so SWC emits decorator metadata for Nest DI.
 
-import "dotenv/config";
-import { Logger } from "@nestjs/common";
-import { NestFactory } from "@nestjs/core";
-import { AppModule } from "../app.module";
-import { IdentityService } from "../identity/identity.service";
-import { projectMatchForStorage } from "../lol/match-projection";
-import { PrismaService } from "../prisma/prisma.service";
-import type { RiotMatch } from "../riot/types";
+import 'dotenv/config';
+import { Logger } from '@nestjs/common';
+import { NestFactory } from '@nestjs/core';
+import { AppModule } from '../app.module';
+import { IdentityService } from '../identity/identity.service';
+import { projectMatchForStorage } from '../lol/match-projection';
+import { PrismaService } from '../prisma/prisma.service';
+import type { RiotMatch } from '../riot/types';
 
 const BATCH_SIZE = 100;
 
 async function main() {
-  const logger = new Logger("ReprojectMatchCache");
+  const logger = new Logger('ReprojectMatchCache');
   const app = await NestFactory.createApplicationContext(AppModule, {
-    logger: ["log", "warn", "error"],
+    logger: ['log', 'warn', 'error'],
   });
 
   try {
@@ -52,7 +52,7 @@ async function main() {
     }
 
     logger.log(
-      `Owner puuids resolved: ${ownerPuuids.size}. Scanning MatchDetailCache in batches of ${BATCH_SIZE}.`
+      `Owner puuids resolved: ${ownerPuuids.size}. Scanning MatchDetailCache in batches of ${BATCH_SIZE}.`,
     );
 
     let cursor: string | undefined;
@@ -65,7 +65,7 @@ async function main() {
       const rows = await prisma.matchDetailCache.findMany({
         take: BATCH_SIZE,
         ...(cursor !== undefined ? { skip: 1, cursor: { matchId: cursor } } : {}),
-        orderBy: { matchId: "asc" },
+        orderBy: { matchId: 'asc' },
         select: { matchId: true, detail: true },
       });
 
@@ -82,15 +82,12 @@ async function main() {
           const participants = info?.participants as unknown[] | undefined;
           const first = participants?.[0] as Record<string, unknown> | undefined;
 
-          if (first !== undefined && "isOwner" in first) {
+          if (first !== undefined && 'isOwner' in first) {
             totalSkipped++;
             continue;
           }
 
-          const projected = projectMatchForStorage(
-            row.detail as unknown as RiotMatch,
-            ownerPuuids
-          );
+          const projected = projectMatchForStorage(row.detail as unknown as RiotMatch, ownerPuuids);
 
           await prisma.matchDetailCache.update({
             where: { matchId: row.matchId },
@@ -104,12 +101,12 @@ async function main() {
       }
 
       logger.log(
-        `  Batch — scanned: ${totalScanned}, projected: ${totalProjected}, skipped: ${totalSkipped}, failed: ${totalFailed}`
+        `  Batch — scanned: ${totalScanned}, projected: ${totalProjected}, skipped: ${totalSkipped}, failed: ${totalFailed}`,
       );
     }
 
     logger.log(
-      `Done. scanned: ${totalScanned}, projected: ${totalProjected}, already-current: ${totalSkipped}, failed: ${totalFailed}.`
+      `Done. scanned: ${totalScanned}, projected: ${totalProjected}, already-current: ${totalSkipped}, failed: ${totalFailed}.`,
     );
     if (totalProjected > 0) {
       logger.log('Next step: VACUUM FULL "MatchDetailCache";');

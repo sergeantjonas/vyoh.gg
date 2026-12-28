@@ -1,7 +1,7 @@
-import { TOOLTIP_CONTENT_COMPACT } from "@/lib/tooltip";
-import { cn } from "@/lib/utils";
-import * as TooltipPrimitive from "@radix-ui/react-tooltip";
-import type { SteamReviewSummary } from "@vyoh/shared";
+import { TOOLTIP_CONTENT_COMPACT } from '@/lib/tooltip';
+import { cn } from '@/lib/utils';
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import type { SteamReviewSummary } from '@vyoh/shared';
 
 // Maps Steam's editorial review labels to a colour family. Mirrors the
 // storefront's own palette so visitors recognise "Very Positive" at a
@@ -9,19 +9,19 @@ import type { SteamReviewSummary } from "@vyoh/shared";
 // the neutral zinc family — safer than asserting a colour for an unseen
 // future label.
 const LABEL_COLOR: Record<string, string> = {
-  "Overwhelmingly Positive": "border-emerald-400/40 bg-emerald-500/15 text-emerald-200",
-  "Very Positive": "border-green-400/40 bg-green-500/15 text-green-200",
-  Positive: "border-lime-400/40 bg-lime-500/15 text-lime-200",
-  "Mostly Positive": "border-lime-400/40 bg-lime-500/15 text-lime-200",
-  Mixed: "border-amber-400/40 bg-amber-500/15 text-amber-200",
-  "Mostly Negative": "border-orange-400/40 bg-orange-500/15 text-orange-200",
-  Negative: "border-red-400/40 bg-red-500/15 text-red-200",
-  "Very Negative": "border-red-500/50 bg-red-600/15 text-red-300",
-  "Overwhelmingly Negative": "border-red-600/60 bg-red-700/20 text-red-300",
+  'Overwhelmingly Positive': 'border-emerald-400/40 bg-emerald-500/15 text-emerald-200',
+  'Very Positive': 'border-green-400/40 bg-green-500/15 text-green-200',
+  Positive: 'border-lime-400/40 bg-lime-500/15 text-lime-200',
+  'Mostly Positive': 'border-lime-400/40 bg-lime-500/15 text-lime-200',
+  Mixed: 'border-amber-400/40 bg-amber-500/15 text-amber-200',
+  'Mostly Negative': 'border-orange-400/40 bg-orange-500/15 text-orange-200',
+  Negative: 'border-red-400/40 bg-red-500/15 text-red-200',
+  'Very Negative': 'border-red-500/50 bg-red-600/15 text-red-300',
+  'Overwhelmingly Negative': 'border-red-600/60 bg-red-700/20 text-red-300',
 };
 
-const NEUTRAL = "border-zinc-500/40 bg-zinc-500/10 text-zinc-200";
-const COUNT_FORMAT = new Intl.NumberFormat("en-US");
+const NEUTRAL = 'border-zinc-500/40 bg-zinc-500/10 text-zinc-200';
+const COUNT_FORMAT = new Intl.NumberFormat('en-US');
 
 export function ReviewSummaryChip({
   summary,
@@ -40,9 +40,9 @@ export function ReviewSummaryChip({
           type="button"
           aria-label={tooltipBody}
           className={cn(
-            "inline-flex cursor-help items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none",
+            'inline-flex cursor-help items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none',
             colour,
-            className
+            className,
           )}
         >
           <span>{summary.reviewScoreLabel}</span>
@@ -56,7 +56,7 @@ export function ReviewSummaryChip({
         <TooltipPrimitive.Content
           side="bottom"
           sideOffset={6}
-          className={cn(TOOLTIP_CONTENT_COMPACT, "bg-popover/90")}
+          className={cn(TOOLTIP_CONTENT_COMPACT, 'bg-popover/90')}
         >
           {tooltipBody}
         </TooltipPrimitive.Content>

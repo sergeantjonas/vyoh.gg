@@ -1,26 +1,21 @@
-import { usePrimaryAccount } from "@/home/use-primary-account";
-import { useHydrated } from "@/lib/use-hydrated";
-import { championTheme } from "@/lol/_shared/assets/champion-theme";
-import { useChampionAliasById } from "@/lol/champions/use-champions";
-import { isUserParticipant } from "@/lol/live/live-helpers";
-import { useLiveGame } from "@/lol/matches/use-live-match";
-import { useSteamOwnedGames } from "@/steam/use-owned-games";
-import { useSteamPlayerState } from "@/steam/use-player-state";
-import type {
-  LiveMatch,
-  LolAccount,
-  SteamOwnedGames,
-  SteamPlayerState,
-} from "@vyoh/shared";
-import { isSteamGameAppType } from "@vyoh/shared";
-import { useMemo } from "react";
-import { type LiveAmbience, oklchHueFromHex } from "./live-ambience";
+import { usePrimaryAccount } from '@/home/use-primary-account';
+import { useHydrated } from '@/lib/use-hydrated';
+import { championTheme } from '@/lol/_shared/assets/champion-theme';
+import { useChampionAliasById } from '@/lol/champions/use-champions';
+import { isUserParticipant } from '@/lol/live/live-helpers';
+import { useLiveGame } from '@/lol/matches/use-live-match';
+import { useSteamOwnedGames } from '@/steam/use-owned-games';
+import { useSteamPlayerState } from '@/steam/use-player-state';
+import type { LiveMatch, LolAccount, SteamOwnedGames, SteamPlayerState } from '@vyoh/shared';
+import { isSteamGameAppType } from '@vyoh/shared';
+import { useMemo } from 'react';
+import { type LiveAmbience, oklchHueFromHex } from './live-ambience';
 
 // Steam's brand blue, matching the accent the Steam moments aggregator
 // brand-codes. Stands in when the live game has no extracted dominant colour
 // (owned games synced before the colour pass, family-shared titles) so a
 // Steam session still tints the page rather than reading as idle.
-const STEAM_FALLBACK_HEX = "#66c0f4";
+const STEAM_FALLBACK_HEX = '#66c0f4';
 const STEAM_FALLBACK_HUE = oklchHueFromHex(STEAM_FALLBACK_HEX) ?? 240;
 
 export function resolveLiveAmbience({
@@ -58,12 +53,12 @@ export function resolveLiveAmbience({
   const ownedMatch = owned?.games?.find((g) => g.appid === current.appid);
   if (!isSteamGameAppType(ownedMatch?.appType ?? null)) return null;
   const hex = ownedMatch?.dominantHex ?? STEAM_FALLBACK_HEX;
-  return { kind: "steam", tintH: oklchHueFromHex(hex) ?? STEAM_FALLBACK_HUE };
+  return { kind: 'steam', tintH: oklchHueFromHex(hex) ?? STEAM_FALLBACK_HUE };
 }
 
 function lolAmbience(alias: string): LiveAmbience | null {
   const hue = oklchHueFromHex(championTheme(alias).dominantHex);
-  return hue === null ? null : { kind: "lol", tintH: hue };
+  return hue === null ? null : { kind: 'lol', tintH: hue };
 }
 
 /**
@@ -101,8 +96,5 @@ export function useLiveAmbience(): LiveAmbience | null {
   // each render would tear down and re-add its scroll listener every time.
   const kind = resolved?.kind ?? null;
   const tintH = resolved?.tintH ?? null;
-  return useMemo(
-    () => (kind !== null && tintH !== null ? { kind, tintH } : null),
-    [kind, tintH]
-  );
+  return useMemo(() => (kind !== null && tintH !== null ? { kind, tintH } : null), [kind, tintH]);
 }

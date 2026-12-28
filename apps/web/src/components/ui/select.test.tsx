@@ -7,15 +7,15 @@ import {
   SelectSeparator,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
-import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+} from '@/components/ui/select';
+import { render, screen } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
 
 // Radix Select mounts its content subtree even while closed, so the grouping
 // primitives render without driving the trigger open — which happy-dom cannot
 // do reliably anyway.
-describe("Select grouping primitives", () => {
-  it("renders group, label and separator inside the content subtree", () => {
+describe('Select grouping primitives', () => {
+  it('renders group, label and separator inside the content subtree', () => {
     render(
       <Select defaultValue="matches">
         <SelectTrigger>
@@ -29,8 +29,8 @@ describe("Select grouping primitives", () => {
             <SelectItem value="trends">Trends</SelectItem>
           </SelectGroup>
         </SelectContent>
-      </Select>
+      </Select>,
     );
-    expect(screen.getByRole("combobox")).toBeTruthy();
+    expect(screen.getByRole('combobox')).toBeTruthy();
   });
 });

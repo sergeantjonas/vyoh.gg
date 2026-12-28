@@ -1,13 +1,13 @@
-import { TOOLTIP_CONTENT_COMPACT } from "@/lib/tooltip";
-import { cn } from "@/lib/utils";
-import * as TooltipPrimitive from "@radix-ui/react-tooltip";
+import { TOOLTIP_CONTENT_COMPACT } from '@/lib/tooltip';
+import { cn } from '@/lib/utils';
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
 
 // Steam publishes the share at one decimal, so a reported 0 means "below
 // 0.05%" — not "nobody has it". Beside an achievement the owner has unlocked,
 // "0.0%" asserts the opposite of what happened, and a freshly launched game
 // reports a whole batch of them at once. Every value that would round to 0.0
 // renders as the upper bound it actually is.
-const SUB_RESOLUTION_LABEL = "<0.1%";
+const SUB_RESOLUTION_LABEL = '<0.1%';
 const SUB_RESOLUTION_MAX = 0.05;
 
 export function formatRarityPercent(percent: number): string {
@@ -40,8 +40,8 @@ export function RarityPercent({ percent, prefix, className }: RarityPercentProps
       <TooltipPrimitive.Trigger asChild>
         <span
           className={cn(
-            "cursor-help tabular-nums underline decoration-dotted decoration-muted-foreground/40 underline-offset-2",
-            className
+            'cursor-help tabular-nums underline decoration-dotted decoration-muted-foreground/40 underline-offset-2',
+            className,
           )}
         >
           {prefix}
@@ -52,10 +52,10 @@ export function RarityPercent({ percent, prefix, className }: RarityPercentProps
         <TooltipPrimitive.Content
           side="top"
           sideOffset={4}
-          className={cn(TOOLTIP_CONTENT_COMPACT, "max-w-xs")}
+          className={cn(TOOLTIP_CONTENT_COMPACT, 'max-w-xs')}
         >
           {percent < SUB_RESOLUTION_MAX
-            ? "Fewer than 0.1% of Steam players who own this game have unlocked this achievement."
+            ? 'Fewer than 0.1% of Steam players who own this game have unlocked this achievement.'
             : `${label} of Steam players who own this game have unlocked this achievement.`}
         </TooltipPrimitive.Content>
       </TooltipPrimitive.Portal>

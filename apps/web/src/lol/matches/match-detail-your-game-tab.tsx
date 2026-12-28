@@ -1,37 +1,37 @@
-import { CvSection } from "@/_shared/cv-section";
-import { ChartBoundary } from "@/components/error-boundary";
-import { useActiveScrollContainer } from "@/lib/scroll-container-context";
-import { cn } from "@/lib/utils";
-import { MatchBuildOrder } from "@/lol/matches/match-build-order";
-import { MatchDamageProfile } from "@/lol/matches/match-damage-profile";
-import { MatchOwnerStats } from "@/lol/matches/match-owner-stats";
-import { MatchRunePage } from "@/lol/matches/match-rune-page";
-import { MatchSkillOrder } from "@/lol/matches/match-skill-order";
-import { MatchSpellCasts } from "@/lol/matches/match-spell-casts";
-import { useScrollspy } from "@/lol/matches/use-scrollspy";
-import type { MatchDetail } from "@vyoh/shared";
-import { useReducedMotion } from "motion/react";
-import { Suspense, lazy, useEffect, useState } from "react";
-import { ChartFallback } from "./match-detail-shared";
+import { CvSection } from '@/_shared/cv-section';
+import { ChartBoundary } from '@/components/error-boundary';
+import { useActiveScrollContainer } from '@/lib/scroll-container-context';
+import { cn } from '@/lib/utils';
+import { MatchBuildOrder } from '@/lol/matches/match-build-order';
+import { MatchDamageProfile } from '@/lol/matches/match-damage-profile';
+import { MatchOwnerStats } from '@/lol/matches/match-owner-stats';
+import { MatchRunePage } from '@/lol/matches/match-rune-page';
+import { MatchSkillOrder } from '@/lol/matches/match-skill-order';
+import { MatchSpellCasts } from '@/lol/matches/match-spell-casts';
+import { useScrollspy } from '@/lol/matches/use-scrollspy';
+import type { MatchDetail } from '@vyoh/shared';
+import { useReducedMotion } from 'motion/react';
+import { Suspense, lazy, useEffect, useState } from 'react';
+import { ChartFallback } from './match-detail-shared';
 
 // Recharts-backed chart loads behind a lazy boundary so the Recap tab
 // (the default landing) doesn't pay the Recharts download + parse cost.
 // Named-export wrapper because React.lazy expects a default export and
 // we don't want to flip the public shape of the chart module just for this.
 const MatchLanePhase = lazy(() =>
-  import("@/lol/matches/match-lane-phase").then((m) => ({
+  import('@/lol/matches/match-lane-phase').then((m) => ({
     default: m.MatchLanePhase,
-  }))
+  })),
 );
 
 const YOUR_GAME_SECTIONS = [
-  { id: "build-order", label: "Build" },
-  { id: "runes", label: "Runes" },
-  { id: "spell-casts", label: "Casts" },
-  { id: "damage-profile", label: "Damage" },
-  { id: "owner-stats", label: "Stats" },
-  { id: "skill-order", label: "Skills" },
-  { id: "lane-phase", label: "Lane phase" },
+  { id: 'build-order', label: 'Build' },
+  { id: 'runes', label: 'Runes' },
+  { id: 'spell-casts', label: 'Casts' },
+  { id: 'damage-profile', label: 'Damage' },
+  { id: 'owner-stats', label: 'Stats' },
+  { id: 'skill-order', label: 'Skills' },
+  { id: 'lane-phase', label: 'Lane phase' },
 ] as const;
 
 const YOUR_GAME_IDS = YOUR_GAME_SECTIONS.map((s) => s.id);
@@ -67,37 +67,37 @@ export function MatchYourGameTab({
             that shrinks to zero compositor work when offscreen. Same
             pattern as the champion-detail panel (chunk 2). */}
         <CvSection minHeight={150}>
-          <div ref={refFor("build-order")}>
+          <div ref={refFor('build-order')}>
             <MatchBuildOrder detail={detail} myPuuid={myPuuid} />
           </div>
         </CvSection>
         <CvSection minHeight={160}>
-          <div ref={refFor("runes")}>
+          <div ref={refFor('runes')}>
             <MatchRunePage detail={detail} myPuuid={myPuuid} />
           </div>
         </CvSection>
         <CvSection minHeight={250}>
-          <div ref={refFor("spell-casts")}>
+          <div ref={refFor('spell-casts')}>
             <MatchSpellCasts detail={detail} myPuuid={myPuuid} />
           </div>
         </CvSection>
         <CvSection minHeight={280}>
-          <div ref={refFor("damage-profile")}>
+          <div ref={refFor('damage-profile')}>
             <MatchDamageProfile detail={detail} myPuuid={myPuuid} />
           </div>
         </CvSection>
         <CvSection minHeight={280}>
-          <div ref={refFor("owner-stats")}>
+          <div ref={refFor('owner-stats')}>
             <MatchOwnerStats detail={detail} myPuuid={myPuuid} />
           </div>
         </CvSection>
         <CvSection minHeight={250}>
-          <div ref={refFor("skill-order")}>
+          <div ref={refFor('skill-order')}>
             <MatchSkillOrder detail={detail} myPuuid={myPuuid} />
           </div>
         </CvSection>
         <CvSection minHeight={320}>
-          <div ref={refFor("lane-phase")}>
+          <div ref={refFor('lane-phase')}>
             <Suspense fallback={<ChartFallback />}>
               <ChartBoundary>
                 <MatchLanePhase detail={detail} myPuuid={myPuuid} />
@@ -111,15 +111,15 @@ export function MatchYourGameTab({
           aria-label="Your game sections"
           className="hidden w-28 shrink-0 flex-col gap-0.5 sm:flex"
           style={{
-            position: "sticky",
+            position: 'sticky',
             // Clear the section header + the one-row champion caption strip that
             // pins below it on deep scroll (~42px: size-6 icon + py-2 + hairlines,
             // plus a small gap). Was +88 for the old two-row strip (champion row
             // + the detail tabs that have since moved into the section strip).
             // The panel carries the section's declared height as
             // `--account-header-h-fallback` until the measured var lands.
-            top: "calc(var(--account-header-h, var(--account-header-h-fallback, 64px)) + 52px)",
-            alignSelf: "flex-start",
+            top: 'calc(var(--account-header-h, var(--account-header-h-fallback, 64px)) + 52px)',
+            alignSelf: 'flex-start',
           }}
         >
           {YOUR_GAME_SECTIONS.map(({ id, label }) => (
@@ -128,10 +128,10 @@ export function MatchYourGameTab({
               type="button"
               onClick={() => navigateTo(id, !reduced)}
               className={cn(
-                "cursor-pointer py-1 text-left text-sm transition-colors",
+                'cursor-pointer py-1 text-left text-sm transition-colors',
                 scrollspyId === id
-                  ? "font-medium text-foreground"
-                  : "text-muted-foreground hover:text-foreground"
+                  ? 'font-medium text-foreground'
+                  : 'text-muted-foreground hover:text-foreground',
               )}
             >
               {label}

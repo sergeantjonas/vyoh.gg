@@ -1,15 +1,15 @@
-import * as TooltipPrimitive from "@radix-ui/react-tooltip";
-import { render, screen } from "@testing-library/react";
-import type { MatchSummary } from "@vyoh/shared";
-import { MotionConfig } from "motion/react";
-import { describe, expect, it } from "vitest";
-import { TrendWeeklyReview } from "./trend-weekly-review";
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import { render, screen } from '@testing-library/react';
+import type { MatchSummary } from '@vyoh/shared';
+import { MotionConfig } from 'motion/react';
+import { describe, expect, it } from 'vitest';
+import { TrendWeeklyReview } from './trend-weekly-review';
 
 function match(idx: number, win: boolean, durationSec = 1800): MatchSummary {
   return {
     matchId: `M_${idx}`,
     queueId: 420,
-    champion: "Ahri",
+    champion: 'Ahri',
     kills: 0,
     deaths: 0,
     assists: 0,
@@ -17,8 +17,8 @@ function match(idx: number, win: boolean, durationSec = 1800): MatchSummary {
     durationSec,
     playedAt: new Date(Date.UTC(2026, 0, idx + 1, 12)).toISOString(),
     remake: false,
-    teamPosition: "MIDDLE",
-    gameVersion: "16.9.1.1",
+    teamPosition: 'MIDDLE',
+    gameVersion: '16.9.1.1',
     visionScore: 0,
     damageShare: 0,
     firstBloodKill: false,
@@ -44,28 +44,24 @@ function renderReview(matches: MatchSummary[]) {
       <TooltipPrimitive.Provider>
         <TrendWeeklyReview current={matches} />
       </TooltipPrimitive.Provider>
-    </MotionConfig>
+    </MotionConfig>,
   );
 }
 
-describe("TrendWeeklyReview", () => {
-  it("renders the empty placeholder when fewer than 10 played games exist", () => {
+describe('TrendWeeklyReview', () => {
+  it('renders the empty placeholder when fewer than 10 played games exist', () => {
     renderReview(Array.from({ length: 9 }, (_, i) => match(i, true)));
-    expect(
-      screen.getByText("Not enough data yet to generate your briefing.")
-    ).toBeTruthy();
+    expect(screen.getByText('Not enough data yet to generate your briefing.')).toBeTruthy();
   });
 
-  it("renders the empty placeholder when 10+ games produce no qualifying insights", () => {
+  it('renders the empty placeholder when 10+ games produce no qualifying insights', () => {
     // 10 straight wins at the same hour → tilt has only afterWin (no afterLoss),
     // a single game-length bucket, and a hotspot that matches the overall WR.
     renderReview(Array.from({ length: 10 }, (_, i) => match(i, true)));
-    expect(
-      screen.getByText("Not enough data yet to generate your briefing.")
-    ).toBeTruthy();
+    expect(screen.getByText('Not enough data yet to generate your briefing.')).toBeTruthy();
   });
 
-  it("surfaces the tilt insight when after-win vs after-loss WR diverges by 8pp+", () => {
+  it('surfaces the tilt insight when after-win vs after-loss WR diverges by 8pp+', () => {
     // 6 wins then 6 losses → afterWin 6g 5W (83%), afterLoss 5g 0W (0%).
     const matches = [
       ...Array.from({ length: 6 }, (_, i) => match(i, true)),
@@ -73,22 +69,20 @@ describe("TrendWeeklyReview", () => {
     ];
     renderReview(matches);
     expect(
-      screen.getByText("83% WR after a win vs 0% after a loss — momentum carries.")
+      screen.getByText('83% WR after a win vs 0% after a loss — momentum carries.'),
     ).toBeTruthy();
   });
 
-  it("uses the fresh-sessions phrasing when after-loss WR is higher than after-win WR", () => {
+  it('uses the fresh-sessions phrasing when after-loss WR is higher than after-win WR', () => {
     // Alternating L W starting with L → afterLoss 6g 6W (100%), afterWin 5g 0W (0%).
     const matches = Array.from({ length: 12 }, (_, i) => match(i, i % 2 === 1));
     renderReview(matches);
     expect(
-      screen.getByText(
-        "0% WR after a win vs 100% after a loss — fresh sessions seem to help."
-      )
+      screen.getByText('0% WR after a win vs 100% after a loss — fresh sessions seem to help.'),
     ).toBeTruthy();
   });
 
-  it("surfaces a game-length insight when one duration bucket dominates win-rate", () => {
+  it('surfaces a game-length insight when one duration bucket dominates win-rate', () => {
     // 5 short games (10min, all wins) + 5 long games (40min, all losses).
     // Short bucket → 100% WR, long bucket → 0% WR, spread = 1.0 >> 0.12 threshold.
     const short = Array.from({ length: 5 }, (_, i) => match(i, true, 10 * 60));
@@ -97,11 +91,11 @@ describe("TrendWeeklyReview", () => {
     // Game-length insight text mentions the strongest bucket label + WR.
     // We don't know the exact bucket label, but every variant ends with the same suffix.
     expect(
-      screen.getAllByText(/is your strongest — 100% WR over 5 games\./).length
+      screen.getAllByText(/is your strongest — 100% WR over 5 games\./).length,
     ).toBeGreaterThan(0);
   });
 
-  it("surfaces a strong-hour-slot insight when an hour bucket beats overall WR by 15pp+", () => {
+  it('surfaces a strong-hour-slot insight when an hour bucket beats overall WR by 15pp+', () => {
     // computeHourDayStats buckets by (day-of-week, hour). To produce a bucket
     // with 3+ games we need multiple matches on the same weekday + same hour.
     // 4 wins on consecutive Mondays at 12:00 + 8 losses at 18:00 on other days.
@@ -118,8 +112,8 @@ describe("TrendWeeklyReview", () => {
       return m;
     });
     renderReview([...hot, ...others]);
-    expect(
-      screen.getAllByText(/is a strong slot — 100% WR over 4 games\./).length
-    ).toBeGreaterThan(0);
+    expect(screen.getAllByText(/is a strong slot — 100% WR over 4 games\./).length).toBeGreaterThan(
+      0,
+    );
   });
 });

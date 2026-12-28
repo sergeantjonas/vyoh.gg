@@ -1,10 +1,10 @@
-import { CardShell } from "@/components/card-shell";
-import { useLibraryCompletion } from "@/steam/use-library-completion";
-import { useSteamOwnedGames } from "@/steam/use-owned-games";
-import { useSteamTags } from "@/steam/use-tags";
-import { formatPercent } from "@vyoh/shared";
-import type { SteamGameCompletion, SteamOwnedGame } from "@vyoh/shared";
-import { useMemo } from "react";
+import { CardShell } from '@/components/card-shell';
+import { useLibraryCompletion } from '@/steam/use-library-completion';
+import { useSteamOwnedGames } from '@/steam/use-owned-games';
+import { useSteamTags } from '@/steam/use-tags';
+import { formatPercent } from '@vyoh/shared';
+import type { SteamGameCompletion, SteamOwnedGame } from '@vyoh/shared';
+import { useMemo } from 'react';
 
 // Floors. The "engaged with achievements" cohort needs enough games for a
 // median to mean anything — five is the lowest count where the middle row
@@ -32,21 +32,21 @@ function median(values: number[]): number {
 }
 
 function bandFor(pct: number): string {
-  if (pct >= 0.9) return "Hard completionist";
-  if (pct >= 0.6) return "Sees it through";
-  if (pct >= 0.3) return "Honest middle ground";
-  if (pct >= 0.1) return "Skim, then move on";
-  return "Pulls a few, drops it";
+  if (pct >= 0.9) return 'Hard completionist';
+  if (pct >= 0.6) return 'Sees it through';
+  if (pct >= 0.3) return 'Honest middle ground';
+  if (pct >= 0.1) return 'Skim, then move on';
+  return 'Pulls a few, drops it';
 }
 
 function buildVerdict(
   cohort: SteamGameCompletion[],
   tagSlice: { name: string; median: number; size: number } | null,
-  libraryMedian: number
+  libraryMedian: number,
 ): AxisVerdict {
   const cohortSize = cohort.length;
   const headline = bandFor(libraryMedian);
-  const baseEvidence = `${formatPercent(libraryMedian)} median across ${cohortSize} game${cohortSize === 1 ? "" : "s"} you've made progress in.`;
+  const baseEvidence = `${formatPercent(libraryMedian)} median across ${cohortSize} game${cohortSize === 1 ? '' : 's'} you've made progress in.`;
   if (tagSlice && tagSlice.median - libraryMedian >= TAG_SLICE_LEAD_POINTS) {
     return {
       verdict: `${headline} — except ${tagSlice.name}.`,
@@ -109,11 +109,7 @@ export function CompletionistAxisCard() {
   }
   if (completion.isError) {
     return (
-      <CardShell
-        title="Completionist axis"
-        verdict="Couldn't read the library this time."
-        empty
-      />
+      <CardShell title="Completionist axis" verdict="Couldn't read the library this time." empty />
     );
   }
   if (cohort.length < MIN_SAMPLE) {
@@ -123,8 +119,8 @@ export function CompletionistAxisCard() {
         verdict="Not enough progress yet to call it."
         evidence={
           <p className="text-xs text-muted-foreground">
-            Showing up after the first {MIN_SAMPLE} games with any achievement unlocked.
-            Currently at {cohort.length}.
+            Showing up after the first {MIN_SAMPLE} games with any achievement unlocked. Currently
+            at {cohort.length}.
           </p>
         }
         empty

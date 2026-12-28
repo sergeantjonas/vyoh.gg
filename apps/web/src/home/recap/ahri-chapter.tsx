@@ -1,48 +1,44 @@
-import { CountUp } from "@/components/count-up";
-import { currentBrusselsHour, paletteForHour } from "@/home/ambient-hero";
-import { AHRI_SKIN_ROTATION } from "@/home/landing-config";
-import { championBackdropSplashUrl } from "@/lol/_shared/assets/champion-icon";
-import { championTheme } from "@/lol/_shared/assets/champion-theme";
-import {
-  RoleIcon,
-  type RolePosition,
-  isRolePosition,
-} from "@/lol/_shared/assets/role-icon";
-import { useDDragonVersion } from "@/lol/_shared/patch/use-ddragon-version";
-import { useChampionRecap } from "@/lol/champions/use-champion-recap";
-import { useChampionName } from "@/lol/champions/use-champions";
-import { Link } from "@tanstack/react-router";
+import { CountUp } from '@/components/count-up';
+import { currentBrusselsHour, paletteForHour } from '@/home/ambient-hero';
+import { AHRI_SKIN_ROTATION } from '@/home/landing-config';
+import { championBackdropSplashUrl } from '@/lol/_shared/assets/champion-icon';
+import { championTheme } from '@/lol/_shared/assets/champion-theme';
+import { RoleIcon, type RolePosition, isRolePosition } from '@/lol/_shared/assets/role-icon';
+import { useDDragonVersion } from '@/lol/_shared/patch/use-ddragon-version';
+import { useChampionRecap } from '@/lol/champions/use-champion-recap';
+import { useChampionName } from '@/lol/champions/use-champions';
+import { Link } from '@tanstack/react-router';
 import {
   type ChampionRecap,
   type LolAccount,
   formatElapsedCompact,
   formatKda,
   verdictParagraph,
-} from "@vyoh/shared";
-import { motion } from "motion/react";
-import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
-import { BeatAccentSlash } from "./beat-accent-slash";
-import { ChapterDetail, ChapterOpener, ChapterStats } from "./chapter-bands";
-import { ChapterMultiBeat } from "./chapter-multi-beat";
-import { useChapterGroupNudge } from "./chapter-nudge-contexts";
-import { ChapterReveal } from "./chapter-reveal";
-import { ChapterShareButton } from "./chapter-share-button";
-import { MultiBeat } from "./multi-beat";
-import { parseAnimatableNumber } from "./parse-animatable-number";
-import { preloadLinkAsImage } from "./preload-link";
-import { useAssetClaim } from "./use-asset-claim";
-import { useAssetPreload } from "./use-asset-preload";
-import { useChapterNudge } from "./use-chapter-nudge";
-import { useSkinRotation } from "./use-skin-rotation";
-import { VerdictProse } from "./verdict-prose";
+} from '@vyoh/shared';
+import { motion } from 'motion/react';
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
+import { BeatAccentSlash } from './beat-accent-slash';
+import { ChapterDetail, ChapterOpener, ChapterStats } from './chapter-bands';
+import { ChapterMultiBeat } from './chapter-multi-beat';
+import { useChapterGroupNudge } from './chapter-nudge-contexts';
+import { ChapterReveal } from './chapter-reveal';
+import { ChapterShareButton } from './chapter-share-button';
+import { MultiBeat } from './multi-beat';
+import { parseAnimatableNumber } from './parse-animatable-number';
+import { preloadLinkAsImage } from './preload-link';
+import { useAssetClaim } from './use-asset-claim';
+import { useAssetPreload } from './use-asset-preload';
+import { useChapterNudge } from './use-chapter-nudge';
+import { useSkinRotation } from './use-skin-rotation';
+import { VerdictProse } from './verdict-prose';
 
-const CHAMPION_ALIAS = "Ahri";
+const CHAMPION_ALIAS = 'Ahri';
 
 // Hardcoded for the first per-champion chapter — the static bundle's
 // LolChampionDto doesn't carry the editorial title field yet. When R-3+
 // adds more per-subject chapters, promote this to the static pipeline
 // (DDragon ships `title` per champion) and pass it through props.
-const CHAMPION_TITLE = "the Nine-Tailed Fox";
+const CHAMPION_TITLE = 'the Nine-Tailed Fox';
 
 // Shadow tier + accent stroke constants live in `chapter-shadows.ts` so
 // the Steam chapter (R-3) inherits the same readability strategy without
@@ -54,7 +50,7 @@ import {
   SHADOW_MASTHEAD,
   STROKE_ACCENT,
   STROKE_LABEL,
-} from "./chapter-shadows";
+} from './chapter-shadows';
 
 /**
  * Empty-recap shape — the deriver's zero-state, hand-authored so the verdict
@@ -101,7 +97,7 @@ function SignatureGameBlock({
   championName,
 }: {
   accountSlug: string;
-  signature: NonNullable<ChampionRecap["signatureGame"]>;
+  signature: NonNullable<ChampionRecap['signatureGame']>;
   /** `useChampionName()` filter — Riot aliases (`AurelionSol`, `JarvanIV`,
    *  `MonkeyKing`) diverge from display names; render-site convention. */
   championName: (alias: string) => string;
@@ -136,7 +132,7 @@ function SignatureGameBlock({
             className="text-base text-foreground/85 sm:text-lg"
             style={{ textShadow: SHADOW_BODY }}
           >
-            vs{" "}
+            vs{' '}
             <span className="font-medium italic text-foreground/95">
               {championName(signature.opponentChampion)}
             </span>
@@ -153,11 +149,11 @@ function SignatureGameBlock({
       >
         <span
           className={[
-            "font-semibold uppercase tracking-wide",
-            signature.win ? "text-emerald-300" : "text-rose-300",
-          ].join(" ")}
+            'font-semibold uppercase tracking-wide',
+            signature.win ? 'text-emerald-300' : 'text-rose-300',
+          ].join(' ')}
         >
-          {signature.win ? "Win" : "Loss"}
+          {signature.win ? 'Win' : 'Loss'}
         </span>
         <span aria-hidden="true" className="text-foreground/40">
           ·
@@ -166,10 +162,8 @@ function SignatureGameBlock({
         <span aria-hidden="true" className="text-foreground/40">
           ·
         </span>
-        <span>{signature.daysAgo === 0 ? "today" : `${signature.daysAgo}d ago`}</span>
-        <span className="ml-auto opacity-0 transition-opacity group-hover:opacity-100">
-          open →
-        </span>
+        <span>{signature.daysAgo === 0 ? 'today' : `${signature.daysAgo}d ago`}</span>
+        <span className="ml-auto opacity-0 transition-opacity group-hover:opacity-100">open →</span>
       </div>
     </Link>
   );
@@ -256,45 +250,39 @@ function PeaksCaption({
 }: {
   active: boolean;
   delay: number;
-  peaks: ChampionRecap["peaks"];
+  peaks: ChampionRecap['peaks'];
 }) {
   const parts: ReactNode[] = [];
   if (peaks.highestKills > 0) {
     parts.push(
       <>
         Up to <strong className="text-foreground">{peaks.highestKills}</strong> kills
-      </>
+      </>,
     );
   }
   if (peaks.highestDamageShare > 0) {
     parts.push(
       <>
-        <strong className="text-foreground">
-          {Math.round(peaks.highestDamageShare * 100)}%
-        </strong>{" "}
+        <strong className="text-foreground">{Math.round(peaks.highestDamageShare * 100)}%</strong>{' '}
         best damage share
-      </>
+      </>,
     );
   }
   if (peaks.aboveFiveKillsRate > 0) {
     parts.push(
       <>
-        5+ kills in{" "}
-        <strong className="text-foreground">
-          {Math.round(peaks.aboveFiveKillsRate * 100)}%
-        </strong>{" "}
+        5+ kills in{' '}
+        <strong className="text-foreground">{Math.round(peaks.aboveFiveKillsRate * 100)}%</strong>{' '}
         of games
-      </>
+      </>,
     );
   }
   if (peaks.firstBloodRate > 0) {
     parts.push(
       <>
-        first blood{" "}
-        <strong className="text-foreground">
-          {Math.round(peaks.firstBloodRate * 100)}%
-        </strong>
-      </>
+        first blood{' '}
+        <strong className="text-foreground">{Math.round(peaks.firstBloodRate * 100)}%</strong>
+      </>,
     );
   }
   if (peaks.avgGoldDiffAt15 >= 50) {
@@ -313,7 +301,7 @@ function PeaksCaption({
     parts.push(
       <>
         <strong className="text-foreground">+{lead}g</strong> lead at 15
-      </>
+      </>,
     );
   }
   if (parts.length === 0) return null;
@@ -357,10 +345,10 @@ function StreakEyebrow({
 }: {
   active: boolean;
   delay: number;
-  streak: NonNullable<ChampionRecap["streak"]>;
+  streak: NonNullable<ChampionRecap['streak']>;
 }) {
-  const label = `${streak.type === "win" ? "W" : "L"}${streak.count} streak`;
-  const isWin = streak.type === "win";
+  const label = `${streak.type === 'win' ? 'W' : 'L'}${streak.count} streak`;
+  const isWin = streak.type === 'win';
   return (
     <ChapterReveal active={active} delay={delay} blur={4}>
       <p className="text-xs font-medium uppercase tracking-[0.22em]">
@@ -368,14 +356,14 @@ function StreakEyebrow({
           style={
             isWin
               ? {
-                  color: "var(--accent, currentColor)",
-                  paintOrder: "stroke",
+                  color: 'var(--accent, currentColor)',
+                  paintOrder: 'stroke',
                   WebkitTextStroke: STROKE_LABEL,
                   textShadow: SHADOW_ACCENT,
                 }
               : {
-                  color: "rgb(255 255 255 / 0.65)",
-                  paintOrder: "stroke",
+                  color: 'rgb(255 255 255 / 0.65)',
+                  paintOrder: 'stroke',
                   WebkitTextStroke: STROKE_LABEL,
                   textShadow: SHADOW_LABEL,
                 }
@@ -433,8 +421,8 @@ function AhriChapterMasthead({
         <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-medium uppercase tracking-[0.18em]">
           <span
             style={{
-              color: "var(--accent, currentColor)",
-              paintOrder: "stroke",
+              color: 'var(--accent, currentColor)',
+              paintOrder: 'stroke',
               WebkitTextStroke: STROKE_ACCENT,
               textShadow: SHADOW_ACCENT,
             }}
@@ -553,12 +541,11 @@ export function AhriChapter({ account }: { account: LolAccount }) {
   // standard `HOLD_MS` initial hold.
   const rotation = useSkinRotation(AHRI_SKIN_ROTATION.length, nudged);
   const activeSkin = AHRI_SKIN_ROTATION[rotation.activeIndex] ??
-    AHRI_SKIN_ROTATION[0] ?? { name: "Base" };
+    AHRI_SKIN_ROTATION[0] ?? { name: 'Base' };
   // `imageUrl` override wins when set; falls back to the proxy-served base
   // splash. Once the image proxy gains skin-index support, this composes
   // through it instead of a free-form override URL.
-  const splashUrl =
-    activeSkin.imageUrl ?? championBackdropSplashUrl(CHAMPION_ALIAS, patch);
+  const splashUrl = activeSkin.imageUrl ?? championBackdropSplashUrl(CHAMPION_ALIAS, patch);
 
   const palette = useMemo(() => paletteForHour(currentBrusselsHour()), []);
 
@@ -568,9 +555,8 @@ export function AhriChapter({ account }: { account: LolAccount }) {
   // `Image()` fetches, eliminating the snap-in flash that would otherwise
   // appear if the chapter pinned before the asset was cached.
   const baseSplashUrl = useMemo(
-    () =>
-      AHRI_SKIN_ROTATION[0]?.imageUrl ?? championBackdropSplashUrl(CHAMPION_ALIAS, patch),
-    [patch]
+    () => AHRI_SKIN_ROTATION[0]?.imageUrl ?? championBackdropSplashUrl(CHAMPION_ALIAS, patch),
+    [patch],
   );
   useEffect(() => preloadLinkAsImage(baseSplashUrl), [baseSplashUrl]);
 
@@ -585,7 +571,7 @@ export function AhriChapter({ account }: { account: LolAccount }) {
       AHRI_SKIN_ROTATION.slice(1)
         .map((s) => s.imageUrl)
         .filter((u): u is string => Boolean(u)),
-    []
+    [],
   );
   useAssetPreload(outerRef, rotationSkinUrls);
   // Per-chapter `--accent` cascade: the chapter's dominant champion-asset hex
@@ -601,7 +587,7 @@ export function AhriChapter({ account }: { account: LolAccount }) {
       bloomBlurPx: rotation.bloomBlurPx,
       accentHex,
     }),
-    [splashUrl, palette, rotation.bloomBlurPx, accentHex]
+    [splashUrl, palette, rotation.bloomBlurPx, accentHex],
   );
   useAssetClaim(outerRef, claim);
 
@@ -626,8 +612,8 @@ export function AhriChapter({ account }: { account: LolAccount }) {
   // line that doubles as a literal scroll prompt. Voice-led rather than
   // descriptive, only works because the chapter that follows IS about
   // her; per-champion chapters will need their own quote when added.
-  const caretLabel = "Try to keep up";
-  const skinLabel = activeSkin.name === "Base" ? null : activeSkin.name;
+  const caretLabel = 'Try to keep up';
+  const skinLabel = activeSkin.name === 'Base' ? null : activeSkin.name;
 
   // Verdict prose: structured segments from the shared deriver. The JSX
   // primitive `VerdictProse` renders each kind (text / number / subject /
@@ -639,7 +625,7 @@ export function AhriChapter({ account }: { account: LolAccount }) {
       recap
         ? verdictParagraph(recap)
         : verdictParagraph(emptyRecapFor(CHAMPION_ALIAS, displayName)),
-    [recap, displayName]
+    [recap, displayName],
   );
 
   // Tighten band padding inside each beat. ChapterOpener/Detail/Stats
@@ -656,7 +642,7 @@ export function AhriChapter({ account }: { account: LolAccount }) {
   // Without this, beat content's reading column was 2 × px wider than
   // the masthead — the title sat indented from the verdict prose below.
   const BEAT_LAYOUT =
-    "flex flex-col items-center justify-start [&>[data-band]]:!max-w-4xl [&>[data-band]]:!w-full [&>[data-band]]:!px-6 sm:[&>[data-band]]:!px-10 [&>[data-band]]:!pt-8 [&>[data-band]]:!pb-6";
+    'flex flex-col items-center justify-start [&>[data-band]]:!max-w-4xl [&>[data-band]]:!w-full [&>[data-band]]:!px-6 sm:[&>[data-band]]:!px-10 [&>[data-band]]:!pt-8 [&>[data-band]]:!pb-6';
 
   // Beat bodies as render-prop functions — `nudged` is per-beat active
   // state from `<MultiBeat>` so each beat's reveal cascade fires when its
@@ -672,18 +658,13 @@ export function AhriChapter({ account }: { account: LolAccount }) {
       <ChapterOpener>
         {verdictClauses.length > 0 ? (
           <div className="flex w-full flex-col">
-            <BeatAccentSlash
-              beatIndex={0}
-              delay={0.05}
-              className="mb-3 sm:mb-4"
-              width="14rem"
-            />
+            <BeatAccentSlash beatIndex={0} delay={0.05} className="mb-3 sm:mb-4" width="14rem" />
             <ChapterReveal active={nudged} delay={0.8} blur={8} rise={22} duration={0.9}>
               <VerdictProse
                 clauses={verdictClauses}
                 style={{ textShadow: SHADOW_BODY }}
                 emphasisStyle={{
-                  paintOrder: "stroke",
+                  paintOrder: 'stroke',
                   WebkitTextStroke: STROKE_ACCENT,
                   textShadow: SHADOW_ACCENT,
                 }}
@@ -760,9 +741,7 @@ export function AhriChapter({ account }: { account: LolAccount }) {
                 const delay = 0.28 + i * 0.05;
                 const minutes = Math.max(1, Math.round(m.durationSec / 60));
                 const showRole = isRolePosition(m.position);
-                const opponentName = m.opponentChampion
-                  ? championName(m.opponentChampion)
-                  : null;
+                const opponentName = m.opponentChampion ? championName(m.opponentChampion) : null;
                 return (
                   <li key={m.matchId}>
                     {/* Blur-dissolve cascade — rise + soft blur, no
@@ -789,13 +768,13 @@ export function AhriChapter({ account }: { account: LolAccount }) {
                         <span
                           aria-hidden="true"
                           className={[
-                            "inline-flex size-5 shrink-0 items-center justify-center rounded text-[10px] font-bold",
+                            'inline-flex size-5 shrink-0 items-center justify-center rounded text-[10px] font-bold',
                             m.win
-                              ? "bg-emerald-400/25 text-emerald-200"
-                              : "bg-rose-400/25 text-rose-200",
-                          ].join(" ")}
+                              ? 'bg-emerald-400/25 text-emerald-200'
+                              : 'bg-rose-400/25 text-rose-200',
+                          ].join(' ')}
                         >
-                          {m.win ? "W" : "L"}
+                          {m.win ? 'W' : 'L'}
                         </span>
                         <span className="w-16 shrink-0 font-mono text-xs tabular-nums text-foreground">
                           {m.kills}/{m.deaths}/{m.assists}
@@ -818,7 +797,7 @@ export function AhriChapter({ account }: { account: LolAccount }) {
                           ) : null}
                           {opponentName ? (
                             <span className="min-w-0 flex-1 truncate">
-                              vs{" "}
+                              vs{' '}
                               <span className="font-medium italic text-foreground/95">
                                 {opponentName}
                               </span>
@@ -864,13 +843,13 @@ export function AhriChapter({ account }: { account: LolAccount }) {
             active={nudged}
             delay={0.08}
             label="Win rate"
-            value={totalGames > 0 ? `${Math.round(winRate * 100)}%` : "—"}
+            value={totalGames > 0 ? `${Math.round(winRate * 100)}%` : '—'}
           />
           <PeakChip
             active={nudged}
             delay={0.22}
             label="Avg KDA"
-            value={totalGames > 0 ? formatKda(avgKda) : "—"}
+            value={totalGames > 0 ? formatKda(avgKda) : '—'}
           />
           <PeakChip
             active={nudged}
@@ -878,8 +857,8 @@ export function AhriChapter({ account }: { account: LolAccount }) {
             label="Perfect KDA"
             value={
               totalGames > 0
-                ? `${perfectKdaCount} ${perfectKdaCount === 1 ? "game" : "games"}`
-                : "—"
+                ? `${perfectKdaCount} ${perfectKdaCount === 1 ? 'game' : 'games'}`
+                : '—'
             }
           />
         </ChapterStats>
@@ -896,9 +875,7 @@ export function AhriChapter({ account }: { account: LolAccount }) {
               effectively zero (no games, no first bloods recorded, sub-
               50g average lead). Delay lands after the chips' count-up
               cascade (chip 3 entrance 0.36s + reveal 0.5s + small pause). */}
-          {recap ? (
-            <PeaksCaption active={nudged} delay={0.55} peaks={recap.peaks} />
-          ) : null}
+          {recap ? <PeaksCaption active={nudged} delay={0.55} peaks={recap.peaks} /> : null}
           {/* Closer slash — `from="right"` draws right-to-left, mirroring
               beat 0's left-anchored slash. `self-end` aligns to the right
               edge of the reading column. Delay lands after the caption

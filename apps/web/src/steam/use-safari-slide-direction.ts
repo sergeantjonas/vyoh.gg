@@ -1,14 +1,14 @@
-import { isWebKit } from "@/lib/is-webkit";
-import { steamTabIndex } from "@/steam/tabs";
-import { useState } from "react";
+import { isWebKit } from '@/lib/is-webkit';
+import { steamTabIndex } from '@/steam/tabs';
+import { useState } from 'react';
 
-export type SlideDirection = "left" | "right" | null;
+export type SlideDirection = 'left' | 'right' | null;
 
 function computeDirection(prev: string, next: string): SlideDirection {
   const fromIdx = steamTabIndex(prev);
   const toIdx = steamTabIndex(next);
   if (fromIdx < 0 || toIdx < 0 || fromIdx === toIdx) return null;
-  return toIdx > fromIdx ? "left" : "right";
+  return toIdx > fromIdx ? 'left' : 'right';
 }
 
 // Returns the Safari-only sibling-tab slide direction for an intra-Steam

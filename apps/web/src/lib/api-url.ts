@@ -23,7 +23,7 @@
 // while the web app owns `/lol/$accountSlug/…`, and no prefix rule separates
 // an account slug from a literal route segment.
 
-import { envOrigin } from "./env-origin";
+import { envOrigin } from './env-origin';
 
 // `process` sits outside this package's type scope on purpose: tsconfig.app.json
 // pins `types: ["vite/client"]` so Node globals cannot leak into browser code.
@@ -33,7 +33,7 @@ declare const process: { env: Record<string, string | undefined> } | undefined;
 // Vite serves the app on :2009 while Nest listens on :2010, so in dev the
 // browser is genuinely cross-origin and the base has to be absolute. This is
 // also the literal every fetch assertion in the suite compares against.
-const DEV_ORIGIN = "http://localhost:2010";
+const DEV_ORIGIN = 'http://localhost:2010';
 
 /**
  * Absolute, browser-reachable origin of the api, baked at build time from
@@ -49,7 +49,7 @@ function resolveFetchOrigin(): string {
   // `process` access below is dead code in the client bundle rather than a
   // guard evaluated at runtime.
   if (!import.meta.env.SSR) return API_PUBLIC_URL;
-  if (typeof process === "undefined") return API_PUBLIC_URL;
+  if (typeof process === 'undefined') return API_PUBLIC_URL;
   return envOrigin(process.env.API_INTERNAL_URL, API_PUBLIC_URL);
 }
 

@@ -1,8 +1,8 @@
-import { Injectable } from "@nestjs/common";
-import type { HomeChronotype, HomeChronotypeHour } from "@vyoh/shared";
-import { OWNER_TIME_ZONE } from "@vyoh/shared";
-import { IdentityService } from "../identity/identity.service";
-import { PrismaService } from "../prisma/prisma.service";
+import { Injectable } from '@nestjs/common';
+import type { HomeChronotype, HomeChronotypeHour } from '@vyoh/shared';
+import { OWNER_TIME_ZONE } from '@vyoh/shared';
+import { IdentityService } from '../identity/identity.service';
+import { PrismaService } from '../prisma/prisma.service';
 
 export interface HourCount {
   hour: number;
@@ -14,10 +14,10 @@ export function bucketDates(dates: Date[], timeZone: string): HourCount[] {
     hour,
     count: 0,
   }));
-  const fmt = new Intl.DateTimeFormat("en-GB", {
+  const fmt = new Intl.DateTimeFormat('en-GB', {
     timeZone,
-    hour: "2-digit",
-    hourCycle: "h23",
+    hour: '2-digit',
+    hourCycle: 'h23',
   });
   for (const d of dates) {
     const hour = Number.parseInt(fmt.format(d), 10);
@@ -29,10 +29,7 @@ export function bucketDates(dates: Date[], timeZone: string): HourCount[] {
   return hours;
 }
 
-export function mergePerStream(
-  lol: HourCount[],
-  steam: HourCount[]
-): HomeChronotypeHour[] {
+export function mergePerStream(lol: HourCount[], steam: HourCount[]): HomeChronotypeHour[] {
   return lol.map((lolBucket, i) => {
     const steamCount = steam[i]?.count ?? 0;
     return {
@@ -48,7 +45,7 @@ export function mergePerStream(
 export class HomeChronotypeService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly identity: IdentityService
+    private readonly identity: IdentityService,
   ) {}
 
   async getChronotype(count = 500): Promise<HomeChronotype> {
@@ -60,12 +57,12 @@ export class HomeChronotypeService {
     const [matchRows, unlockRows] = await Promise.all([
       this.prisma.match.findMany({
         where: { remake: false, puuid: { in: ownerPuuids } },
-        orderBy: { playedAt: "desc" },
+        orderBy: { playedAt: 'desc' },
         take: count,
         select: { playedAt: true },
       }),
       this.prisma.steamPlayerUnlock.findMany({
-        orderBy: { unlockedAt: "desc" },
+        orderBy: { unlockedAt: 'desc' },
         take: count,
         select: { unlockedAt: true },
       }),

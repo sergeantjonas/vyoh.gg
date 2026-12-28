@@ -1,4 +1,4 @@
-import { ShimmerBlock } from "@/components/shimmer-block";
+import { ShimmerBlock } from '@/components/shimmer-block';
 
 // Mirrors the Upcoming view layout (§ skeleton convention — reserve the real
 // shape, not a generic shimmer): a frosted calendar block with a masthead, a

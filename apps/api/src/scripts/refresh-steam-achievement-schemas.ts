@@ -9,17 +9,17 @@
 // Lives under src/ so SWC emits decorator metadata for Nest DI (mirrors the
 // pattern in sync-steam-owned-games.ts).
 
-import "dotenv/config";
-import { Logger } from "@nestjs/common";
-import { NestFactory } from "@nestjs/core";
-import { AppModule } from "../app.module";
-import { PrismaService } from "../prisma/prisma.service";
-import { SteamAchievementSchemaService } from "../steam/achievements/achievement-schema.service";
+import 'dotenv/config';
+import { Logger } from '@nestjs/common';
+import { NestFactory } from '@nestjs/core';
+import { AppModule } from '../app.module';
+import { PrismaService } from '../prisma/prisma.service';
+import { SteamAchievementSchemaService } from '../steam/achievements/achievement-schema.service';
 
 async function main() {
-  const logger = new Logger("RefreshSteamAchievementSchemas");
+  const logger = new Logger('RefreshSteamAchievementSchemas');
   const app = await NestFactory.createApplicationContext(AppModule, {
-    logger: ["log", "warn", "error"],
+    logger: ['log', 'warn', 'error'],
   });
 
   try {
@@ -33,19 +33,19 @@ async function main() {
     const appids = games.map((g) => g.appid);
 
     const blanksBefore = await prisma.steamGameAchievement.count({
-      where: { description: "" },
+      where: { description: '' },
     });
     logger.log(
-      `Refreshing schemas for ${appids.length} owned games. Empty-description rows before: ${blanksBefore}.`
+      `Refreshing schemas for ${appids.length} owned games. Empty-description rows before: ${blanksBefore}.`,
     );
 
     const result = await schema.refreshSchemas(appids);
 
     const blanksAfter = await prisma.steamGameAchievement.count({
-      where: { description: "" },
+      where: { description: '' },
     });
     logger.log(
-      `Done. ${JSON.stringify(result)}. Empty-description rows after: ${blanksAfter} (filled ${blanksBefore - blanksAfter}).`
+      `Done. ${JSON.stringify(result)}. Empty-description rows after: ${blanksAfter} (filled ${blanksBefore - blanksAfter}).`,
     );
   } finally {
     await app.close();

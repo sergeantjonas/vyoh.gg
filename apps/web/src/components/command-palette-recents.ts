@@ -1,7 +1,7 @@
-const STORAGE_PREFIX = "vyoh:palette-recents:";
+const STORAGE_PREFIX = 'vyoh:palette-recents:';
 const MAX_RECENTS = 5;
 
-export type RecentKind = "page" | "account" | "tab" | "champion" | "match";
+export type RecentKind = 'page' | 'account' | 'tab' | 'champion' | 'match';
 
 export type RecentItem = {
   path: string;
@@ -15,24 +15,24 @@ export type RecentItem = {
 export function deriveRecentsScope(pathname: string): string {
   const slug = pathname.match(/^\/lol\/([^/]+)/)?.[1];
   if (slug) return `lol:${slug}`;
-  if (pathname.startsWith("/lol")) return "lol";
-  if (pathname.startsWith("/steam")) return "steam";
-  return "global";
+  if (pathname.startsWith('/lol')) return 'lol';
+  if (pathname.startsWith('/steam')) return 'steam';
+  return 'global';
 }
 
 function isValidRecent(value: unknown): value is RecentItem {
-  if (typeof value !== "object" || value === null) return false;
+  if (typeof value !== 'object' || value === null) return false;
   const v = value as Record<string, unknown>;
   return (
-    typeof v.path === "string" &&
-    typeof v.label === "string" &&
-    typeof v.kind === "string" &&
-    ["page", "account", "tab", "champion", "match"].includes(v.kind)
+    typeof v.path === 'string' &&
+    typeof v.label === 'string' &&
+    typeof v.kind === 'string' &&
+    ['page', 'account', 'tab', 'champion', 'match'].includes(v.kind)
   );
 }
 
 export function loadRecents(scope: string): RecentItem[] {
-  if (typeof localStorage === "undefined") return [];
+  if (typeof localStorage === 'undefined') return [];
   try {
     const raw = localStorage.getItem(STORAGE_PREFIX + scope);
     if (!raw) return [];
@@ -45,7 +45,7 @@ export function loadRecents(scope: string): RecentItem[] {
 }
 
 export function recordRecent(scope: string, item: RecentItem): void {
-  if (typeof localStorage === "undefined") return;
+  if (typeof localStorage === 'undefined') return;
   try {
     const current = loadRecents(scope);
     const filtered = current.filter((r) => r.path !== item.path);

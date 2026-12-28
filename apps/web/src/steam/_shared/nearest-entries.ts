@@ -1,5 +1,5 @@
-import { steamCapsuleUrl } from "@/steam/_shared/steam-image";
-import type { SteamCompletionCandidate, SteamOwnedGame } from "@vyoh/shared";
+import { steamCapsuleUrl } from '@/steam/_shared/steam-image';
+import type { SteamCompletionCandidate, SteamOwnedGame } from '@vyoh/shared';
 
 // A planner, not a leaderboard: past the first handful the list stops being
 // "what could I finish next" and becomes the whole backlog again. Shared by
@@ -16,7 +16,7 @@ export interface NearestEntry extends SteamCompletionCandidate {
 // keeping the server order and skipping appids the library cannot name.
 export function joinNearestEntries(
   candidates: SteamCompletionCandidate[],
-  owned: SteamOwnedGame[]
+  owned: SteamOwnedGame[],
 ): NearestEntry[] {
   const gameById = new Map(owned.map((g) => [g.appid, g]));
   const entries: NearestEntry[] = [];
@@ -35,7 +35,7 @@ export function joinNearestEntries(
 
 // Fixed locale on purpose: the same list is rendered on the server and on the
 // client, and a viewer-locale join would hydrate differently.
-const CONJUNCTION = new Intl.ListFormat("en", { style: "long", type: "conjunction" });
+const CONJUNCTION = new Intl.ListFormat('en', { style: 'long', type: 'conjunction' });
 
 // Names the games the ranking left out because Steam keeps their achievement
 // stats private, in server order, skipping appids the library cannot name.
@@ -43,7 +43,7 @@ const CONJUNCTION = new Intl.ListFormat("en", { style: "long", type: "conjunctio
 // Roof") or null when nothing is nameable.
 export function privateGamesSentence(
   privateAppids: readonly number[],
-  owned: readonly SteamOwnedGame[]
+  owned: readonly SteamOwnedGame[],
 ): string | null {
   const nameById = new Map(owned.map((g) => [g.appid, g.name]));
   const names = privateAppids.flatMap((appid) => {

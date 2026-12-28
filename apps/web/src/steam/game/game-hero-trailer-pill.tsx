@@ -1,10 +1,7 @@
-import { cn } from "@/lib/utils";
-import {
-  steamMicrotrailerPosterUrl,
-  steamMicrotrailerUrl,
-} from "@/steam/_shared/steam-image";
-import { useReducedMotionConfig } from "motion/react";
-import { useState } from "react";
+import { cn } from '@/lib/utils';
+import { steamMicrotrailerPosterUrl, steamMicrotrailerUrl } from '@/steam/_shared/steam-image';
+import { useReducedMotionConfig } from 'motion/react';
+import { useState } from 'react';
 
 // Game-detail page-local opt-in for the looping microtrailer. The pill sits
 // in the bottom-right of the hero banner and gates on `microtrailerWebm` —
@@ -44,10 +41,8 @@ export function GameHeroTrailerPill({
   const webmUrl = steamMicrotrailerUrl(microtrailerWebm);
   if (webmUrl === null) return null;
   const mp4Url = microtrailerMp4 ? steamMicrotrailerUrl(microtrailerMp4) : null;
-  const posterUrl = microtrailerPoster
-    ? steamMicrotrailerPosterUrl(microtrailerPoster)
-    : null;
-  const label = microtrailerName ?? "Trailer";
+  const posterUrl = microtrailerPoster ? steamMicrotrailerPosterUrl(microtrailerPoster) : null;
+  const label = microtrailerName ?? 'Trailer';
   return (
     <>
       {open && (
@@ -67,10 +62,8 @@ export function GameHeroTrailerPill({
           poster={posterUrl ?? undefined}
           aria-label={label}
           className={cn(
-            "absolute inset-0 size-full object-cover",
-            prefersReducedMotion
-              ? "opacity-100"
-              : "animate-in fade-in-0 duration-200 ease-out"
+            'absolute inset-0 size-full object-cover',
+            prefersReducedMotion ? 'opacity-100' : 'animate-in fade-in-0 duration-200 ease-out',
           )}
         >
           <source src={webmUrl} type="video/webm" />
@@ -84,8 +77,8 @@ export function GameHeroTrailerPill({
         aria-label={open ? `Hide ${label}` : `Play ${label}`}
         className="absolute right-4 bottom-4 z-10 flex cursor-pointer items-center gap-1.5 rounded-full border border-white/20 bg-black/55 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-sm transition-colors hover:bg-black/75 sm:right-6 sm:bottom-6"
       >
-        <span aria-hidden="true">{open ? "✕" : "▶"}</span>
-        <span>{open ? "Hide preview" : "Preview"}</span>
+        <span aria-hidden="true">{open ? '✕' : '▶'}</span>
+        <span>{open ? 'Hide preview' : 'Preview'}</span>
       </button>
     </>
   );

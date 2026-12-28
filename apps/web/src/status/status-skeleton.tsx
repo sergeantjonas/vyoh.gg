@@ -1,4 +1,4 @@
-import { ShimmerBlock } from "@/components/shimmer-block";
+import { ShimmerBlock } from '@/components/shimmer-block';
 
 // Mirrors the status page top to bottom (§ skeleton convention — reserve the
 // real shape, not a generic shimmer): masthead, the match-sync card with its
@@ -8,10 +8,7 @@ import { ShimmerBlock } from "@/components/shimmer-block";
 
 const range = (n: number) => Array.from({ length: n }, (_, i) => i);
 
-function JobsCardSkeleton({
-  rows,
-  descriptionLines,
-}: { rows: number; descriptionLines: number }) {
+function JobsCardSkeleton({ rows, descriptionLines }: { rows: number; descriptionLines: number }) {
   return (
     <div className="flex flex-col gap-3 rounded-md border p-4">
       <div className="flex items-start justify-between gap-3">

@@ -1,14 +1,14 @@
-import { Injectable, Logger } from "@nestjs/common";
-import { Vibrant } from "node-vibrant/node";
-import sharp from "sharp";
-import smartcrop from "smartcrop-sharp";
-import { runBackgroundImageWork } from "../../img/image-work";
-import { UpstreamError, fetchUpstreamChain } from "../../img/upstream";
-import { PrismaService } from "../../prisma/prisma.service";
-import { FaceDetectionService } from "./face-detection.service";
+import { Injectable, Logger } from '@nestjs/common';
+import { Vibrant } from 'node-vibrant/node';
+import sharp from 'sharp';
+import smartcrop from 'smartcrop-sharp';
+import { runBackgroundImageWork } from '../../img/image-work';
+import { UpstreamError, fetchUpstreamChain } from '../../img/upstream';
+import { PrismaService } from '../../prisma/prisma.service';
+import { FaceDetectionService } from './face-detection.service';
 
-const STEAM_CDN_HOST = "https://shared.akamai.steamstatic.com";
-const STEAM_STORE_ASSETS_PATH = "store_item_assets";
+const STEAM_CDN_HOST = 'https://shared.akamai.steamstatic.com';
+const STEAM_STORE_ASSETS_PATH = 'store_item_assets';
 
 // Per-app concurrency for anchor compute. Each app is a Steam CDN fetch
 // (~50-300ms) plus a Sharp + smartcrop pass (~50ms). Going higher than
@@ -112,7 +112,7 @@ export async function extractDominantHex(bytes: Buffer): Promise<string | null> 
   try {
     const palette = await Vibrant.from(bytes).getPalette();
     const swatches = Object.values(palette).filter(
-      (s): s is NonNullable<typeof s> => s !== null && s.population > 0
+      (s): s is NonNullable<typeof s> => s !== null && s.population > 0,
     );
     if (swatches.length === 0) return null;
     swatches.sort((a, b) => hexChroma(b.hex) - hexChroma(a.hex));
@@ -126,11 +126,11 @@ export async function extractDominantHex(bytes: Buffer): Promise<string | null> 
 export function composeHeroUrls(
   appid: number,
   hashedPath: string | null,
-  timestamp: bigint | null
+  timestamp: bigint | null,
 ): string[] {
   const legacy = `${STEAM_CDN_HOST}/${STEAM_STORE_ASSETS_PATH}/steam/apps/${appid}/library_hero.jpg`;
   if (!hashedPath) return [legacy];
-  const t = timestamp != null ? `?t=${timestamp.toString()}` : "";
+  const t = timestamp != null ? `?t=${timestamp.toString()}` : '';
   return [
     `${STEAM_CDN_HOST}/${STEAM_STORE_ASSETS_PATH}/steam/apps/${appid}/${hashedPath}${t}`,
     legacy,
@@ -174,7 +174,7 @@ export async function smartcropAnchorFromBytes(bytes: Buffer): Promise<SubjectAn
       width: TARGET_WIDTH,
       height: TARGET_HEIGHT,
       minScale: 0.5,
-    })
+    }),
   );
   const top = result.topCrop;
   const cx = top.x + top.width / 2;
@@ -205,7 +205,7 @@ export class SteamSubjectAnchorService {
 
   constructor(
     private readonly prisma: PrismaService,
-    private readonly faceDetection: FaceDetectionService
+    private readonly faceDetection: FaceDetectionService,
   ) {}
 
   // Compute and persist anchors for any row in `appids` whose
@@ -235,9 +235,7 @@ export class SteamSubjectAnchorService {
     for (let i = 0; i < rows.length; i += ANCHOR_CONCURRENCY) {
       const batch = rows.slice(i, i + ANCHOR_CONCURRENCY);
       const results = await Promise.all(
-        batch.map((row) =>
-          this.computeOne(row.appid, row.libraryHeroPath, row.assetTimestamp)
-        )
+        batch.map((row) => this.computeOne(row.appid, row.libraryHeroPath, row.assetTimestamp)),
       );
       for (const { appid, anchor, dominantHex } of results) {
         await this.prisma.steamGameEnrichment.update({
@@ -266,7 +264,7 @@ export class SteamSubjectAnchorService {
   private async computeOne(
     appid: number,
     libraryHeroPath: string | null,
-    assetTimestamp: bigint | null
+    assetTimestamp: bigint | null,
   ): Promise<{ appid: number; anchor: SubjectAnchor; dominantHex: string | null }> {
     try {
       const urls = composeHeroUrls(appid, libraryHeroPath, assetTimestamp);
@@ -289,10 +287,7 @@ export class SteamSubjectAnchorService {
         const insetLow = FACE_INSET_PCT;
         const insetHigh = 100 - FACE_INSET_PCT;
         const x = Math.min(insetHigh, Math.max(insetLow, detectedX));
-        const y = Math.min(
-          insetHigh,
-          Math.max(insetLow, face.centerYPct - FACE_HEADROOM_PCT)
-        );
+        const y = Math.min(insetHigh, Math.max(insetLow, face.centerYPct - FACE_HEADROOM_PCT));
         return {
           appid,
           dominantHex,
@@ -336,17 +331,13 @@ export class SteamSubjectAnchorService {
       const results = await Promise.all(
         batch.map(async (row) => {
           try {
-            const urls = composeHeroUrls(
-              row.appid,
-              row.libraryHeroPath,
-              row.assetTimestamp
-            );
+            const urls = composeHeroUrls(row.appid, row.libraryHeroPath, row.assetTimestamp);
             const bytes = await fetchUpstreamChain(urls);
             return { appid: row.appid, dominantHex: await extractDominantHex(bytes) };
           } catch {
             return { appid: row.appid, dominantHex: null };
           }
-        })
+        }),
       );
       for (const { appid, dominantHex } of results) {
         if (dominantHex !== null) {

@@ -1,11 +1,11 @@
-import { cn } from "@/lib/utils";
-import { useAccountFromSlug } from "@/lol/_shared/account/use-account-from-slug";
-import { usePerks } from "@/lol/_shared/analytics/use-perks";
-import { KeystoneIcon } from "@/lol/_shared/assets/keystone-icon";
-import { ConclusionCard } from "@/lol/_shared/ui/conclusion-card";
-import { type WrAccent, wrAccent } from "@/lol/_shared/wr-accent";
-import { useChampionRuneDiversity } from "@/lol/champions/use-champion-rune-diversity";
-import type { ChampionRuneDiversityEntry } from "@vyoh/shared";
+import { cn } from '@/lib/utils';
+import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
+import { usePerks } from '@/lol/_shared/analytics/use-perks';
+import { KeystoneIcon } from '@/lol/_shared/assets/keystone-icon';
+import { ConclusionCard } from '@/lol/_shared/ui/conclusion-card';
+import { type WrAccent, wrAccent } from '@/lol/_shared/wr-accent';
+import { useChampionRuneDiversity } from '@/lol/champions/use-champion-rune-diversity';
+import type { ChampionRuneDiversityEntry } from '@vyoh/shared';
 
 // Total games on the champion needed before the tile is worth rendering — mirrors
 // ChampionBuildPath so the two champion-detail tiles gate on the same sample floor.
@@ -17,10 +17,10 @@ const MIN_WR_GAMES = 3;
 const LIFT_THRESHOLD = 0.05;
 
 const NEUTRAL_ACCENT: WrAccent = {
-  text: "text-muted-foreground",
-  bar: "bg-muted-foreground/40",
-  rail: "bg-muted-foreground/10",
-  rowBorder: "border-l-muted-foreground/20",
+  text: 'text-muted-foreground',
+  bar: 'bg-muted-foreground/40',
+  rail: 'bg-muted-foreground/10',
+  rowBorder: 'border-l-muted-foreground/20',
 };
 
 function KeystoneRow({
@@ -39,34 +39,30 @@ function KeystoneRow({
   const marker = !confident
     ? null
     : lift > LIFT_THRESHOLD
-      ? { glyph: "▲", className: "text-emerald-400" }
+      ? { glyph: '▲', className: 'text-emerald-400' }
       : lift < -LIFT_THRESHOLD
-        ? { glyph: "▼", className: "text-rose-400" }
-        : { glyph: "·", className: "text-muted-foreground/60" };
+        ? { glyph: '▼', className: 'text-rose-400' }
+        : { glyph: '·', className: 'text-muted-foreground/60' };
 
   return (
-    <div
-      className={cn("flex items-center gap-2.5 border-l-2 py-1 pl-2", accent.rowBorder)}
-    >
+    <div className={cn('flex items-center gap-2.5 border-l-2 py-1 pl-2', accent.rowBorder)}>
       <KeystoneIcon id={entry.keystoneId} className="size-5" />
       <span className="min-w-0 flex-1 truncate text-xs text-foreground/90">{name}</span>
       <span className="shrink-0 text-[10px] tabular-nums text-muted-foreground/70">
         {entry.games}
-        {entry.games === 1 ? " game" : " games"}
+        {entry.games === 1 ? ' game' : ' games'}
       </span>
-      <div
-        className={cn("h-1.5 w-16 shrink-0 overflow-hidden rounded-full", accent.rail)}
-      >
+      <div className={cn('h-1.5 w-16 shrink-0 overflow-hidden rounded-full', accent.rail)}>
         <div
-          className={cn("h-full rounded-full", accent.bar)}
+          className={cn('h-full rounded-full', accent.bar)}
           style={{ width: `${Math.round(wr * 100)}%` }}
         />
       </div>
-      <span className={cn("w-9 shrink-0 text-right text-xs tabular-nums", accent.text)}>
+      <span className={cn('w-9 shrink-0 text-right text-xs tabular-nums', accent.text)}>
         {Math.round(wr * 100)}%
       </span>
-      <span className={cn("w-3 shrink-0 text-center text-[10px]", marker?.className)}>
-        {marker?.glyph ?? ""}
+      <span className={cn('w-3 shrink-0 text-center text-[10px]', marker?.className)}>
+        {marker?.glyph ?? ''}
       </span>
     </div>
   );

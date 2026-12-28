@@ -37,5 +37,4 @@ export interface SteamGameRefreshRun {
 }
 
 export type SteamGameRefreshResult =
-  | SteamGameRefreshRun
-  | { ran: false; reason: "already running" };
+  SteamGameRefreshRun | { ran: false; reason: 'already running' };

@@ -7,10 +7,10 @@
 // Build first (pnpm build in apps/api), then:
 //   node dist/src/scripts/probe-adaptive-trailers.js
 
-import "dotenv/config";
-import { NestFactory } from "@nestjs/core";
-import { AppModule } from "../app.module";
-import { SteamClientService } from "../steam/client/steam-client.service";
+import 'dotenv/config';
+import { NestFactory } from '@nestjs/core';
+import { AppModule } from '../app.module';
+import { SteamClientService } from '../steam/client/steam-client.service';
 
 // RE4 (the one we just got working) + a couple other titles likely to have
 // adaptive_trailers: Hollow Knight, Elden Ring, Cyberpunk 2077.
@@ -18,7 +18,7 @@ const APPIDS = [2050650, 367520, 1245620, 1091500];
 
 async function main() {
   const app = await NestFactory.createApplicationContext(AppModule, {
-    logger: ["warn", "error"],
+    logger: ['warn', 'error'],
   });
 
   try {
@@ -27,7 +27,7 @@ async function main() {
 
     for (const item of items) {
       const trailers = (item as unknown as { trailers?: unknown }).trailers;
-      console.log(`\n=== ${item.appid} (${item.name ?? "<no name>"}) ===`);
+      console.log(`\n=== ${item.appid} (${item.name ?? '<no name>'}) ===`);
       console.log(JSON.stringify(trailers, null, 2));
     }
   } finally {

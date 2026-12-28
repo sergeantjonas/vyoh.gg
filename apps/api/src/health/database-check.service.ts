@@ -1,5 +1,5 @@
-import { Injectable, Logger, type OnModuleDestroy } from "@nestjs/common";
-import { Pool } from "pg";
+import { Injectable, Logger, type OnModuleDestroy } from '@nestjs/common';
+import { Pool } from 'pg';
 
 // First it connects, when it has to, and then it asks. The platform counts two
 // seconds without an answer as no answer.
@@ -25,7 +25,7 @@ export class DatabaseCheck implements OnModuleDestroy {
   constructor() {
     // A database that restarts ends this connection, and the next question makes
     // a new one. Without a listener the error would end the process.
-    this.pool.on("error", () => {});
+    this.pool.on('error', () => {});
   }
 
   /** Whoever asks meanwhile gets the same answer, so nobody waits for two. */
@@ -42,8 +42,8 @@ export class DatabaseCheck implements OnModuleDestroy {
 
   private async ask(): Promise<boolean> {
     try {
-      await this.pool.query("select 1");
-      if (!this.didAnswer) this.logger.log("the database answers again");
+      await this.pool.query('select 1');
+      if (!this.didAnswer) this.logger.log('the database answers again');
       this.didAnswer = true;
     } catch (err) {
       // Asked all the time, so only the first of a row is in the log.

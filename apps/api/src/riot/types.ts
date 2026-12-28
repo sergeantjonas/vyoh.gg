@@ -81,7 +81,7 @@ export interface RiotMatchParticipant {
   // the stored MatchDetailCache JSON, which nothing re-validates on read.
   perks: {
     styles: {
-      description?: "primaryStyle" | "subStyle";
+      description?: 'primaryStyle' | 'subStyle';
       style?: number;
       selections: { perk: number }[];
     }[];
@@ -130,8 +130,8 @@ export interface RiotMatchParticipantOther {
 }
 
 export interface StoredMatch {
-  metadata: RiotMatch["metadata"];
-  info: Omit<RiotMatch["info"], "participants"> & {
+  metadata: RiotMatch['metadata'];
+  info: Omit<RiotMatch['info'], 'participants'> & {
     participants: (RiotMatchParticipantOwner | RiotMatchParticipantOther)[];
   };
 }

@@ -1,5 +1,5 @@
-import { Module } from "@nestjs/common";
-import { SyncJobRegistry } from "./sync-job-registry.service";
+import { Module } from '@nestjs/common';
+import { SyncJobRegistry } from './sync-job-registry.service';
 
 // Declared once and exported, so every importer shares the one registry
 // instance. Re-declaring it in a consumer module would give that module its own

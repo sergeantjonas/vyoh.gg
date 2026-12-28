@@ -1,5 +1,5 @@
-import { createContext, useContext, useState } from "react";
-import type { Dispatch, ReactNode, SetStateAction } from "react";
+import { createContext, useContext, useState } from 'react';
+import type { Dispatch, ReactNode, SetStateAction } from 'react';
 
 interface CommandPaletteContextValue {
   open: boolean;
@@ -19,7 +19,6 @@ export function CommandPaletteProvider({ children }: { children: ReactNode }) {
 
 export function useCommandPalette(): CommandPaletteContextValue {
   const ctx = useContext(CommandPaletteContext);
-  if (!ctx)
-    throw new Error("useCommandPalette must be used within CommandPaletteProvider");
+  if (!ctx) throw new Error('useCommandPalette must be used within CommandPaletteProvider');
   return ctx;
 }

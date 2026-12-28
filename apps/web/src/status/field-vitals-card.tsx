@@ -1,9 +1,9 @@
-import { cn } from "@/lib/utils";
-import { useRouter } from "@tanstack/react-router";
-import type { WebVitalName, WebVitalP75, WebVitalRating } from "@vyoh/shared";
-import { CLSThresholds, INPThresholds, LCPThresholds } from "web-vitals";
-import { STATUS_TABLE_HEAD_CLASS, StatusCard } from "./status-primitives";
-import { useFieldVitals } from "./use-field-vitals";
+import { cn } from '@/lib/utils';
+import { useRouter } from '@tanstack/react-router';
+import type { WebVitalName, WebVitalP75, WebVitalRating } from '@vyoh/shared';
+import { CLSThresholds, INPThresholds, LCPThresholds } from 'web-vitals';
+import { STATUS_TABLE_HEAD_CLASS, StatusCard } from './status-primitives';
+import { useFieldVitals } from './use-field-vitals';
 
 // The three Core Web Vitals. FCP and TTFB are collected as well, but they
 // explain an LCP rather than stand beside it.
@@ -12,34 +12,32 @@ const COLUMNS: {
   thresholds: readonly [number, number];
   format: (v: number) => string;
 }[] = [
-  { name: "LCP", thresholds: LCPThresholds, format: (v) => `${(v / 1000).toFixed(2)} s` },
-  { name: "INP", thresholds: INPThresholds, format: (v) => `${Math.round(v)} ms` },
-  { name: "CLS", thresholds: CLSThresholds, format: (v) => v.toFixed(3) },
+  { name: 'LCP', thresholds: LCPThresholds, format: (v) => `${(v / 1000).toFixed(2)} s` },
+  { name: 'INP', thresholds: INPThresholds, format: (v) => `${Math.round(v)} ms` },
+  { name: 'CLS', thresholds: CLSThresholds, format: (v) => v.toFixed(3) },
 ];
 
 const RATING_CLASS: Record<WebVitalRating, string> = {
-  good: "text-emerald-500",
-  "needs-improvement": "text-amber-300",
-  poor: "text-destructive",
+  good: 'text-emerald-500',
+  'needs-improvement': 'text-amber-300',
+  poor: 'text-destructive',
 };
 
 // The same cut web-vitals applies to a single reading, applied to the p75.
 function rate(value: number, [good, poor]: readonly [number, number]): WebVitalRating {
-  if (value <= good) return "good";
-  return value <= poor ? "needs-improvement" : "poor";
+  if (value <= good) return 'good';
+  return value <= poor ? 'needs-improvement' : 'poor';
 }
 
 // An index route's id keeps its trailing slash; the page is the same one.
-const pageLabel = (route: string) =>
-  route.length > 1 ? route.replace(/\/$/, "") : route;
+const pageLabel = (route: string) => (route.length > 1 ? route.replace(/\/$/, '') : route);
 
 export function FieldVitalsCard() {
   const { data, isPending, error } = useFieldVitals();
   const { routesById } = useRouter();
   // The api cannot tell a route template from any string in the same charset,
   // so the card keeps to the pages this build's route tree actually has.
-  const pages =
-    data?.routes.filter((page) => Object.hasOwn(routesById, page.route)) ?? [];
+  const pages = data?.routes.filter((page) => Object.hasOwn(routesById, page.route)) ?? [];
 
   return (
     <StatusCard
@@ -53,13 +51,10 @@ export function FieldVitalsCard() {
       {isPending ? (
         <p className="text-sm text-muted-foreground">Loading field vitals…</p>
       ) : error ? (
-        <p className="text-sm text-muted-foreground">
-          Field vitals are unavailable right now.
-        </p>
+        <p className="text-sm text-muted-foreground">Field vitals are unavailable right now.</p>
       ) : pages.length === 0 ? (
         <p className="text-sm text-muted-foreground">
-          No page has enough samples yet. Each visitor's browser sends them as they leave
-          a page.
+          No page has enough samples yet. Each visitor's browser sends them as they leave a page.
         </p>
       ) : (
         <div className="overflow-x-auto">
@@ -69,10 +64,7 @@ export function FieldVitalsCard() {
                 <th className="py-2 pr-3 text-left font-medium">Page</th>
                 <th className="px-2 py-2 text-left font-medium">Device</th>
                 {COLUMNS.map((column) => (
-                  <th
-                    key={column.name}
-                    className="px-2 py-2 text-right font-medium last:pr-0"
-                  >
+                  <th key={column.name} className="px-2 py-2 text-right font-medium last:pr-0">
                     {column.name}
                   </th>
                 ))}
@@ -112,9 +104,7 @@ function VitalCell({
   }
   return (
     <td className="px-2 py-2 text-right last:pr-0">
-      <span
-        className={cn("font-mono", RATING_CLASS[rate(metric.p75, column.thresholds)])}
-      >
+      <span className={cn('font-mono', RATING_CLASS[rate(metric.p75, column.thresholds)])}>
         {column.format(metric.p75)}
       </span>
       <span className="block text-[10px] text-muted-foreground">

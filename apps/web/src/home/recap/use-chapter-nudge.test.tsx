@@ -1,10 +1,10 @@
-import { renderHook } from "@testing-library/react";
-import { type RefObject, act, useRef } from "react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { renderHook } from '@testing-library/react';
+import { type RefObject, act, useRef } from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { useChapterNudge } from "./use-chapter-nudge";
+import { useChapterNudge } from './use-chapter-nudge';
 
-vi.mock("@/lib/scroll-container", () => ({
+vi.mock('@/lib/scroll-container', () => ({
   mainScrollRef: { current: null },
 }));
 
@@ -39,7 +39,7 @@ class FakeIntersectionObserver implements Observer {
           ...entry,
         } as IntersectionObserverEntry,
       ],
-      this as unknown as IntersectionObserver
+      this as unknown as IntersectionObserver,
     );
   }
 }
@@ -49,8 +49,8 @@ function renderHookWithRef(triggerRatio?: number) {
     const ref = useRef<HTMLElement | null>(null);
     // Attach a synthetic element so the observer has something to observe.
     if (ref.current === null) {
-      const el = document.createElement("section");
-      Object.defineProperty(ref, "current", {
+      const el = document.createElement('section');
+      Object.defineProperty(ref, 'current', {
         value: el,
         writable: true,
         configurable: true,
@@ -58,7 +58,7 @@ function renderHookWithRef(triggerRatio?: number) {
     }
     const nudged = useChapterNudge(
       ref as RefObject<HTMLElement | null>,
-      triggerRatio !== undefined ? { triggerRatio } : {}
+      triggerRatio !== undefined ? { triggerRatio } : {},
     );
     return { nudged };
   });
@@ -66,7 +66,7 @@ function renderHookWithRef(triggerRatio?: number) {
 
 beforeEach(() => {
   observers.length = 0;
-  vi.stubGlobal("IntersectionObserver", FakeIntersectionObserver);
+  vi.stubGlobal('IntersectionObserver', FakeIntersectionObserver);
   vi.useFakeTimers();
 });
 
@@ -75,16 +75,16 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe("useChapterNudge", () => {
-  it("starts in the un-nudged state", () => {
+describe('useChapterNudge', () => {
+  it('starts in the un-nudged state', () => {
     const { result } = renderHookWithRef();
     expect(result.current.nudged).toBe(false);
   });
 
-  it("does NOT fire when intersection is below the default threshold", () => {
+  it('does NOT fire when intersection is below the default threshold', () => {
     const { result } = renderHookWithRef();
     const io = observers[0];
-    if (!io) throw new Error("IO not created");
+    if (!io) throw new Error('IO not created');
     act(() => io.trigger({ isIntersecting: true, intersectionRatio: 0.3 }));
     act(() => {
       vi.advanceTimersByTime(1000);
@@ -92,10 +92,10 @@ describe("useChapterNudge", () => {
     expect(result.current.nudged).toBe(false);
   });
 
-  it("flips nudged true after the settle window when intersection crosses the threshold", () => {
+  it('flips nudged true after the settle window when intersection crosses the threshold', () => {
     const { result } = renderHookWithRef();
     const io = observers[0];
-    if (!io) throw new Error("IO not created");
+    if (!io) throw new Error('IO not created');
     act(() => io.trigger({ isIntersecting: true, intersectionRatio: 0.6 }));
     expect(result.current.nudged).toBe(false);
     // SETTLE_MS = 120 — tuned down from 500 for R-13 stacked-beat reveal
@@ -110,18 +110,18 @@ describe("useChapterNudge", () => {
     expect(result.current.nudged).toBe(true);
   });
 
-  it("disconnects the observer after firing — one-shot", () => {
+  it('disconnects the observer after firing — one-shot', () => {
     renderHookWithRef();
     const io = observers[0];
-    if (!io) throw new Error("IO not created");
+    if (!io) throw new Error('IO not created');
     act(() => io.trigger({ isIntersecting: true, intersectionRatio: 0.6 }));
     expect(io.disconnect).toHaveBeenCalled();
   });
 
-  it("respects a caller-supplied triggerRatio override", () => {
+  it('respects a caller-supplied triggerRatio override', () => {
     const { result } = renderHookWithRef(0.2);
     const io = observers[0];
-    if (!io) throw new Error("IO not created");
+    if (!io) throw new Error('IO not created');
     act(() => io.trigger({ isIntersecting: true, intersectionRatio: 0.25 }));
     act(() => {
       vi.advanceTimersByTime(500);
@@ -129,20 +129,20 @@ describe("useChapterNudge", () => {
     expect(result.current.nudged).toBe(true);
   });
 
-  it("passes the trigger ratio as the IO threshold so the browser only delivers entries near it", () => {
+  it('passes the trigger ratio as the IO threshold so the browser only delivers entries near it', () => {
     renderHookWithRef(0.5);
     const io = observers[0];
-    if (!io) throw new Error("IO not created");
+    if (!io) throw new Error('IO not created');
     expect(io.options?.threshold).toBe(0.5);
   });
 
-  it("scales the threshold down for sections taller than the viewport (multi-beat)", () => {
+  it('scales the threshold down for sections taller than the viewport (multi-beat)', () => {
     // Simulate a 2.4× viewport section (4-beat × 0.6 beat-viewports). The
     // viewport-relative triggerRatio (0.5 by default) must translate to an
     // observer threshold of 0.5 / 2.4 so the IO can actually deliver an
     // entry — the raw ratio caps at 1/2.4 throughout the pin window.
     const originalGetBoundingClientRect = HTMLElement.prototype.getBoundingClientRect;
-    Object.defineProperty(window, "innerHeight", {
+    Object.defineProperty(window, 'innerHeight', {
       value: 800,
       configurable: true,
     });
@@ -160,18 +160,18 @@ describe("useChapterNudge", () => {
 
     renderHookWithRef();
     const io = observers[0];
-    if (!io) throw new Error("IO not created");
+    if (!io) throw new Error('IO not created');
     expect(io.options?.threshold).toBeCloseTo(0.5 / 2.4, 4);
 
     HTMLElement.prototype.getBoundingClientRect = originalGetBoundingClientRect;
   });
 
-  it("fires multi-beat nudge when intersection ratio crosses the scaled threshold", () => {
+  it('fires multi-beat nudge when intersection ratio crosses the scaled threshold', () => {
     // Same 2.4× section; the observer should fire when intersection ratio
     // reaches the scaled threshold (~0.21), which is the realistic max for
     // a 2.4× section.
     const originalGetBoundingClientRect = HTMLElement.prototype.getBoundingClientRect;
-    Object.defineProperty(window, "innerHeight", {
+    Object.defineProperty(window, 'innerHeight', {
       value: 800,
       configurable: true,
     });
@@ -189,7 +189,7 @@ describe("useChapterNudge", () => {
 
     const { result } = renderHookWithRef();
     const io = observers[0];
-    if (!io) throw new Error("IO not created");
+    if (!io) throw new Error('IO not created');
     act(() => io.trigger({ isIntersecting: true, intersectionRatio: 0.25 }));
     act(() => {
       vi.advanceTimersByTime(500);

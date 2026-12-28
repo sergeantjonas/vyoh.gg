@@ -1,4 +1,4 @@
-import { ChartBoundary } from "@/components/error-boundary";
+import { ChartBoundary } from '@/components/error-boundary';
 import {
   BaronNashorIcon,
   ChemtechDrakeIcon,
@@ -13,60 +13,56 @@ import {
   RiftHeraldIcon,
   TowerIcon,
   VoidGrubIcon,
-} from "@/components/game-icons";
-import { ShimmerBlock } from "@/components/shimmer-block";
-import { SectionTitle } from "@/components/ui/section-title";
-import { TOOLTIP_CONTENT_COMPACT } from "@/lib/tooltip";
-import { cn } from "@/lib/utils";
-import { useChampionName } from "@/lol/champions/use-champions";
-import { useMatchTimeline } from "@/lol/matches/use-match-timeline";
-import * as TooltipPrimitive from "@radix-ui/react-tooltip";
-import { NON_LANED_QUEUE_IDS, formatGameTime } from "@vyoh/shared";
-import type {
-  MatchTimelineKill,
-  MatchTimelineObjective,
-  ParticipantDetail,
-} from "@vyoh/shared";
-import { Maximize2 } from "lucide-react";
-import { m, useReducedMotion } from "motion/react";
-import { Suspense, lazy, useState } from "react";
+} from '@/components/game-icons';
+import { ShimmerBlock } from '@/components/shimmer-block';
+import { SectionTitle } from '@/components/ui/section-title';
+import { TOOLTIP_CONTENT_COMPACT } from '@/lib/tooltip';
+import { cn } from '@/lib/utils';
+import { useChampionName } from '@/lol/champions/use-champions';
+import { useMatchTimeline } from '@/lol/matches/use-match-timeline';
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import { NON_LANED_QUEUE_IDS, formatGameTime } from '@vyoh/shared';
+import type { MatchTimelineKill, MatchTimelineObjective, ParticipantDetail } from '@vyoh/shared';
+import { Maximize2 } from 'lucide-react';
+import { m, useReducedMotion } from 'motion/react';
+import { Suspense, lazy, useState } from 'react';
 
-const MatchMapOverlay = lazy(() => import("./match-map-overlay"));
+const MatchMapOverlay = lazy(() => import('./match-map-overlay'));
 
 const springIn = {
   initial: { opacity: 0, y: 8 },
   animate: { opacity: 1, y: 0 },
-  transition: { type: "spring", stiffness: 280, damping: 28, delay: 0.22 },
+  transition: { type: 'spring', stiffness: 280, damping: 28, delay: 0.22 },
 } as const;
 
 function objectiveLabel(type: string): string {
   switch (type) {
-    case "DRAGON_FIRE":
-      return "Fire Drake";
-    case "DRAGON_OCEAN":
-      return "Ocean Drake";
-    case "DRAGON_MOUNTAIN":
-      return "Mountain Drake";
-    case "DRAGON_CLOUD":
-      return "Cloud Drake";
-    case "DRAGON_HEXTECH":
-      return "Hextech Drake";
-    case "DRAGON_CHEMTECH":
-      return "Chemtech Drake";
-    case "DRAGON_ELDER":
-      return "Elder Dragon";
-    case "BARON_NASHOR":
-      return "Baron Nashor";
-    case "RIFT_HERALD":
-      return "Rift Herald";
-    case "HORDE":
-      return "Void Grubs";
-    case "INHIBITOR":
-      return "Inhibitor";
-    case "TOWER":
-      return "Tower";
+    case 'DRAGON_FIRE':
+      return 'Fire Drake';
+    case 'DRAGON_OCEAN':
+      return 'Ocean Drake';
+    case 'DRAGON_MOUNTAIN':
+      return 'Mountain Drake';
+    case 'DRAGON_CLOUD':
+      return 'Cloud Drake';
+    case 'DRAGON_HEXTECH':
+      return 'Hextech Drake';
+    case 'DRAGON_CHEMTECH':
+      return 'Chemtech Drake';
+    case 'DRAGON_ELDER':
+      return 'Elder Dragon';
+    case 'BARON_NASHOR':
+      return 'Baron Nashor';
+    case 'RIFT_HERALD':
+      return 'Rift Herald';
+    case 'HORDE':
+      return 'Void Grubs';
+    case 'INHIBITOR':
+      return 'Inhibitor';
+    case 'TOWER':
+      return 'Tower';
     default:
-      return type.replace(/_/g, " ");
+      return type.replace(/_/g, ' ');
   }
 }
 
@@ -86,17 +82,17 @@ const OBJECTIVE_ICONS: Record<string, typeof VoidGrubIcon> = {
 };
 
 function ObjectiveIcon({ type, teamId }: { type: string; teamId: number }) {
-  const teamColor = teamId === 100 ? "text-[#0c95ab]" : "text-[#be1d36]";
+  const teamColor = teamId === 100 ? 'text-[#0c95ab]' : 'text-[#be1d36]';
   const badgeCls =
     teamId === 100
-      ? "bg-blue-400/15 text-blue-300 border-blue-400/30"
-      : "bg-red-400/15 text-red-300 border-red-400/30";
+      ? 'bg-blue-400/15 text-blue-300 border-blue-400/30'
+      : 'bg-red-400/15 text-red-300 border-red-400/30';
 
   const Icon = OBJECTIVE_ICONS[type];
   if (Icon) {
     return (
       <span className="inline-flex w-6 h-6 shrink-0 items-center justify-center rounded-sm">
-        <Icon className={cn("w-5 h-5", teamColor)} />
+        <Icon className={cn('w-5 h-5', teamColor)} />
       </span>
     );
   }
@@ -104,8 +100,8 @@ function ObjectiveIcon({ type, teamId }: { type: string; teamId: number }) {
   return (
     <span
       className={cn(
-        "w-6 h-6 flex items-center justify-center rounded-full border font-mono text-[9px] font-bold",
-        badgeCls
+        'w-6 h-6 flex items-center justify-center rounded-full border font-mono text-[9px] font-bold',
+        badgeCls,
       )}
     >
       {type.slice(0, 1)}
@@ -141,16 +137,16 @@ function KillStrip({
     <div className="relative w-full h-7 overflow-hidden rounded-sm border bg-card/40">
       {jittered.map((kill, i) => {
         const left = `${(kill.ts / durationMs) * 100}%`;
-        const top = kill.jitter > 0 ? "30%" : kill.jitter < 0 ? "70%" : "50%";
+        const top = kill.jitter > 0 ? '30%' : kill.jitter < 0 ? '70%' : '50%';
         const isMe = kill.killerId === myParticipantId;
         const isBlue = kill.killerId <= 5;
-        const color = isBlue ? "#60a5fa" : "#f87171";
-        const sizeClass = isMe ? "w-3 h-3" : "w-2 h-2";
+        const color = isBlue ? '#60a5fa' : '#f87171';
+        const sizeClass = isMe ? 'w-3 h-3' : 'w-2 h-2';
         const killerName = championByPid.get(kill.killerId) ?? `P${kill.killerId}`;
         const victimName = championByPid.get(kill.victimId) ?? `P${kill.victimId}`;
         const assistNames = kill.assistIds
           .map((id) => championByPid.get(id) ?? `P${id}`)
-          .join(", ");
+          .join(', ');
         const tooltipText = assistNames
           ? `${formatGameTime(kill.ts)} — ${killerName} killed ${victimName} (${assistNames})`
           : `${formatGameTime(kill.ts)} — ${killerName} killed ${victimName}`;
@@ -172,7 +168,7 @@ function KillStrip({
                 side="top"
                 sideOffset={5}
                 collisionPadding={8}
-                className={cn(TOOLTIP_CONTENT_COMPACT, "rounded bg-popover/90 shadow-md")}
+                className={cn(TOOLTIP_CONTENT_COMPACT, 'rounded bg-popover/90 shadow-md')}
               >
                 {tooltipText}
               </TooltipPrimitive.Content>
@@ -194,14 +190,14 @@ function ObjectiveBar({
   durationMs: number;
 }) {
   const teamObjectives = objectives.filter((o) => o.teamId === teamId);
-  const borderClass = teamId === 100 ? "border-blue-400/20" : "border-red-400/20";
-  const teamName = teamId === 100 ? "Blue" : "Red";
+  const borderClass = teamId === 100 ? 'border-blue-400/20' : 'border-red-400/20';
+  const teamName = teamId === 100 ? 'Blue' : 'Red';
 
   return (
     <div
       className={cn(
-        "relative w-full h-7 overflow-hidden rounded-sm border bg-card/40",
-        borderClass
+        'relative w-full h-7 overflow-hidden rounded-sm border bg-card/40',
+        borderClass,
       )}
     >
       {teamObjectives.map((obj, i) => {
@@ -226,7 +222,7 @@ function ObjectiveBar({
                 side="top"
                 sideOffset={5}
                 collisionPadding={8}
-                className={cn(TOOLTIP_CONTENT_COMPACT, "rounded bg-popover/90 shadow-md")}
+                className={cn(TOOLTIP_CONTENT_COMPACT, 'rounded bg-popover/90 shadow-md')}
               >
                 {tooltipText}
               </TooltipPrimitive.Content>
@@ -278,7 +274,7 @@ export function MatchEventTimelines({
 
   const durationMs = detail.durationSec * 1000;
   const myParticipantId = timeline.data.participants.find(
-    (p) => p.puuid === myPuuid
+    (p) => p.puuid === myPuuid,
   )?.participantId;
 
   // Store the display name (e.g. "Wukong", "Jarvan IV") so tooltips don't show
@@ -296,7 +292,7 @@ export function MatchEventTimelines({
   // Tick density scales with zoom so the axis stays readable
   const tickStep = zoom >= 4 ? 1 : zoom >= 2 ? 2 : 5;
   const ticks = Array.from({ length: totalMins + 1 }, (_, i) => i).filter(
-    (m) => m <= totalMins && m % tickStep === 0
+    (m) => m <= totalMins && m % tickStep === 0,
   );
 
   return (
@@ -361,7 +357,7 @@ export function MatchEventTimelines({
         {/* Scrollable timeline content */}
         <div className="overflow-x-auto min-w-0 flex-1">
           <div
-            style={{ width: zoom > 1 ? `${zoom * 100}%` : "100%", minWidth: "100%" }}
+            style={{ width: zoom > 1 ? `${zoom * 100}%` : '100%', minWidth: '100%' }}
             className="flex flex-col gap-1.5"
           >
             {/* Time axis */}

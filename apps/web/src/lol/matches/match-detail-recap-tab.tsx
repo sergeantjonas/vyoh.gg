@@ -1,14 +1,9 @@
-import {
-  type MatchDetail,
-  REMAKE_DURATION_S,
-  type ScoreOfGame,
-  scoreOfGame,
-} from "@vyoh/shared";
-import { m, useReducedMotion } from "motion/react";
-import { useEffect } from "react";
-import { MatchHeaderStrip } from "./recap/match-header-strip";
-import { computeBadges } from "./recap/recap-badges";
-import { TeamBlock } from "./recap/team-block";
+import { type MatchDetail, REMAKE_DURATION_S, type ScoreOfGame, scoreOfGame } from '@vyoh/shared';
+import { m, useReducedMotion } from 'motion/react';
+import { useEffect } from 'react';
+import { MatchHeaderStrip } from './recap/match-header-strip';
+import { computeBadges } from './recap/recap-badges';
+import { TeamBlock } from './recap/team-block';
 
 // Tracks which matchId recap tabs have already played their entry animations.
 // Cleared only on full page reload — tab switches within a session skip re-animating.

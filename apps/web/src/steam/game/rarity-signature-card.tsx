@@ -1,8 +1,8 @@
-import { CardShell } from "@/components/card-shell";
-import { TOOLTIP_CONTENT_COMPACT } from "@/lib/tooltip";
-import { cn } from "@/lib/utils";
-import * as TooltipPrimitive from "@radix-ui/react-tooltip";
-import { useGameAchievements } from "./use-game-achievements";
+import { CardShell } from '@/components/card-shell';
+import { TOOLTIP_CONTENT_COMPACT } from '@/lib/tooltip';
+import { cn } from '@/lib/utils';
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import { useGameAchievements } from './use-game-achievements';
 
 interface RaritySignatureCardProps {
   appid: number;
@@ -16,12 +16,12 @@ interface RaritySignatureCardProps {
 // player; higher mean = mostly story-default unlocks. Cutoffs picked to
 // match how Steam's own community talks about it (≤5% rare, ≤1% very rare).
 function verdictFor(mean: number, sampleSize: number): string {
-  if (sampleSize < 3) return "Too few unlocks to read a signature yet.";
-  if (mean < 10) return "Hunter signature — sub-10% average rarity.";
-  if (mean < 25) return "Goes for the rare ones.";
-  if (mean < 50) return "Mix of standards and rarities.";
-  if (mean < 75) return "Mostly the standard track.";
-  return "Surface-level unlocks so far.";
+  if (sampleSize < 3) return 'Too few unlocks to read a signature yet.';
+  if (mean < 10) return 'Hunter signature — sub-10% average rarity.';
+  if (mean < 25) return 'Goes for the rare ones.';
+  if (mean < 50) return 'Mix of standards and rarities.';
+  if (mean < 75) return 'Mostly the standard track.';
+  return 'Surface-level unlocks so far.';
 }
 
 export function RaritySignatureCard({ appid, frosted = true }: RaritySignatureCardProps) {
@@ -55,11 +55,10 @@ export function RaritySignatureCard({ appid, frosted = true }: RaritySignatureCa
             <TooltipPrimitive.Content
               side="top"
               sideOffset={4}
-              className={cn(TOOLTIP_CONTENT_COMPACT, "max-w-xs")}
+              className={cn(TOOLTIP_CONTENT_COMPACT, 'max-w-xs')}
             >
               Mean global unlock rarity across your {sample.length} unlocked achievement
-              {sample.length === 1 ? "" : "s"} — lower means you're hunting the
-              less-common ones.
+              {sample.length === 1 ? '' : 's'} — lower means you're hunting the less-common ones.
             </TooltipPrimitive.Content>
           </TooltipPrimitive.Portal>
         </TooltipPrimitive.Root>

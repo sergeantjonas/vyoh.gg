@@ -1,22 +1,16 @@
-import { useSectionShellState } from "@/_shared/section-layout/section-shell-context";
-import { RelativeTime } from "@/lib/relative-time";
-import { cn } from "@/lib/utils";
-import { championHeroSplashUrl } from "@/lol/_shared/assets/champion-icon";
-import { championTheme } from "@/lol/_shared/assets/champion-theme";
-import { profileIconUrl } from "@/lol/_shared/assets/summoner-icon";
-import { useDDragonVersion } from "@/lol/_shared/patch/use-ddragon-version";
-import { useChampionName } from "@/lol/champions/use-champions";
-import type { RankEntry } from "@vyoh/shared";
-import {
-  m,
-  useMotionValue,
-  useReducedMotion,
-  useSpring,
-  useTransform,
-} from "motion/react";
-import { type PointerEvent, useState } from "react";
-import { HeroRankStrip } from "./hero-rank-strip";
-import { IDENTITY_AVATAR_MORPH_ID, IDENTITY_NAME_MORPH_ID } from "./identity-layout";
+import { useSectionShellState } from '@/_shared/section-layout/section-shell-context';
+import { RelativeTime } from '@/lib/relative-time';
+import { cn } from '@/lib/utils';
+import { championHeroSplashUrl } from '@/lol/_shared/assets/champion-icon';
+import { championTheme } from '@/lol/_shared/assets/champion-theme';
+import { profileIconUrl } from '@/lol/_shared/assets/summoner-icon';
+import { useDDragonVersion } from '@/lol/_shared/patch/use-ddragon-version';
+import { useChampionName } from '@/lol/champions/use-champions';
+import type { RankEntry } from '@vyoh/shared';
+import { m, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react';
+import { type PointerEvent, useState } from 'react';
+import { HeroRankStrip } from './hero-rank-strip';
+import { IDENTITY_AVATAR_MORPH_ID, IDENTITY_NAME_MORPH_ID } from './identity-layout';
 
 interface LolIdentityHeroProps {
   gameName: string | undefined;
@@ -97,7 +91,7 @@ export function LolIdentityHero({
     animate: { opacity: compact ? 0 : restOpacity },
     transition: reduced
       ? { duration: 0 }
-      : { delay: compact ? 0 : 0.22, duration: 0.26, ease: "easeOut" as const },
+      : { delay: compact ? 0 : 0.22, duration: 0.26, ease: 'easeOut' as const },
   });
 
   // The level badge sits at the bottom edge of the avatar's *landing* spot, so
@@ -111,13 +105,11 @@ export function LolIdentityHero({
     transition: reduced
       ? { duration: 0 }
       : compact
-        ? { duration: 0.12, ease: "easeOut" as const }
-        : { delay: 0.42, type: "spring" as const, stiffness: 520, damping: 24 },
+        ? { duration: 0.12, ease: 'easeOut' as const }
+        : { delay: 0.42, type: 'spring' as const, stiffness: 520, damping: 24 },
   };
 
-  const splashUrl = splashChampion
-    ? championHeroSplashUrl(splashChampion, ddVersion)
-    : null;
+  const splashUrl = splashChampion ? championHeroSplashUrl(splashChampion, ddVersion) : null;
   const dominantHex = splashChampion ? championTheme(splashChampion).dominantHex : null;
   const [splashLoaded, setSplashLoaded] = useState(false);
 
@@ -162,8 +154,8 @@ export function LolIdentityHero({
                 fetchPriority="high"
                 onLoad={() => setSplashLoaded(true)}
                 className={cn(
-                  "size-full object-cover object-[72%_22%] transition-opacity duration-700",
-                  splashLoaded ? "opacity-100" : "opacity-0"
+                  'size-full object-cover object-[72%_22%] transition-opacity duration-700',
+                  splashLoaded ? 'opacity-100' : 'opacity-0',
                 )}
               />
             </div>
@@ -189,7 +181,7 @@ export function LolIdentityHero({
             up via the shared `layoutId`; the hero's avatar+name (still scrolled
             partly in view) go invisible so there's no ghost duplicate. Opacity
             only — Motion still measures the hidden box as the morph source. */}
-        <div className={cn("relative isolate shrink-0", compact && "opacity-0")}>
+        <div className={cn('relative isolate shrink-0', compact && 'opacity-0')}>
           {/* Champion-tinted glow bloom behind the avatar (matches the page
               accent). Neutral rim ring keeps a crisp edge over the splash. */}
           <m.span
@@ -197,8 +189,8 @@ export function LolIdentityHero({
             {...(dominantHex ? { style: { backgroundColor: dominantHex } } : {})}
             aria-hidden
             className={cn(
-              "-z-10 absolute -inset-2 rounded-full opacity-60 blur-2xl",
-              !dominantHex && "bg-foreground/10"
+              '-z-10 absolute -inset-2 rounded-full opacity-60 blur-2xl',
+              !dominantHex && 'bg-foreground/10',
             )}
           />
           {/* Live-game activity halo — the LoL parallel of the Steam hero's
@@ -219,13 +211,13 @@ export function LolIdentityHero({
           {profileIconId != null ? (
             <m.img
               {...(avatarLayoutId ? { layoutId: avatarLayoutId } : {})}
-              {...(markIdentity ? { "data-identity-avatar": "" } : {})}
+              {...(markIdentity ? { 'data-identity-avatar': '' } : {})}
               src={profileIconUrl(profileIconId, ddVersion)}
               alt=""
-              data-live-game={inLiveGame ? "" : undefined}
+              data-live-game={inLiveGame ? '' : undefined}
               className={cn(
-                "relative size-20 rounded-full object-cover ring-2 sm:size-24",
-                inLiveGame ? "ring-emerald-400" : "ring-white/15"
+                'relative size-20 rounded-full object-cover ring-2 sm:size-24',
+                inLiveGame ? 'ring-emerald-400' : 'ring-white/15',
               )}
             />
           ) : (
@@ -245,19 +237,18 @@ export function LolIdentityHero({
           {gameName ? (
             <m.h2
               {...(nameLayoutId ? { layoutId: nameLayoutId } : {})}
-              {...(markIdentity ? { "data-identity-name": "" } : {})}
+              {...(markIdentity ? { 'data-identity-name': '' } : {})}
               className={cn(
                 // Editorial display register — heavier wght axis, tighter
                 // tracking, and a punchier scale at sm+ where the card has
                 // the room. Geist ships only the `wght` axis (no `opsz`),
                 // so the display "look" comes from weight + tracking + size
                 // rather than a true optical-size cut.
-                "truncate font-bold text-4xl -tracking-[0.02em] drop-shadow-md sm:text-5xl",
+                'truncate font-bold text-4xl -tracking-[0.02em] drop-shadow-md sm:text-5xl',
                 // With no strip name to morph into, fade in place rather than
                 // blinking out and back.
-                avatarOnly &&
-                  "transition-opacity duration-300 motion-reduce:transition-none",
-                compact && "opacity-0"
+                avatarOnly && 'transition-opacity duration-300 motion-reduce:transition-none',
+                compact && 'opacity-0',
               )}
             >
               {gameName}
@@ -271,7 +262,7 @@ export function LolIdentityHero({
           )}
           {lastMatch && (
             <m.p {...detailReveal(1)} className="text-muted-foreground text-sm">
-              Last played {championName(lastMatch.champion)} ·{" "}
+              Last played {championName(lastMatch.champion)} ·{' '}
               <RelativeTime iso={lastMatch.playedAt} />
             </m.p>
           )}

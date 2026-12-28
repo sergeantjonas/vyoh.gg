@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useSyncExternalStore } from "react";
-import { audioBus } from "./audio-bus";
-import type { SoundSlot } from "./audio-recipes";
+import { useCallback, useEffect, useSyncExternalStore } from 'react';
+import { audioBus } from './audio-bus';
+import type { SoundSlot } from './audio-recipes';
 
-const ENABLED_KEY = "vyoh:audio-enabled";
-const VOLUME_KEY = "vyoh:audio-volume";
+const ENABLED_KEY = 'vyoh:audio-enabled';
+const VOLUME_KEY = 'vyoh:audio-volume';
 const DEFAULT_VOLUME = 0.5;
 
 type AudioPrefs = { enabled: boolean; volume: number };
@@ -17,10 +17,10 @@ function clamp01(v: number): number {
 }
 
 function readPrefs(): AudioPrefs {
-  if (typeof window === "undefined") {
+  if (typeof window === 'undefined') {
     return { enabled: false, volume: DEFAULT_VOLUME };
   }
-  const enabled = window.localStorage.getItem(ENABLED_KEY) === "1";
+  const enabled = window.localStorage.getItem(ENABLED_KEY) === '1';
   const rawVolume = window.localStorage.getItem(VOLUME_KEY);
   const parsed = rawVolume == null ? DEFAULT_VOLUME : Number(rawVolume);
   const volume = Number.isFinite(parsed) ? clamp01(parsed) : DEFAULT_VOLUME;
@@ -55,15 +55,15 @@ function notify(): void {
 }
 
 function attachFirstGestureInit(): void {
-  if (firstGestureListenerAttached || typeof window === "undefined") return;
+  if (firstGestureListenerAttached || typeof window === 'undefined') return;
   firstGestureListenerAttached = true;
   const handler = () => {
     audioBus.init();
-    document.removeEventListener("pointerdown", handler);
-    document.removeEventListener("keydown", handler);
+    document.removeEventListener('pointerdown', handler);
+    document.removeEventListener('keydown', handler);
   };
-  document.addEventListener("pointerdown", handler);
-  document.addEventListener("keydown", handler);
+  document.addEventListener('pointerdown', handler);
+  document.addEventListener('keydown', handler);
 }
 
 /**
@@ -92,9 +92,9 @@ export function useAudio(): UseAudioReturn {
   const prefs = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
   const setEnabled = useCallback((enabled: boolean) => {
-    if (typeof window === "undefined") return;
+    if (typeof window === 'undefined') return;
     if (enabled) {
-      window.localStorage.setItem(ENABLED_KEY, "1");
+      window.localStorage.setItem(ENABLED_KEY, '1');
       // The toggle click IS the user gesture — safe to init now.
       audioBus.init();
       audioBus.setEnabled(true);
@@ -106,7 +106,7 @@ export function useAudio(): UseAudioReturn {
   }, []);
 
   const setVolume = useCallback((v: number) => {
-    if (typeof window === "undefined") return;
+    if (typeof window === 'undefined') return;
     const clamped = clamp01(v);
     window.localStorage.setItem(VOLUME_KEY, String(clamped));
     audioBus.setVolume(clamped);

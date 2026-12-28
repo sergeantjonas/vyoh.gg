@@ -1,7 +1,7 @@
-import { OrbGlyph } from "@/components/orb-glyph";
-import { Button } from "@/components/ui/button";
-import { type ErrorTier, reportError } from "@/lib/report-error";
-import { Component, type ErrorInfo, type ReactNode } from "react";
+import { OrbGlyph } from '@/components/orb-glyph';
+import { Button } from '@/components/ui/button';
+import { type ErrorTier, reportError } from '@/lib/report-error';
+import { Component, type ErrorInfo, type ReactNode } from 'react';
 
 interface Props {
   children: ReactNode;
@@ -28,7 +28,7 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   override componentDidCatch(error: Error, info: ErrorInfo): void {
-    console.error("[ErrorBoundary]", error, info);
+    console.error('[ErrorBoundary]', error, info);
     // Before `onError`, not after: that callback belongs to the caller and does
     // visible work (the root boundary plays a sound), so anything it throws
     // must not be able to swallow the report.
@@ -39,7 +39,7 @@ export class ErrorBoundary extends Component<Props, State> {
   override render(): ReactNode {
     if (this.state.error) {
       const { fallback } = this.props;
-      if (typeof fallback === "function") return fallback(this.state.error);
+      if (typeof fallback === 'function') return fallback(this.state.error);
       if (fallback !== undefined) return fallback;
       return null;
     }
@@ -56,7 +56,7 @@ export class ErrorBoundary extends Component<Props, State> {
  */
 export function AppErrorFallback({
   error,
-  title = "Something went wrong.",
+  title = 'Something went wrong.',
   fullScreen = false,
 }: {
   error?: Error;
@@ -67,9 +67,7 @@ export function AppErrorFallback({
     <div className="flex flex-col items-center gap-4 rounded-md border border-destructive/30 bg-destructive/10 px-6 py-10 text-center">
       <OrbGlyph className="size-16" />
       <p className="text-sm font-medium text-destructive">{title}</p>
-      {error?.message && (
-        <p className="font-mono text-xs text-muted-foreground">{error.message}</p>
-      )}
+      {error?.message && <p className="font-mono text-xs text-muted-foreground">{error.message}</p>}
       <Button variant="outline" size="sm" onClick={() => window.location.reload()}>
         Reload
       </Button>
@@ -93,9 +91,7 @@ export function AppErrorFallback({
 export function WidgetErrorFallback({ message }: { message?: string | undefined }) {
   return (
     <div className="flex items-center justify-center rounded-lg border border-dashed border-border/60 bg-card/40 px-4 py-6 text-center">
-      <p className="text-xs text-muted-foreground">
-        {message ?? "This section is unavailable."}
-      </p>
+      <p className="text-xs text-muted-foreground">{message ?? 'This section is unavailable.'}</p>
     </div>
   );
 }
@@ -120,9 +116,7 @@ export function WidgetBoundary({
     <ErrorBoundary
       tier="widget"
       onError={onError}
-      fallback={
-        fallback !== undefined ? fallback : <WidgetErrorFallback message={message} />
-      }
+      fallback={fallback !== undefined ? fallback : <WidgetErrorFallback message={message} />}
     >
       {children}
     </ErrorBoundary>

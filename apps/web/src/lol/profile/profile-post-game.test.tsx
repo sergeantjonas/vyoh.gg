@@ -1,29 +1,29 @@
-import { useSeriousMatches } from "@/lol/_shared/serious-queues/serious-queues";
-import { useNewMatchNotice } from "@/lol/profile/use-new-match-notice";
-import { render, screen } from "@testing-library/react";
-import type { MatchSummary } from "@vyoh/shared";
-import { MotionConfig } from "motion/react";
-import type { ReactNode } from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { ProfilePostGame } from "./profile-post-game";
+import { useSeriousMatches } from '@/lol/_shared/serious-queues/serious-queues';
+import { useNewMatchNotice } from '@/lol/profile/use-new-match-notice';
+import { render, screen } from '@testing-library/react';
+import type { MatchSummary } from '@vyoh/shared';
+import { MotionConfig } from 'motion/react';
+import type { ReactNode } from 'react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { ProfilePostGame } from './profile-post-game';
 
-vi.mock("@/lol/_shared/serious-queues/serious-queues", () => ({
+vi.mock('@/lol/_shared/serious-queues/serious-queues', () => ({
   useSeriousMatches: vi.fn(),
 }));
 
-vi.mock("@/lol/profile/use-new-match-notice", () => ({
+vi.mock('@/lol/profile/use-new-match-notice', () => ({
   useNewMatchNotice: vi.fn(),
 }));
 
-vi.mock("@/lol/champions/use-champions", () => ({
+vi.mock('@/lol/champions/use-champions', () => ({
   useChampionName: () => (alias: string) => alias,
 }));
 
-vi.mock("@/lol/_shared/assets/champion-square-icon", () => ({
+vi.mock('@/lol/_shared/assets/champion-square-icon', () => ({
   ChampionSquareIcon: ({ alt }: { alt: string }) => <img alt={alt} />,
 }));
 
-vi.mock("@tanstack/react-router", () => ({
+vi.mock('@tanstack/react-router', () => ({
   Link: ({ children, ...props }: { children: ReactNode } & Record<string, unknown>) => (
     <a {...(props as Record<string, unknown>)}>{children}</a>
   ),
@@ -35,7 +35,7 @@ function fakeMatch(overrides: Partial<MatchSummary> = {}): MatchSummary {
   return {
     matchId: `M${Math.random()}`,
     queueId: 420,
-    champion: "Ahri",
+    champion: 'Ahri',
     kills: 5,
     deaths: 4,
     assists: 8,
@@ -43,8 +43,8 @@ function fakeMatch(overrides: Partial<MatchSummary> = {}): MatchSummary {
     durationSec: 1800,
     playedAt: new Date(Date.now() - DAY_MS).toISOString(),
     remake: false,
-    teamPosition: "MIDDLE",
-    gameVersion: "14.20.586.5840",
+    teamPosition: 'MIDDLE',
+    gameVersion: '14.20.586.5840',
     visionScore: 20,
     damageShare: 0.25,
     firstBloodKill: false,
@@ -77,7 +77,7 @@ function renderShell() {
   return render(
     <MotionConfig reducedMotion="always">
       <ProfilePostGame accountSlug="ahri" />
-    </MotionConfig>
+    </MotionConfig>,
   );
 }
 
@@ -86,37 +86,37 @@ afterEach(() => {
   vi.mocked(useNewMatchNotice).mockReset();
 });
 
-describe("ProfilePostGame", () => {
-  it("renders null when matches are undefined", () => {
+describe('ProfilePostGame', () => {
+  it('renders null when matches are undefined', () => {
     setMatches(undefined);
     const { container } = renderShell();
     expect(container.firstChild).toBeNull();
   });
 
-  it("renders null when matches are empty", () => {
+  it('renders null when matches are empty', () => {
     setMatches([]);
     const { container } = renderShell();
     expect(container.firstChild).toBeNull();
   });
 
-  it("renders null when all matches are remakes", () => {
+  it('renders null when all matches are remakes', () => {
     setMatches([fakeMatch({ remake: true })]);
     const { container } = renderShell();
     expect(container.firstChild).toBeNull();
   });
 
-  it("renders all four post-game signal tiles after a non-remake last match", () => {
+  it('renders all four post-game signal tiles after a non-remake last match', () => {
     setMatches([fakeMatch({ csAt15: 0, goldAt15: 0 })]);
     renderShell();
-    expect(screen.getByText("Post-game")).toBeTruthy();
-    expect(screen.getByText("Last game")).toBeTruthy();
-    expect(screen.getByText("Performance")).toBeTruthy();
-    expect(screen.getByText("Next game")).toBeTruthy();
+    expect(screen.getByText('Post-game')).toBeTruthy();
+    expect(screen.getByText('Last game')).toBeTruthy();
+    expect(screen.getByText('Performance')).toBeTruthy();
+    expect(screen.getByText('Next game')).toBeTruthy();
     // No game-shape signal when timeline data missing → falls back to champion read.
-    expect(screen.getByText("Champion read")).toBeTruthy();
+    expect(screen.getByText('Champion read')).toBeTruthy();
   });
 
-  it("reports a 3-game win streak verdict when consecutive recent wins exist", () => {
+  it('reports a 3-game win streak verdict when consecutive recent wins exist', () => {
     const now = Date.now();
     setMatches([
       fakeMatch({ win: true, playedAt: new Date(now - 1 * DAY_MS).toISOString() }),
@@ -142,7 +142,7 @@ describe("ProfilePostGame", () => {
   // Remakes carry a `win` boolean, so an unfiltered history let them count
   // toward the streak. Before the 2026-07-25 fix this rendered
   // "3-game loss streak now."
-  it("does not let a remake pad the streak count", () => {
+  it('does not let a remake pad the streak count', () => {
     const now = Date.now();
     setMatches([
       fakeMatch({ win: false, playedAt: new Date(now - 1 * DAY_MS).toISOString() }),
@@ -162,7 +162,7 @@ describe("ProfilePostGame", () => {
   // its first iteration and then supplied `beforeStreak`, so the verdict was
   // derived from a game that never really happened. Before the fix this
   // rendered "Loss — first one back."
-  it("ignores a leading remake when scanning the streak", () => {
+  it('ignores a leading remake when scanning the streak', () => {
     const now = Date.now();
     setMatches([
       fakeMatch({
@@ -178,35 +178,27 @@ describe("ProfilePostGame", () => {
     expect(screen.getByText(/3-game loss streak now\./)).toBeTruthy();
   });
 
-  it("renders a Game shape tile (replacing Champion read) when timeline data is present", () => {
-    setMatches([
-      fakeMatch({ goldAt15: 6000, csAt15: 110, teamGoldDiffAt15: 0, win: true }),
-    ]);
+  it('renders a Game shape tile (replacing Champion read) when timeline data is present', () => {
+    setMatches([fakeMatch({ goldAt15: 6000, csAt15: 110, teamGoldDiffAt15: 0, win: true })]);
     renderShell();
-    expect(screen.getByText("Game shape")).toBeTruthy();
-    expect(screen.queryByText("Champion read")).toBeNull();
+    expect(screen.getByText('Game shape')).toBeTruthy();
+    expect(screen.queryByText('Champion read')).toBeNull();
   });
 
   it("renders the 'led at 15 — converted' verdict when ahead at 15 and won", () => {
-    setMatches([
-      fakeMatch({ goldAt15: 7000, csAt15: 110, teamGoldDiffAt15: 3000, win: true }),
-    ]);
+    setMatches([fakeMatch({ goldAt15: 7000, csAt15: 110, teamGoldDiffAt15: 3000, win: true })]);
     renderShell();
     expect(screen.getByText(/Led 3\.0k at 15/)).toBeTruthy();
   });
 
   it("renders the 'let it slip' verdict when ahead at 15 but lost", () => {
-    setMatches([
-      fakeMatch({ goldAt15: 7000, csAt15: 110, teamGoldDiffAt15: 3000, win: false }),
-    ]);
+    setMatches([fakeMatch({ goldAt15: 7000, csAt15: 110, teamGoldDiffAt15: 3000, win: false })]);
     renderShell();
     expect(screen.getByText(/Up 3\.0k at 15 — let it slip\./)).toBeTruthy();
   });
 
   it("renders a 'No role baseline' performance verdict when last.teamPosition is invalid", () => {
-    setMatches([
-      fakeMatch({ teamPosition: "" as unknown as MatchSummary["teamPosition"] }),
-    ]);
+    setMatches([fakeMatch({ teamPosition: '' as unknown as MatchSummary['teamPosition'] })]);
     renderShell();
     expect(screen.getByText(/No role baseline for this queue\./)).toBeTruthy();
   });
@@ -217,7 +209,7 @@ describe("ProfilePostGame", () => {
     expect(screen.getByText(/Need more games to read tilt patterns\./)).toBeTruthy();
   });
 
-  it("reports back-to-back wins when the latest two games both won", () => {
+  it('reports back-to-back wins when the latest two games both won', () => {
     const now = Date.now();
     setMatches([
       fakeMatch({ win: true, playedAt: new Date(now - 1 * DAY_MS).toISOString() }),
@@ -250,7 +242,7 @@ describe("ProfilePostGame", () => {
     expect(screen.getByText(/first one back\./)).toBeTruthy();
   });
 
-  it("renders the damage-above-norm baseline verdict when damage share is well above role baseline", () => {
+  it('renders the damage-above-norm baseline verdict when damage share is well above role baseline', () => {
     // MID baseline damage share is ~0.255; 0.40 → ~57% above → above-norm branch.
     setMatches([
       fakeMatch({
@@ -258,14 +250,14 @@ describe("ProfilePostGame", () => {
         goldAt15: 0,
         damageShare: 0.4,
         visionScore: 20,
-        teamPosition: "MIDDLE",
+        teamPosition: 'MIDDLE',
       }),
     ]);
     renderShell();
     expect(screen.getByText(/Damage share .* above/)).toBeTruthy();
   });
 
-  it("renders the vision-below-norm baseline verdict when vision is way below the role baseline", () => {
+  it('renders the vision-below-norm baseline verdict when vision is way below the role baseline', () => {
     // UTILITY: damage baseline 0.08, vision baseline 70.
     // Pin damage to the baseline so vision (with a large negative delta) wins.
     setMatches([
@@ -274,7 +266,7 @@ describe("ProfilePostGame", () => {
         goldAt15: 0,
         damageShare: 0.08,
         visionScore: 1,
-        teamPosition: "UTILITY",
+        teamPosition: 'UTILITY',
       }),
     ]);
     renderShell();
@@ -286,7 +278,7 @@ describe("ProfilePostGame", () => {
     const now = Date.now();
     const ahriBad = (offset: number) =>
       fakeMatch({
-        champion: "Ahri",
+        champion: 'Ahri',
         kills: 1,
         deaths: 10,
         assists: 0,
@@ -296,7 +288,7 @@ describe("ProfilePostGame", () => {
       });
     setMatches([
       fakeMatch({
-        champion: "Ahri",
+        champion: 'Ahri',
         kills: 15,
         deaths: 2,
         assists: 10,
@@ -316,7 +308,7 @@ describe("ProfilePostGame", () => {
     const now = Date.now();
     const ahriGreat = (offset: number) =>
       fakeMatch({
-        champion: "Ahri",
+        champion: 'Ahri',
         kills: 15,
         deaths: 2,
         assists: 10,
@@ -326,7 +318,7 @@ describe("ProfilePostGame", () => {
       });
     setMatches([
       fakeMatch({
-        champion: "Ahri",
+        champion: 'Ahri',
         kills: 1,
         deaths: 10,
         assists: 0,
@@ -346,7 +338,7 @@ describe("ProfilePostGame", () => {
     const now = Date.now();
     const ahriMid = (offset: number, k = 5, d = 4, a = 8) =>
       fakeMatch({
-        champion: "Ahri",
+        champion: 'Ahri',
         kills: k,
         deaths: d,
         assists: a,
@@ -359,23 +351,19 @@ describe("ProfilePostGame", () => {
     expect(screen.getByText(/matches your average/)).toBeTruthy();
   });
 
-  it("renders the comeback-win verdict when behind at 15 and still won", () => {
-    setMatches([
-      fakeMatch({ goldAt15: 6000, csAt15: 110, teamGoldDiffAt15: -3000, win: true }),
-    ]);
+  it('renders the comeback-win verdict when behind at 15 and still won', () => {
+    setMatches([fakeMatch({ goldAt15: 6000, csAt15: 110, teamGoldDiffAt15: -3000, win: true })]);
     renderShell();
     expect(screen.getByText(/Down 3\.0k at 15 — comeback win\./)).toBeTruthy();
   });
 
-  it("renders the hard-stomped verdict when blown out and lost", () => {
-    setMatches([
-      fakeMatch({ goldAt15: 6000, csAt15: 110, teamGoldDiffAt15: -6000, win: false }),
-    ]);
+  it('renders the hard-stomped verdict when blown out and lost', () => {
+    setMatches([fakeMatch({ goldAt15: 6000, csAt15: 110, teamGoldDiffAt15: -6000, win: false })]);
     renderShell();
     expect(screen.getByText(/Hard-stomped/)).toBeTruthy();
   });
 
-  it("renders a tilt verdict tone once the history is at least 8 games deep", () => {
+  it('renders a tilt verdict tone once the history is at least 8 games deep', () => {
     const now = Date.now();
     // 8 alternating games — enough to satisfy history >= 8 and bucket.games >= 3.
     setMatches(
@@ -385,8 +373,8 @@ describe("ProfilePostGame", () => {
           playedAt: new Date(now - i * DAY_MS).toISOString(),
           csAt15: 0,
           goldAt15: 0,
-        })
-      )
+        }),
+      ),
     );
     renderShell();
     // 4 alternating "after-a-win" buckets with 0 wins → 0%, well below overall

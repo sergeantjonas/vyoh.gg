@@ -1,17 +1,12 @@
-import { createReadStream } from "node:fs";
-import { stat } from "node:fs/promises";
-import {
-  type IncomingMessage,
-  type Server,
-  type ServerResponse,
-  createServer,
-} from "node:http";
-import { resolve } from "node:path";
-import { Readable } from "node:stream";
-import { pipeline } from "node:stream/promises";
-import * as Sentry from "@sentry/node";
-import { type HealthResponse, readDeployment } from "@vyoh/shared";
-import { cacheControlFor, contentTypeFor, resolveClientAsset } from "./static-assets.ts";
+import { createReadStream } from 'node:fs';
+import { stat } from 'node:fs/promises';
+import { type IncomingMessage, type Server, type ServerResponse, createServer } from 'node:http';
+import { resolve } from 'node:path';
+import { Readable } from 'node:stream';
+import { pipeline } from 'node:stream/promises';
+import * as Sentry from '@sentry/node';
+import { type HealthResponse, readDeployment } from '@vyoh/shared';
+import { cacheControlFor, contentTypeFor, resolveClientAsset } from './static-assets.ts';
 
 /**
  * A `node:http` server over the built Start bundle.
@@ -50,13 +45,13 @@ function firstHeader(value: string | string[] | undefined): string | undefined {
  * correct rather than a fallback.
  */
 function requestOrigin(req: IncomingMessage): string {
-  const proto = firstHeader(req.headers["x-forwarded-proto"]) ?? "http";
-  const host = firstHeader(req.headers.host) ?? "localhost";
+  const proto = firstHeader(req.headers['x-forwarded-proto']) ?? 'http';
+  const host = firstHeader(req.headers.host) ?? 'localhost';
   return `${proto}://${host}`;
 }
 
 function toWebRequest(req: IncomingMessage): Request {
-  const url = new URL(req.url ?? "/", requestOrigin(req));
+  const url = new URL(req.url ?? '/', requestOrigin(req));
   const headers = new Headers();
   for (const [name, value] of Object.entries(req.headers)) {
     if (value === undefined) continue;
@@ -64,28 +59,28 @@ function toWebRequest(req: IncomingMessage): Request {
     else headers.set(name, value);
   }
 
-  const method = req.method ?? "GET";
-  if (method === "GET" || method === "HEAD") return new Request(url, { method, headers });
+  const method = req.method ?? 'GET';
+  if (method === 'GET' || method === 'HEAD') return new Request(url, { method, headers });
   return new Request(url, {
     method,
     headers,
     body: Readable.toWeb(req) as ReadableStream<Uint8Array>,
     // Node hands the body over as it arrives. Without `duplex` the Request
     // constructor rejects a stream it cannot rewind.
-    duplex: "half",
+    duplex: 'half',
   });
 }
 
 async function writeWebResponse(
   res: ServerResponse,
   response: Response,
-  isHead: boolean
+  isHead: boolean,
 ): Promise<void> {
   const headers: Record<string, string | string[]> = Object.fromEntries(response.headers);
   // `Object.fromEntries` folds repeated Set-Cookie into one comma-joined value,
   // which is not a thing a browser can parse back apart.
   const cookies = response.headers.getSetCookie();
-  if (cookies.length > 0) headers["set-cookie"] = cookies;
+  if (cookies.length > 0) headers['set-cookie'] = cookies;
 
   res.writeHead(response.status, headers);
   if (isHead || !response.body) {
@@ -104,7 +99,7 @@ async function serveStatic(
   res: ServerResponse,
   pathname: string,
   clientDir: string,
-  isHead: boolean
+  isHead: boolean,
 ): Promise<boolean> {
   const file = resolveClientAsset(clientDir, pathname);
   if (file === null) return false;
@@ -119,9 +114,9 @@ async function serveStatic(
   }
 
   res.writeHead(200, {
-    "content-type": contentTypeFor(file),
-    "content-length": String(size),
-    "cache-control": cacheControlFor(pathname),
+    'content-type': contentTypeFor(file),
+    'content-length': String(size),
+    'cache-control': cacheControlFor(pathname),
   });
   if (isHead) {
     res.end();
@@ -131,20 +126,17 @@ async function serveStatic(
   return true;
 }
 
-export function createNodeServer({
-  fetch: fetchHandler,
-  clientDir,
-}: NodeServerOptions): Server {
+export function createNodeServer({ fetch: fetchHandler, clientDir }: NodeServerOptions): Server {
   const root = resolve(clientDir);
 
   // Only about this process: a page without the api still says what it can.
-  const health: HealthResponse = { status: "ok", ...readDeployment(process.env) };
+  const health: HealthResponse = { status: 'ok', ...readDeployment(process.env) };
 
   async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> {
-    const isHead = req.method === "HEAD";
-    const pathname = new URL(req.url ?? "/", "http://localhost").pathname;
-    if (pathname === "/health") {
-      const headers = { "cache-control": "no-store" };
+    const isHead = req.method === 'HEAD';
+    const pathname = new URL(req.url ?? '/', 'http://localhost').pathname;
+    if (pathname === '/health') {
+      const headers = { 'cache-control': 'no-store' };
       await writeWebResponse(res, Response.json(health, { headers }), isHead);
       return;
     }
@@ -165,7 +157,7 @@ export function createNodeServer({
       // grouping by the thing that actually broke.
       Sentry.captureException(error, {
         tags: {
-          route: `${req.method ?? "?"} ${new URL(req.url ?? "/", "http://x").pathname}`,
+          route: `${req.method ?? '?'} ${new URL(req.url ?? '/', 'http://x').pathname}`,
         },
         // What tells a visitor hanging up from nginx timing the render out:
         // both close the socket the same way, and only one is a failure.
@@ -177,8 +169,8 @@ export function createNodeServer({
         res.destroy();
         return;
       }
-      res.writeHead(500, { "content-type": "text/plain; charset=utf-8" });
-      res.end("Internal Server Error");
+      res.writeHead(500, { 'content-type': 'text/plain; charset=utf-8' });
+      res.end('Internal Server Error');
     });
   });
 }

@@ -1,15 +1,11 @@
-import { Injectable, Logger, type OnModuleDestroy } from "@nestjs/common";
-import type {
-  AppWindowSnapshot,
-  MethodLimiterSnapshot,
-  RateLimiterSnapshot,
-} from "@vyoh/shared";
-import Bottleneck from "bottleneck";
-import { METHOD_LIMITS, type MethodFamily } from "./method-families";
-import type { Regional } from "./regions";
-import { RateLimiterTimeoutError } from "./riot.error";
+import { Injectable, Logger, type OnModuleDestroy } from '@nestjs/common';
+import type { AppWindowSnapshot, MethodLimiterSnapshot, RateLimiterSnapshot } from '@vyoh/shared';
+import Bottleneck from 'bottleneck';
+import { METHOD_LIMITS, type MethodFamily } from './method-families';
+import type { Regional } from './regions';
+import { RateLimiterTimeoutError } from './riot.error';
 
-const REGIONALS: Regional[] = ["americas", "europe", "asia", "sea"];
+const REGIONALS: Regional[] = ['americas', 'europe', 'asia', 'sea'];
 
 const SCHEDULE_DEADLINE_MS = 15_000;
 const STILL_QUEUED_WARNING_MS = 10_000;
@@ -77,11 +73,7 @@ export class RateLimiterService implements OnModuleDestroy {
     if (this.dumpInterval) clearInterval(this.dumpInterval);
   }
 
-  async schedule<T>(
-    regional: Regional,
-    family: MethodFamily,
-    fn: () => Promise<T>
-  ): Promise<T> {
+  async schedule<T>(regional: Regional, family: MethodFamily, fn: () => Promise<T>): Promise<T> {
     const limiter = this.methodLimiterFor(regional, family).limiter;
     const start = Date.now();
     const deadlineMs = this.deadlineMs;
@@ -93,7 +85,7 @@ export class RateLimiterService implements OnModuleDestroy {
       // can be the cause of a slow request — print both so the operator can
       // tell network-stall from queue-starvation at a glance.
       this.logger.warn(
-        `${regional}:${family} still pending after ${STILL_QUEUED_WARNING_MS}ms — ${c.QUEUED} queued, ${c.EXECUTING} in flight`
+        `${regional}:${family} still pending after ${STILL_QUEUED_WARNING_MS}ms — ${c.QUEUED} queued, ${c.EXECUTING} in flight`,
       );
     }, STILL_QUEUED_WARNING_MS);
 
@@ -114,7 +106,7 @@ export class RateLimiterService implements OnModuleDestroy {
         return result;
       } catch (err) {
         this.logger.warn(
-          `${regional}:${family} callback rejected: ${err instanceof Error ? err.name : String(err)}`
+          `${regional}:${family} callback rejected: ${err instanceof Error ? err.name : String(err)}`,
         );
         throw err;
       }
@@ -130,7 +122,7 @@ export class RateLimiterService implements OnModuleDestroy {
       deadlineTimer = setTimeout(() => {
         const c = limiter.counts();
         this.logger.error(
-          `${regional}:${family} exceeded ${deadlineMs}ms deadline — abandoning (queued: ${c.QUEUED}, executing: ${c.EXECUTING})`
+          `${regional}:${family} exceeded ${deadlineMs}ms deadline — abandoning (queued: ${c.QUEUED}, executing: ${c.EXECUTING})`,
         );
         reject(new RateLimiterTimeoutError(regional, family, deadlineMs));
       }, deadlineMs);
@@ -144,13 +136,9 @@ export class RateLimiterService implements OnModuleDestroy {
     }
   }
 
-  async syncFromHeaders(
-    regional: Regional,
-    family: MethodFamily,
-    headers: Headers
-  ): Promise<void> {
-    const appLimits = parsePairs(headers.get("X-App-Rate-Limit"));
-    const appCounts = parsePairs(headers.get("X-App-Rate-Limit-Count"));
+  async syncFromHeaders(regional: Regional, family: MethodFamily, headers: Headers): Promise<void> {
+    const appLimits = parsePairs(headers.get('X-App-Rate-Limit'));
+    const appCounts = parsePairs(headers.get('X-App-Rate-Limit-Count'));
     const windows = this.appWindows.get(regional);
     if (windows) {
       for (const limit of appLimits) {
@@ -162,8 +150,8 @@ export class RateLimiterService implements OnModuleDestroy {
       }
     }
 
-    const methodLimits = parsePairs(headers.get("X-Method-Rate-Limit"));
-    const methodCounts = parsePairs(headers.get("X-Method-Rate-Limit-Count"));
+    const methodLimits = parsePairs(headers.get('X-Method-Rate-Limit'));
+    const methodCounts = parsePairs(headers.get('X-Method-Rate-Limit-Count'));
     if (methodLimits.length) {
       const method = this.methodLimiterFor(regional, family);
       const limit = methodLimits.find((l) => l.windowSec === method.windowSec);
@@ -179,12 +167,12 @@ export class RateLimiterService implements OnModuleDestroy {
     const app: AppWindowSnapshot[] = [];
     for (const [regional, windows] of this.appWindows) {
       for (const window of windows) {
-        const role = window.windowSec === 1 ? "fast" : "slow";
+        const role = window.windowSec === 1 ? 'fast' : 'slow';
         app.push({
           regional,
           role,
           windowSec: window.windowSec,
-          capacity: role === "fast" ? APP_FAST_RESERVOIR : APP_SLOW_RESERVOIR,
+          capacity: role === 'fast' ? APP_FAST_RESERVOIR : APP_SLOW_RESERVOIR,
           reservoir: await window.limiter.currentReservoir(),
           counts: window.limiter.counts(),
         });
@@ -193,7 +181,7 @@ export class RateLimiterService implements OnModuleDestroy {
 
     const method: MethodLimiterSnapshot[] = [];
     for (const [key, entry] of this.methodLimiters) {
-      const [regional, family] = key.split(":") as [Regional, MethodFamily];
+      const [regional, family] = key.split(':') as [Regional, MethodFamily];
       method.push({
         regional,
         family,
@@ -216,19 +204,19 @@ export class RateLimiterService implements OnModuleDestroy {
         continue;
       }
       lines.push(
-        `  ${window.regional}:${window.role.padEnd(4)} reservoir=${formatReservoir(window.reservoir)} ${formatCounts(window.counts)}`
+        `  ${window.regional}:${window.role.padEnd(4)} reservoir=${formatReservoir(window.reservoir)} ${formatCounts(window.counts)}`,
       );
     }
 
     for (const entry of snapshot.method) {
       if (!isBusy(entry.counts)) continue;
       lines.push(
-        `  ${entry.regional}:${entry.family} reservoir=${formatReservoir(entry.reservoir)} ${formatCounts(entry.counts)}`
+        `  ${entry.regional}:${entry.family} reservoir=${formatReservoir(entry.reservoir)} ${formatCounts(entry.counts)}`,
       );
     }
 
     if (lines.length === 0) return;
-    this.logger.debug(`limiter counters:\n${lines.join("\n")}`);
+    this.logger.debug(`limiter counters:\n${lines.join('\n')}`);
   }
 
   private methodLimiterFor(regional: Regional, family: MethodFamily): MethodEntry {
@@ -256,8 +244,8 @@ type RatePair = { value: number; windowSec: number };
 // "20:1,100:120" → [{ value: 20, windowSec: 1 }, { value: 100, windowSec: 120 }]
 function parsePairs(header: string | null): RatePair[] {
   if (!header) return [];
-  return header.split(",").flatMap((pair) => {
-    const [valueStr, windowStr] = pair.split(":");
+  return header.split(',').flatMap((pair) => {
+    const [valueStr, windowStr] = pair.split(':');
     const value = Number(valueStr);
     const windowSec = Number(windowStr);
     if (!Number.isFinite(value) || !Number.isFinite(windowSec) || windowSec <= 0) {
@@ -280,20 +268,20 @@ async function shrinkReservoir(limiter: Bottleneck, target: number): Promise<voi
   }
 }
 
-type Counts = ReturnType<Bottleneck["counts"]>;
+type Counts = ReturnType<Bottleneck['counts']>;
 
 function isBusy(c: Counts): boolean {
   return c.RECEIVED > 0 || c.QUEUED > 0 || c.RUNNING > 0 || c.EXECUTING > 0;
 }
 
-function isThrottled(role: "fast" | "slow", reservoir: number | null): boolean {
+function isThrottled(role: 'fast' | 'slow', reservoir: number | null): boolean {
   if (reservoir === null) return false;
-  const full = role === "fast" ? APP_FAST_RESERVOIR : APP_SLOW_RESERVOIR;
+  const full = role === 'fast' ? APP_FAST_RESERVOIR : APP_SLOW_RESERVOIR;
   return reservoir < full;
 }
 
 function formatReservoir(reservoir: number | null): string {
-  return reservoir === null ? "-" : String(reservoir);
+  return reservoir === null ? '-' : String(reservoir);
 }
 
 function formatCounts(c: Counts): string {

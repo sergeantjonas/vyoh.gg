@@ -29,13 +29,13 @@
 // clip anything that escapes the dialog rect. Portalling to
 // `document.body` keeps the card visible outside the dialog.
 
-import { CommandPalettePreviewChampion } from "@/components/command-palette-preview-champion";
-import { CommandPalettePreviewMatch } from "@/components/command-palette-preview-match";
-import { CommandPalettePreviewSteamGame } from "@/components/command-palette-preview-steam-game";
-import { parsePaletteValue } from "@/components/command-palette-preview-value";
-import type { MatchSummary } from "@vyoh/shared";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { CommandPalettePreviewChampion } from '@/components/command-palette-preview-champion';
+import { CommandPalettePreviewMatch } from '@/components/command-palette-preview-match';
+import { CommandPalettePreviewSteamGame } from '@/components/command-palette-preview-steam-game';
+import { parsePaletteValue } from '@/components/command-palette-preview-value';
+import type { MatchSummary } from '@vyoh/shared';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 
 type Props = {
   value: string;
@@ -74,9 +74,7 @@ export function CommandPalettePreview({ value, matches }: Props) {
     const viewportPadding = 8;
     const tick = () => {
       const card = cardRef.current;
-      const row = document.querySelector<HTMLElement>(
-        '[cmdk-item][aria-selected="true"]'
-      );
+      const row = document.querySelector<HTMLElement>('[cmdk-item][aria-selected="true"]');
       if (card && row) {
         const rect = row.getBoundingClientRect();
         const cardWidth = card.offsetWidth;
@@ -91,7 +89,7 @@ export function CommandPalettePreview({ value, matches }: Props) {
           lastLeft = left;
           card.style.top = `${top}px`;
           card.style.left = `${left}px`;
-          card.style.visibility = "visible";
+          card.style.visibility = 'visible';
         }
       }
       rafId = requestAnimationFrame(tick);
@@ -103,15 +101,15 @@ export function CommandPalettePreview({ value, matches }: Props) {
   const parsed = parsePaletteValue(value);
   let content: React.ReactNode = null;
   switch (parsed.type) {
-    case "champion":
+    case 'champion':
       content = <CommandPalettePreviewChampion alias={parsed.alias} />;
       break;
-    case "match": {
+    case 'match': {
       const match = matches?.find((m) => m.matchId === parsed.matchId);
       if (match) content = <CommandPalettePreviewMatch match={match} />;
       break;
     }
-    case "steam-game":
+    case 'steam-game':
       content = <CommandPalettePreviewSteamGame appid={parsed.appid} />;
       break;
   }
@@ -120,11 +118,11 @@ export function CommandPalettePreview({ value, matches }: Props) {
   return createPortal(
     <div
       ref={cardRef}
-      style={{ position: "fixed", top: 0, left: 0, visibility: "hidden" }}
+      style={{ position: 'fixed', top: 0, left: 0, visibility: 'hidden' }}
       className="z-50 hidden md:block"
     >
       {content}
     </div>,
-    document.body
+    document.body,
   );
 }

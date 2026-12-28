@@ -1,10 +1,10 @@
-import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 
 /** Long enough for a GitHub authorize screen, short enough to be worthless later. */
 export const STATE_TTL_MS = 10 * 60 * 1000;
 
 /** Where the callback lands when `?next=` is absent or unsafe. */
-export const DEFAULT_NEXT = "/status";
+export const DEFAULT_NEXT = '/status';
 
 export type StateClaims = {
   /** Matched against a cookie of the same value, so a state token minted for someone else is useless. */
@@ -13,7 +13,7 @@ export type StateClaims = {
   exp: number;
 };
 
-export const newNonce = (): string => randomBytes(16).toString("base64url");
+export const newNonce = (): string => randomBytes(16).toString('base64url');
 
 /**
  * Sign the OAuth `state` parameter.
@@ -24,17 +24,17 @@ export const newNonce = (): string => randomBytes(16).toString("base64url");
  * signature is what makes the payload around it trustworthy.
  */
 export function signState(claims: StateClaims, secret: string): string {
-  const payload = Buffer.from(JSON.stringify(claims)).toString("base64url");
+  const payload = Buffer.from(JSON.stringify(claims)).toString('base64url');
   return `${payload}.${sign(payload, secret)}`;
 }
 
 export function verifyState(
   token: string | undefined,
   secret: string,
-  now: number
+  now: number,
 ): StateClaims | null {
   if (!token) return null;
-  const dot = token.indexOf(".");
+  const dot = token.indexOf('.');
   if (dot <= 0) return null;
 
   const payload = token.slice(0, dot);
@@ -61,19 +61,19 @@ export function verifyState(
 }
 
 function sign(payload: string, secret: string): string {
-  return createHmac("sha256", secret).update(payload).digest("base64url");
+  return createHmac('sha256', secret).update(payload).digest('base64url');
 }
 
 function decodeClaims(payload: string): StateClaims | null {
   let parsed: unknown;
   try {
-    parsed = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
+    parsed = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
   } catch {
     return null;
   }
-  if (typeof parsed !== "object" || parsed === null) return null;
+  if (typeof parsed !== 'object' || parsed === null) return null;
   const { nonce, next, exp } = parsed as Record<string, unknown>;
-  if (typeof nonce !== "string" || typeof next !== "string" || typeof exp !== "number") {
+  if (typeof nonce !== 'string' || typeof next !== 'string' || typeof exp !== 'number') {
     return null;
   }
   return { nonce, next, exp };
@@ -88,11 +88,11 @@ function decodeClaims(payload: string): StateClaims | null {
  * open redirect that borrows our domain's credibility for a phishing landing.
  */
 export function safeNextPath(next: unknown): string {
-  if (typeof next !== "string" || next === "") return DEFAULT_NEXT;
-  if (!next.startsWith("/")) return DEFAULT_NEXT;
+  if (typeof next !== 'string' || next === '') return DEFAULT_NEXT;
+  if (!next.startsWith('/')) return DEFAULT_NEXT;
   // `//evil.example` is protocol-relative and leaves the site; browsers
   // normalise the backslash form to the same thing.
-  if (next.startsWith("//") || next.startsWith("/\\")) return DEFAULT_NEXT;
+  if (next.startsWith('//') || next.startsWith('/\\')) return DEFAULT_NEXT;
   // A newline in a Location header is header injection.
   if (/[\r\n]/.test(next)) return DEFAULT_NEXT;
   return next;

@@ -1,8 +1,8 @@
-import { HttpError } from "@/lib/http-error";
-import { useQuery } from "@tanstack/react-query";
-import type { SteamLibrarySummary } from "@vyoh/shared";
+import { HttpError } from '@/lib/http-error';
+import { useQuery } from '@tanstack/react-query';
+import type { SteamLibrarySummary } from '@vyoh/shared';
 
-import { API_URL } from "@/lib/api-url";
+import { API_URL } from '@/lib/api-url';
 
 async function fetchLibrarySummary(): Promise<SteamLibrarySummary> {
   const res = await fetch(`${API_URL}/steam/library-summary`);
@@ -10,7 +10,7 @@ async function fetchLibrarySummary(): Promise<SteamLibrarySummary> {
     let message = `HTTP ${res.status}`;
     try {
       const body = (await res.json()) as { message?: string };
-      if (typeof body?.message === "string") message = body.message;
+      if (typeof body?.message === 'string') message = body.message;
     } catch {
       // not JSON — keep fallback
     }
@@ -21,7 +21,7 @@ async function fetchLibrarySummary(): Promise<SteamLibrarySummary> {
 
 export function useSteamLibrarySummary() {
   return useQuery({
-    queryKey: ["steam", "library-summary"],
+    queryKey: ['steam', 'library-summary'],
     queryFn: fetchLibrarySummary,
     // Backed by the 15-min owned-games poller, which rewrites the current
     // day's snapshot rather than appending one. Keep stale-time generous

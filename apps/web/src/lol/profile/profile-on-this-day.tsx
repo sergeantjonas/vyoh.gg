@@ -1,12 +1,12 @@
-import { CvSection } from "@/_shared/cv-section";
-import { SectionTitle } from "@/components/ui/section-title";
-import { fixedDateFormat } from "@/lib/fixed-date-format";
-import { ChampionSquareIcon } from "@/lol/_shared/assets/champion-square-icon";
-import { useChampionName } from "@/lol/champions/use-champions";
-import { Link } from "@tanstack/react-router";
-import type { OnThisDayYear } from "@vyoh/shared";
-import { type Variants, m } from "motion/react";
-import { useOnThisDay } from "./use-on-this-day";
+import { CvSection } from '@/_shared/cv-section';
+import { SectionTitle } from '@/components/ui/section-title';
+import { fixedDateFormat } from '@/lib/fixed-date-format';
+import { ChampionSquareIcon } from '@/lol/_shared/assets/champion-square-icon';
+import { useChampionName } from '@/lol/champions/use-champions';
+import { Link } from '@tanstack/react-router';
+import type { OnThisDayYear } from '@vyoh/shared';
+import { type Variants, m } from 'motion/react';
+import { useOnThisDay } from './use-on-this-day';
 
 const container: Variants = {
   hidden: { opacity: 0 },
@@ -15,12 +15,12 @@ const container: Variants = {
 
 const row: Variants = {
   hidden: { opacity: 0, x: -8 },
-  show: { opacity: 1, x: 0, transition: { type: "spring", stiffness: 380, damping: 30 } },
+  show: { opacity: 1, x: 0, transition: { type: 'spring', stiffness: 380, damping: 30 } },
 };
 
 // The date is a Brussels calendar day with no time, so it is formatted in UTC:
 // any zone west of UTC would move it back across midnight and print the day before.
-const DATE_FMT = fixedDateFormat("EEE, d MMM y", "UTC");
+const DATE_FMT = fixedDateFormat('EEE, d MMM y', 'UTC');
 
 export function formatOnThisDayDate(date: string): string {
   return DATE_FMT.format(new Date(`${date}T00:00:00Z`));
@@ -29,21 +29,21 @@ export function formatOnThisDayDate(date: string): string {
 const MAX_YEARS_SHOWN = 3;
 
 const YEARS_IN_WORDS = [
-  "A year",
-  "Two years",
-  "Three years",
-  "Four years",
-  "Five years",
-  "Six years",
-  "Seven years",
-  "Eight years",
-  "Nine years",
-  "Ten years",
+  'A year',
+  'Two years',
+  'Three years',
+  'Four years',
+  'Five years',
+  'Six years',
+  'Seven years',
+  'Eight years',
+  'Nine years',
+  'Ten years',
 ];
 
-export function onThisDayLabel(year: Pick<OnThisDayYear, "yearsAgo" | "exact">): string {
+export function onThisDayLabel(year: Pick<OnThisDayYear, 'yearsAgo' | 'exact'>): string {
   const span = YEARS_IN_WORDS[year.yearsAgo - 1] ?? `${year.yearsAgo} years`;
-  return `${span} ago ${year.exact ? "today" : "this week"}`;
+  return `${span} ago ${year.exact ? 'today' : 'this week'}`;
 }
 
 export function ProfileOnThisDay({ accountSlug }: { accountSlug: string }) {
@@ -58,12 +58,7 @@ export function ProfileOnThisDay({ accountSlug }: { accountSlug: string }) {
     <CvSection minHeight={180}>
       <div className="flex flex-col gap-2">
         <SectionTitle>On this day</SectionTitle>
-        <m.div
-          initial="hidden"
-          animate="show"
-          variants={container}
-          className="flex flex-col gap-2"
-        >
+        <m.div initial="hidden" animate="show" variants={container} className="flex flex-col gap-2">
           {years.map((year) => {
             const { headline } = year;
             const losses = year.games - year.wins;
@@ -87,8 +82,8 @@ export function ProfileOnThisDay({ accountSlug }: { accountSlug: string }) {
                       {formatOnThisDayDate(year.date)}
                     </div>
                     <div className="truncate text-xs text-muted-foreground">
-                      {year.games} {year.games === 1 ? "game" : "games"} · {year.wins}W{" "}
-                      {losses}L · mostly {championName(year.topChampion)}
+                      {year.games} {year.games === 1 ? 'game' : 'games'} · {year.wins}W {losses}L ·
+                      mostly {championName(year.topChampion)}
                     </div>
                   </div>
                   <div className="text-right text-sm tabular-nums text-muted-foreground">
@@ -96,11 +91,9 @@ export function ProfileOnThisDay({ accountSlug }: { accountSlug: string }) {
                       {headline.kills} / {headline.deaths} / {headline.assists}
                     </div>
                     <div
-                      className={
-                        headline.win ? "text-xs text-emerald-400" : "text-xs text-red-400"
-                      }
+                      className={headline.win ? 'text-xs text-emerald-400' : 'text-xs text-red-400'}
                     >
-                      {headline.win ? "Win" : "Loss"}
+                      {headline.win ? 'Win' : 'Loss'}
                     </div>
                   </div>
                 </Link>

@@ -1,18 +1,18 @@
-import { HttpError } from "@/lib/http-error";
-import { useQuery } from "@tanstack/react-query";
-import type { LolAccount, PregameCalibrationByQueue } from "@vyoh/shared";
+import { HttpError } from '@/lib/http-error';
+import { useQuery } from '@tanstack/react-query';
+import type { LolAccount, PregameCalibrationByQueue } from '@vyoh/shared';
 
-import { API_URL } from "@/lib/api-url";
+import { API_URL } from '@/lib/api-url';
 
 async function fetchPregameCalibration(
   account: LolAccount,
-  queueIds: readonly number[]
+  queueIds: readonly number[],
 ): Promise<PregameCalibrationByQueue> {
   const url = new URL(
-    `${API_URL}/lol/summoners/${encodeURIComponent(account.region)}/${encodeURIComponent(account.gameName)}/${encodeURIComponent(account.tagLine)}/pregame-calibration`
+    `${API_URL}/lol/summoners/${encodeURIComponent(account.region)}/${encodeURIComponent(account.gameName)}/${encodeURIComponent(account.tagLine)}/pregame-calibration`,
   );
   if (queueIds.length > 0) {
-    url.searchParams.set("queueIds", queueIds.join(","));
+    url.searchParams.set('queueIds', queueIds.join(','));
   }
 
   const res = await fetch(url);
@@ -20,7 +20,7 @@ async function fetchPregameCalibration(
     let message = `HTTP ${res.status}`;
     try {
       const body = (await res.json()) as { message?: string };
-      if (typeof body?.message === "string") message = body.message;
+      if (typeof body?.message === 'string') message = body.message;
     } catch {
       // not JSON — keep fallback
     }
@@ -31,20 +31,20 @@ async function fetchPregameCalibration(
 
 export function usePregameCalibration(
   account: LolAccount | undefined,
-  queueIds: readonly number[]
+  queueIds: readonly number[],
 ) {
   const sortedIds = [...queueIds].sort((a, b) => a - b);
   return useQuery({
     queryKey: [
-      "lol",
-      "pregame-calibration",
+      'lol',
+      'pregame-calibration',
       account?.region,
       account?.gameName,
       account?.tagLine,
-      sortedIds.join(","),
+      sortedIds.join(','),
     ],
     queryFn: () => {
-      if (!account) throw new Error("No account");
+      if (!account) throw new Error('No account');
       return fetchPregameCalibration(account, sortedIds);
     },
     enabled: account !== undefined,

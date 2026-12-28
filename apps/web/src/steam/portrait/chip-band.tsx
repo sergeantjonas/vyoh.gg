@@ -1,6 +1,6 @@
-import { CardDensityProvider } from "@/components/card-density";
-import { cn } from "@/lib/utils";
-import type { ReactNode } from "react";
+import { CardDensityProvider } from '@/components/card-density';
+import { cn } from '@/lib/utils';
+import type { ReactNode } from 'react';
 
 // The supporting facts under each hero band. Rows, not columns: CSS multi-column
 // packs by height, which fills the band but scatters it — one column ends up
@@ -16,14 +16,14 @@ import type { ReactNode } from "react";
 // chips across three columns strand one on a row of its own with two empty
 // cells beside it, where four across two fill both rows exactly.
 const COLUMNS = {
-  2: "md:grid-cols-2",
-  3: "md:grid-cols-2 xl:grid-cols-3",
+  2: 'md:grid-cols-2',
+  3: 'md:grid-cols-2 xl:grid-cols-3',
   // Exactly three cards, which the two-column step would strand one of for the
   // whole md–xl range. Three-up from `md` costs 225 px columns at that
   // breakpoint against the 275 px every other band settles at — measured, that
   // is 37 px of extra card height and 223 px less band, because the alternative
   // is three full-width cards carrying a chip's worth of text each.
-  "3-up": "md:grid-cols-3",
+  '3-up': 'md:grid-cols-3',
 } as const;
 
 export function ChipBand({
@@ -35,7 +35,7 @@ export function ChipBand({
 }) {
   return (
     <CardDensityProvider value="compact">
-      <div className={cn("grid grid-cols-1 gap-3", COLUMNS[columns])}>{children}</div>
+      <div className={cn('grid grid-cols-1 gap-3', COLUMNS[columns])}>{children}</div>
     </CardDensityProvider>
   );
 }

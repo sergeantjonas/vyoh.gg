@@ -1,8 +1,8 @@
-import { PersonalRecord } from "@/components/personal-record";
-import { Sparkline } from "@/components/ui/sparkline";
-import { cn } from "@/lib/utils";
-import { rankEmblemUrl } from "@/lol/_shared/assets/champion-icon";
-import { useRankedEmblemYear } from "@/lol/_shared/use-ranked-emblem-year";
+import { PersonalRecord } from '@/components/personal-record';
+import { Sparkline } from '@/components/ui/sparkline';
+import { cn } from '@/lib/utils';
+import { rankEmblemUrl } from '@/lol/_shared/assets/champion-icon';
+import { useRankedEmblemYear } from '@/lol/_shared/use-ranked-emblem-year';
 import {
   RANKED_QUEUE_KEYS,
   RANKED_QUEUE_KEY_TO_ID,
@@ -11,10 +11,10 @@ import {
   type RankedQueueKey,
   formatPercent,
   queueLabel,
-} from "@vyoh/shared";
-import { Flame } from "lucide-react";
-import { m, useReducedMotion } from "motion/react";
-import { TIER_COLOR, TIER_GLOW } from "./tier-colors";
+} from '@vyoh/shared';
+import { Flame } from 'lucide-react';
+import { m, useReducedMotion } from 'motion/react';
+import { TIER_COLOR, TIER_GLOW } from './tier-colors';
 
 // Queue rendering uses the canonical compact labels ("Ranked Solo" / "Ranked
 // Flex" / "Ranked 5s"), keyed by the League-V4 queueType string we get back in
@@ -24,22 +24,19 @@ const QUEUE_LABEL: Record<string, string> = Object.fromEntries(
   RANKED_QUEUE_KEYS.map((key) => [
     RANKED_QUEUE_KEY_TO_TYPE[key],
     queueLabel(RANKED_QUEUE_KEY_TO_ID[key]),
-  ])
+  ]),
 );
 
 // Every ranked player has solo and flex, so both hold a column even when
 // unranked — the strip must not reflow to one. A ladder beyond those two only
 // earns a column once the account has standing on it; a permanently-empty
 // third column costs hero space that most accounts would never fill.
-const ALWAYS_SHOWN: ReadonlySet<RankedQueueKey> = new Set<RankedQueueKey>([
-  "solo",
-  "flex",
-]);
-const APEX_TIERS = new Set(["MASTER", "GRANDMASTER", "CHALLENGER"]);
+const ALWAYS_SHOWN: ReadonlySet<RankedQueueKey> = new Set<RankedQueueKey>(['solo', 'flex']);
+const APEX_TIERS = new Set(['MASTER', 'GRANDMASTER', 'CHALLENGER']);
 
 function tierLabel(entry: RankEntry): string {
   const tier = entry.tier.charAt(0) + entry.tier.slice(1).toLowerCase();
-  const division = APEX_TIERS.has(entry.tier) ? "" : ` ${entry.rank}`;
+  const division = APEX_TIERS.has(entry.tier) ? '' : ` ${entry.rank}`;
   return `${tier}${division}`;
 }
 
@@ -76,17 +73,17 @@ function RankCell({
   // 0.42) so each crest "lands" into the strip rather than racing alongside.
   // Reduced motion: crest renders static with no transition.
   const crestReveal = {
-    initial: reduced ? false : ({ opacity: 0, scale: 0.6, filter: "blur(4px)" } as const),
+    initial: reduced ? false : ({ opacity: 0, scale: 0.6, filter: 'blur(4px)' } as const),
     animate: {
       opacity: compact ? 0 : 1,
       scale: compact ? 0.6 : 1,
-      filter: compact ? "blur(4px)" : "blur(0px)",
+      filter: compact ? 'blur(4px)' : 'blur(0px)',
     },
     transition: reduced
       ? { duration: 0 }
       : compact
-        ? { duration: 0.18, ease: "easeOut" as const }
-        : { delay: 0.42, type: "spring" as const, stiffness: 220, damping: 18 },
+        ? { duration: 0.18, ease: 'easeOut' as const }
+        : { delay: 0.42, type: 'spring' as const, stiffness: 220, damping: 18 },
   };
   // Ambient drift — very slow continuous rotation that gives the settled
   // crest a sense of life without ever reading as motion. ±1.2deg over 12s
@@ -101,7 +98,7 @@ function RankCell({
           transition: {
             duration: 12,
             repeat: Number.POSITIVE_INFINITY,
-            ease: "easeInOut" as const,
+            ease: 'easeInOut' as const,
           },
         };
 
@@ -127,7 +124,7 @@ function RankCell({
                 className="-z-10 absolute -inset-0.5 rounded-full bg-foreground/15 opacity-50 blur-md"
               />
               <img
-                src={rankEmblemUrl("UNRANKED", emblemYear)}
+                src={rankEmblemUrl('UNRANKED', emblemYear)}
                 alt=""
                 loading="eager"
                 className="size-14 object-contain opacity-55 brightness-150 grayscale sm:size-16"
@@ -150,12 +147,11 @@ function RankCell({
     );
   }
 
-  const tierColor = TIER_COLOR[entry.tier] ?? "text-foreground";
-  const tierGlow = TIER_GLOW[entry.tier] ?? "bg-foreground/10";
+  const tierColor = TIER_COLOR[entry.tier] ?? 'text-foreground';
+  const tierGlow = TIER_GLOW[entry.tier] ?? 'bg-foreground/10';
   const { wins, losses } = entry;
   const total = wins != null && losses != null ? wins + losses : null;
-  const pct =
-    total != null && total > 0 && wins != null ? formatPercent(wins / total) : null;
+  const pct = total != null && total > 0 && wins != null ? formatPercent(wins / total) : null;
 
   return (
     <div className="flex min-w-0 flex-1 items-center justify-center gap-3">
@@ -173,8 +169,8 @@ function RankCell({
             <span
               aria-hidden
               className={cn(
-                "-z-10 absolute -inset-0.5 rounded-full opacity-[0.22] blur-md",
-                tierGlow
+                '-z-10 absolute -inset-0.5 rounded-full opacity-[0.22] blur-md',
+                tierGlow,
               )}
             />
             <img
@@ -195,7 +191,7 @@ function RankCell({
             <Flame className="size-3 shrink-0 text-orange-400 drop-shadow-[0_0_4px_rgba(251,146,60,0.6)]" />
           )}
         </div>
-        <span className={cn("font-semibold text-xl tracking-tight", tierColor)}>
+        <span className={cn('font-semibold text-xl tracking-tight', tierColor)}>
           {tierLabel(entry)}
         </span>
         <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm text-muted-foreground">
@@ -210,7 +206,7 @@ function RankCell({
               </PersonalRecord>
             ) : (
               entry.leaguePoints
-            )}{" "}
+            )}{' '}
             LP
           </span>
           {recentLp && recentLp.length >= 5 && (
@@ -224,12 +220,10 @@ function RankCell({
               tooltip={
                 <div className="flex flex-col gap-0.5">
                   <span className="font-medium">LP trend</span>
-                  <span className="text-muted-foreground">
-                    last {recentLp.length} snapshots
-                  </span>
+                  <span className="text-muted-foreground">last {recentLp.length} snapshots</span>
                   <span className="font-mono tabular-nums">
-                    {recentLp[0]} → {recentLp[recentLp.length - 1]} (min{" "}
-                    {Math.min(...recentLp)} · max {Math.max(...recentLp)})
+                    {recentLp[0]} → {recentLp[recentLp.length - 1]} (min {Math.min(...recentLp)} ·
+                    max {Math.max(...recentLp)})
                   </span>
                 </div>
               }
@@ -237,7 +231,7 @@ function RankCell({
           )}
           {wins != null && losses != null && (
             <span className="tabular-nums">
-              {wins}W {losses}L{pct != null ? ` · ${pct}` : ""}
+              {wins}W {losses}L{pct != null ? ` · ${pct}` : ''}
             </span>
           )}
         </div>
@@ -268,7 +262,7 @@ export function HeroRankStrip({
   const reduced = useReducedMotion();
   const byQueue = new Map(entries.map((e) => [e.queueId, e]));
   const shown = RANKED_QUEUE_KEYS.filter(
-    (key) => ALWAYS_SHOWN.has(key) || byQueue.has(RANKED_QUEUE_KEY_TO_TYPE[key])
+    (key) => ALWAYS_SHOWN.has(key) || byQueue.has(RANKED_QUEUE_KEY_TO_TYPE[key]),
   );
 
   return (
@@ -288,7 +282,7 @@ export function HeroRankStrip({
             label={QUEUE_LABEL[queueId] ?? queueId}
             compact={compact}
             reduced={!!reduced}
-            accountSlug={accountSlug ?? ""}
+            accountSlug={accountSlug ?? ''}
             queueKey={key}
           />
         );

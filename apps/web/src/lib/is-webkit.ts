@@ -14,7 +14,7 @@
 // every router classification call; `navigator.vendor` is not expected to
 // change at runtime.
 const cached: boolean =
-  typeof navigator !== "undefined" && navigator.vendor === "Apple Computer, Inc.";
+  typeof navigator !== 'undefined' && navigator.vendor === 'Apple Computer, Inc.';
 
 export function isWebKit(): boolean {
   return cached;

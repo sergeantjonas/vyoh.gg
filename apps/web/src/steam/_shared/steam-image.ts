@@ -16,7 +16,7 @@
 // Every URL here is rendered into an <img>/<video> src, so it uses the public
 // base rather than the fetch one — the two diverge under SSR, and markup has
 // to carry the origin the visitor's browser can reach.
-import { API_PUBLIC_URL } from "@/lib/api-url";
+import { API_PUBLIC_URL } from '@/lib/api-url';
 
 const ACHIEVEMENT_SCHEMA_VERSION = 1;
 // Bump when the backdrop proxy chain changes preference order.
@@ -36,13 +36,10 @@ const BACKDROP_SCHEMA_VERSION = 3;
 const LOGO_SCHEMA_VERSION = 2;
 
 function cacheKey(assetTimestamp?: number | bigint | null): string {
-  return assetTimestamp != null ? assetTimestamp.toString() : "0";
+  return assetTimestamp != null ? assetTimestamp.toString() : '0';
 }
 
-export function steamCapsuleUrl(
-  appid: number,
-  assetTimestamp?: number | bigint | null
-): string {
+export function steamCapsuleUrl(appid: number, assetTimestamp?: number | bigint | null): string {
   return `${API_PUBLIC_URL}/img/steam/capsule/${appid}/${cacheKey(assetTimestamp)}.webp`;
 }
 
@@ -53,14 +50,14 @@ export function steamCapsuleUrl(
 // preview lists) where 231×87 is correctly sized.
 export function steamCapsuleLargeUrl(
   appid: number,
-  assetTimestamp?: number | bigint | null
+  assetTimestamp?: number | bigint | null,
 ): string {
   return `${API_PUBLIC_URL}/img/steam/capsule-large/${appid}/${cacheKey(assetTimestamp)}.webp`;
 }
 
 export function steamLibraryCapsuleUrl(
   appid: number,
-  assetTimestamp?: number | bigint | null
+  assetTimestamp?: number | bigint | null,
 ): string {
   return `${API_PUBLIC_URL}/img/steam/library-capsule/${appid}/${cacheKey(assetTimestamp)}.webp`;
 }
@@ -76,9 +73,9 @@ export function steamLibraryCapsuleUrl(
 export function steamLibraryHeroUrl(
   appid: number,
   assetTimestamp?: number | bigint | null,
-  flipHero?: boolean
+  flipHero?: boolean,
 ): string {
-  const flip = flipHero ? "flip" : "noflip";
+  const flip = flipHero ? 'flip' : 'noflip';
   return `${API_PUBLIC_URL}/img/steam/hero/${flip}/${appid}/${cacheKey(assetTimestamp)}.webp`;
 }
 
@@ -91,15 +88,15 @@ export function steamLibraryHeroUrl(
 export function steamLibraryHeroLargeUrl(
   appid: number,
   assetTimestamp?: number | bigint | null,
-  flipHero?: boolean
+  flipHero?: boolean,
 ): string {
-  const flip = flipHero ? "flip" : "noflip";
+  const flip = flipHero ? 'flip' : 'noflip';
   return `${API_PUBLIC_URL}/img/steam/hero-large/${flip}/${appid}/${cacheKey(assetTimestamp)}.webp`;
 }
 
 export function steamLibraryLogoUrl(
   appid: number,
-  assetTimestamp?: number | bigint | null
+  assetTimestamp?: number | bigint | null,
 ): string {
   return `${API_PUBLIC_URL}/img/steam/logo/${LOGO_SCHEMA_VERSION}/${appid}/${cacheKey(assetTimestamp)}.webp`;
 }
@@ -115,9 +112,9 @@ export function steamLibraryLogoUrl(
 export function steamPageBackgroundUrl(
   appid: number,
   assetTimestamp?: number | bigint | null,
-  flipHero?: boolean
+  flipHero?: boolean,
 ): string {
-  const flip = flipHero ? "flip" : "noflip";
+  const flip = flipHero ? 'flip' : 'noflip';
   return `${API_PUBLIC_URL}/img/steam/backdrop/${BACKDROP_SCHEMA_VERSION}/${flip}/${appid}/${cacheKey(assetTimestamp)}.webp`;
 }
 
@@ -158,7 +155,7 @@ export function makeHeroFallbackHandlers({
       onMissing();
       return;
     }
-    target.dataset.fellBack = "1";
+    target.dataset.fellBack = '1';
     target.src = steamPageBackgroundUrl(appid, assetTimestamp, flipHero);
   };
   return {
@@ -170,12 +167,8 @@ export function makeHeroFallbackHandlers({
   };
 }
 
-export function steamAchievementIconUrl(
-  appid: number,
-  apiName: string,
-  gray = false
-): string {
-  const route = gray ? "achievement-gray" : "achievement";
+export function steamAchievementIconUrl(appid: number, apiName: string, gray = false): string {
+  const route = gray ? 'achievement-gray' : 'achievement';
   return `${API_PUBLIC_URL}/img/steam/${route}/${appid}/${apiName}/${ACHIEVEMENT_SCHEMA_VERSION}.webp`;
 }
 

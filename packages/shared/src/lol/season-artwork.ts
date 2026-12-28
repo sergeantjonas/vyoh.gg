@@ -31,7 +31,7 @@ const PAD_Y = 80;
 const KNOT_COUNT = 5;
 
 const HEX_RE = /^#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/;
-const FALLBACK_HEX = "#888888";
+const FALLBACK_HEX = '#888888';
 
 function safeHex(hex: string): string {
   return HEX_RE.test(hex) ? hex : FALLBACK_HEX;
@@ -39,7 +39,7 @@ function safeHex(hex: string): string {
 
 export function renderSeasonRidge(
   matches: readonly SeasonArtworkMatch[],
-  options: SeasonRidgeOptions = {}
+  options: SeasonRidgeOptions = {},
 ): string {
   const width = options.width ?? RIDGE_WIDTH;
   const height = options.height ?? RIDGE_HEIGHT;
@@ -49,13 +49,11 @@ export function renderSeasonRidge(
     `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">`,
   ];
   if (options.background !== undefined) {
-    parts.push(
-      `<rect width="${width}" height="${height}" fill="${safeHex(options.background)}"/>`
-    );
+    parts.push(`<rect width="${width}" height="${height}" fill="${safeHex(options.background)}"/>`);
   }
   if (n === 0) {
-    parts.push("</svg>");
-    return parts.join("\n");
+    parts.push('</svg>');
+    return parts.join('\n');
   }
 
   const walk: number[] = [];
@@ -67,19 +65,16 @@ export function renderSeasonRidge(
   const min = Math.min(0, ...walk);
   const max = Math.max(0, ...walk);
   const x = (i: number) => PAD_X + (i / (n - 1 || 1)) * (width - 2 * PAD_X);
-  const y = (v: number) =>
-    PAD_Y + (1 - (v - min) / (max - min || 1)) * (height - 2 * PAD_Y);
+  const y = (v: number) => PAD_Y + (1 - (v - min) / (max - min || 1)) * (height - 2 * PAD_Y);
 
   parts.push(
-    `<line x1="${PAD_X}" y1="${y(0).toFixed(1)}" x2="${width - PAD_X}" y2="${y(0).toFixed(1)}" stroke="#ffffff" stroke-opacity="0.08" stroke-width="1"/>`
+    `<line x1="${PAD_X}" y1="${y(0).toFixed(1)}" x2="${width - PAD_X}" y2="${y(0).toFixed(1)}" stroke="#ffffff" stroke-opacity="0.08" stroke-width="1"/>`,
   );
 
   // the mass below the walk, a faint mountain silhouette
-  const walkPoints = walk
-    .map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`)
-    .join(" ");
+  const walkPoints = walk.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
   parts.push(
-    `<polygon points="${x(0).toFixed(1)},${height - 20} ${walkPoints} ${x(n - 1).toFixed(1)},${height - 20}" fill="#ffffff" fill-opacity="0.025"/>`
+    `<polygon points="${x(0).toFixed(1)},${height - 20} ${walkPoints} ${x(n - 1).toFixed(1)},${height - 20}" fill="#ffffff" fill-opacity="0.025"/>`,
   );
 
   // the thread: one segment per match, colored by that match's champion
@@ -89,7 +84,7 @@ export function renderSeasonRidge(
     const cx = x(i);
     const cy = y(walk[i] ?? 0);
     parts.push(
-      `<line x1="${prevX.toFixed(1)}" y1="${prevY.toFixed(1)}" x2="${cx.toFixed(1)}" y2="${cy.toFixed(1)}" stroke="${safeHex(m.colorHex)}" stroke-opacity="0.92" stroke-width="2.6" stroke-linecap="round"/>`
+      `<line x1="${prevX.toFixed(1)}" y1="${prevY.toFixed(1)}" x2="${cx.toFixed(1)}" y2="${cy.toFixed(1)}" stroke="${safeHex(m.colorHex)}" stroke-opacity="0.92" stroke-width="2.6" stroke-linecap="round"/>`,
     );
     prevX = cx;
     prevY = cy;
@@ -108,10 +103,10 @@ export function renderSeasonRidge(
     const ky = y(walk[i] ?? 0).toFixed(1);
     parts.push(
       `<circle cx="${kx}" cy="${ky}" r="9" fill="${c}" fill-opacity="0.25"/>`,
-      `<circle cx="${kx}" cy="${ky}" r="3.6" fill="${c}"/>`
+      `<circle cx="${kx}" cy="${ky}" r="3.6" fill="${c}"/>`,
     );
   }
 
-  parts.push("</svg>");
-  return parts.join("\n");
+  parts.push('</svg>');
+  return parts.join('\n');
 }

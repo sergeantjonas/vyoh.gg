@@ -2,8 +2,8 @@
 // Player Portrait. Everything here derives from tables the pollers already
 // fill; no Steam Web API call happens at request time.
 
-import type { CompletionSummary } from "./completion.ts";
-import type { GenreFingerprint } from "./fingerprint.ts";
+import type { CompletionSummary } from './completion.ts';
+import type { GenreFingerprint } from './fingerprint.ts';
 
 /** What "recently" asks for. What it gets is `SteamPortraitWindow`. */
 export const PORTRAIT_RECENT_WINDOW_DAYS = 90;

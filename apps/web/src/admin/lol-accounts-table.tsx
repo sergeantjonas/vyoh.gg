@@ -1,15 +1,15 @@
-import { Button } from "@/components/ui/button";
-import { ControlHint } from "@/components/ui/control-hint";
-import { fixedDateFormat } from "@/lib/fixed-date-format";
-import { cn } from "@/lib/utils";
-import { STATUS_TABLE_HEAD_CLASS } from "@/status/status-primitives";
-import { type AdminLolAccount, OWNER_TIME_ZONE } from "@vyoh/shared";
-import { Crown, Eye, EyeOff, Flame, Pause, Play, Star, Trash2 } from "lucide-react";
-import { useState } from "react";
-import { PurgeAccountDialog } from "./purge-account-dialog";
-import { useDeleteLolAccount, useUpdateLolAccount } from "./use-admin-accounts";
+import { Button } from '@/components/ui/button';
+import { ControlHint } from '@/components/ui/control-hint';
+import { fixedDateFormat } from '@/lib/fixed-date-format';
+import { cn } from '@/lib/utils';
+import { STATUS_TABLE_HEAD_CLASS } from '@/status/status-primitives';
+import { type AdminLolAccount, OWNER_TIME_ZONE } from '@vyoh/shared';
+import { Crown, Eye, EyeOff, Flame, Pause, Play, Star, Trash2 } from 'lucide-react';
+import { useState } from 'react';
+import { PurgeAccountDialog } from './purge-account-dialog';
+import { useDeleteLolAccount, useUpdateLolAccount } from './use-admin-accounts';
 
-const SINCE_FMT = fixedDateFormat("dd MMM y", OWNER_TIME_ZONE);
+const SINCE_FMT = fixedDateFormat('dd MMM y', OWNER_TIME_ZONE);
 
 /**
  * The roster, one row per tracked Riot account.
@@ -67,9 +67,7 @@ export function LolAccountsTable({ rows }: { rows: AdminLolAccount[] }) {
                 <td className="px-2 py-2">
                   <div className="flex items-center gap-1">
                     <ControlHint
-                      label={
-                        account.isOwner ? "Stop counting as mine" : "Count as one of mine"
-                      }
+                      label={account.isOwner ? 'Stop counting as mine' : 'Count as one of mine'}
                     >
                       <Button
                         variant="ghost"
@@ -84,22 +82,14 @@ export function LolAccountsTable({ rows }: { rows: AdminLolAccount[] }) {
                           })
                         }
                       >
-                        <Star
-                          className={cn(
-                            account.isOwner && "fill-current text-foreground"
-                          )}
-                        />
+                        <Star className={cn(account.isOwner && 'fill-current text-foreground')} />
                       </Button>
                     </ControlHint>
                     {/* Promotion only. Clearing the flag would leave a roster with
                         owners and no primary, which the api rejects — moving it
                         means promoting another row, which demotes this one. */}
                     <ControlHint
-                      label={
-                        account.isPrimary
-                          ? "The primary account"
-                          : "Make this the primary"
-                      }
+                      label={account.isPrimary ? 'The primary account' : 'Make this the primary'}
                     >
                       <Button
                         variant="ghost"
@@ -115,9 +105,7 @@ export function LolAccountsTable({ rows }: { rows: AdminLolAccount[] }) {
                         }
                       >
                         <Crown
-                          className={cn(
-                            account.isPrimary && "fill-current text-foreground"
-                          )}
+                          className={cn(account.isPrimary && 'fill-current text-foreground')}
                         />
                       </Button>
                     </ControlHint>
@@ -128,8 +116,8 @@ export function LolAccountsTable({ rows }: { rows: AdminLolAccount[] }) {
                   <ControlHint
                     label={
                       hidden
-                        ? "Show in the nav again"
-                        : "Drop from the nav — the pages stay reachable"
+                        ? 'Show in the nav again'
+                        : 'Drop from the nav — the pages stay reachable'
                     }
                   >
                     <Button
@@ -142,8 +130,8 @@ export function LolAccountsTable({ rows }: { rows: AdminLolAccount[] }) {
                       }
                     >
                       {hidden ? <EyeOff /> : <Eye />}
-                      <span className={cn(!hidden && "text-muted-foreground")}>
-                        {hidden ? "Hidden" : "Listed"}
+                      <span className={cn(!hidden && 'text-muted-foreground')}>
+                        {hidden ? 'Hidden' : 'Listed'}
                       </span>
                     </Button>
                   </ControlHint>
@@ -158,8 +146,8 @@ export function LolAccountsTable({ rows }: { rows: AdminLolAccount[] }) {
                   <ControlHint
                     label={
                       paused
-                        ? "Resume fetching new games"
-                        : "Stop fetching — history stays browsable"
+                        ? 'Resume fetching new games'
+                        : 'Stop fetching — history stays browsable'
                     }
                   >
                     <Button
@@ -175,8 +163,8 @@ export function LolAccountsTable({ rows }: { rows: AdminLolAccount[] }) {
                       }
                     >
                       {paused ? <Pause /> : <Play />}
-                      <span className={cn(!paused && "text-muted-foreground")}>
-                        {paused ? "Paused" : "Syncing"}
+                      <span className={cn(!paused && 'text-muted-foreground')}>
+                        {paused ? 'Paused' : 'Syncing'}
                       </span>
                     </Button>
                   </ControlHint>

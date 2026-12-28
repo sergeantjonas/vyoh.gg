@@ -1,14 +1,14 @@
-import { Injectable, Logger } from "@nestjs/common";
-import * as Sentry from "@sentry/nestjs";
+import { Injectable, Logger } from '@nestjs/common';
+import * as Sentry from '@sentry/nestjs';
 import {
   type SyncJobRun,
   type SyncJobStatus,
   type SyncJobTriggerResult,
   redactSecrets,
-} from "@vyoh/shared";
-import { SteamRateLimiterTimeoutError } from "../steam/client/rate-limiter.service";
-import { SteamClientError } from "../steam/client/steam-client.service";
-import { SYNC_JOBS, type SyncJobName } from "./sync-jobs.catalog";
+} from '@vyoh/shared';
+import { SteamRateLimiterTimeoutError } from '../steam/client/rate-limiter.service';
+import { SteamClientError } from '../steam/client/steam-client.service';
+import { SYNC_JOBS, type SyncJobName } from './sync-jobs.catalog';
 
 // `GET /status` is public, and these messages come from upstream clients that
 // build URLs by hand — Steam's among them, which carries its Web API key as a
@@ -44,8 +44,7 @@ interface JobState {
 // run is already in flight. Mirrors the `triggered: false` shape of a trigger
 // so both kinds of manual job read the same way to a caller.
 export type SyncJobExecution<T> =
-  | { ran: true; result: T }
-  | { ran: false; reason: "already running" };
+  { ran: true; result: T } | { ran: false; reason: 'already running' };
 
 /**
  * Single source of truth for "is a scheduled job running, and how did it last
@@ -99,8 +98,7 @@ export class SyncJobRegistry {
       // Not `state()`: it throws for an uncatalogued name, and this catch must
       // never reject.
       const failingSince = this.jobs.get(name)?.failingSince ?? null;
-      const withinGrace =
-        failingSince !== null && Date.now() - failingSince < TRANSIENT_GRACE_MS;
+      const withinGrace = failingSince !== null && Date.now() - failingSince < TRANSIENT_GRACE_MS;
       if (!(isTransientUpstream(err) && withinGrace)) {
         Sentry.captureException(err, { tags: { syncJob: name } });
       }
@@ -116,22 +114,19 @@ export class SyncJobRegistry {
    * difference from `run()` is that a failure is rethrown, because here there
    * is a caller to tell.
    */
-  async execute<T>(
-    name: SyncJobName,
-    work: () => Promise<T>
-  ): Promise<SyncJobExecution<T>> {
+  async execute<T>(name: SyncJobName, work: () => Promise<T>): Promise<SyncJobExecution<T>> {
     const job = this.state(name);
-    if (job.running) return { ran: false, reason: "already running" };
+    if (job.running) return { ran: false, reason: 'already running' };
 
     job.running = true;
     const startedAt = new Date();
     try {
       const result = await work();
-      job.lastRun = this.finish(startedAt, "ok");
+      job.lastRun = this.finish(startedAt, 'ok');
       job.failingSince = null;
       return { ran: true, result };
     } catch (err) {
-      job.lastRun = { ...this.finish(startedAt, "error"), error: messageFor(err) };
+      job.lastRun = { ...this.finish(startedAt, 'error'), error: messageFor(err) };
       job.failingSince ??= startedAt.getTime();
       throw err;
     } finally {
@@ -150,7 +145,7 @@ export class SyncJobRegistry {
    */
   trigger(name: SyncJobName, work: () => Promise<unknown>): SyncJobTriggerResult {
     if (this.state(name).running) {
-      return { triggered: false, reason: "already running", job: this.statusFor(name) };
+      return { triggered: false, reason: 'already running', job: this.statusFor(name) };
     }
     void this.run(name, work);
     return { triggered: true, job: this.statusFor(name) };
@@ -175,7 +170,7 @@ export class SyncJobRegistry {
     return job;
   }
 
-  private finish(startedAt: Date, outcome: SyncJobRun["outcome"]): SyncJobRun {
+  private finish(startedAt: Date, outcome: SyncJobRun['outcome']): SyncJobRun {
     const finishedAt = new Date();
     return {
       startedAt: startedAt.toISOString(),

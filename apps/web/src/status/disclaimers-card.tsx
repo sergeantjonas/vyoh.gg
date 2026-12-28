@@ -1,5 +1,5 @@
-import { useEffect, useRef } from "react";
-import { StatusCard } from "./status-primitives";
+import { useEffect, useRef } from 'react';
+import { StatusCard } from './status-primitives';
 
 // Long enough for the slowest card on the page on an ordinary connection.
 const SETTLE_MS = 5000;
@@ -16,8 +16,8 @@ export function DisclaimersCard() {
   // it down, so it is kept in view until they settle or the visitor scrolls.
   useEffect(() => {
     const card = ref.current;
-    if (!card?.parentElement || window.location.hash !== "#disclaimers") return;
-    const show = () => card.scrollIntoView({ block: "center" });
+    if (!card?.parentElement || window.location.hash !== '#disclaimers') return;
+    const show = () => card.scrollIntoView({ block: 'center' });
     show();
     const observer = new ResizeObserver(show);
     observer.observe(card.parentElement);
@@ -26,7 +26,7 @@ export function DisclaimersCard() {
       observer.disconnect();
       release.abort();
     };
-    for (const type of ["wheel", "touchstart", "pointerdown", "keydown"]) {
+    for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown']) {
       window.addEventListener(type, stop, { passive: true, signal: release.signal });
     }
     const timer = window.setTimeout(stop, SETTLE_MS);
@@ -39,10 +39,10 @@ export function DisclaimersCard() {
     <div id="disclaimers" ref={ref}>
       <StatusCard title="Disclaimers">
         <p className="text-pretty text-sm text-muted-foreground">
-          vyoh.gg isn't endorsed by Riot Games and doesn't reflect the views or opinions
-          of Riot Games or anyone officially involved in producing or managing Riot Games
-          properties. Riot Games, and all associated properties are trademarks or
-          registered trademarks of Riot Games, Inc.
+          vyoh.gg isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot
+          Games or anyone officially involved in producing or managing Riot Games properties. Riot
+          Games, and all associated properties are trademarks or registered trademarks of Riot
+          Games, Inc.
         </p>
       </StatusCard>
     </div>

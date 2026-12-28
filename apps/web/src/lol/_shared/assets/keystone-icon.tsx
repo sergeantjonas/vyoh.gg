@@ -1,15 +1,9 @@
-import { TOOLTIP_CONTENT_RICH } from "@/lib/tooltip";
-import { cn } from "@/lib/utils";
-import { usePerks } from "@/lol/_shared/analytics/use-perks";
-import * as TooltipPrimitive from "@radix-ui/react-tooltip";
+import { TOOLTIP_CONTENT_RICH } from '@/lib/tooltip';
+import { cn } from '@/lib/utils';
+import { usePerks } from '@/lol/_shared/analytics/use-perks';
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
 
-export function KeystoneIcon({
-  id,
-  className,
-}: {
-  id: number;
-  className?: string;
-}) {
+export function KeystoneIcon({ id, className }: { id: number; className?: string }) {
   const perks = usePerks();
   const perk = perks?.get(id);
   return (
@@ -20,12 +14,10 @@ export function KeystoneIcon({
             <img
               src={perk.iconUrl}
               alt={perk.name}
-              className={cn("size-4 rounded-full", className)}
+              className={cn('size-4 rounded-full', className)}
             />
           ) : (
-            <span
-              className={cn("inline-block size-4 rounded-full bg-muted/40", className)}
-            />
+            <span className={cn('inline-block size-4 rounded-full bg-muted/40', className)} />
           )}
         </span>
       </TooltipPrimitive.Trigger>
@@ -35,7 +27,7 @@ export function KeystoneIcon({
             side="top"
             sideOffset={6}
             collisionPadding={8}
-            className={cn(TOOLTIP_CONTENT_RICH, "max-w-72")}
+            className={cn(TOOLTIP_CONTENT_RICH, 'max-w-72')}
           >
             <div className="flex items-start gap-3">
               <img
@@ -44,9 +36,7 @@ export function KeystoneIcon({
                 aria-hidden="true"
                 className="size-10 shrink-0 rounded-full bg-muted"
               />
-              <div className="min-w-0 flex-1 text-sm font-semibold leading-tight">
-                {perk.name}
-              </div>
+              <div className="min-w-0 flex-1 text-sm font-semibold leading-tight">{perk.name}</div>
             </div>
             {perk.description && (
               <div className="mt-2 text-xs leading-relaxed text-muted-foreground">

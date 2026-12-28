@@ -8,16 +8,16 @@
 // budget. Lives under src/ so SWC emits decorator metadata for Nest DI;
 // running via tsx silently strips that metadata and breaks injection.
 
-import "dotenv/config";
-import { Logger } from "@nestjs/common";
-import { NestFactory } from "@nestjs/core";
-import { AppModule } from "../app.module";
-import { LolService } from "../lol/lol.service";
-import { PrismaService } from "../prisma/prisma.service";
-import { platformToRegional } from "../riot/regions";
-import { RiotService } from "../riot/riot.service";
+import 'dotenv/config';
+import { Logger } from '@nestjs/common';
+import { NestFactory } from '@nestjs/core';
+import { AppModule } from '../app.module';
+import { LolService } from '../lol/lol.service';
+import { PrismaService } from '../prisma/prisma.service';
+import { platformToRegional } from '../riot/regions';
+import { RiotService } from '../riot/riot.service';
 
-const CUTOFF_DAYS = Number(process.env.CUTOFF_DAYS ?? "90");
+const CUTOFF_DAYS = Number(process.env.CUTOFF_DAYS ?? '90');
 
 interface Row {
   matchId: string;
@@ -25,9 +25,9 @@ interface Row {
 }
 
 async function main() {
-  const logger = new Logger("RefetchRecentCache");
+  const logger = new Logger('RefetchRecentCache');
   const app = await NestFactory.createApplicationContext(AppModule, {
-    logger: ["log", "warn", "error"],
+    logger: ['log', 'warn', 'error'],
   });
 
   try {
@@ -52,7 +52,7 @@ async function main() {
     }
 
     logger.log(
-      `Refetching ${unique.size} unique matches (${rows.length} Match rows) within last ${CUTOFF_DAYS} days.`
+      `Refetching ${unique.size} unique matches (${rows.length} Match rows) within last ${CUTOFF_DAYS} days.`,
     );
 
     let done = 0;
@@ -68,8 +68,7 @@ async function main() {
           update: { detail: raw as unknown as object, cachedAt: new Date() },
         });
 
-        const gameVersion =
-          typeof raw?.info?.gameVersion === "string" ? raw.info.gameVersion : "";
+        const gameVersion = typeof raw?.info?.gameVersion === 'string' ? raw.info.gameVersion : '';
         if (gameVersion) {
           await prisma.match.updateMany({
             where: { matchId },

@@ -1,24 +1,24 @@
-import { type ChartDataColumn, ChartDataTable } from "@/components/chart-data-table";
-import { ChartTooltipShell } from "@/components/chart-tooltip";
-import { fixedDateFormat } from "@/lib/fixed-date-format";
-import { useElementWidth } from "@/lib/use-element-width";
-import { FactCard } from "@/steam/_shared/fact-card";
-import { FactCardData } from "@/steam/_shared/fact-card-data";
-import { Brush } from "@visx/brush";
-import type { Bounds } from "@visx/brush";
-import { scaleLinear } from "@visx/scale";
+import { type ChartDataColumn, ChartDataTable } from '@/components/chart-data-table';
+import { ChartTooltipShell } from '@/components/chart-tooltip';
+import { fixedDateFormat } from '@/lib/fixed-date-format';
+import { useElementWidth } from '@/lib/use-element-width';
+import { FactCard } from '@/steam/_shared/fact-card';
+import { FactCardData } from '@/steam/_shared/fact-card-data';
+import { Brush } from '@visx/brush';
+import type { Bounds } from '@visx/brush';
+import { scaleLinear } from '@visx/scale';
 import {
   OWNER_TIME_ZONE,
   type SteamPlaySessionDigest,
   type SteamSessions,
   formatHoursMinutes,
   localSlot,
-} from "@vyoh/shared";
-import { useMemo, useState } from "react";
-import { clockOf, headlineFor } from "./session-copy";
-import { useSteamSessions } from "./use-sessions";
+} from '@vyoh/shared';
+import { useMemo, useState } from 'react';
+import { clockOf, headlineFor } from './session-copy';
+import { useSteamSessions } from './use-sessions';
 
-const TITLE = "The strip";
+const TITLE = 'The strip';
 const ROW_H = 20;
 const BAR_H = 12;
 const AXIS_H = 16;
@@ -40,27 +40,27 @@ const MIDNIGHT_OFFSET_H = (24 - DAY_START_HOUR) % 24;
  * pointer mid-drag.
  */
 const SPAN_DAYS = 14;
-const SPAN_WORDS = "two weeks";
+const SPAN_WORDS = 'two weeks';
 /** Rough advance of one 10px glyph, for deciding whether a name fits beside its bar. */
 const CHAR_W = 5.6;
 /** Width the `now` mark's label claims to the right of its line. */
 const NOW_W = 24;
 
-const DAY_LABEL = new Intl.DateTimeFormat("en-GB", {
+const DAY_LABEL = new Intl.DateTimeFormat('en-GB', {
   timeZone: OWNER_TIME_ZONE,
-  weekday: "short",
-  day: "numeric",
+  weekday: 'short',
+  day: 'numeric',
 });
-const DATE_LABEL = new Intl.DateTimeFormat("en-GB", {
+const DATE_LABEL = new Intl.DateTimeFormat('en-GB', {
   timeZone: OWNER_TIME_ZONE,
-  weekday: "long",
-  day: "numeric",
-  month: "long",
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
 });
-const MONTH_LABEL = fixedDateFormat("d MMM", OWNER_TIME_ZONE);
-const DAY_OF_MONTH = new Intl.DateTimeFormat("en-GB", {
+const MONTH_LABEL = fixedDateFormat('d MMM', OWNER_TIME_ZONE);
+const DAY_OF_MONTH = new Intl.DateTimeFormat('en-GB', {
   timeZone: OWNER_TIME_ZONE,
-  day: "numeric",
+  day: 'numeric',
 });
 
 interface Bar {
@@ -151,11 +151,7 @@ function clockOffset(t: number, day: PlayDay): number {
   if (t >= day.end) return DAY_MIN;
   const at = new Date(t);
   const { hour } = localSlot(at, OWNER_TIME_ZONE);
-  return (
-    ((hour - DAY_START_HOUR + 24) % 24) * 60 +
-    at.getUTCMinutes() +
-    at.getUTCSeconds() / 60
-  );
+  return ((hour - DAY_START_HOUR + 24) % 24) * 60 + at.getUTCMinutes() + at.getUTCSeconds() / 60;
 }
 
 function segmentsOf(bars: readonly Bar[], day: PlayDay): Segment[] {
@@ -172,7 +168,7 @@ function segmentsOf(bars: readonly Bar[], day: PlayDay): Segment[] {
         ...new Set(
           bar.unlockTimes
             .filter((t) => t >= day.start && t < day.end)
-            .map((t) => clockOffset(t, day))
+            .map((t) => clockOffset(t, day)),
         ),
       ],
     });
@@ -228,7 +224,7 @@ function fitName(name: string, room: number): string | null {
 }
 
 function clockLabel(offsetH: number): string {
-  return `${String((DAY_START_HOUR + offsetH) % 24).padStart(2, "0")}:00`;
+  return `${String((DAY_START_HOUR + offsetH) % 24).padStart(2, '0')}:00`;
 }
 
 interface Hover {
@@ -263,23 +259,23 @@ function Strip({
 
   const xClock = useMemo(
     () => scaleLinear({ domain: [0, DAY_MIN], range: [LABEL_W, width] }),
-    [width]
+    [width],
   );
   const windowStart = days[0]?.start ?? 0;
   const windowEnd = days.at(-1)?.end ?? 0;
   const xMini = useMemo(
     () => scaleLinear({ domain: [windowStart, windowEnd], range: [0, plotW] }),
-    [windowStart, windowEnd, plotW]
+    [windowStart, windowEnd, plotW],
   );
   const yMini = useMemo(() => scaleLinear({ domain: [0, 1], range: [MINIMAP_H, 0] }), []);
 
   const rows = useMemo(
     () => visible.map((day) => ({ day, segments: segmentsOf(bars, day) })),
-    [bars, visible]
+    [bars, visible],
   );
   const games = useMemo(
     () => sharesIn(bars, visible[0]?.start ?? 0, visible.at(-1)?.end ?? 0),
-    [bars, visible]
+    [bars, visible],
   );
   const lead = games[0];
 
@@ -288,17 +284,16 @@ function Strip({
   const density = useMemo(() => {
     const ms = days.map((d) =>
       bars.reduce(
-        (sum, b) =>
-          sum + Math.max(0, Math.min(b.end, d.end) - Math.max(b.start, d.start)),
-        0
-      )
+        (sum, b) => sum + Math.max(0, Math.min(b.end, d.end) - Math.max(b.start, d.start)),
+        0,
+      ),
     );
     const max = Math.max(1, ...ms);
     return ms.map((v) => v / max);
   }, [bars, days]);
   const monthStarts = useMemo(
-    () => days.filter((d) => DAY_OF_MONTH.format(new Date(d.start)) === "1"),
-    [days]
+    () => days.filter((d) => DAY_OF_MONTH.format(new Date(d.start)) === '1'),
+    [days],
   );
 
   const step = (plotW / 24) * 3 >= 40 ? 3 : 6;
@@ -324,10 +319,7 @@ function Strip({
           className="flex min-w-0 items-center gap-1.5 text-[10px] text-muted-foreground/70 leading-none"
           style={{ paddingLeft: LABEL_W }}
         >
-          <span
-            aria-hidden="true"
-            className="size-2 shrink-0 rounded-[2px] bg-theme-strong"
-          />
+          <span aria-hidden="true" className="size-2 shrink-0 rounded-[2px] bg-theme-strong" />
           <span className="truncate">{lead.name}</span>
           {games.length > 1 && (
             <>
@@ -336,7 +328,7 @@ function Strip({
                 className="ml-2 size-2 shrink-0 rounded-[2px] bg-muted-foreground/45"
               />
               <span className="shrink-0">
-                {games.length === 2 ? "1 other game" : `${games.length - 1} other games`}
+                {games.length === 2 ? '1 other game' : `${games.length - 1} other games`}
               </span>
             </>
           )}
@@ -363,7 +355,7 @@ function Strip({
                 height={ROW_H}
                 className="fill-foreground/[0.04]"
               />
-            ) : null
+            ) : null,
           )}
           {/* Hour grid; midnight drawn stronger so late nights read as late */}
           {ticks.map((h) => (
@@ -373,14 +365,14 @@ function Strip({
                 x2={xClock(h * 60)}
                 y1={AXIS_H - 3}
                 y2={chartH}
-                className={h === MIDNIGHT_OFFSET_H ? "stroke-border" : "stroke-border/40"}
+                className={h === MIDNIGHT_OFFSET_H ? 'stroke-border' : 'stroke-border/40'}
                 strokeWidth={1}
               />
               {h < 24 && (
                 <text
                   x={xClock(h * 60)}
                   y={AXIS_H - 6}
-                  textAnchor={h === 0 ? "start" : "middle"}
+                  textAnchor={h === 0 ? 'start' : 'middle'}
                   className="fill-muted-foreground/70 text-[9px] tabular-nums"
                 >
                   {clockLabel(h)}
@@ -399,7 +391,7 @@ function Strip({
                   y={y + ROW_H / 2}
                   dominantBaseline="central"
                   textAnchor="end"
-                  className={`text-[10px] tabular-nums ${isNowRow ? "fill-theme-strong" : "fill-muted-foreground"}`}
+                  className={`text-[10px] tabular-nums ${isNowRow ? 'fill-theme-strong' : 'fill-muted-foreground'}`}
                 >
                   {DAY_LABEL.format(new Date(day.start))}
                 </text>
@@ -422,10 +414,7 @@ function Strip({
                       // its word; the live bar ends on the mark, so its name
                       // goes after the word instead.
                       if (!seg.bar.live && nowX >= labelX - 4) {
-                        limit = Math.min(
-                          limit,
-                          nowLabelRight ? nowX - 4 : nowX - 3 - NOW_W - 4
-                        );
+                        limit = Math.min(limit, nowLabelRight ? nowX - 4 : nowX - 3 - NOW_W - 4);
                       } else if (nowLabelRight) {
                         labelX = Math.max(labelX, nowX + 3 + NOW_W + 4);
                       }
@@ -441,17 +430,17 @@ function Strip({
                         height={BAR_H}
                         rx={2}
                         pointerEvents="none"
-                        className={`${accent ? "fill-theme-strong" : "fill-muted-foreground/45"} ${
+                        className={`${accent ? 'fill-theme-strong' : 'fill-muted-foreground/45'} ${
                           seg.bar.live
-                            ? "opacity-70 motion-safe:animate-[pulse_2.4s_cubic-bezier(0.4,0,0.6,1)_infinite]"
-                            : ""
+                            ? 'opacity-70 motion-safe:animate-[pulse_2.4s_cubic-bezier(0.4,0,0.6,1)_infinite]'
+                            : ''
                         }`}
-                        strokeDasharray={seg.bar.live ? "3 2" : undefined}
+                        strokeDasharray={seg.bar.live ? '3 2' : undefined}
                         stroke={
                           seg.bar.live
                             ? accent
-                              ? "var(--color-theme-strong)"
-                              : "var(--color-muted-foreground)"
+                              ? 'var(--color-theme-strong)'
+                              : 'var(--color-muted-foreground)'
                             : undefined
                         }
                       />
@@ -461,7 +450,7 @@ function Strip({
                           cx={Math.min(Math.max(xClock(t), left + pad), left + w - pad)}
                           cy={barY + BAR_H / 2}
                           r={2}
-                          className={`fill-background ${accent ? "stroke-theme-strong" : "stroke-muted-foreground"}`}
+                          className={`fill-background ${accent ? 'stroke-theme-strong' : 'stroke-muted-foreground'}`}
                           strokeWidth={1}
                           pointerEvents="none"
                         />
@@ -487,8 +476,7 @@ function Strip({
                         height={ROW_H}
                         fill="transparent"
                         onPointerMove={(e) => {
-                          const box =
-                            e.currentTarget.ownerSVGElement?.getBoundingClientRect();
+                          const box = e.currentTarget.ownerSVGElement?.getBoundingClientRect();
                           if (!box) return;
                           setHover({
                             bar: seg.bar,
@@ -518,7 +506,7 @@ function Strip({
                 x={nowLabelRight ? nowX + 3 : nowX - 3}
                 y={AXIS_H + nowRow * ROW_H + ROW_H / 2}
                 dominantBaseline="central"
-                textAnchor={nowLabelRight ? "start" : "end"}
+                textAnchor={nowLabelRight ? 'start' : 'end'}
                 className="fill-theme-strong font-semibold text-[9px] uppercase tracking-[0.12em]"
               >
                 now
@@ -534,9 +522,7 @@ function Strip({
             top: hover ? hover.y + 12 : 0,
           }}
         >
-          <ChartTooltipShell>
-            {hover ? <BarTooltip bar={hover.bar} /> : null}
-          </ChartTooltipShell>
+          <ChartTooltipShell>{hover ? <BarTooltip bar={hover.bar} /> : null}</ChartTooltipShell>
         </div>
       </div>
 
@@ -605,10 +591,8 @@ function Strip({
               // Snap to the nearest day so a row is never half in the span.
               const nearest = days.reduce(
                 (best, d, i) =>
-                  Math.abs(d.start - x0) < Math.abs((days[best]?.start ?? 0) - x0)
-                    ? i
-                    : best,
-                0
+                  Math.abs(d.start - x0) < Math.abs((days[best]?.start ?? 0) - x0) ? i : best,
+                0,
               );
               setFirstStart(nearest >= latest ? null : (days[nearest]?.start ?? null));
             }}
@@ -616,9 +600,9 @@ function Strip({
             // the rows it selected once the drag lets go.
             onBrushEnd={() => setBrushKey((k) => k + 1)}
             selectedBoxStyle={{
-              fill: "var(--color-theme-strong)",
+              fill: 'var(--color-theme-strong)',
               fillOpacity: 0.16,
-              stroke: "var(--color-theme-strong)",
+              stroke: 'var(--color-theme-strong)',
               strokeWidth: 1,
               strokeOpacity: 0.7,
             }}
@@ -633,7 +617,7 @@ function Strip({
         <span>
           {firstDay && lastDay
             ? `${DATE_LABEL.format(new Date(firstDay.start))} to ${DATE_LABEL.format(new Date(lastDay.start))} · `
-            : ""}
+            : ''}
           drag the highlight to move through the weeks
         </span>
         {start !== latest && (
@@ -663,17 +647,15 @@ function BarTooltip({ bar }: { bar: Bar }) {
         {bar.name} · {formatHoursMinutes(minutes)}
       </p>
       <p className="text-muted-foreground tabular-nums">
-        {DATE_LABEL.format(new Date(bar.start))} · {clockOf(start)} to{" "}
-        {bar.live ? "now" : clockOf(end)}
+        {DATE_LABEL.format(new Date(bar.start))} · {clockOf(start)} to{' '}
+        {bar.live ? 'now' : clockOf(end)}
       </p>
       {bar.session && (
-        <p className="text-muted-foreground">
-          {headlineFor(bar.session, "implicit").sentence}
-        </p>
+        <p className="text-muted-foreground">{headlineFor(bar.session, 'implicit').sentence}</p>
       )}
       {bar.unlockTimes.length > 0 && (
         <p className="text-muted-foreground">
-          {bar.unlockTimes.length} {bar.unlockTimes.length === 1 ? "unlock" : "unlocks"}
+          {bar.unlockTimes.length} {bar.unlockTimes.length === 1 ? 'unlock' : 'unlocks'}
         </p>
       )}
     </div>
@@ -684,26 +666,24 @@ function ChartColumn(props: { bars: Bar[]; days: PlayDay[]; to: number }) {
   const { ref, width } = useElementWidth();
   return (
     <div ref={ref} className="min-w-0">
-      {width >= LABEL_W + 80 && props.days.length > 0 && (
-        <Strip {...props} width={width} />
-      )}
+      {width >= LABEL_W + 80 && props.days.length > 0 && <Strip {...props} width={width} />}
     </div>
   );
 }
 
 const TABLE_COLUMNS: ChartDataColumn<SteamPlaySessionDigest>[] = [
-  { key: "game", header: "Game", cell: (s) => s.game.name },
+  { key: 'game', header: 'Game', cell: (s) => s.game.name },
   {
-    key: "start",
-    header: "Started",
+    key: 'start',
+    header: 'Started',
     cell: (s) => `${DATE_LABEL.format(new Date(s.startedAt))} ${clockOf(s.startedAt)}`,
   },
   {
-    key: "duration",
-    header: "Duration",
+    key: 'duration',
+    header: 'Duration',
     cell: (s) => formatHoursMinutes(s.durationMinutes),
   },
-  { key: "unlocks", header: "Unlocks", cell: (s) => s.unlocks.length },
+  { key: 'unlocks', header: 'Unlocks', cell: (s) => s.unlocks.length },
 ];
 
 export function SessionTimelineCard() {
@@ -728,7 +708,7 @@ export function SessionTimelineCard() {
             // included; this card can only draw the ones it may name, so it
             // speaks of games rather than restating a number that would differ.
             metric={data.perGame.length}
-            metricLabel={{ singular: "game", plural: "games" }}
+            metricLabel={{ singular: 'game', plural: 'games' }}
             verdict={verdictFor(bars, days)}
             evidence={
               <>

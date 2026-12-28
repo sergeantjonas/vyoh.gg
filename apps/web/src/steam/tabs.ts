@@ -9,13 +9,13 @@
  * nobody files. `""` is the section index (`/steam`).
  */
 export const STEAM_TAB_SEGMENTS = [
-  "",
-  "portrait",
-  "sessions",
-  "library",
-  "wishlist",
-  "upcoming",
-  "achievements",
+  '',
+  'portrait',
+  'sessions',
+  'library',
+  'wishlist',
+  'upcoming',
+  'achievements',
 ] as const;
 
 export type SteamTabSegment = (typeof STEAM_TAB_SEGMENTS)[number];
@@ -26,13 +26,13 @@ export type SteamTabSegment = (typeof STEAM_TAB_SEGMENTS)[number];
  * the avatar and name in the strip are the link to the profile, and a
  * seventh tab beside them pushed the identity onto its own row.
  */
-export const STEAM_STRIP_SEGMENTS = STEAM_TAB_SEGMENTS.filter((s) => s !== "");
+export const STEAM_STRIP_SEGMENTS = STEAM_TAB_SEGMENTS.filter((s) => s !== '');
 
 /** Position in the tab strip, or -1 for anything outside it. */
 export function steamTabIndex(pathname: string): number {
-  if (pathname === "/steam" || pathname === "/steam/") return 0;
-  if (!pathname.startsWith("/steam/")) return -1;
-  const segment = pathname.slice("/steam/".length).split("/")[0] ?? "";
+  if (pathname === '/steam' || pathname === '/steam/') return 0;
+  if (!pathname.startsWith('/steam/')) return -1;
+  const segment = pathname.slice('/steam/'.length).split('/')[0] ?? '';
   return STEAM_TAB_SEGMENTS.indexOf(segment as SteamTabSegment);
 }
 
@@ -52,9 +52,6 @@ export function isSteamTabActive(tab: SteamTabDescriptor, pathname: string): boo
   return false;
 }
 
-export function steamTabIndexOf(
-  tabs: readonly SteamTabDescriptor[],
-  pathname: string
-): number {
+export function steamTabIndexOf(tabs: readonly SteamTabDescriptor[], pathname: string): number {
   return tabs.findIndex((tab) => isSteamTabActive(tab, pathname));
 }

@@ -36,7 +36,7 @@ export function parseAnimatableNumber(value: string): AnimatableNumber | null {
   if (!numericPart) return null;
   return {
     raw: Number.parseFloat(numericPart),
-    decimals: (match[2] ?? "").length,
-    suffix: match[3] ?? "",
+    decimals: (match[2] ?? '').length,
+    suffix: match[3] ?? '',
   };
 }
