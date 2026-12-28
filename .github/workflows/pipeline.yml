@@ -204,18 +204,12 @@ jobs:
             type=sha
             type=raw,value=main
 
-      # Platform, build args, cache scopes and the Sentry secret mount live in
-      # docker-bake.hcl, which reads their values from the job's env. `source: .`
-      # builds the checkout, as build-push-action's `context: .` did;
-      # bake-action's default would fetch the commit as a Git context instead.
-      #
-      # The Sentry token sits on this step, not the job, so no other step can
-      # read it. BuildKit leaves secrets out of the cache key, so the pass that
-      # actually runs the sourcemap upload has to be the one holding the token.
+      # Platform, build args and cache scopes live in docker-bake.hcl, which reads
+      # their values from the job's env. `source: .` builds the checkout, as
+      # build-push-action's `context: .` did; bake-action's default would fetch the
+      # commit as a Git context instead.
       - name: Build both images
         uses: docker/bake-action@v7
-        env:
-          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
         with:
           source: .
           files: |
@@ -270,17 +264,14 @@ jobs:
       #
       # A second pass over the graph the build step already built, from the
       # same files and job env, so every layer is in the builder's cache and
-      # this only uploads. The token rides here too so that if this pass ever
-      # did rebuild, the bundle it pushes would still get its sourcemaps.
-      # `cache-to` is cleared because the build step already exported it.
+      # this only uploads. `cache-to` is cleared because the build step already
+      # exported it.
       #
       # `provenance: false` because a single-platform image without attestations
       # is a plain manifest rather than an index carrying an `unknown/unknown`
       # entry, which is what keeps the GHCR package page readable.
       - name: Push both images
         uses: docker/bake-action@v7
-        env:
-          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
         with:
           source: .
           files: |
