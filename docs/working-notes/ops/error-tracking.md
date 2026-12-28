@@ -91,6 +91,7 @@ Tried with a stand-in for Sentry, with recognisable values in the address, a coo
 | The page's address with its query, the referrer, the browser's name | yes | yes | yes |
 | An error that repeats | each time | once, until another one comes | each time |
 
+- **Sentry works out the visitor's city by itself,** from the connection that a report from the browser comes in on, also with `infer_ip: "never"`. The table shows what we send, so it is not in there. No code of ours stops it, only a rule in Sentry's settings (Security & Privacy, Advanced Data Scrubbing): `[Remove] [Anything] from [$user.geo.**]`. `vyohgg-web` has that rule since 2026-12-28, and an error made on purpose that day came in without city, region and country. The api's project has none, because the city there is the server's. A new project for a browser needs it too.
 - **`sendDefaultPii: false` did not hold back bodies** in 10. Until this version, an error in a request sent its body along: the web vitals of a page, a list of match ids, or what the owner's own forms send.
 - **Prisma quotes the whole call** in the message of a `PrismaClientValidationError`. No setting of Sentry reaches the text of an error, so [drop-query-values.ts](../../../apps/api/src/prisma/drop-query-values.ts) takes the values out. What Postgres itself quotes, such as a text that is not a number, stays in. No raw query here takes such a value today.
 - **Repeats are sent on purpose.** 11 drops an error on a server that equals the one before it. A job that fails for a week would then look like one that failed once.
