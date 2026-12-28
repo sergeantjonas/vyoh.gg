@@ -1,10 +1,7 @@
-import * as Sentry from "@sentry/nestjs";
 import { RUM_RETENTION_DAYS, type RumBeacon } from "@vyoh/shared";
 import { describe, expect, it, vi } from "vitest";
 import type { PrismaService } from "../prisma/prisma.service";
 import { RUM_MAX_ROWS, RumService } from "./rum.service";
-
-vi.mock("@sentry/nestjs", () => ({ captureException: vi.fn() }));
 
 function makeService(
   opts: { boundary?: { recordedAt: Date }; rows?: Record<string, unknown>[] } = {}
@@ -68,16 +65,6 @@ describe("RumService.record", () => {
 });
 
 describe("RumService.prune", () => {
-  it("reports a failed hourly run to Sentry", async () => {
-    const { service, prisma } = makeService();
-    const failure = new Error("database away");
-    prisma.webVitalSample.deleteMany.mockRejectedValue(failure);
-    await expect(service.tick()).rejects.toBe(failure);
-    expect(Sentry.captureException).toHaveBeenCalledWith(failure, {
-      tags: { syncJob: "rum-prune" },
-    });
-  });
-
   it(`deletes samples recorded more than ${RUM_RETENTION_DAYS} days ago`, async () => {
     const { service, prisma } = makeService();
     const now = new Date("2026-10-01T04:00:00Z");

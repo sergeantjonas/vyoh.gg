@@ -2,7 +2,8 @@
 // libraries it instruments as they are loaded, so anything required ahead of
 // this runs uninstrumented.
 import * as Sentry from "@sentry/nestjs";
-import { scrubPayload } from "@vyoh/shared";
+import { DATA_COLLECTION, scrubPayload } from "@vyoh/shared";
+import { dropQueryValues } from "./prisma/drop-query-values";
 
 Sentry.init({
   // An absent DSN disables the SDK rather than failing, which is what lets this
@@ -14,9 +15,13 @@ Sentry.init({
   // The same deploy SHA the web image already carries, so an event names the
   // build it came from rather than "production".
   release: process.env.BUILD_COMMIT || undefined,
-  // Explicit rather than defaulted: this app's errors quote summoner names and
-  // Steam ids, and none of that needs attaching to a person.
-  sendDefaultPii: false,
+  // This app's errors quote summoner names and Steam ids, and none of that needs
+  // attaching to a person.
+  dataCollection: DATA_COLLECTION satisfies Sentry.ExhaustiveDataCollection,
+  // An error that equals the one before it is sent too. Without its repeats, a job
+  // that keeps failing looks in Sentry like one that failed once, and an issue
+  // closed too early never opens again.
+  integrations: (defaults) => defaults.filter(({ name }) => name !== "Dedupe"),
   // `tracesSampleRate` is *omitted*, not zeroed. The SDK decides whether to
   // install its performance machinery on `tracesSampleRate != null`, so a 0
   // still loads the Express, Prisma, pg and http instrumentation along with
@@ -29,7 +34,7 @@ Sentry.init({
   // every error while still looking enabled. That is the worst failure this
   // file can have, so empty falls back rather than being honoured.
   sampleRate: Number(process.env.SENTRY_SAMPLE_RATE || 1),
-  beforeSend: scrubPayload,
+  beforeSend: (event) => scrubPayload(dropQueryValues(event)),
   beforeSendTransaction: scrubPayload,
   beforeBreadcrumb: scrubPayload,
 });

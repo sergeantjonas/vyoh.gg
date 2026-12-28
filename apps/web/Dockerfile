@@ -18,9 +18,10 @@ FROM node:${NODE_VERSION}-bookworm-slim AS deps
 
 # `ca-certificates` is not in node:*-slim — the image ships an empty
 # /etc/ssl/certs. Node carries its own bundled trust store, so npm and pnpm
-# reach the registry fine and the gap stays invisible; sentry-cli is a Rust
-# binary that reads the *system* store, so the sourcemap upload dies on
-# `SSL certificate problem: unable to get local issuer certificate`.
+# reach the registry fine and the gap stays invisible until a binary reads the
+# *system* store. Sentry's uploader was one before version 11 of the SDK, and
+# died on `SSL certificate problem: unable to get local issuer certificate`.
+# Nothing is known to need it now. It stays for the next such binary.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends ca-certificates \
     && rm -rf /var/lib/apt/lists/*

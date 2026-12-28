@@ -1,5 +1,6 @@
 import { ForbiddenException, Injectable, Logger } from "@nestjs/common";
 import { Cron, CronExpression } from "@nestjs/schedule";
+import * as Sentry from "@sentry/nestjs";
 import type {
   SyncStatus,
   SyncTick,
@@ -9,7 +10,6 @@ import type {
 import type { OnListening } from "../background/background-work.service";
 import { IdentityService } from "../identity/identity.service";
 import { RiotError } from "../riot/riot.error";
-import { reportCronFailure } from "../sync-jobs/report-cron-failure";
 import { LolService } from "./lol.service";
 import { MatchEventsService } from "./match-events.service";
 
@@ -48,7 +48,7 @@ export class MatchSyncService implements OnListening {
     // so a fresh DB would otherwise show empty until the first 5-minute cron
     // tick. With the Promise.race fetch timeout in RiotService, individual
     // hung fetches can no longer wedge the boot process.
-    void this.tick().catch((err) => {
+    void this.syncAll().catch((err) => {
       this.logger.warn(`initial sync failed: ${err}`);
     });
   }
@@ -80,18 +80,17 @@ export class MatchSyncService implements OnListening {
     if (this.running) {
       return { triggered: false, reason: "already running", status: this.getStatus() };
     }
-    void this.tick().catch((err) => {
+    void this.syncAll().catch((err) => {
       this.logger.warn(`manual sync failed: ${err}`);
     });
     return { triggered: true, status: this.getStatus() };
   }
 
   @Cron(CronExpression.EVERY_5_MINUTES, { name: "match-sync" })
-  async tick(): Promise<void> {
-    await reportCronFailure("match-sync", () => this.syncAll());
-  }
-
   async syncAll(): Promise<void> {
+    // Sentry reports a failure by itself and gives every run a scope of its own.
+    // The tag is the one that `SyncJobRegistry` sets for the other jobs.
+    Sentry.getIsolationScope().setTag("syncJob", "match-sync");
     if (!this.enabled) return;
     if (this.running) {
       this.logger.warn("previous tick still running — skipping");

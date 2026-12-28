@@ -1,5 +1,5 @@
 import * as Sentry from "@sentry/react";
-import { scrubPayload } from "@vyoh/shared";
+import { DATA_COLLECTION, scrubPayload } from "@vyoh/shared";
 import { API_URL } from "./lib/api-url";
 import {
   BENIGN_ERROR_PATTERNS,
@@ -67,7 +67,7 @@ Sentry.init({
   // `early-errors.ts` drops them before they can fill the pre-init buffer; this
   // covers the same events once the SDK's own handler is the one catching them.
   ignoreErrors: [...BENIGN_ERROR_PATTERNS],
-  sendDefaultPii: false,
+  dataCollection: DATA_COLLECTION satisfies Sentry.ExhaustiveDataCollection,
   // `|| 1` rather than `??`, for the reason spelled out in the api's
   // `instrument.ts`: a set-but-empty value parses to 0, which the SDK accepts
   // as valid and then uses to discard every error while still looking enabled.

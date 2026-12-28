@@ -121,13 +121,14 @@ const sentryProject = process.env.SENTRY_PROJECT ?? "vyohgg-web";
 //
 // Passing it through the image was worse than useless. `ARG SENTRY_URL` puts
 // the variable in the RUN environment even when the build arg is empty, and
-// sentry-cli reads the variable directly: `""` is not "unset" to it, it is a
-// URL with no scheme, and the build dies on `bad sentry url: unknown scheme
-// ()` before the plugin's own config is read. A `${VAR:+…}` guard on the
-// command does not help, because the ARG has already exported it.
+// the plugin reads the variable itself, where `""` is not "unset". A `${VAR:+…}`
+// guard on the command does not help, because the ARG has already exported it.
 //
 // `||` rather than `??` for the same empty-string reason.
 const sentryUrl = process.env.SENTRY_URL || undefined;
+// `telemetry: false` below stops the reports of the plugin. The uploader that it
+// runs sends its own to Sentry's makers, and that option does not reach it.
+process.env.SENTRY_CLI_NO_TELEMETRY = "1";
 
 export default defineConfig({
   define: {
@@ -162,12 +163,14 @@ export default defineConfig({
           org: sentryOrg,
           project: sentryProject,
           authToken: sentryAuthToken,
-          release: { name: buildCommit },
+          // No commits: the plugin would send the last twenty with the name and
+          // mail address of their author, where it finds a Git history.
+          release: { name: buildCommit, setCommits: false },
           // Kept rather than deleted after upload: the repo is public, the maps
           // cost image size but no runtime bytes (a browser fetches one only with
           // devtools open), and keeping them means traces resolve outside Sentry
           // too.
-          sourcemaps: { filesToDeleteAfterUpload: [] },
+          sourcemaps: { delete: false },
           telemetry: false,
           ...(sentryUrl ? { url: sentryUrl } : {}),
           // The plugin logs upload failures and lets the build succeed. That is a
