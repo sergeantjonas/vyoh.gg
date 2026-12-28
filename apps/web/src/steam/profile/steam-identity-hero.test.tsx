@@ -152,7 +152,7 @@ describe('SteamIdentityHero', () => {
       playerState({ lastPolledAt: new Date(Date.now() - 5 * 60_000).toISOString() }),
     );
     renderHero();
-    expect(screen.getByText(/checked 5m ago/)).toBeTruthy();
+    expect(screen.getByText('5m ago').parentElement?.textContent).toBe('· checked 5m ago');
   });
 
   it('shows the live now-playing line when in-game', () => {

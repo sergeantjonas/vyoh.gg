@@ -1,5 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { act } from 'react';
+import { hydrateRoot, type Root } from 'react-dom/client';
+import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { RelativeTime } from './relative-time';
 
@@ -89,5 +91,31 @@ describe('RelativeTime', () => {
     unmount();
 
     expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('keeps the served page when the minute turns before hydration', () => {
+    const page = (
+      <p>
+        checked <RelativeTime iso={LAST_PLAYED} />
+      </p>
+    );
+    const container = document.createElement('div');
+    container.innerHTML = renderToString(page);
+    const served = container.querySelector('p');
+    expect(served?.textContent).toBe('checked 33m ago');
+
+    vi.advanceTimersByTime(61_000);
+    const onRecoverableError = vi.fn();
+    document.body.append(container);
+    let root: Root | undefined;
+    act(() => {
+      root = hydrateRoot(container, page, { onRecoverableError });
+    });
+
+    expect(onRecoverableError).not.toHaveBeenCalled();
+    expect(container.querySelector('p')).toBe(served);
+    expect(served?.textContent).toBe('checked 34m ago');
+    act(() => root?.unmount());
+    container.remove();
   });
 });
