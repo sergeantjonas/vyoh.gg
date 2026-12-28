@@ -78,6 +78,9 @@ function send(
   });
 }
 
+/** What a browser says when it loads a script for a page. */
+const AS_A_PAGE = { 'sec-fetch-dest': 'script' };
+
 beforeAll(async () => {
   const clientDir = await mkdtemp(join(tmpdir(), 'vyoh-client-'));
   await mkdir(join(clientDir, 'assets'));
@@ -112,7 +115,7 @@ describe('/health', () => {
 
 describe('static files', () => {
   it('serves a hashed asset as immutable', async () => {
-    const res = await send('/assets/app-abc123.js');
+    const res = await send('/assets/app-abc123.js', { headers: AS_A_PAGE });
     expect(res.status).toBe(200);
     expect(res.headers['cache-control']).toBe('public, max-age=31536000, immutable');
     expect(res.headers['content-type']).toBe('text/javascript; charset=utf-8');
@@ -128,19 +131,22 @@ describe('static files', () => {
   });
 
   it('answers HEAD with the headers and no body', async () => {
-    const res = await send('/assets/app-abc123.js', { method: 'HEAD' });
+    const res = await send('/assets/app-abc123.js', { method: 'HEAD', headers: AS_A_PAGE });
     expect(res.status).toBe(200);
     expect(res.headers['content-length']).toBe(String(Buffer.byteLength(ASSET_BODY)));
     expect(res.body).toBe('');
   });
 });
 
-describe('the header that names a source map', () => {
+describe('the line that names a source map', () => {
   it('goes to Sentry and not to a page', async () => {
     const path = '/assets/app-abc123.js';
-    expect((await send(path)).headers.sourcemap).toBe(`${path}.map`);
-    const page = await send(path, { headers: { 'sec-fetch-dest': 'script' } });
-    expect(page.headers).not.toHaveProperty('sourcemap');
+    const fetched = await send(path);
+    expect(fetched.body).toBe(`${ASSET_BODY}\n//# sourceMappingURL=app-abc123.js.map\n`);
+    expect(fetched.headers['content-length']).toBe(String(Buffer.byteLength(fetched.body)));
+    const loaded = await send(path, { headers: AS_A_PAGE });
+    expect(loaded.body).toBe(ASSET_BODY);
+    expect(loaded.headers['content-length']).toBe(String(Buffer.byteLength(ASSET_BODY)));
   });
 });
 
