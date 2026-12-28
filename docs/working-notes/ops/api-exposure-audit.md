@@ -505,7 +505,7 @@ Field web-vitals beacons ([frontend-2026-gaps.md § Gap 3](../cross-cutting/fron
 
 - **An exact `location = /path` is bypassable here.** Express matches routes case-insensitively and with an optional trailing slash, so `/RUM` and `/rum/` reached the handler through `location /` and its general limits. The block is `~* ^/rum/?$`. **SUSPECTED, not probed: the same mechanism may let `/OG/…` and `/IMG/…` miss their cache blocks** and reopen F-3/F-17's cost. Check with a case-variant request before relying on those blocks.
 - **`GET /rum/summary` is the public read beside it**: one parameterised `$queryRaw` aggregate (`percentile_cont`), memoised for five minutes, over a table the prune holds under 500 000 rows, so its cost is bounded whatever an attacker writes. It sits under `location /`'s general zone, not the `/rum` block; the memo, not nginx, is what caps how often the query runs. Its numbers are tagged-template parameters, never interpolated strings.
-- **The global JSON parser answers a bad `charset` with a reported 500 on every route**, for the same reason the rum middleware needed its wrapper: Nest's filter does not recognise body-parser's http-errors. Harmless beyond Sentry noise; fix at the filter if it ever shows up there.
+- **The global JSON parser answered a bad `charset` or a too large body with a reported 500 on every route**, because `FallbackExceptionFilter`, which gets every error before Nest's own filter, did not recognise body-parser's http-errors. ✅ Fixed there on 2026-12-28, after it showed up in Sentry ([error-tracking.md § Noise](error-tracking.md)). The rum middleware no longer has a wrapper of its own.
 
 ## What the shape of this says
 

@@ -99,6 +99,11 @@ describe("POST /rum", () => {
     expect(prisma.webVitalSample.upsert).not.toHaveBeenCalled();
   });
 
+  it("answers a JSON body past the limit of Nest's own parser with 413, not 500", async () => {
+    const body = JSON.stringify({ ...BEACON, pad: "x".repeat(101 * 1024) });
+    expect((await post(body, "application/json")).status).toBe(413);
+  });
+
   it("answers a gzip body that inflates past the limit with 413, not 500", async () => {
     // A few hundred bytes on the wire, so under nginx's cap, and far over the
     // api's once inflated.

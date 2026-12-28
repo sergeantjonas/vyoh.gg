@@ -1,3 +1,4 @@
+import { Readable } from "node:stream";
 import {
   type ArgumentsHost,
   HttpException,
@@ -7,8 +8,11 @@ import {
 } from "@nestjs/common";
 import { Prisma } from "@prisma/client";
 import * as Sentry from "@sentry/nestjs";
+import { json as parseJson } from "body-parser";
+import type { Request, Response } from "express";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FallbackExceptionFilter } from "./fallback-exception.filter";
+import { RiotError } from "./riot/riot.error";
 import { SteamRateLimiterTimeoutError } from "./steam/client/rate-limiter.service";
 import { SteamClientError } from "./steam/client/steam-client.service";
 
@@ -29,6 +33,21 @@ function makeHost(headersSent = false) {
 
 const prismaError = (code: string) =>
   new Prisma.PrismaClientKnownRequestError("db said no", { code, clientVersion: "test" });
+
+// The parser's own error rather than an imitation of one, so an update that
+// changes how it marks them fails here.
+function parserError(body: string, headers: Record<string, string> = {}) {
+  const request = Object.assign(Readable.from([Buffer.from(body)]), {
+    headers: {
+      "content-type": "application/json",
+      "content-length": String(body.length),
+      ...headers,
+    },
+  });
+  return new Promise<unknown>((resolve) => {
+    parseJson()(request as unknown as Request, {} as Response, resolve);
+  });
+}
 
 describe("FallbackExceptionFilter", () => {
   const filter = new FallbackExceptionFilter();
@@ -201,6 +220,51 @@ describe("FallbackExceptionFilter", () => {
     );
   });
 
+  it.each([
+    { why: "is too large", body: "x".repeat(101 * 1024), headers: {}, expected: 413 },
+    {
+      why: "has an unknown charset",
+      body: "{}",
+      headers: { "content-type": "application/json; charset=bogus" },
+      expected: 415,
+    },
+    {
+      // Comes from zlib, so without the `type` that body-parser gives its own.
+      why: "is not the gzip it says it is",
+      body: "{}",
+      headers: { "content-encoding": "gzip" },
+      expected: 400,
+    },
+  ])("answers $expected, unlogged, when a body $why", async (refused) => {
+    const { host, status, json } = makeHost();
+    filter.catch(await parserError(refused.body, refused.headers), host);
+    expect(status).toHaveBeenCalledWith(refused.expected);
+    expect(json).toHaveBeenCalledWith({
+      statusCode: refused.expected,
+      message: expect.any(String),
+    });
+    expect(warn).not.toHaveBeenCalled();
+    expect(error).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["an upstream error", new RiotError("Riot 403", 403, "/lol/match")],
+    ["any other error", Object.assign(new Error("refused"), { status: 413 })],
+    [
+      "an error that is not marked as the visitor's",
+      Object.assign(new Error("refused"), { status: 404, statusCode: 404 }),
+    ],
+    [
+      "a fault of the parser itself",
+      Object.assign(new Error("no"), { status: 500, statusCode: 500, expose: true }),
+    ],
+  ])("does not take the status of %s for the visitor's", (_, exception) => {
+    const { host, status } = makeHost();
+    filter.catch(exception, host);
+    expect(status).toHaveBeenCalledWith(500);
+    expect(error).toHaveBeenCalledOnce();
+  });
+
   it("answers 500 to an unknown throw and logs the stack with the route", () => {
     const { host, status, json } = makeHost();
     const boom = new TypeError("cannot read properties of undefined");
@@ -263,6 +327,11 @@ describe("FallbackExceptionFilter error reporting", () => {
 
   it("does not report a deliberate 4xx", () => {
     filter.catch(new NotFoundException("no such game"), makeHost().host);
+    expect(captureException).not.toHaveBeenCalled();
+  });
+
+  it("does not report a body that the parser refuses", async () => {
+    filter.catch(await parserError("x".repeat(101 * 1024)), makeHost().host);
     expect(captureException).not.toHaveBeenCalled();
   });
 

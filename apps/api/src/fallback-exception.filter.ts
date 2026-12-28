@@ -110,6 +110,8 @@ function classify(exception: unknown, route: string): Verdict {
     });
   }
 
+  if (isRefusedRequest(exception)) return reply(exception.status, exception.message);
+
   const detail =
     exception instanceof Error
       ? (exception.stack ?? exception.message)
@@ -118,6 +120,23 @@ function classify(exception: unknown, route: string): Verdict {
     level: "error",
     line: `Unhandled on ${route}: ${detail}`,
   });
+}
+
+// Express's body parser refuses a request before any handler sees it: too large,
+// an unknown charset, a broken gzip. It throws those with `http-errors`, which
+// sets `expose` when the fault and the message are the visitor's to see. A
+// `status` alone says nothing of the kind: on a `SteamClientError` or a
+// `RiotError` it is what the upstream answered to us.
+function isRefusedRequest(exception: unknown): exception is Error & { status: number } {
+  if (!(exception instanceof Error)) return false;
+  const { expose, status, statusCode } = exception as Error & Record<string, unknown>;
+  return (
+    expose === true &&
+    typeof status === "number" &&
+    status === statusCode &&
+    status >= 400 &&
+    status < 500
+  );
 }
 
 function reply(status: number, message: string, log?: Verdict["log"]): Verdict {
