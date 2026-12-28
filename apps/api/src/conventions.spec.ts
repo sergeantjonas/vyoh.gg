@@ -1,4 +1,12 @@
-import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import {
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -153,6 +161,20 @@ function collect(
     });
   }
   return hits;
+}
+
+const PICTURE_ROOTS = ['apps/web/public', 'apps/web/src'];
+
+// The largest today is the icon of 512 pixels, 119 kB, which only a home screen
+// asks for.
+const PICTURE_LIMIT_KB = 150;
+
+function heavyPictures(root: string): string[] {
+  return readdirSync(root, { recursive: true, encoding: 'utf8' })
+    .filter((file) => /\.(apng|avif|bmp|gif|heic|ico|jpe?g|jxl|png|svg|tiff?|webp)$/i.test(file))
+    .map((file) => ({ file, kB: statSync(path.join(root, file)).size / 1000 }))
+    .filter(({ kB }) => kB > PICTURE_LIMIT_KB)
+    .map(({ file, kB }) => `${file} (${Math.ceil(kB)} kB)`);
 }
 
 // Body of one class method, from its declaration to the next sibling at the
@@ -954,6 +976,33 @@ export class SteamModule {}
       'fixedDateFormat("d MMM y", OWNER_TIME_ZONE)',
     ];
     for (const src of spared) expect(engineWordedFormatters(src)).toEqual([]);
+  });
+});
+
+describe('pictures of the web app', () => {
+  // Every page loaded the orb as a photo of 1.8 MB inside an SVG for seven
+  // months, twice on `/`, and the size budget only counts scripts. A picture that
+  // needs more than this is shown at a size that no page has: make it smaller, as
+  // tools/champion-assets/src/orb.ts does. A picture written into code or CSS is
+  // not seen here.
+  it(`are ${PICTURE_LIMIT_KB} kB at most`, () => {
+    expect(PICTURE_ROOTS.flatMap((root) => heavyPictures(path.join(WORKSPACE_ROOT, root)))).toEqual(
+      [],
+    );
+  });
+
+  it('the picture lint looks at pictures only, in folders too', () => {
+    const dir = mkdtempSync(path.join(tmpdir(), 'pictures-'));
+    try {
+      mkdirSync(path.join(dir, 'icons'));
+      const heavy = Buffer.alloc((PICTURE_LIMIT_KB + 1) * 1000);
+      writeFileSync(path.join(dir, 'icons', 'orb.svg'), heavy);
+      writeFileSync(path.join(dir, 'data.json'), heavy);
+      writeFileSync(path.join(dir, 'small.png'), 'x');
+      expect(heavyPictures(dir)).toEqual([`${path.join('icons', 'orb.svg')} (151 kB)`]);
+    } finally {
+      rmSync(dir, { recursive: true });
+    }
   });
 });
 

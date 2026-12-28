@@ -816,12 +816,13 @@ body {
 }
 
 /* ─── Orb mark image ────────────────────────────────────────────────────── */
-/* 90s slow rotation around the swirl. The original SVG viewBox positions  */
-/* the artwork's visual focal point (the bright swirl, not the PNG's      */
-/* geometric centre) at viewBox centre, which maps to the img element     */
-/* centre — so `transform-origin: center` lands the rotation pivot on the */
-/* swirl. Don't substitute the PNG geometric centre back in unless you    */
-/* also offset transform-origin to compensate, or the swirl wobbles.      */
+/* 90s slow rotation around the swirl. The picture is cut (orb.ts in      */
+/* tools/champion-assets) so that the artwork's visual focal point (the   */
+/* bright swirl, not the original's geometric centre) is in its middle,   */
+/* which is the centre of the img element — so `transform-origin: center` */
+/* lands the rotation pivot on the swirl. Don't cut around the original's */
+/* geometric centre unless you also offset transform-origin to            */
+/* compensate, or the swirl wobbles.                                      */
 /* Wander remains keyframe-zeroed (parallax disabled); `--orb-wander-amp` */
 /* + the listed wander animation are preserved so re-enabling parallax is */
 /* a single-block edit on the keyframes. */

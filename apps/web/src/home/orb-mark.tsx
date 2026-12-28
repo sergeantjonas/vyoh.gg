@@ -1,7 +1,8 @@
 import { type CSSProperties, useRef, useState } from 'react';
+import orb320 from '@/assets/orb-320.avif';
+import orb480 from '@/assets/orb-480.avif';
+import orb640 from '@/assets/orb-640.avif';
 import { cn } from '@/lib/utils';
-
-const ORB_SRC = '/vyoh-orb-mark.svg';
 
 type Orbit = {
   angle: number;
@@ -99,6 +100,8 @@ const EMBERS: Ember[] = [
 
 interface OrbMarkProps {
   className?: string;
+  /** How wide `className` makes the orb, as the `sizes` of its picture. */
+  sizes?: string;
   /**
    * Delay (seconds) before the throw-and-settle entrance fires. Lets the
    * consumer choreography land headline text first so the orb reads as a
@@ -107,7 +110,7 @@ interface OrbMarkProps {
   entranceDelay?: number;
 }
 
-export function OrbMark({ className, entranceDelay = 0 }: OrbMarkProps) {
+export function OrbMark({ className, sizes = '20rem', entranceDelay = 0 }: OrbMarkProps) {
   // While the orb is being thrown in, pause every descendant animation so the
   // wrapper has the compositor to itself for the throw (no concurrent halo
   // breathing, hue cycle, sparkle orbits, ember flickers, or wander loops
@@ -152,7 +155,11 @@ export function OrbMark({ className, entranceDelay = 0 }: OrbMarkProps) {
       <div aria-hidden="true" className="orb-halo orb-halo-core" />
       <div aria-hidden="true" className="orb-halo-echo" />
       <img
-        src={ORB_SRC}
+        src={orb640}
+        srcSet={`${orb320} 320w, ${orb480} 480w, ${orb640} 640w`}
+        sizes={sizes}
+        width={640}
+        height={640}
         alt="vyoh orb"
         draggable={false}
         className="orb-image relative size-full"

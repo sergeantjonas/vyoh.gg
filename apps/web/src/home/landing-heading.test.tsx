@@ -25,6 +25,6 @@ describe('LandingHeading', () => {
 
   it('mounts the OrbMark', () => {
     const { container } = renderHeading();
-    expect(container.querySelector("img[src='/vyoh-orb-mark.svg']")).not.toBeNull();
+    expect(container.querySelector("img[alt='vyoh orb']")).not.toBeNull();
   });
 });

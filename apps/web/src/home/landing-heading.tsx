@@ -34,7 +34,11 @@ export function LandingHeading() {
       <p className="font-medium text-[10px] text-muted-foreground/70 uppercase tracking-[0.3em] sm:text-xs">
         Vyoh.gg <span aria-hidden="true">·</span> Living self-portrait
       </p>
-      <OrbMark className="size-40 sm:size-56 lg:size-72 xl:size-80" entranceDelay={0.7} />
+      <OrbMark
+        className="size-40 sm:size-56 lg:size-72 xl:size-80"
+        sizes="(min-width: 80rem) 20rem, (min-width: 64rem) 18rem, (min-width: 40rem) 14rem, 10rem"
+        entranceDelay={0.7}
+      />
       <EditorialHeading
         delegated
         magnitude="medium"

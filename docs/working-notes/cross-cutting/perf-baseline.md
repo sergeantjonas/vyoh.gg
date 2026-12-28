@@ -80,6 +80,21 @@ Of the 13 kB more on `/`, 8 are in the first script and the rest mostly in the f
 
 An element that is leaving is `inert` since motion 15: it takes no clicks, and focus inside it goes to the page when the fade begins, where it did so at the end of it.
 
+## The orb, 2026-12-28
+
+Until then the orb was a PNG of 1163 × 1194 written as text inside an SVG: 1.4 MB with gzip, in three files. Every page used it as a mask in the navigation, `/` fetched it once more as a picture, because a mask is asked for in another mode, and a tab fetched the favicon, the same photo again. No page shows it wider than 320 CSS pixels.
+
+Now each use has a picture of its own size (`tools/champion-assets/src/orb.ts`), and those under `src/assets` have a hash in their name, so a browser keeps them. At one pixel per point `/` gets 37 kB of it, a phone at three 67, and a wide screen at two 103. When the headline is half visible, at one pixel per point, in Chromium behind nginx with HTTP/2 (median of 9 to 14 loads):
+
+| | The orb, before | after | Headline, before | after |
+|---|---|---|---|---|
+| `/`, 4 Mbit, 100 ms | 2,812 kB | 37 kB | 4.18 s | 2.44 s |
+| recap, 4 Mbit, 100 ms | 1,407 kB | 2 kB | 3.11 s | 2.27 s |
+| `/`, 50 Mbit, 15 ms | 2,812 kB | 37 kB | 750 ms | 533 ms |
+| recap, 50 Mbit, 15 ms | 1,407 kB | 2 kB | 464 ms | 447 ms |
+
+The favicon comes on top: 1.4 MB before, 6.6 kB after.
+
 ## Open levers (non-motion)
 
 In order of ROI:

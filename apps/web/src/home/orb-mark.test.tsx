@@ -30,11 +30,13 @@ describe('OrbMark', () => {
     expect(html).not.toContain('orb-entrance-firefox');
   });
 
-  it('renders the orb svg with its aria-hidden mark image', () => {
+  it('offers the orb in the widths that the pages use', () => {
     const { container } = renderOrb();
     const img = container.querySelector('img');
     expect(img).not.toBeNull();
-    expect(img?.getAttribute('src')).toBe('/vyoh-orb-mark.svg');
+    expect(img?.getAttribute('srcset')).toMatch(
+      /orb-320\S* 320w, \S*orb-480\S* 480w, \S*orb-640\S* 640w/,
+    );
     expect(img?.getAttribute('alt')).toBe('vyoh orb');
   });
 

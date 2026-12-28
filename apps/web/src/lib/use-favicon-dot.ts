@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import type { LiveMatch, SteamPlayerState } from '@vyoh/shared';
 import { useEffect, useRef } from 'react';
 
-const FAVICON_DEFAULT = '/vyoh-orb-favicon.svg';
+const FAVICON_DEFAULT = '/vyoh-orb-96.png';
 // Badge position in the bottom-right of a 64×64 canvas.
 const SIZE = 64;
 const DOT_R = 9;

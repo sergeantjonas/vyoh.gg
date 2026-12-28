@@ -10,11 +10,8 @@ const assetsDir = join(__dirname, 'assets');
 // the home OG template — Satori → resvg rasterizes it natively without
 // re-parsing the SVG container.
 //
-// Keep this in sync with `apps/web/public/vyoh-orb-mark.svg`. If the source
-// changes, re-copy and the extracted data URL updates automatically. We
-// don't store a derived `.png` because that would duplicate state — the SVG
-// container in `og/assets/` is the same file checked in for the web's
-// favicon/landing usage; one source.
+// This is the only original of the orb. The web app ships small pictures made
+// from it, so after a change run `pnpm --filter @vyoh/tools-champion-assets orb`.
 
 function extractOrbDataUrl(): string {
   const svg = readFileSync(join(assetsDir, 'orb-mark.svg'), 'utf8');

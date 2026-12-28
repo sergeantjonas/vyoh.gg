@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useFaviconDot } from './use-favicon-dot';
 
-const DEFAULT_HREF = '/vyoh-orb-favicon.svg';
+const DEFAULT_HREF = '/vyoh-orb-96.png';
 const BADGED = 'data:image/png;base64,badged';
 
 // happy-dom ships no canvas backend and no image loader, so the two browser

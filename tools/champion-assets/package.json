@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "build": "tsx src/index.ts",
+    "orb": "tsx src/orb.ts",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
