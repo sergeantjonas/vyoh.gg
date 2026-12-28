@@ -326,7 +326,9 @@ export function MatchList({
             {match && !heldDuringSettle ? (
               <m.div
                 initial={innerY ? { y: innerY.initial } : false}
-                {...(innerY ? { animate: { y: 0 } } : {})}
+                // Also once the row is no longer new: without a target Motion
+                // takes it back to `initial`, and it stays out of place.
+                animate={{ y: 0 }}
                 transition={
                   innerY?.spring
                     ? { type: 'spring', stiffness: 340, damping: 28 }
