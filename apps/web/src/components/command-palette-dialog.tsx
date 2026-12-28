@@ -507,7 +507,7 @@ export default function CommandPaletteDialog({ open, onOpenChange }: Props) {
   // so no Load affordance is surfaced. Each hit deep-links to the list route
   // with `?appid`, which scrolls to and highlights that row.
   const wishlistMatches = useMemo(() => {
-    if (!wishlistQuery || !wishlistQuery.query) return [];
+    if (!wishlistQuery?.query) return [];
     const cached = queryClient.getQueryData<SteamWishlist>(
       steamWishlistQueryOptions(isOwner).queryKey,
     );

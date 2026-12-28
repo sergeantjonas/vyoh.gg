@@ -30,6 +30,7 @@ function Tree({ tree, primary }: { tree: RuneTree; primary: boolean }) {
       <span className="text-xs text-muted-foreground">{label}</span>
       <ul aria-label={`${label} runes`} className="flex items-center gap-2">
         {tree.perks.map((id, i) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: the slot in the tree is the identity
           <li key={`${i}-${id}`} className="flex">
             <PerkIcon id={id} className={primary && i === 0 ? 'size-10' : 'size-7'} />
           </li>

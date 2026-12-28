@@ -81,6 +81,7 @@ export function AbilityChangeList({
             <ul className="flex flex-col gap-0.5">
               {sg.changes.map((line, ci) => (
                 <li
+                  // biome-ignore lint/suspicious/noArrayIndexKey: the lines of a patch note never move, and two can be equal
                   key={`${sg.key}-${ci}`}
                   className={cn('flex items-start gap-1.5', sg.key !== '__base__' && 'pl-5')}
                 >

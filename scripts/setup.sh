@@ -40,6 +40,9 @@ copy_if_missing() {
 copy_if_missing .env.example .env
 copy_if_missing apps/api/.env.example apps/api/.env
 
+cyan "→ let git blame skip the commits that only changed the format"
+git config blame.ignoreRevsFile .git-blame-ignore-revs
+
 cyan "→ install workspace deps"
 pnpm install
 

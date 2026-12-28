@@ -53,7 +53,7 @@ function folderWith(migrations: Record<string, string>, schema = SCHEMA): string
   return folder;
 }
 
-const after = (sql: string, schema = SCHEMA) =>
+const checkAfter = (sql: string, schema = SCHEMA) =>
   checkMigrations(
     folderWith(FIRST, schema),
     folderWith({ ...FIRST, [NAME]: `BEGIN;\n${sql}\nCOMMIT;` }),
@@ -101,11 +101,11 @@ ALTER TABLE "Note" ALTER COLUMN "kind" SET DEFAULT 'SHORT';`,
       'Note is no longer unique by title',
     ],
   ])('cannot live with %s', async ([_what, sql, sentence], { expect }) => {
-    expect(await after(sql as string)).toEqual([`after ${NAME}, ${sentence}`]);
+    expect(await checkAfter(sql as string)).toEqual([`after ${NAME}, ${sentence}`]);
   });
 
   test('can live with what it does not notice', async ({ expect }) => {
-    const found = await after(`
+    const found = await checkAfter(`
 CREATE TABLE "Other" ("id" INTEGER NOT NULL);
 ALTER TABLE "Note" ADD COLUMN "size" INTEGER NOT NULL DEFAULT 0, ADD COLUMN "note" TEXT;
 ALTER TABLE "Note" ALTER COLUMN "label" TYPE VARCHAR(50);
@@ -116,7 +116,7 @@ CREATE INDEX "Note_at_idx" ON "Note"("at");`);
 
   test('can live without a column that its schema had dropped already', async ({ expect }) => {
     const schema = SCHEMA.replace(/ {2}label.*\n/, '');
-    expect(await after('ALTER TABLE "Note" DROP COLUMN "label";', schema)).toEqual([]);
+    expect(await checkAfter('ALTER TABLE "Note" DROP COLUMN "label";', schema)).toEqual([]);
   });
 
   test('sees a column that is dropped and then made again', async ({ expect }) => {

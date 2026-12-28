@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { Cron } from '@nestjs/schedule';
 import { OWNER_TIME_ZONE } from '@vyoh/shared';
 import type { OnListening } from '../../background/background-work.service';
@@ -21,8 +21,6 @@ const JOB = 'steam-player-state';
 // stay decoupled.
 @Injectable()
 export class SteamPlayerStatePoller implements OnListening {
-  private readonly logger = new Logger(SteamPlayerStatePoller.name);
-
   constructor(
     private readonly service: SteamPlayerStateService,
     private readonly jobs: SyncJobRegistry,

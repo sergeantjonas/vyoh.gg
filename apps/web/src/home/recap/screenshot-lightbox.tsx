@@ -150,6 +150,7 @@ export function ScreenshotLightboxStrip({
           when the user hovers / touches the strip so click targets are
           stable. `onFocus`/`onBlur` cover keyboard-tab navigation
           (focusing into a thumb pauses the drift; tabbing out resumes). */}
+      {/* biome-ignore lint/a11y/noStaticElementInteractions: it only pauses the drift; what a visitor can use are the thumbs in it */}
       <div
         className="relative overflow-hidden"
         onPointerEnter={() => setPointerPaused(true)}

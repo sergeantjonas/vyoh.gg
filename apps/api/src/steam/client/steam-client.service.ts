@@ -210,7 +210,7 @@ export class SteamClientService {
       const url = `${STEAM_STORE_BASE}/api/appdetails?appids=${appid}&l=en&filters=basic`;
       const data = await this.fetchJson<SteamAppDetailsResponse>(url);
       const entry = data[String(appid)];
-      if (!entry || !entry.success) return null;
+      if (!entry?.success) return null;
       return entry.data?.about_the_game ?? '';
     });
   }

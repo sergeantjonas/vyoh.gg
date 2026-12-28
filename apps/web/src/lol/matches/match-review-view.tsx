@@ -219,6 +219,7 @@ function GameArcChart({ series, events }: { series: GoldPoint[]; events: Annotat
   };
 
   return (
+    // biome-ignore lint/a11y/noStaticElementInteractions: it only takes the tooltip away when the pointer leaves the chart
     <div className="relative" data-chart-container="" onMouseLeave={() => setTooltip(null)}>
       <ParentSize debounceTime={0}>
         {({ width }) => {

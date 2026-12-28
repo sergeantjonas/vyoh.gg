@@ -85,7 +85,8 @@ describe('getRouter', () => {
     const motionConfig = findElementByType(wrapped ?? null, 'MotionConfig');
 
     expect(motionConfig).not.toBeNull();
-    expect((motionConfig?.props as { reducedMotion?: string }).reducedMotion).toBe('user');
+    const props = motionConfig?.props as { reducedMotion?: string } | undefined;
+    expect(props?.reducedMotion).toBe('user');
   });
 
   it('provides the same QueryClient it puts in router context', () => {
@@ -95,7 +96,8 @@ describe('getRouter', () => {
     const wrapped = router.options.Wrap?.({ children: null });
     const provider = findElementByType(wrapped ?? null, 'QueryClientProvider');
 
-    expect((provider?.props as { client?: unknown }).client).toBe(clientOf(router));
+    const props = provider?.props as { client?: unknown } | undefined;
+    expect(props?.client).toBe(clientOf(router));
   });
 
   it('installs the SSR query hydration hook', () => {

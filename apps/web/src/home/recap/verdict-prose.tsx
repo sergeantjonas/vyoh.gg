@@ -176,6 +176,7 @@ export function VerdictProse({
         // deriver emits them in a deterministic order, and the kind+value
         // tuple in the lead segment uniquely identifies a clause within a
         // paragraph (verdict / volume / receipt / context are all distinct).
+        // biome-ignore lint/suspicious/noArrayIndexKey: see above, the order is part of what a clause is
         <span key={`${ci}-${clause[0]?.kind}-${clause[0]?.value}`} className="inline">
           {ci > 0 ? ' ' : null}
           {clause.map((seg, si) => {
@@ -246,6 +247,9 @@ export function VerdictProse({
                     {renderSegment(seg.value, ci, si)}
                   </span>
                 );
+              default:
+                seg satisfies never;
+                return null;
             }
           })}
         </span>

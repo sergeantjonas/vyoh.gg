@@ -57,10 +57,10 @@ describe('RumService.record', () => {
   it('moves only the reading when a metric is re-reported', async () => {
     const { service, prisma } = makeService();
     await service.record(BEACON);
-    const { update } = prisma.webVitalSample.upsert.mock.calls[0]?.[0] as {
-      update: Record<string, unknown>;
-    };
-    expect(Object.keys(update).sort()).toEqual(['rating', 'recordedAt', 'value']);
+    const call = prisma.webVitalSample.upsert.mock.calls[0]?.[0] as
+      | { update: Record<string, unknown> }
+      | undefined;
+    expect(Object.keys(call?.update ?? {}).sort()).toEqual(['rating', 'recordedAt', 'value']);
   });
 });
 

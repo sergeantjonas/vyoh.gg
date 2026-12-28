@@ -1,0 +1,29 @@
+{
+  "extends": ["@vyoh/platform/biome"],
+  "files": {
+    // An SVG here is an export of 1.8 MB, more than Biome reads.
+    "includes": ["!docs", "!**/*.gen.ts", "!**/*.svg"]
+  },
+  "overrides": [
+    {
+      "includes": ["**/*.test.ts", "**/*.test.tsx", "**/*.spec.ts"],
+      "linter": {
+        "rules": {
+          // A test makes the component that it needs on the spot, once.
+          "correctness": { "noComponentHookFactories": "off" },
+          // Steam's own addresses have `${FILENAME}` in plain text, and some tests
+          // hold code as text.
+          "suspicious": { "noTemplateCurlyInString": "off" }
+        }
+      }
+    },
+    // Last, because a file's parser settings come from the last block that names it.
+    {
+      "includes": ["apps/api/**"],
+      "javascript": { "parser": { "unsafeParameterDecoratorsEnabled": true } },
+      // Nest finds what to inject by the class that a constructor names, and
+      // `import type` would take that class out of the built file.
+      "linter": { "rules": { "style": { "useImportType": "off" } } }
+    }
+  ]
+}

@@ -250,6 +250,7 @@ body[data-vt-shell="on"] [data-vt-main] {
   ::view-transition-group(*),
   ::view-transition-old(*),
   ::view-transition-new(*) {
+    /* biome-ignore lint/complexity/noImportantStyles: the types above name their animation with more specific selectors */
     animation: none !important;
   }
   .safari-slide-in-from-right,

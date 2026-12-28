@@ -37,14 +37,14 @@
    radius, so this is pure progressive enhancement with no fallback. css-platform
    arc C8. */
 @utility corner-squircle {
-  /* biome-ignore lint/correctness/noUnknownProperty: Chromium 139+ — not yet in Biome's property list */
+  /* Chromium 139+ */
   corner-shape: squircle;
 }
 
 html,
 body {
   overflow: hidden;
-  /* biome-ignore lint/correctness/noUnknownProperty: Chrome 129+ / Safari 26+ — not yet in Biome's property list */
+  /* Chrome 129+ / Safari 26+ */
   interpolate-size: allow-keywords;
 }
 
@@ -199,6 +199,7 @@ p {
   }
 }
 
+/* biome-ignore-start lint/correctness/noUnknownTypeSelector: the tags that Riot writes in the description of an item */
 /* Riot item description markup — styles for the custom LoL tags */
 .item-tooltip-body mainText {
   display: block;
@@ -241,6 +242,7 @@ p {
   font-weight: 600;
   color: oklch(0.85 0.15 70);
 }
+/* biome-ignore-end lint/correctness/noUnknownTypeSelector: as above */
 
 .react-calendar-heatmap text {
   fill: var(--muted-foreground);
@@ -321,6 +323,7 @@ p {
      sheen stays visible (the gradient layer still renders) but doesn't
      translate any falloff edge on hover. */
   [data-sheen] {
+    /* biome-ignore lint/complexity/noImportantStyles: the setting of the visitor goes before any other rule */
     transition: none !important;
     --sheen-extent: 33%;
   }
@@ -501,7 +504,8 @@ p {
   }
 }
 
-/* biome-ignore lint/correctness/noUnknownMediaFeatureName: prefers-reduced-transparency is a real Media Queries Level 5 feature (Safari 17+, Chrome 118+, awaiting Firefox); Biome's allowlist hasn't caught up. */
+/* prefers-reduced-transparency: Safari 17+, Chrome 118+, awaiting Firefox. */
+/* biome-ignore-start lint/complexity/noImportantStyles: the setting of the visitor goes before any other rule or inline style */
 @media (prefers-reduced-transparency: reduce) {
   /* Honour the user a11y opt-out — drop every backdrop-filter effect and
      promote translucent card/popover/background tiers to solid surfaces so
@@ -539,6 +543,7 @@ p {
     background-color: var(--background) !important;
   }
 }
+/* biome-ignore-end lint/complexity/noImportantStyles: as above */
 
 @layer base {
   * {
@@ -673,6 +678,7 @@ p {
   border: 0;
 }
 
+/* biome-ignore-start lint/complexity/noImportantStyles: paper goes before any other rule or inline style */
 @media print {
   /* Reset dark-mode token values to their light-mode counterparts so text
      stays readable against the white printer canvas. */
@@ -725,3 +731,4 @@ p {
     break-inside: avoid;
   }
 }
+/* biome-ignore-end lint/complexity/noImportantStyles: as above */

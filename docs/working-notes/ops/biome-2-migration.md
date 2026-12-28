@@ -1,10 +1,23 @@
 # Biome 1.9.4 → 2.x migration
 
-**Status:** Planned, not started. Evaluated and deferred 2026-07-26 with a full in-repo measurement. **The motivation is staying on the maintained line, not fixing bugs** — the triage below found essentially zero production defects behind the 599 diagnostics. Pick this up when one of the revisit triggers fires, not on version-currency instinct alone.
-
-Read this before re-proposing the bump. A previous estimate put it at "~571 errors / 189 warnings, 23 needing judgement", which was both wrong in magnitude and wrong about what the findings *are*.
+**Status:** Closed 2026-12-28 on 2.6.12, because the owner's projects now share one set of settings (`@vyoh/platform/biome`). What follows the first section is the measurement of 2026-07-26 that had put it off, kept for its reasons.
 
 ---
+
+## How it went in (2026-12-28)
+
+Two merges. The first changed the format of 1,467 files and nothing else. The second sorted the imports of 692 files, turned the new rules on and repaired what they found.
+
+- **The format changes no program.** The built files of the api and of the page were the same as before, apart from pieces of text that JSX now joins (`text{' '}` became `text `). `git blame` skips that commit.
+- **The order of the imports is not skipped by blame,** because it decides in which order modules load.
+- **Two lints of `conventions.spec.ts` read double quotes only.** One failed. The other, on modules that use an auth guard without `AuthModule`, would have passed on everything from then on. After the format every lint in that file was broken on purpose once, and all of them still fail.
+- **81 errors and 81 warnings,** and none are left. Repaired: six labels that assistive technology skipped, because their element had no role, and five components in the recap that were made anew on every render. The rest are small.
+- **Off, with the reason in `biome.jsonc`:** `noComponentHookFactories` and `noTemplateCurlyInString`, in tests only, and `useImportType` in the api, as before.
+- **`docs` is left out,** as in the owner's other repos: Biome formats Markdown now, and would rewrite more than 150 notes.
+- **In `overrides`, the last block that names a file sets its parser.** The block of the api comes last for that reason, or its decorators do not parse.
+- **The api image** carries 14 MB more. `@vyoh/platform` brings its own tools along, and the ones worth a name are in the list in `apps/api/Dockerfile`.
+
+Two of the blockers below were gone: Biome reads `index.css` with `tailwindDirectives`, and it follows `forwardRef` now.
 
 ## Measurement (2026-07-26, `@biomejs/biome@2.5.5`)
 

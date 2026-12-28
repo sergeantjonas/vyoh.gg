@@ -63,7 +63,7 @@ Note the limit of the guarantee: this is compile-time only. `class-validator` co
 
 **How to apply:** when adding an endpoint, define its response type in `packages/shared/src/<domain>/` first, export it from the barrel, then annotate both ends against it. When touching an existing endpoint whose handler has no return type, add one in the same change rather than leaving it. If you are about to write a `type Foo = { … }` in a web hook to describe a response, the type belongs in shared instead.
 
-**This is unlinted** — `biome.json` sets no `useExplicitType` and `apps/api/src/conventions.spec.ts` carries no controller assertion — so it holds by review, not by tooling. A 2026-07-26 audit measured the actual posture at 58 of 61 web fetch sites and 62 of 65 JSON-returning handlers already conforming, with the 6 stragglers tracked in [open-work.md](./working-notes/open-work.md). If that ratio ever slips, add the lint rather than re-auditing.
+**This is unlinted** — `biome.jsonc` sets no `useExplicitType` and `apps/api/src/conventions.spec.ts` carries no controller assertion — so it holds by review, not by tooling. A 2026-07-26 audit measured the actual posture at 58 of 61 web fetch sites and 62 of 65 JSON-returning handlers already conforming, with the 6 stragglers tracked in [open-work.md](./working-notes/open-work.md). If that ratio ever slips, add the lint rather than re-auditing.
 
 ### Centralise domain invariants that must apply to every aggregation in a feature
 
@@ -104,7 +104,7 @@ It also leaves alone what the code before it reads and writes, because that code
 
 The scripts in `apps/api/package.json` call `swc` with the settings that the Nest CLI gave it (`apps/api/swc.build.json`). It copies every file under `src` that is not code beside the compiled one, and it does not look at types: only `pnpm typecheck` does.
 
-**How to apply:** in `start:dev` the first build ends with `;` and not `&&`, so that a syntax error at the start is only waited for. `chokidar` is a dependency because `swc --watch` needs it and only names it as optional. The flags are written out three times, for a faster start. Change them together.
+**How to apply:** in `start:dev` the first build ends with `;` and not `&&`, so that a syntax error at the start is only waited for. `chokidar` is a dependency because `swc --watch` needs it and only names it as optional. It names version 5, and 6 works too (tried with 0.8.2 on 2026-12-28), so `pnpm peers check` shows it. The flags are written out three times, for a faster start. Change them together.
 
 ### Committed generated files must be documented here
 
@@ -238,6 +238,12 @@ Use `10.255.255.1` (RFC1918 black-hole address — TCP SYN goes nowhere, packets
 ### Ask for a dev server restart instead of routing around stale state
 
 When a non-reloaded API/web blocks live verification (Nest cold-start, new env var not picked up, Vite plugin change not HMR'd), ask the owner to restart the relevant dev server immediately. Do not invent workarounds that produce false positives — the cost of asking is a few seconds; the cost of debugging stale state is much higher.
+
+### `git blame` skips the commits that only changed the format
+
+`.git-blame-ignore-revs` names them. GitHub reads that file by itself, and `pnpm bootstrap` tells git on this machine to.
+
+**How to apply:** a commit that changes only the format of many files goes in alone, and its hash is added in the next pull request, because a merge gives it a new one. A commit with anything else in it stays out of the list, or blame points to the wrong author of a line. `git blame` stops with an error in a checkout from before the file existed. `git config --unset blame.ignoreRevsFile` ends that, until the next `pnpm bootstrap`.
 
 ### Verify "file is tracked" claims with `git ls-files` before acting
 

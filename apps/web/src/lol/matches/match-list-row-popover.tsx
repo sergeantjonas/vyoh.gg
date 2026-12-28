@@ -114,6 +114,7 @@ export function MatchListRowPopover({
       {...(suppressed ? { open: false } : {})}
     >
       <TooltipPrimitive.Trigger asChild>
+        {/* biome-ignore lint/a11y/noStaticElementInteractions: it only fetches ahead; what a visitor can use is the row in it */}
         <div onMouseEnter={() => setFetchEnabled(true)}>{children}</div>
       </TooltipPrimitive.Trigger>
       <TooltipPrimitive.Portal>
