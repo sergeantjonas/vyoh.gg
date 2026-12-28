@@ -10,7 +10,7 @@ This file preserves historical context.
 vyoh.gg/
 ├── apps/
 │   ├── web/      # React 19 + Vite + Tailwind + Motion + TanStack Router
-│   └── api/      # NestJS 11 + Prisma + Bottleneck + Vitest
+│   └── api/      # NestJS 12 + Prisma + Bottleneck + Vitest
 └── packages/
     └── shared/   # cross-cutting types/DTOs imported by both apps
 ```

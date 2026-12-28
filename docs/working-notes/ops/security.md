@@ -88,6 +88,9 @@ The lockfile is held back from a fresh resolve on purpose, to keep the two-week 
 - **`@nestjs/schedule` 12** took Sentry's own reports of a failed job away, see [error-tracking.md](error-tracking.md).
 - **Sentry 11** brought them back. It collects much more by default, and the settings against that are in [error-tracking.md](error-tracking.md) § Sentry 11.
 
+**2026-12-28, Nest 12.7.6, with Express 5.3.** Compared with 11.2.15 on made-up data, with writes, live streams and refused bodies. Three answers differ, and none of them matters to the site: a live stream sends `Expires: 0` where Nest 11 wrote `Expire`, a 400 for a list names the rule of the list too, and the body of a redirect is a whole HTML page.
+- **Nest turns the errors of the body parser into its own now,** before a filter sees them. So `isRefusedRequest()` in [fallback-exception.filter.ts](../../../apps/api/src/fallback-exception.filter.ts) has nothing left to do and can go.
+
 **2026-12-28, the small libraries.** 88 and 90 of the bot, with React 19.3, Vite 8.4 and recharts 3.11. The first script of a page went from 268.0 to 259.3 kB. The chart chunk went from 70.2 to 78.4 kB, all with gzip, so its budget is 83 kB and no longer 75: a second d3 is 14 kB and still fails it.
 
 ## Deferred
