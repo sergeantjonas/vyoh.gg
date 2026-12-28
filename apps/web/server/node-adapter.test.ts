@@ -135,6 +135,15 @@ describe('static files', () => {
   });
 });
 
+describe('the header that names a source map', () => {
+  it('goes to Sentry and not to a page', async () => {
+    const path = '/assets/app-abc123.js';
+    expect((await send(path)).headers.sourcemap).toBe(`${path}.map`);
+    const page = await send(path, { headers: { 'sec-fetch-dest': 'script' } });
+    expect(page.headers).not.toHaveProperty('sourcemap');
+  });
+});
+
 describe('paths that must not reach the filesystem', () => {
   it("does not serve Vite's build manifest", async () => {
     const res = await send('/.vite/manifest.json');

@@ -230,6 +230,9 @@ export default defineConfig({
     // remaining description of which chunks load before first paint.
     manifest: true,
   },
+  // The page server's own files do name their maps, because Node looks for that
+  // line (see `server/instrument.ts`). Nobody downloads those files.
+  environments: { ssr: { build: { sourcemap: true } } },
   optimizeDeps: {
     include: ['cmdk'],
   },

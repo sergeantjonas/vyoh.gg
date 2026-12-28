@@ -6,7 +6,12 @@ import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import * as Sentry from '@sentry/node';
 import { type HealthResponse, readDeployment } from '@vyoh/shared';
-import { cacheControlFor, contentTypeFor, resolveClientAsset } from './static-assets.ts';
+import {
+  cacheControlFor,
+  contentTypeFor,
+  resolveClientAsset,
+  sourceMapFor,
+} from './static-assets.ts';
 
 /**
  * A `node:http` server over the built Start bundle.
@@ -96,6 +101,7 @@ async function writeWebResponse(
  * gets the site's own not-found page rather than a bare status line.
  */
 async function serveStatic(
+  req: IncomingMessage,
   res: ServerResponse,
   pathname: string,
   clientDir: string,
@@ -113,10 +119,12 @@ async function serveStatic(
     return false;
   }
 
+  const sourceMap = sourceMapFor(pathname, firstHeader(req.headers['sec-fetch-dest']));
   res.writeHead(200, {
     'content-type': contentTypeFor(file),
     'content-length': String(size),
     'cache-control': cacheControlFor(pathname),
+    ...(sourceMap && { sourcemap: sourceMap }),
   });
   if (isHead) {
     res.end();
@@ -140,7 +148,7 @@ export function createNodeServer({ fetch: fetchHandler, clientDir }: NodeServerO
       await writeWebResponse(res, Response.json(health, { headers }), isHead);
       return;
     }
-    if (await serveStatic(res, pathname, root, isHead)) return;
+    if (await serveStatic(req, res, pathname, root, isHead)) return;
     await writeWebResponse(res, await fetchHandler(toWebRequest(req)), isHead);
   }
 

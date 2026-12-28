@@ -144,6 +144,9 @@ RUN rm -rf node_modules/@vyoh/shared \
 COPY --from=build --chown=node:node /repo/apps/web/dist ./dist
 # Run as TypeScript by Node's type stripping — see server/index.ts.
 COPY --from=build --chown=node:node /repo/apps/web/server ./server
+# The page server's source maps name these files, and Sentry shows the lines around
+# an error from them. Nothing runs from here.
+COPY --from=build --chown=node:node /repo/apps/web/src ./src
 
 USER node
 EXPOSE 2009
