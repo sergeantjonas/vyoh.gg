@@ -195,6 +195,17 @@ describe('SSR fallthrough', () => {
     expect(res.headers['set-cookie']).toEqual(['a=1; Path=/', 'b=2; Path=/']);
   });
 
+  it.each([
+    ['the address //', '//', {}],
+    ['a broken Host', '/', { host: 'a b' }],
+    ['an address with a user name', '//user:word@other.host/x', {}],
+  ])('answers 400 to %s, and reports nothing', async (_, path, headers) => {
+    vi.mocked(Sentry.captureException).mockClear();
+    const res = await send(path, { headers });
+    expect(res.status).toBe(400);
+    expect(Sentry.captureException).not.toHaveBeenCalled();
+  });
+
   it('answers 500 when the handler throws', async () => {
     const res = await send('/boom');
     expect(res.status).toBe(500);
