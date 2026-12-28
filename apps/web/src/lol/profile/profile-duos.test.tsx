@@ -1,12 +1,12 @@
-import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
-import { useDuoLp } from '@/lol/profile/use-duo-lp';
-import { useDuos } from '@/lol/profile/use-duos';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ChampionPair, Duo, DuoLpOverlay, LolAccount } from '@vyoh/shared';
 import { configureAxe } from 'jest-axe';
 import { MotionConfig } from 'motion/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
+import { useDuoLp } from '@/lol/profile/use-duo-lp';
+import { useDuos } from '@/lol/profile/use-duos';
 import { ProfileDuos } from './profile-duos';
 
 vi.mock('@/lol/_shared/account/use-account-from-slug', () => ({

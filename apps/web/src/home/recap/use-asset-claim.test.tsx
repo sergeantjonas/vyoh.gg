@@ -1,12 +1,12 @@
-import { AtmosphereProvider } from '@/home/atmosphere/atmosphere-provider';
-import {
-  type AtmosphereClaim,
-  AtmosphereContext,
-  __resetAtmosphereOwnerSeqForTests,
-} from '@/home/atmosphere/use-atmosphere-claim';
 import { render } from '@testing-library/react';
 import { useRef } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { AtmosphereProvider } from '@/home/atmosphere/atmosphere-provider';
+import {
+  __resetAtmosphereOwnerSeqForTests,
+  type AtmosphereClaim,
+  AtmosphereContext,
+} from '@/home/atmosphere/use-atmosphere-claim';
 import { useAssetClaim } from './use-asset-claim';
 
 const palette: AtmosphereClaim['palette'] = {

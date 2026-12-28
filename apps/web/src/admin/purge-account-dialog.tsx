@@ -1,9 +1,9 @@
+import type { AdminLolAccount, AdminPurgePreview } from '@vyoh/shared';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { toastSuccess } from '@/lib/toast';
-import type { AdminLolAccount, AdminPurgePreview } from '@vyoh/shared';
-import { useState } from 'react';
 import { useAdminPurgePreview, usePurgeAccount } from './use-admin-accounts';
 
 /**

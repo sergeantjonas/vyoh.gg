@@ -1,10 +1,11 @@
 // Baseline: personal — your WR bucketed by game length.
+
+import { excludeRemakes, formatPercent, type MatchSummary } from '@vyoh/shared';
+import { useMemo } from 'react';
 import { cn } from '@/lib/utils';
 import { ConclusionCard } from '@/lol/_shared/ui/conclusion-card';
-import { computeHabitsStats } from '@/lol/profile/use-habits-stats';
 import type { GameLengthBucket } from '@/lol/profile/use-habits-stats';
-import { type MatchSummary, excludeRemakes, formatPercent } from '@vyoh/shared';
-import { useMemo } from 'react';
+import { computeHabitsStats } from '@/lol/profile/use-habits-stats';
 
 function barColor(wr: number): string {
   if (wr >= 0.55) return 'bg-emerald-500/70';

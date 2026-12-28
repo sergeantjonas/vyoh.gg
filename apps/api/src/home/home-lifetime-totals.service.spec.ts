@@ -2,9 +2,9 @@ import { describe, expect, it, vi } from 'vitest';
 import type { IdentityService } from '../identity/identity.service';
 import type { PrismaService } from '../prisma/prisma.service';
 import {
+  countBacklog,
   HomeLifetimeTotalsService,
   type PlaytimeSnapshotRow,
-  countBacklog,
   sumLatestPlaytimeMinutes,
 } from './home-lifetime-totals.service';
 

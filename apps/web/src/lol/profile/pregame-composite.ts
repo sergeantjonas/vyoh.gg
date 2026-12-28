@@ -1,5 +1,5 @@
-import type { RitualSignal } from '@/lol/profile/ritual-tile';
 import { type CalibrationStats, MIN_CALIBRATION_SAMPLE } from '@vyoh/shared';
+import type { RitualSignal } from '@/lol/profile/ritual-tile';
 
 export interface CompositeRead {
   band: string;

@@ -1,11 +1,3 @@
-import { CsIcon, GoldIcon, VisionIcon } from '@/components/game-icons';
-import { PersonalRecord } from '@/components/personal-record';
-import { TOOLTIP_CONTENT_COMPACT } from '@/lib/tooltip';
-import { cn } from '@/lib/utils';
-import { ChampionSquareIcon } from '@/lol/_shared/assets/champion-square-icon';
-import { KeystoneIcon } from '@/lol/_shared/assets/keystone-icon';
-import { SummonerSpellIcon } from '@/lol/_shared/assets/summoner-spell-icon';
-import { useChampionName } from '@/lol/champions/use-champions';
 import * as TooltipPrimitive from '@radix-ui/react-tooltip';
 import { Link } from '@tanstack/react-router';
 import {
@@ -15,6 +7,14 @@ import {
   type ScoreOfGame,
 } from '@vyoh/shared';
 import { m, useReducedMotion } from 'motion/react';
+import { CsIcon, GoldIcon, VisionIcon } from '@/components/game-icons';
+import { PersonalRecord } from '@/components/personal-record';
+import { TOOLTIP_CONTENT_COMPACT } from '@/lib/tooltip';
+import { cn } from '@/lib/utils';
+import { ChampionSquareIcon } from '@/lol/_shared/assets/champion-square-icon';
+import { KeystoneIcon } from '@/lol/_shared/assets/keystone-icon';
+import { SummonerSpellIcon } from '@/lol/_shared/assets/summoner-spell-icon';
+import { useChampionName } from '@/lol/champions/use-champions';
 import { ItemSlots } from './item-slots';
 import { teamRow } from './recap-motion';
 import { SegmentedDamageBar } from './segmented-damage-bar';

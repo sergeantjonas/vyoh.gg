@@ -1,15 +1,9 @@
-import { BACKDROP_SHELL_CLASS, BackdropPortal } from '@/_shared/backdrop/backdrop-portal';
-import { WidgetBoundary } from '@/components/error-boundary';
-import { useThemeColor } from '@/lib/use-theme-color';
-import { championHdSplashUrl } from '@/lol/_shared/assets/champion-icon';
-import { championTheme } from '@/lol/_shared/assets/champion-theme';
-import { useDDragonVersion } from '@/lol/_shared/patch/use-ddragon-version';
 import { AnimatePresence, m } from 'motion/react';
 import {
-  type ReactNode,
-  Suspense,
   createContext,
   lazy,
+  type ReactNode,
+  Suspense,
   useCallback,
   useContext,
   useEffect,
@@ -17,6 +11,12 @@ import {
   useRef,
   useState,
 } from 'react';
+import { BACKDROP_SHELL_CLASS, BackdropPortal } from '@/_shared/backdrop/backdrop-portal';
+import { WidgetBoundary } from '@/components/error-boundary';
+import { useThemeColor } from '@/lib/use-theme-color';
+import { championHdSplashUrl } from '@/lol/_shared/assets/champion-icon';
+import { championTheme } from '@/lol/_shared/assets/champion-theme';
+import { useDDragonVersion } from '@/lol/_shared/patch/use-ddragon-version';
 
 // The backdrop renderer pulls in the blurhash decode library and a chunk of
 // Ken-Burns/Motion render code that nothing needs until the first champion is

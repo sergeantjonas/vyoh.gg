@@ -1,3 +1,6 @@
+import type { SteamWishlistItem } from '@vyoh/shared';
+import { ExternalLink } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { EmptyState, EmptyWishlistIllustration } from '@/components/empty-state';
 import { cn } from '@/lib/utils';
 import { SteamGameRowShell } from '@/steam/_shared/steam-game-row';
@@ -5,9 +8,6 @@ import { HideGameButton } from '@/steam/curation/hide-game-button';
 import { useSteamWishlist } from '@/steam/use-wishlist';
 import { formatWishlistDateAdded, formatWishlistReleaseLabel } from '@/steam/wishlist/format';
 import { WishlistSkeleton } from '@/steam/wishlist/wishlist-skeleton';
-import type { SteamWishlistItem } from '@vyoh/shared';
-import { ExternalLink } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
 
 interface WishlistAllPanelProps {
   // Deep-link target from the profile chip (?appid=<id>). When present the

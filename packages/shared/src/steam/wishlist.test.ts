@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type SteamWishlistItem, classifyReleasePrecision } from './wishlist.ts';
+import { classifyReleasePrecision, type SteamWishlistItem } from './wishlist.ts';
 
 function item(
   overrides: Partial<SteamWishlistItem>,

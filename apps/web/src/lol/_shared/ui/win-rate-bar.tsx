@@ -1,6 +1,6 @@
+import { m, useReducedMotion } from 'motion/react';
 import { useHydratedSync } from '@/lib/use-hydrated';
 import { cn } from '@/lib/utils';
-import { m, useReducedMotion } from 'motion/react';
 
 // Thin animated bar visualising a winRate in [0, 1]. Emerald above 50%,
 // red below. Used by both the champion-list card and the champion-detail

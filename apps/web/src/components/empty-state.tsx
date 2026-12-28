@@ -1,7 +1,7 @@
-import { useHydratedSync } from '@/lib/use-hydrated';
-import { cn } from '@/lib/utils';
 import { m, useReducedMotion } from 'motion/react';
 import type { ReactNode } from 'react';
+import { useHydratedSync } from '@/lib/use-hydrated';
+import { cn } from '@/lib/utils';
 
 // Canonical empty-state frame: a quiet dashed placeholder, deliberately
 // distinct from content-carrying tiles (frosted/transparent recipes in

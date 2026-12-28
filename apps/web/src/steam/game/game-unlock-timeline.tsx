@@ -1,9 +1,9 @@
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import { OWNER_TIME_ZONE } from '@vyoh/shared';
 import { CardTitle } from '@/components/ui/card-title';
 import { TOOLTIP_CONTENT_COMPACT } from '@/lib/tooltip';
 import { cn } from '@/lib/utils';
 import { useGameUnlockTimeline } from '@/steam/game/use-game-unlock-timeline';
-import * as TooltipPrimitive from '@radix-ui/react-tooltip';
-import { OWNER_TIME_ZONE } from '@vyoh/shared';
 
 // Inter-unlock gap that closes a session. 4h matches typical play-session
 // length — long enough that a quick AFK doesn't split a run, short enough

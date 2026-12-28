@@ -1,9 +1,9 @@
+import type { CarryProfileSplit } from '@vyoh/shared';
+import { m } from 'motion/react';
 import { CountUp } from '@/components/count-up';
 import { HeroLabel, HeroNumber } from '@/components/ui/hero-number';
 import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
 import { useCarryProfile } from '@/lol/profile/use-carry-profile';
-import type { CarryProfileSplit } from '@vyoh/shared';
-import { m } from 'motion/react';
 
 // Enough games for both damage tiers to carry a meaningful win rate.
 const MIN_GAMES = 10;

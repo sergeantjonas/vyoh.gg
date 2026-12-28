@@ -1,7 +1,7 @@
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
 import { TOOLTIP_CONTENT_RICH } from '@/lib/tooltip';
 import { cn } from '@/lib/utils';
 import { useSummonerSpells } from '@/lol/_shared/analytics/use-summoner-spells';
-import * as TooltipPrimitive from '@radix-ui/react-tooltip';
 
 export function SummonerSpellIcon({ id, className }: { id: number; className?: string }) {
   const spells = useSummonerSpells();

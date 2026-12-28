@@ -1,3 +1,6 @@
+import { Link } from '@tanstack/react-router';
+import { formatPlaytime } from '@vyoh/shared';
+import { Eye, EyeOff, PackagePlus } from 'lucide-react';
 import {
   useAdminSteamGames,
   useSteamReviewCount,
@@ -5,9 +8,6 @@ import {
 } from '@/admin/use-admin-steam-games';
 import { useIsOwner } from '@/auth/use-viewer';
 import { Button } from '@/components/ui/button';
-import { Link } from '@tanstack/react-router';
-import { formatPlaytime } from '@vyoh/shared';
-import { Eye, EyeOff, PackagePlus } from 'lucide-react';
 
 // Beyond a handful the card stops being a question and becomes a table. A bulk
 // arrival — a bundle, a family-share flip, a first sync against a fresh DB —

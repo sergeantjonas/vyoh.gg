@@ -1,3 +1,8 @@
+import { createFileRoute, Outlet, useNavigate, useRouterState } from '@tanstack/react-router';
+import { CHAMPION_ASSETS } from '@vyoh/shared';
+import { m, useReducedMotion } from 'motion/react';
+import type { MouseEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { IdentityLink } from '@/_shared/section-layout/identity-link';
 import type { SectionLiveTab, SectionTab } from '@/_shared/section-layout/section-nav';
 import { SectionShell } from '@/_shared/section-layout/section-shell';
@@ -31,11 +36,6 @@ import { IDENTITY_AVATAR_MORPH_ID, IDENTITY_NAME_MORPH_ID } from '@/lol/profile/
 import { runIdentityMorphNav } from '@/lol/profile/identity-morph-nav';
 import { useProfileRank } from '@/lol/profile/use-profile-rank';
 import { selectChampionOfYear } from '@/lol/recap/recap-champion';
-import { Outlet, createFileRoute, useNavigate, useRouterState } from '@tanstack/react-router';
-import { CHAMPION_ASSETS } from '@vyoh/shared';
-import { m, useReducedMotion } from 'motion/react';
-import type { MouseEvent } from 'react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 const CHAMPION_KEYS = Object.keys(CHAMPION_ASSETS.champions);
 

@@ -1,3 +1,15 @@
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import { render, screen } from '@testing-library/react';
+import type {
+  MatchDetail,
+  MatchSummary,
+  MatchTimelineProjection,
+  ParticipantOwnerExtras,
+  TeamSummary,
+} from '@vyoh/shared';
+import { configureAxe } from 'jest-axe';
+import { MotionConfig } from 'motion/react';
+import { describe, expect, it, vi } from 'vitest';
 import {
   buildHighlightChips,
   getLaningVerdict,
@@ -13,18 +25,6 @@ import {
   getTimeDeadSentence,
 } from '@/lol/matches/narrativeTemplates';
 import { useMatchBaseline } from '@/lol/matches/use-match-baseline';
-import * as TooltipPrimitive from '@radix-ui/react-tooltip';
-import { render, screen } from '@testing-library/react';
-import type {
-  MatchDetail,
-  MatchSummary,
-  MatchTimelineProjection,
-  ParticipantOwnerExtras,
-  TeamSummary,
-} from '@vyoh/shared';
-import { configureAxe } from 'jest-axe';
-import { MotionConfig } from 'motion/react';
-import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/lol/matches/use-match-baseline', () => ({
   useMatchBaseline: vi.fn().mockReturnValue({ data: undefined, isPending: false }),

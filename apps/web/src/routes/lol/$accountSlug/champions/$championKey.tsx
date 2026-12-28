@@ -1,3 +1,19 @@
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import { createFileRoute, useNavigate } from '@tanstack/react-router';
+import {
+  buildWinRateSeries,
+  CHAMPION_DETAIL_WINDOW,
+  computeChampionDetail,
+  computeTrendSummary,
+  excludeRemakes,
+  formatKda,
+  formatPercent,
+  formatPlaytimeFromSeconds,
+} from '@vyoh/shared';
+import { Share2 } from 'lucide-react';
+import { m } from 'motion/react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis } from 'recharts';
 import { CvSection } from '@/_shared/cv-section';
 import { SlidePanel } from '@/_shared/slide-panel';
 import { CountUp } from '@/components/count-up';
@@ -8,6 +24,11 @@ import { HeroLabel, HeroNumber } from '@/components/ui/hero-number';
 import { SectionTitle } from '@/components/ui/section-title';
 import { Sparkline } from '@/components/ui/sparkline';
 import { meQueryOptions } from '@/identity/use-me';
+// API origin for the per-route OG image endpoint. Now imported rather than
+// re-declared: `lib/api-url` has no imports of its own, so head() keeps the
+// leaf dependency graph the local copy was protecting. The public base is the
+// right one here — a crawler resolves og:image from outside the box.
+import { API_PUBLIC_URL } from '@/lib/api-url';
 import { CHART_NEGATIVE, CHART_POSITIVE } from '@/lib/chart-palette';
 import { routeMeta } from '@/lib/route-meta';
 import { toastError, toastSuccess } from '@/lib/toast';
@@ -52,28 +73,6 @@ import { useCachedMatchesWindow } from '@/lol/matches/use-matches';
 import { TrendDeathMatchupHeatmap } from '@/lol/trends/trend-death-matchup-heatmap';
 import { TrendTiltIndicator } from '@/lol/trends/trend-tilt-indicator';
 import { TrendTimeHeatmap } from '@/lol/trends/trend-time-heatmap';
-import * as TooltipPrimitive from '@radix-ui/react-tooltip';
-import { createFileRoute, useNavigate } from '@tanstack/react-router';
-import {
-  CHAMPION_DETAIL_WINDOW,
-  buildWinRateSeries,
-  computeChampionDetail,
-  computeTrendSummary,
-  excludeRemakes,
-  formatKda,
-  formatPercent,
-  formatPlaytimeFromSeconds,
-} from '@vyoh/shared';
-import { Share2 } from 'lucide-react';
-import { m } from 'motion/react';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis } from 'recharts';
-
-// API origin for the per-route OG image endpoint. Now imported rather than
-// re-declared: `lib/api-url` has no imports of its own, so head() keeps the
-// leaf dependency graph the local copy was protecting. The public base is the
-// right one here — a crawler resolves og:image from outside the box.
-import { API_PUBLIC_URL } from '@/lib/api-url';
 
 export const Route = createFileRoute('/lol/$accountSlug/champions/$championKey')({
   component: ChampionDetailPage,

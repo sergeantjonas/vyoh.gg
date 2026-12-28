@@ -1,12 +1,12 @@
-import { mainScrollRef } from '@/lib/scroll-container';
-import { SeriousQueuesProvider } from '@/lol/_shared/serious-queues/serious-queues';
-import { mockFetchRoutes } from '@/lol/_shared/static/mock-lol-static';
 import * as TooltipPrimitive from '@radix-ui/react-tooltip';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MotionConfig } from 'motion/react';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { mainScrollRef } from '@/lib/scroll-container';
+import { SeriousQueuesProvider } from '@/lol/_shared/serious-queues/serious-queues';
+import { mockFetchRoutes } from '@/lol/_shared/static/mock-lol-static';
 import { ActiveChampionProvider, useActiveChampion } from './active-champion-context';
 import type { ChampionStats } from './champion-stats';
 import { ChampionTable } from './champion-table';

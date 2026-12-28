@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
-  type LolTabDescriptor,
   iconPop,
   isInMatchesSubtree,
   isMatchDetail,
   isTabActive,
+  type LolTabDescriptor,
   matchIdFromPath,
   normalizePath,
   resolveTabPath,

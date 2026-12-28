@@ -1,10 +1,10 @@
-import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
-import { useDamageProfile } from '@/lol/_shared/use-damage-profile';
 import * as TooltipPrimitive from '@radix-ui/react-tooltip';
 import { render, screen } from '@testing-library/react';
 import type { DamageProfile, LolAccount } from '@vyoh/shared';
 import { configureAxe } from 'jest-axe';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
+import { useDamageProfile } from '@/lol/_shared/use-damage-profile';
 import { DamageProfileRadar } from './damage-profile-radar';
 
 // Recharts needs a sized container that happy-dom can't provide; the radar shape

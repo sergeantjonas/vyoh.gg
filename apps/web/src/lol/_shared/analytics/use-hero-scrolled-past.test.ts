@@ -1,6 +1,6 @@
-import { mainScrollRef } from '@/lib/scroll-container';
 import { act, fireEvent, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { mainScrollRef } from '@/lib/scroll-container';
 import { useHeroScrolledPast } from './use-hero-scrolled-past';
 
 describe('useHeroScrolledPast', () => {

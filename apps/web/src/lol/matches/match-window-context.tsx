@@ -1,5 +1,5 @@
 import type { MatchSummary } from '@vyoh/shared';
-import { type ReactNode, createContext, useContext } from 'react';
+import { createContext, type ReactNode, useContext } from 'react';
 
 type MatchWindowValue = {
   matches: MatchSummary[] | undefined;

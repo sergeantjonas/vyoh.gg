@@ -1,8 +1,8 @@
-import { useAudio } from '@/lib/use-audio';
-import { cn } from '@/lib/utils';
-import { type PersonalRecordDirection, isPersonalRecord } from '@vyoh/shared';
+import { isPersonalRecord, type PersonalRecordDirection } from '@vyoh/shared';
 import type { ReactNode } from 'react';
 import { useEffect, useState } from 'react';
+import { useAudio } from '@/lib/use-audio';
+import { cn } from '@/lib/utils';
 
 const STORAGE_PREFIX = 'vyoh:pr:';
 const FLARE_HOLD_MS = 1800;

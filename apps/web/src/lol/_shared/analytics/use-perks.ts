@@ -1,8 +1,8 @@
+import { type LolStaticBundle, stripWikitext } from '@vyoh/shared';
+import { useCallback } from 'react';
 import { runeIconUrl } from '@/lol/_shared/assets/champion-icon';
 import { useDDragonVersion } from '@/lol/_shared/patch/use-ddragon-version';
 import { useLolStaticSelect } from '@/lol/_shared/static/use-lol-static';
-import { type LolStaticBundle, stripWikitext } from '@vyoh/shared';
-import { useCallback } from 'react';
 
 export interface PerkInfo {
   iconUrl: string;

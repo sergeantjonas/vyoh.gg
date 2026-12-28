@@ -1,10 +1,10 @@
+import { formatPercent } from '@vyoh/shared';
+import { m, type Variants } from 'motion/react';
 import { SectionTitle } from '@/components/ui/section-title';
 import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
 import { ChampionSquareIcon } from '@/lol/_shared/assets/champion-square-icon';
 import { useChampionName } from '@/lol/champions/use-champions';
 import { useSquads } from '@/lol/profile/use-squads';
-import { formatPercent } from '@vyoh/shared';
-import { type Variants, m } from 'motion/react';
 
 const DISPLAY_COUNT = 3;
 

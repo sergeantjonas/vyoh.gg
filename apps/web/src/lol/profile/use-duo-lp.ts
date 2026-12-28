@@ -1,9 +1,8 @@
-import { useIsOwner } from '@/auth/use-viewer';
-import { HttpError } from '@/lib/http-error';
 import { useQuery } from '@tanstack/react-query';
 import type { DuoLpOverlay, LolAccount } from '@vyoh/shared';
-
+import { useIsOwner } from '@/auth/use-viewer';
 import { API_URL } from '@/lib/api-url';
+import { HttpError } from '@/lib/http-error';
 
 async function fetchDuoLp(account: LolAccount, count: number): Promise<DuoLpOverlay[]> {
   const url = new URL(

@@ -1,5 +1,5 @@
-import { uiIconUrl } from '@/lol/_shared/assets/champion-icon';
 import type { SVGProps } from 'react';
+import { uiIconUrl } from '@/lol/_shared/assets/champion-icon';
 
 export function GoldIcon({ className }: { className?: string }) {
   return (

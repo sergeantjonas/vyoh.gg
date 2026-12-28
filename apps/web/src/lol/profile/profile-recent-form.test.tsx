@@ -1,8 +1,8 @@
-import { MatchWindowProvider } from '@/lol/matches/match-window-context';
 import { render, screen } from '@testing-library/react';
 import type { MatchSummary } from '@vyoh/shared';
 import type { ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
+import { MatchWindowProvider } from '@/lol/matches/match-window-context';
 import { ProfileRecentForm } from './profile-recent-form';
 
 vi.mock('@/lol/_shared/ui/match-record', () => ({

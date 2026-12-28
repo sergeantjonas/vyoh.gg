@@ -1,9 +1,9 @@
-import { useDamageProfile } from '@/lol/_shared/use-damage-profile';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderHook, waitFor } from '@testing-library/react';
 import type { LolAccount } from '@vyoh/shared';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { useDamageProfile } from '@/lol/_shared/use-damage-profile';
 
 function makeWrapper() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });

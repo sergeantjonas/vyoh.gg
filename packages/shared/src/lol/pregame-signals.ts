@@ -1,6 +1,6 @@
 import { excludeRemakes } from './exclude-remakes.ts';
-import { computeHourDayStats, computeStreak, computeTiltStats } from './match-stats.ts';
 import type { MatchSummary } from './match.ts';
+import { computeHourDayStats, computeStreak, computeTiltStats } from './match-stats.ts';
 
 export type SignalTone = 'neutral' | 'positive' | 'warning';
 export type SignalId = 'form' | 'tilt' | 'slot' | 'champ';

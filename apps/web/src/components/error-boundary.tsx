@@ -1,7 +1,7 @@
+import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { OrbGlyph } from '@/components/orb-glyph';
 import { Button } from '@/components/ui/button';
 import { type ErrorTier, reportError } from '@/lib/report-error';
-import { Component, type ErrorInfo, type ReactNode } from 'react';
 
 interface Props {
   children: ReactNode;

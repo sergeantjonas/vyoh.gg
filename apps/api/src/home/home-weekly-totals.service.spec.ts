@@ -2,9 +2,9 @@ import { describe, expect, it, vi } from 'vitest';
 import type { IdentityService } from '../identity/identity.service';
 import type { PrismaService } from '../prisma/prisma.service';
 import {
+  diffPlaytimeMinutes,
   HomeWeeklyTotalsService,
   type PlaytimeSnapshotRow,
-  diffPlaytimeMinutes,
 } from './home-weekly-totals.service';
 
 const row = (

@@ -1,6 +1,6 @@
+import { COMPLETIONIST_PLAYTIME_MINUTES, FINISHED_COMPLETION_SHARE } from '@vyoh/shared';
 import { FactCard } from '@/steam/_shared/fact-card';
 import { FactCardData } from '@/steam/_shared/fact-card-data';
-import { COMPLETIONIST_PLAYTIME_MINUTES, FINISHED_COMPLETION_SHARE } from '@vyoh/shared';
 import { useSteamPortrait } from './use-portrait';
 
 const TITLE = 'Completion';

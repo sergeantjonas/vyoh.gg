@@ -1,6 +1,6 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import type { SteamCurationSets, SteamGameRating, SteamWishlistHeroMeta } from '@vyoh/shared';
-import { UpstreamError, fetchUpstreamChain } from '../../img/upstream';
+import { fetchUpstreamChain, UpstreamError } from '../../img/upstream';
 import { PrismaService } from '../../prisma/prisma.service';
 import { SteamClientService } from '../client/steam-client.service';
 import { type EnrichmentUpsert, projectEnrichment } from '../enrichment/enrichment.service';

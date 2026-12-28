@@ -1,6 +1,6 @@
-import { cn } from '@/lib/utils';
 import { m } from 'motion/react';
 import type * as React from 'react';
+import { cn } from '@/lib/utils';
 
 // Chapter wrappers carry the frosted recipe — each sits directly over the
 // splash backdrop (the recap claims a champion splash via useSplashChampion

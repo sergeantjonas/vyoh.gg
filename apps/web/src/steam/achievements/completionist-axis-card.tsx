@@ -1,10 +1,10 @@
+import type { SteamGameCompletion, SteamOwnedGame } from '@vyoh/shared';
+import { formatPercent } from '@vyoh/shared';
+import { useMemo } from 'react';
 import { CardShell } from '@/components/card-shell';
 import { useLibraryCompletion } from '@/steam/use-library-completion';
 import { useSteamOwnedGames } from '@/steam/use-owned-games';
 import { useSteamTags } from '@/steam/use-tags';
-import { formatPercent } from '@vyoh/shared';
-import type { SteamGameCompletion, SteamOwnedGame } from '@vyoh/shared';
-import { useMemo } from 'react';
 
 // Floors. The "engaged with achievements" cohort needs enough games for a
 // median to mean anything — five is the lowest count where the middle row

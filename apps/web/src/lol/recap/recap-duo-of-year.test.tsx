@@ -1,9 +1,9 @@
-import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
-import { useDuos } from '@/lol/profile/use-duos';
 import { render, screen } from '@testing-library/react';
 import type { Duo, LolAccount } from '@vyoh/shared';
 import { MotionConfig } from 'motion/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
+import { useDuos } from '@/lol/profile/use-duos';
 import { RecapDuoOfYear } from './recap-duo-of-year';
 
 vi.mock('@/lol/_shared/assets/champion-square-icon', () => ({

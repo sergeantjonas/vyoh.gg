@@ -1,6 +1,6 @@
-import { CardShell } from '@/components/card-shell';
 import { Link } from '@tanstack/react-router';
 import { relativeTimeAgo } from '@vyoh/shared';
+import { CardShell } from '@/components/card-shell';
 import { FactCardData } from './_shared/fact-card-data';
 import { steamAchievementIconUrl } from './_shared/steam-image';
 import { useRecentUnlocks } from './use-recent-unlocks';

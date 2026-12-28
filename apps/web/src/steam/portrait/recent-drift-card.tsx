@@ -1,6 +1,6 @@
+import { formatPlaytime, isThinGenre } from '@vyoh/shared';
 import { FactCard } from '@/steam/_shared/fact-card';
 import { FactCardData } from '@/steam/_shared/fact-card-data';
-import { formatPlaytime, isThinGenre } from '@vyoh/shared';
 import { joinGenres, leadingGenres } from './leading-genres';
 import { useSteamPortrait } from './use-portrait';
 

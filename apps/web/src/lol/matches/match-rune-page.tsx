@@ -1,8 +1,8 @@
+import type { ParticipantDetail, ParticipantOwnerExtras, RuneTree } from '@vyoh/shared';
+import { m, useReducedMotion } from 'motion/react';
 import { SectionTitle } from '@/components/ui/section-title';
 import { usePerks } from '@/lol/_shared/analytics/use-perks';
 import { KeystoneIcon as PerkIcon } from '@/lol/_shared/assets/keystone-icon';
-import type { ParticipantDetail, ParticipantOwnerExtras, RuneTree } from '@vyoh/shared';
-import { m, useReducedMotion } from 'motion/react';
 
 // Y-only entrance, same reason as MatchOwnerStats: the card is frosted and an
 // opacity tween on its ancestor would suppress the backdrop-filter mid-flight.

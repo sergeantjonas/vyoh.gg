@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  FINISHED_COMPLETION_SHARE,
   completionShare,
+  FINISHED_COMPLETION_SHARE,
   selectCompletionCohort,
   summariseCompletion,
 } from './completion';

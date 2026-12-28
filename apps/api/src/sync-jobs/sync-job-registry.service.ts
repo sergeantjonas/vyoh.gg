@@ -1,10 +1,10 @@
 import { Injectable, Logger } from '@nestjs/common';
 import * as Sentry from '@sentry/nestjs';
 import {
+  redactSecrets,
   type SyncJobRun,
   type SyncJobStatus,
   type SyncJobTriggerResult,
-  redactSecrets,
 } from '@vyoh/shared';
 import { SteamRateLimiterTimeoutError } from '../steam/client/rate-limiter.service';
 import { SteamClientError } from '../steam/client/steam-client.service';

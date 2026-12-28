@@ -1,4 +1,4 @@
-import { HttpError } from '@/lib/http-error';
+import type { QueryClient } from '@tanstack/react-query';
 import {
   infiniteQueryOptions,
   useInfiniteQuery,
@@ -6,11 +6,10 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
-import type { QueryClient } from '@tanstack/react-query';
 import type { CachedMatchesResult, LolAccount, MatchSummary, MatchSyncResult } from '@vyoh/shared';
 import { useEffect, useSyncExternalStore } from 'react';
-
 import { API_URL } from '@/lib/api-url';
+import { HttpError } from '@/lib/http-error';
 export const MATCHES_PAGE_SIZE = 20;
 
 async function fetchMatchesPage(

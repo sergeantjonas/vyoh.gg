@@ -1,6 +1,6 @@
-import { ownerRequest } from '@/lib/owner-request';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { AdminSteamGame, AdminSteamGameList, AdminSteamReviewCount } from '@vyoh/shared';
+import { ownerRequest } from '@/lib/owner-request';
 
 export const adminSteamGamesQueryKey = ['admin', 'steam-games'] as const;
 export const adminSteamReviewCountQueryKey = ['admin', 'steam-games', 'review'] as const;

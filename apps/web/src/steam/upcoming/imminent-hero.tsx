@@ -1,5 +1,5 @@
 import type { SteamWishlistHeroMeta } from '@vyoh/shared';
-import { type Variants, m, useInView } from 'motion/react';
+import { m, useInView, type Variants } from 'motion/react';
 import { useRef } from 'react';
 
 import { CountUp } from '@/components/count-up';

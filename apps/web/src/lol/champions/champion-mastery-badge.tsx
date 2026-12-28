@@ -1,7 +1,7 @@
-import { fixedDateFormat } from '@/lib/fixed-date-format';
-import { TOOLTIP_CONTENT_COMPACT } from '@/lib/tooltip';
 import * as TooltipPrimitive from '@radix-ui/react-tooltip';
 import { OWNER_TIME_ZONE } from '@vyoh/shared';
+import { fixedDateFormat } from '@/lib/fixed-date-format';
+import { TOOLTIP_CONTENT_COMPACT } from '@/lib/tooltip';
 import { useChampionMastery } from './use-champion-mastery';
 
 // en-US for the capital suffix: en-GB's compact form writes "1.1m".

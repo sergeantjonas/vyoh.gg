@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { computeStreak } from './match-stats.ts';
 import type { MatchSummary } from './match.ts';
+import { computeStreak } from './match-stats.ts';
 
 function fixture(overrides: Partial<MatchSummary> & { matchId: string }): MatchSummary {
   return {

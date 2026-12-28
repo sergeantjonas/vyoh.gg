@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
-  PORTRAIT_GENRE_TAGS,
   isGenreTag,
   isUmbrellaGenreTag,
+  PORTRAIT_GENRE_TAGS,
   selectGenreTags,
 } from './genre-tags.ts';
 

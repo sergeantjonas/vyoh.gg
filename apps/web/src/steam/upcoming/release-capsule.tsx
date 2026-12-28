@@ -1,3 +1,6 @@
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import type { SteamUpcomingItem } from '@vyoh/shared';
+import { useState } from 'react';
 import { TOOLTIP_CONTENT_RICH } from '@/lib/tooltip';
 import { cn } from '@/lib/utils';
 import { steamCapsuleUrl } from '@/steam/_shared/steam-image';
@@ -5,9 +8,6 @@ import { HIDDEN_FROM_VISITORS, HiddenMark } from '@/steam/curation/hidden-mark';
 import { useGameCuration } from '@/steam/curation/use-game-curation';
 import { isPreOrdered } from '@/steam/upcoming/bucketing';
 import { PreOrderedMark } from '@/steam/upcoming/pre-ordered-mark';
-import * as TooltipPrimitive from '@radix-ui/react-tooltip';
-import type { SteamUpcomingItem } from '@vyoh/shared';
-import { useState } from 'react';
 
 interface ReleaseCapsuleProps {
   item: SteamUpcomingItem;

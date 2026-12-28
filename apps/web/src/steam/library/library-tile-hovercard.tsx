@@ -1,3 +1,7 @@
+import type { SteamOwnedGame } from '@vyoh/shared';
+import { formatPlaytimeVerbose, relativeTimeAgo, steamScreenshotThumbUrl } from '@vyoh/shared';
+import { useReducedMotionConfig } from 'motion/react';
+import { useEffect, useMemo, useState } from 'react';
 import { cn } from '@/lib/utils';
 import {
   steamCapsuleUrl,
@@ -8,10 +12,6 @@ import {
 import { useMatureScreenshotsPref } from '@/steam/_shared/use-mature-screenshots-pref';
 import { HideGameButton } from '@/steam/curation/hide-game-button';
 import { useGameScreenshots } from '@/steam/game/use-game-screenshots';
-import type { SteamOwnedGame } from '@vyoh/shared';
-import { formatPlaytimeVerbose, relativeTimeAgo, steamScreenshotThumbUrl } from '@vyoh/shared';
-import { useReducedMotionConfig } from 'motion/react';
-import { useEffect, useMemo, useState } from 'react';
 
 // Shared hovercard chrome className — same panel treatment whether the
 // trigger is the library tile or the library row. Kept here (next to the

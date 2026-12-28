@@ -1,7 +1,7 @@
 import type { LolStaticBundle } from '@vyoh/shared';
 import { describe, expect, it, vi } from 'vitest';
-import type { LolStaticSyncService } from './lol-static-sync.service';
 import { LolStaticController } from './lol-static.controller';
+import type { LolStaticSyncService } from './lol-static-sync.service';
 
 function makeController(stubs: Partial<LolStaticSyncService> = {}) {
   return new LolStaticController(stubs as LolStaticSyncService);

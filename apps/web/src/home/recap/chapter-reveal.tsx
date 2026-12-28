@@ -1,6 +1,6 @@
-import { usePrefersReducedMotion } from '@/lib/use-prefers-reduced-motion';
-import { type Transition, m } from 'motion/react';
+import { m, type Transition } from 'motion/react';
 import type { ReactNode } from 'react';
+import { usePrefersReducedMotion } from '@/lib/use-prefers-reduced-motion';
 
 // Same ease the landing hero uses for its editorial entrance reveal — keeps
 // the chapter's "hero" tier (masthead + lede) on the same motion language

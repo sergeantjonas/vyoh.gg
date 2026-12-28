@@ -10,9 +10,9 @@ import type { SteamOwnedGameRaw } from '../client/types';
 import type { SteamEnrichmentService } from '../enrichment/enrichment.service';
 import type { SteamGameCurationService } from './game-curation.service';
 import {
-  SteamOwnedGamesService,
   buildRecentPlaytimeSeries,
   diffOwnedGames,
+  SteamOwnedGamesService,
 } from './owned-games.service';
 
 function game(appid: number, name = `Game ${appid}`): SteamOwnedGameRaw {

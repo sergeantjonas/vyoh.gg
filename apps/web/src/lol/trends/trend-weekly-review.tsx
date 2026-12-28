@@ -1,9 +1,9 @@
+import { excludeRemakes, formatPercent, type MatchSummary } from '@vyoh/shared';
+import { useMemo } from 'react';
 import { ConclusionCard } from '@/lol/_shared/ui/conclusion-card';
+import type { HabitsStats } from '@/lol/profile/use-habits-stats';
 // Baseline: personal — top two insights pulled from your tilt/game-length/hour-slot habits.
 import { computeHabitsStats } from '@/lol/profile/use-habits-stats';
-import type { HabitsStats } from '@/lol/profile/use-habits-stats';
-import { type MatchSummary, excludeRemakes, formatPercent } from '@vyoh/shared';
-import { useMemo } from 'react';
 
 const DAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 

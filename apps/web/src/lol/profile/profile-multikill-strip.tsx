@@ -1,9 +1,9 @@
+import { m, type Variants } from 'motion/react';
+import type { ReactNode } from 'react';
 import { CountUp } from '@/components/count-up';
 import { HeroLabel, HeroNumber } from '@/components/ui/hero-number';
 import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
 import { useNarrativeLifetime } from '@/lol/profile/use-narrative-lifetime';
-import { type Variants, m } from 'motion/react';
-import type { ReactNode } from 'react';
 
 const container: Variants = {
   hidden: { opacity: 0 },

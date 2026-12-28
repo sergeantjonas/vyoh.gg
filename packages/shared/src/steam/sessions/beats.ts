@@ -16,10 +16,10 @@
 // change to one axis is a one-line diff next to the others.
 
 import {
-  type LocalSlot,
   hourMatrixCellRank,
   hourMatrixFilledCells,
   hourMatrixTotalMinutes,
+  type LocalSlot,
   localSlot,
 } from './hour-matrix.ts';
 

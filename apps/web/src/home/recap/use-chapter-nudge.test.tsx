@@ -1,5 +1,5 @@
 import { renderHook } from '@testing-library/react';
-import { type RefObject, act, useRef } from 'react';
+import { act, type RefObject, useRef } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useChapterNudge } from './use-chapter-nudge';

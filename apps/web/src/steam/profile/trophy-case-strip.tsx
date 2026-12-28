@@ -1,3 +1,8 @@
+import { Link } from '@tanstack/react-router';
+import type { SteamOwnedGame, SteamRecentUnlock } from '@vyoh/shared';
+import Autoplay from 'embla-carousel-autoplay';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Carousel, CarouselContent, CarouselItem, useCarousel } from '@/components/ui/carousel';
 import { SectionTitle } from '@/components/ui/section-title';
@@ -6,11 +11,6 @@ import { steamAchievementIconUrl, steamCapsuleUrl } from '@/steam/_shared/steam-
 import { prefetchSteamGameBackdrop } from '@/steam/profile-backdrop';
 import { useCrossGameRarest } from '@/steam/use-cross-game-rarest';
 import { useSteamOwnedGames } from '@/steam/use-owned-games';
-import { Link } from '@tanstack/react-router';
-import type { SteamOwnedGame, SteamRecentUnlock } from '@vyoh/shared';
-import Autoplay from 'embla-carousel-autoplay';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { useRef } from 'react';
 
 // Fetch a wider window than the eye can take in — the carousel rotates through
 // every entry that clears the sub-10% gate, so the upper bound is "how many

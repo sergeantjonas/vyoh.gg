@@ -1,8 +1,7 @@
-import { HttpError } from '@/lib/http-error';
 import { useQuery } from '@tanstack/react-query';
 import type { LolAccount, PregameCalibrationByQueue } from '@vyoh/shared';
-
 import { API_URL } from '@/lib/api-url';
+import { HttpError } from '@/lib/http-error';
 
 async function fetchPregameCalibration(
   account: LolAccount,

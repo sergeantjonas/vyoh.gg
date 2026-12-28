@@ -1,10 +1,10 @@
-import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
-import { useChampionRecap, useChampionRecapBySlug } from '@/lol/champions/use-champion-recap';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderHook, waitFor } from '@testing-library/react';
 import type { LolAccount } from '@vyoh/shared';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
+import { useChampionRecap, useChampionRecapBySlug } from '@/lol/champions/use-champion-recap';
 
 vi.mock('@/lol/_shared/account/use-account-from-slug', () => ({
   useAccountFromSlug: vi.fn(),

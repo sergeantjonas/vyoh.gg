@@ -1,10 +1,10 @@
-import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
-import { useChampionBuildFlow } from '@/lol/champions/use-champion-build-flow';
-import { useItems } from '@/lol/matches/use-items';
 import * as TooltipPrimitive from '@radix-ui/react-tooltip';
 import { render, screen } from '@testing-library/react';
 import type { ChampionBuildFlowEntry, LolAccount } from '@vyoh/shared';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
+import { useChampionBuildFlow } from '@/lol/champions/use-champion-build-flow';
+import { useItems } from '@/lol/matches/use-items';
 import { ChampionBuildPath } from './champion-build-path';
 
 vi.mock('@/lol/_shared/account/use-account-from-slug', () => ({

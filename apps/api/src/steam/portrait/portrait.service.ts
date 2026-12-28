@@ -21,13 +21,13 @@ import type {
   SteamPortraitSuggestion,
 } from '@vyoh/shared';
 import {
-  PORTRAIT_RECENT_WINDOW_DAYS,
   buildGenreFingerprint,
   excludeBarelyPlayedInWindow,
   excludeBarelyTouched,
   excludeBlipSessions,
   excludeHiddenGames,
   isSteamGameAppType,
+  PORTRAIT_RECENT_WINDOW_DAYS,
   selectBacklogCandidates,
   selectColdest,
   selectEngagementCohort,

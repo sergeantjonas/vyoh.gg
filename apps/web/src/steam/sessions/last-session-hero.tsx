@@ -1,3 +1,6 @@
+import { Link } from '@tanstack/react-router';
+import { OWNER_TIME_ZONE, type SteamSessionUnlock } from '@vyoh/shared';
+import { m, useReducedMotion } from 'motion/react';
 import { EditorialHeading } from '@/components/ui/editorial-heading';
 import {
   SECTION_CHILD_WILL_CHANGE,
@@ -9,9 +12,6 @@ import { cn } from '@/lib/utils';
 import { formatRarityPercent } from '@/steam/_shared/rarity-percent';
 import { steamAchievementIconUrl } from '@/steam/_shared/steam-image';
 import { useSteamGameBackdrop } from '@/steam/profile-backdrop';
-import { Link } from '@tanstack/react-router';
-import { OWNER_TIME_ZONE, type SteamSessionUnlock } from '@vyoh/shared';
-import { m, useReducedMotion } from 'motion/react';
 import { clockOf, headlineFor, liveHeadlineFor } from './session-copy';
 import { useElapsedMinutes } from './use-elapsed-minutes';
 import { SESSIONS_WEEKS, useSteamSessions } from './use-sessions';

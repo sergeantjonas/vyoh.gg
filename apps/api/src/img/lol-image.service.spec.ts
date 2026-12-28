@@ -2,7 +2,7 @@ import { NotFoundException } from '@nestjs/common';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PrismaService } from '../prisma/prisma.service';
 import { LolImageService } from './lol-image.service';
-import { UpstreamError, isMissingAsset } from './upstream';
+import { isMissingAsset, UpstreamError } from './upstream';
 
 interface PrismaStub {
   lolProfileIcon: {

@@ -1,3 +1,7 @@
+import type { MatchSummary } from '@vyoh/shared';
+import { formatDuration, OWNER_TIME_ZONE, queueLabel } from '@vyoh/shared';
+import { useReducedMotion } from 'motion/react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { PersonalRecord } from '@/components/personal-record';
 import { fixedDateFormat } from '@/lib/fixed-date-format';
 import { useAudio } from '@/lib/use-audio';
@@ -12,10 +16,6 @@ import {
 import { useChampionName } from '@/lol/champions/use-champions';
 import type { CardOrigin } from '@/lol/matches/active-match-context';
 import { useActiveMatch } from '@/lol/matches/active-match-context';
-import { OWNER_TIME_ZONE, formatDuration, queueLabel } from '@vyoh/shared';
-import type { MatchSummary } from '@vyoh/shared';
-import { useReducedMotion } from 'motion/react';
-import { useEffect, useLayoutEffect, useRef } from 'react';
 
 const PLAYED_AT_FMT = fixedDateFormat('d MMM y, HH:mm', OWNER_TIME_ZONE);
 

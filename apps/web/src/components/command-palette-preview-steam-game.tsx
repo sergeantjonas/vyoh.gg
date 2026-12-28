@@ -4,14 +4,14 @@
 // session, so the preview piggybacks the same warm cache the dialog's library
 // filter already consumes rather than refetching.
 
+import { useQueryClient } from '@tanstack/react-query';
+import type { SteamLibraryCompletion, SteamOwnedGames } from '@vyoh/shared';
+import { formatPlaytime } from '@vyoh/shared';
 import { useIsOwner } from '@/auth/use-viewer';
 import { RelativeTime } from '@/lib/relative-time';
 import { steamLibraryCapsuleUrl } from '@/steam/_shared/steam-image';
 import { libraryCompletionQueryOptions } from '@/steam/use-library-completion';
 import { steamOwnedGamesQueryOptions } from '@/steam/use-owned-games';
-import { useQueryClient } from '@tanstack/react-query';
-import type { SteamLibraryCompletion, SteamOwnedGames } from '@vyoh/shared';
-import { formatPlaytime } from '@vyoh/shared';
 
 type Props = {
   appid: string;

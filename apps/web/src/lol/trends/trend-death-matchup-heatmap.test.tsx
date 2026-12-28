@@ -1,10 +1,10 @@
-import { mockFetchRoutes, mockLolStaticFetch } from '@/lol/_shared/static/mock-lol-static';
 import * as TooltipPrimitive from '@radix-ui/react-tooltip';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
 import type { MatchSummary } from '@vyoh/shared';
 import { MotionConfig } from 'motion/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { mockFetchRoutes, mockLolStaticFetch } from '@/lol/_shared/static/mock-lol-static';
 import { TrendDeathMatchupHeatmap } from './trend-death-matchup-heatmap';
 
 // This component tree mounts hooks that fetch (useDDragonVersion at minimum).

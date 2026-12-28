@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { EmptyState, EmptyWishlistIllustration } from '@/components/empty-state';
 import { groupUpcoming, pickImminentRelease } from '@/steam/upcoming/bucketing';
 import { ImminentHero } from '@/steam/upcoming/imminent-hero';
@@ -7,7 +8,6 @@ import { TbaPool } from '@/steam/upcoming/tba-pool';
 import { UpcomingSkeleton } from '@/steam/upcoming/upcoming-skeleton';
 import { YearBands } from '@/steam/upcoming/year-bands';
 import { useSteamUpcoming } from '@/steam/use-upcoming';
-import { useMemo } from 'react';
 
 // The upcoming-releases editorial (§ Upcoming view composition): a pipeline of
 // what's coming when, certainty mapping to prominence — calendar for day-precise,

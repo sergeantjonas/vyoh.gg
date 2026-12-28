@@ -1,7 +1,7 @@
-import { useSteamTags } from '@/steam/use-tags';
 import { fireEvent, render, screen } from '@testing-library/react';
 import type { SteamOwnedGame } from '@vyoh/shared';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { useSteamTags } from '@/steam/use-tags';
 import { TagFilterPopover } from './tag-filter-popover';
 
 vi.mock('@/steam/use-tags', () => ({

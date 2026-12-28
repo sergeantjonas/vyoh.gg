@@ -1,7 +1,7 @@
+import { createFileRoute, redirect } from '@tanstack/react-router';
 import { EmptyChampionIllustration, EmptyState } from '@/components/empty-state';
 import { meQueryOptions } from '@/identity/use-me';
 import { routeMeta } from '@/lib/route-meta';
-import { createFileRoute, redirect } from '@tanstack/react-router';
 
 export const Route = createFileRoute('/lol/')({
   component: LolIndexPage,

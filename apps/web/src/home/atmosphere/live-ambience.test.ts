@@ -1,9 +1,9 @@
-import type { GradientLayer } from '@/home/ambient-hero';
 import { describe, expect, it } from 'vitest';
+import type { GradientLayer } from '@/home/ambient-hero';
 import {
+  applyLiveAmbience,
   LIVE_INTENSITY_BOOST,
   LIVE_TINT_WEIGHT,
-  applyLiveAmbience,
   lerpHue,
   oklchHueFromHex,
 } from './live-ambience';

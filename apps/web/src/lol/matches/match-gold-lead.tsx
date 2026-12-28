@@ -1,3 +1,16 @@
+import type { MatchTimelineProjection, ParticipantDetail } from '@vyoh/shared';
+import { formatGold } from '@vyoh/shared';
+import { m, useReducedMotion } from 'motion/react';
+import {
+  Area,
+  AreaChart,
+  CartesianGrid,
+  ReferenceLine,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
 import { ChartTooltipShell } from '@/components/chart-tooltip';
 import { ShimmerBlock } from '@/components/shimmer-block';
 import { SectionTitle } from '@/components/ui/section-title';
@@ -10,19 +23,6 @@ import {
 } from '@/lib/chart-palette';
 import { cn } from '@/lib/utils';
 import { useMatchTimeline } from '@/lol/matches/use-match-timeline';
-import { formatGold } from '@vyoh/shared';
-import type { MatchTimelineProjection, ParticipantDetail } from '@vyoh/shared';
-import { m, useReducedMotion } from 'motion/react';
-import {
-  Area,
-  AreaChart,
-  CartesianGrid,
-  ReferenceLine,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts';
 
 const BLUE_IDS = [1, 2, 3, 4, 5] as const;
 const RED_IDS = [6, 7, 8, 9, 10] as const;

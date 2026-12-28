@@ -1,11 +1,12 @@
 // Baseline: personal — per-champion WR in the recent half of the window vs the older half.
+
+import { Link } from '@tanstack/react-router';
+import { excludeRemakes, formatPercent, type MatchSummary } from '@vyoh/shared';
+import { useMemo } from 'react';
 import { ChapterLabel } from '@/components/ui/chapter-label';
 import { ChampionSquareIcon } from '@/lol/_shared/assets/champion-square-icon';
 import { useChampionName } from '@/lol/champions/use-champions';
 import { ChapterShell } from '@/lol/recap/chapter-shell';
-import { Link } from '@tanstack/react-router';
-import { type MatchSummary, excludeRemakes, formatPercent } from '@vyoh/shared';
-import { useMemo } from 'react';
 
 const MIN_GAMES_PER_HALF = 4;
 

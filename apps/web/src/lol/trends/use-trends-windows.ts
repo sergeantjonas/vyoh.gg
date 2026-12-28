@@ -1,9 +1,9 @@
+import type { LolAccount, MatchSummary } from '@vyoh/shared';
+import { useMemo } from 'react';
 import { groupByPatch } from '@/lol/_shared/patch/patch-version';
 import { filterToSerious, useSeriousQueues } from '@/lol/_shared/serious-queues/serious-queues';
 import { useCachedMatchesWindow } from '@/lol/matches/use-matches';
 import { usePatchList } from '@/lol/patches/use-patch-list';
-import type { LolAccount, MatchSummary } from '@vyoh/shared';
-import { useMemo } from 'react';
 import type { TrendsRangeId } from './trends-range-selector';
 
 // Default fetch covers ~30d at typical play rates. The Patch range needs to

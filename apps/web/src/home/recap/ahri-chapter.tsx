@@ -1,22 +1,22 @@
+import { Link } from '@tanstack/react-router';
+import {
+  type ChampionRecap,
+  formatElapsedCompact,
+  formatKda,
+  type LolAccount,
+  verdictParagraph,
+} from '@vyoh/shared';
+import { motion } from 'motion/react';
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { CountUp } from '@/components/count-up';
 import { currentBrusselsHour, paletteForHour } from '@/home/ambient-hero';
 import { AHRI_SKIN_ROTATION } from '@/home/landing-config';
 import { championBackdropSplashUrl } from '@/lol/_shared/assets/champion-icon';
 import { championTheme } from '@/lol/_shared/assets/champion-theme';
-import { RoleIcon, type RolePosition, isRolePosition } from '@/lol/_shared/assets/role-icon';
+import { isRolePosition, RoleIcon, type RolePosition } from '@/lol/_shared/assets/role-icon';
 import { useDDragonVersion } from '@/lol/_shared/patch/use-ddragon-version';
 import { useChampionRecap } from '@/lol/champions/use-champion-recap';
 import { useChampionName } from '@/lol/champions/use-champions';
-import { Link } from '@tanstack/react-router';
-import {
-  type ChampionRecap,
-  type LolAccount,
-  formatElapsedCompact,
-  formatKda,
-  verdictParagraph,
-} from '@vyoh/shared';
-import { motion } from 'motion/react';
-import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { BeatAccentSlash } from './beat-accent-slash';
 import { ChapterDetail, ChapterOpener, ChapterStats } from './chapter-bands';
 import { ChapterMultiBeat } from './chapter-multi-beat';

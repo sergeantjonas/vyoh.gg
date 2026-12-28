@@ -1,7 +1,7 @@
 import { FactCard } from '@/steam/_shared/fact-card';
 import { FactCardData } from '@/steam/_shared/fact-card-data';
 
-import { OpenGameLink, describeCoverage, describeGenres } from './suggestion-match';
+import { describeCoverage, describeGenres, OpenGameLink } from './suggestion-match';
 import { useSteamPortrait } from './use-portrait';
 
 const TITLE = 'Pick up next';

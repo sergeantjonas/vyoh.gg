@@ -1,10 +1,10 @@
+import { m } from 'motion/react';
+import { type CSSProperties, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { championCardSplashUrl } from '@/lol/_shared/assets/champion-icon';
 import { championTheme } from '@/lol/_shared/assets/champion-theme';
 import { useDDragonVersion } from '@/lol/_shared/patch/use-ddragon-version';
 import { shouldFlipChampion } from '@/lol/champions/champion-direction';
-import { m } from 'motion/react';
-import { type CSSProperties, useState } from 'react';
 
 // Keyed by champion name so a remounting card (virtualizer reuse, morphEpoch
 // bump) can skip the fade.

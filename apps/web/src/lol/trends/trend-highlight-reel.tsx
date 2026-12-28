@@ -1,9 +1,10 @@
 // Baseline: personal — your own clutch-moment counts over the current trends
 // window. No external floor; the verdict frames the raw counts as a narrative.
+
+import { excludeRemakes, type LolAccount, type MatchSummary } from '@vyoh/shared';
+import { useMemo } from 'react';
 import { ConclusionCard } from '@/lol/_shared/ui/conclusion-card';
 import { useNarrativeWindow } from '@/lol/trends/use-narrative-window';
-import { type LolAccount, type MatchSummary, excludeRemakes } from '@vyoh/shared';
-import { useMemo } from 'react';
 
 const MIN_SAMPLE = 5;
 

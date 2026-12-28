@@ -1,12 +1,12 @@
-import { useAbilityDescription } from '@/lol/matches/use-ability-description';
-import { useChampionSpells } from '@/lol/matches/use-champion-spells';
-import { useMatchTimeline } from '@/lol/matches/use-match-timeline';
 import * as TooltipPrimitive from '@radix-ui/react-tooltip';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
 import type { ParticipantDetail } from '@vyoh/shared';
 import { MotionConfig } from 'motion/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { useAbilityDescription } from '@/lol/matches/use-ability-description';
+import { useChampionSpells } from '@/lol/matches/use-champion-spells';
+import { useMatchTimeline } from '@/lol/matches/use-match-timeline';
 import { MatchSkillOrder } from './match-skill-order';
 
 vi.mock('@/lol/matches/use-match-timeline', () => ({

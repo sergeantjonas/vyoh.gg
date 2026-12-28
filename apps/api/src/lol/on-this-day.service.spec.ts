@@ -3,9 +3,9 @@ import { describe, expect, it, vi } from 'vitest';
 import type { PrismaService } from '../prisma/prisma.service';
 import type { LolService } from './lol.service';
 import {
+  buildOnThisDay,
   type OnThisDayRow,
   OnThisDayService,
-  buildOnThisDay,
   onThisDayTargets,
 } from './on-this-day.service';
 

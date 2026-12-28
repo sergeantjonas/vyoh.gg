@@ -1,6 +1,6 @@
-import { seedViewer } from '@/auth/mock-viewer';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
+import { seedViewer } from '@/auth/mock-viewer';
 
 // The upcoming surfaces now read the curation overlay to mark hidden games, so
 // they need a QueryClient. Seeded as a visitor: these specs are about bucketing
@@ -10,6 +10,7 @@ function withQueryClient(node: ReactNode) {
   seedViewer(client);
   return <QueryClientProvider client={client}>{node}</QueryClientProvider>;
 }
+
 import * as TooltipPrimitive from '@radix-ui/react-tooltip';
 import { render, screen } from '@testing-library/react';
 import type { SteamUpcomingItem } from '@vyoh/shared';

@@ -1,12 +1,12 @@
-import { formatRarityPercent } from '@/steam/_shared/rarity-percent';
 import {
+  formatHoursMinutes,
+  localSlot,
   OWNER_TIME_ZONE,
   type SteamLiveSession,
   type SteamPlaySessionDigest,
   type SteamSessionBeat,
-  formatHoursMinutes,
-  localSlot,
 } from '@vyoh/shared';
+import { formatRarityPercent } from '@/steam/_shared/rarity-percent';
 
 // The words for each beat. Shared picks the beat and carries its numbers; this
 // module is the only place the numbers become sentences, so the hero prose and

@@ -1,3 +1,5 @@
+import { render, screen } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
 import {
   NavigationMenu,
   NavigationMenuIndicator,
@@ -6,8 +8,6 @@ import {
   NavigationMenuList,
   NavigationMenuViewport,
 } from '@/components/ui/navigation-menu';
-import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
 
 // NavigationMenu renders its own viewport internally, but both the viewport
 // and the indicator are exported for callers that need to place them

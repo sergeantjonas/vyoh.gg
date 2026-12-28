@@ -49,6 +49,7 @@ vi.mock('motion/react', async () => {
     useTransform: vi.fn(() => '0vw'),
   };
 });
+
 import { useSteamGameRecap } from '@/steam/use-steam-game-recap';
 import { SteamChapter } from './steam-chapter';
 

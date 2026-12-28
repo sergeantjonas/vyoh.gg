@@ -1,7 +1,7 @@
-import type { AmbientPalette } from '@/home/ambient-hero';
-import { type AtmosphereClaim, useAtmosphereClaim } from '@/home/atmosphere/use-atmosphere-claim';
 import type { MotionValue } from 'motion/react';
 import { type RefObject, useMemo } from 'react';
+import type { AmbientPalette } from '@/home/ambient-hero';
+import { type AtmosphereClaim, useAtmosphereClaim } from '@/home/atmosphere/use-atmosphere-claim';
 
 type Args = {
   /**

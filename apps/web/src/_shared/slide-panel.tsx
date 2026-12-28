@@ -1,12 +1,12 @@
-import { useHeaderDockPx } from '@/_shared/section-layout/section-shell-context';
-import { mainScrollRef } from '@/lib/scroll-container';
-import { ScrollContainerProvider, registerOpenDetailPanel } from '@/lib/scroll-container-context';
-import { useHydratedSync } from '@/lib/use-hydrated';
-import { cn } from '@/lib/utils';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { X } from 'lucide-react';
 import { type MotionStyle, m, useReducedMotion } from 'motion/react';
 import { type ReactNode, useEffect, useState } from 'react';
+import { useHeaderDockPx } from '@/_shared/section-layout/section-shell-context';
+import { mainScrollRef } from '@/lib/scroll-container';
+import { registerOpenDetailPanel, ScrollContainerProvider } from '@/lib/scroll-container-context';
+import { useHydratedSync } from '@/lib/use-hydrated';
+import { cn } from '@/lib/utils';
 
 interface SlidePanelProps {
   open: boolean;

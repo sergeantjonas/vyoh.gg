@@ -1,5 +1,5 @@
-import { SITE_URL, canonicalUrl } from '@/lib/site-url';
 import { describe, expect, it } from 'vitest';
+import { canonicalUrl, SITE_URL } from '@/lib/site-url';
 
 describe('SITE_URL', () => {
   it('is an absolute origin with no trailing slash', () => {

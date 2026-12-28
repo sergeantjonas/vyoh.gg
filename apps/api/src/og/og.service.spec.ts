@@ -1,21 +1,21 @@
 import { NotFoundException } from '@nestjs/common';
 import {
-  type MatchDetail,
-  type ParticipantDetail,
-  type SteamGameRecap,
   championTheme,
   formatKda,
   formatPercent,
   formatPlaytimeFromSeconds,
+  type MatchDetail,
+  NO_CURATION,
+  type ParticipantDetail,
+  type SteamGameRecap,
 } from '@vyoh/shared';
-import { NO_CURATION } from '@vyoh/shared';
 import { describe, expect, it, vi } from 'vitest';
 import type { HomeLifetimeTotalsService } from '../home/home-lifetime-totals.service';
 import type { IdentityService } from '../identity/identity.service';
 import type { LolImageService } from '../img/lol-image.service';
 import type { SteamImageService } from '../img/steam-image.service';
-import type { LolChampionAnalyticsService } from '../lol/lol-champion-analytics.service';
 import type { LolService } from '../lol/lol.service';
+import type { LolChampionAnalyticsService } from '../lol/lol-champion-analytics.service';
 import type { PrismaService } from '../prisma/prisma.service';
 import type { SteamGameCurationService } from '../steam/library/game-curation.service';
 import type { SteamGameRecapService } from '../steam/library/game-recap.service';

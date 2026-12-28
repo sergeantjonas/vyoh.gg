@@ -1,7 +1,7 @@
+import { isRolePosition, type RolePosition } from '@vyoh/shared';
+import { useState } from 'react';
 import { cn } from '@/lib/utils';
 import { roleIconUrl } from '@/lol/_shared/assets/champion-icon';
-import { type RolePosition, isRolePosition } from '@vyoh/shared';
-import { useState } from 'react';
 
 // The type and its guard live in shared so the api can run the same champion
 // aggregation; re-exported here because every LoL surface reaches for them

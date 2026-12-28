@@ -1,9 +1,10 @@
 // Must stay the first import: it installs the error listeners as a module side
 // effect, and everything imported above it evaluates unwatched. See the module.
-import { earlyErrors } from '@/lib/early-errors-install';
+
 import { StartClient } from '@tanstack/react-start/client';
 import { StrictMode, startTransition } from 'react';
 import { hydrateRoot } from 'react-dom/client';
+import { earlyErrors } from '@/lib/early-errors-install';
 
 /**
  * Browser entry. Start generates this file itself when `src/client.tsx` is

@@ -1,10 +1,10 @@
+import { decode as decodeBlurhash } from 'blurhash';
+import { m, useIsPresent, useReducedMotion } from 'motion/react';
+import { useMemo, useState } from 'react';
 import { usePointerParallax } from '@/lib/use-pointer-parallax';
 import { championBackdropSplashUrl } from '@/lol/_shared/assets/champion-icon';
 import { championTheme } from '@/lol/_shared/assets/champion-theme';
 import { useDDragonVersion } from '@/lol/_shared/patch/use-ddragon-version';
-import { decode as decodeBlurhash } from 'blurhash';
-import { m, useIsPresent, useReducedMotion } from 'motion/react';
-import { useMemo, useState } from 'react';
 
 // Soft elliptical mask on the foreground splash plane so the duplicated image
 // fades into the background plane at the edges instead of reading as a

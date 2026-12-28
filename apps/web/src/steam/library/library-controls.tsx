@@ -1,3 +1,5 @@
+import type { SteamOwnedGame } from '@vyoh/shared';
+import { LayoutGrid, List, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -7,8 +9,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import type { SteamOwnedGame } from '@vyoh/shared';
-import { LayoutGrid, List, Search } from 'lucide-react';
 import { TagFilterPopover } from './tag-filter-popover';
 import type {
   LibraryAppTypeFilter,

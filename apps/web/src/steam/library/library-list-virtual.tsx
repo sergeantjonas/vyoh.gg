@@ -1,11 +1,11 @@
-import { VirtualizerStats } from '@/components/virtualizer-stats';
-import { mainScrollRef } from '@/lib/scroll-container';
-import { useActiveGame } from '@/steam/library/active-game-context';
-import { LibraryRow } from '@/steam/library/library-row';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import type { SteamOwnedGame } from '@vyoh/shared';
 import type { CSSProperties } from 'react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { VirtualizerStats } from '@/components/virtualizer-stats';
+import { mainScrollRef } from '@/lib/scroll-container';
+import { useActiveGame } from '@/steam/library/active-game-context';
+import { LibraryRow } from '@/steam/library/library-row';
 
 // Row footprint constants. Rows are a fixed-size shell (h-36 / @xl:h-40 =
 // 144 / 160) inside an `<li>` with 8px padding-bottom, so the LI's

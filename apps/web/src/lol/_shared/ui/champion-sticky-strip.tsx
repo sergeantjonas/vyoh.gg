@@ -1,6 +1,6 @@
-import { championTheme } from '@/lol/_shared/assets/champion-theme';
 import { AnimatePresence, type MotionStyle, m } from 'motion/react';
 import type { ReactNode } from 'react';
+import { championTheme } from '@/lol/_shared/assets/champion-theme';
 
 /**
  * Compact champion-themed strip that appears below the panel header once the

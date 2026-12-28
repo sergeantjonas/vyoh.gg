@@ -1,12 +1,12 @@
-import { usePrimaryAccount } from '@/home/use-primary-account';
-import { useRankHistory } from '@/lol/profile/use-rank-history';
 import { render, screen } from '@testing-library/react';
 import {
+  emptyRankHistory,
   type LolAccountWithSummary,
   type RankHistoryResponse,
-  emptyRankHistory,
 } from '@vyoh/shared';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { usePrimaryAccount } from '@/home/use-primary-account';
+import { useRankHistory } from '@/lol/profile/use-rank-history';
 import { RankTrajectoryStrip } from './rank-trajectory-strip';
 
 vi.mock('@/home/use-primary-account', () => ({ usePrimaryAccount: vi.fn() }));

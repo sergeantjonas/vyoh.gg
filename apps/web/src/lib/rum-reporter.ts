@@ -1,11 +1,11 @@
-import { API_URL } from '@/lib/api-url';
-import { subscribeWebVitals } from '@/lib/web-vitals';
 import {
   RUM_MAX_SAMPLES,
   type RumBeacon,
   type WebVitalNavigationType,
   type WebVitalSample,
 } from '@vyoh/shared';
+import { API_URL } from '@/lib/api-url';
+import { subscribeWebVitals } from '@/lib/web-vitals';
 
 /**
  * Beacons field web-vitals to `POST /rum` each time the page is hidden.

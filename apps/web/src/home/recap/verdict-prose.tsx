@@ -1,10 +1,8 @@
-import { usePrefersReducedMotion } from '@/lib/use-prefers-reduced-motion';
+import type { VerdictClause, VerdictSegment } from '@vyoh/shared';
 import { m } from 'motion/react';
 import type { CSSProperties } from 'react';
-
-import type { VerdictClause, VerdictSegment } from '@vyoh/shared';
-
 import { CountUp } from '@/components/count-up';
+import { usePrefersReducedMotion } from '@/lib/use-prefers-reduced-motion';
 
 import { parseAnimatableNumber } from './parse-animatable-number';
 

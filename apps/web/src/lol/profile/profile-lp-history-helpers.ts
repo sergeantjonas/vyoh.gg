@@ -1,13 +1,13 @@
-import { fixedDateFormat } from '@/lib/fixed-date-format';
 import { OWNER_TIME_ZONE, type RankHistoryPoint } from '@vyoh/shared';
 import { normalizeLp } from '@vyoh/shared/lol/rank-history';
+import { fixedDateFormat } from '@/lib/fixed-date-format';
 import {
   DAY_KEY_FMT,
+  formatTierShort,
   MAX_VISUAL_GAP_MS,
   type Resolution,
   SESSION_GAP_MS,
   STREAK_MIN_LENGTH,
-  formatTierShort,
 } from './profile-lp-history-constants';
 
 // Every reading on this chart is a moment in the owner's day, so all four

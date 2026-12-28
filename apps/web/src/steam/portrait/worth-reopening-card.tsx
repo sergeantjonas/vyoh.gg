@@ -1,7 +1,7 @@
 import { FactCard } from '@/steam/_shared/fact-card';
 import { FactCardData } from '@/steam/_shared/fact-card-data';
 
-import { OpenGameLink, describeGenres } from './suggestion-match';
+import { describeGenres, OpenGameLink } from './suggestion-match';
 import { useSteamPortrait } from './use-portrait';
 
 // The catalog called this one "Tasted but never returned", which claims more

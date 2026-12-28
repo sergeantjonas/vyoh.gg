@@ -29,13 +29,13 @@
 // clip anything that escapes the dialog rect. Portalling to
 // `document.body` keeps the card visible outside the dialog.
 
+import type { MatchSummary } from '@vyoh/shared';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { CommandPalettePreviewChampion } from '@/components/command-palette-preview-champion';
 import { CommandPalettePreviewMatch } from '@/components/command-palette-preview-match';
 import { CommandPalettePreviewSteamGame } from '@/components/command-palette-preview-steam-game';
 import { parsePaletteValue } from '@/components/command-palette-preview-value';
-import type { MatchSummary } from '@vyoh/shared';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
 
 type Props = {
   value: string;

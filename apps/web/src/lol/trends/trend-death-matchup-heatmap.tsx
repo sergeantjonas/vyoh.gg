@@ -1,4 +1,11 @@
 // Baseline: personal — your deaths bucketed by lane opponent; no external comparison.
+
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import { Group } from '@visx/group';
+import { ParentSize } from '@visx/responsive';
+import { scaleBand, scaleLinear } from '@visx/scale';
+import { excludeRemakes, type MatchSummary } from '@vyoh/shared';
+import { useMemo } from 'react';
 import { type ChartDataColumn, ChartDataTable } from '@/components/chart-data-table';
 import { TOOLTIP_CONTENT_COMPACT } from '@/lib/tooltip';
 import { cn } from '@/lib/utils';
@@ -6,12 +13,6 @@ import { championSquareIconUrl } from '@/lol/_shared/assets/champion-icon';
 import { useDDragonVersion } from '@/lol/_shared/patch/use-ddragon-version';
 import { ConclusionCard } from '@/lol/_shared/ui/conclusion-card';
 import { useChampionName } from '@/lol/champions/use-champions';
-import * as TooltipPrimitive from '@radix-ui/react-tooltip';
-import { Group } from '@visx/group';
-import { ParentSize } from '@visx/responsive';
-import { scaleBand, scaleLinear } from '@visx/scale';
-import { type MatchSummary, excludeRemakes } from '@vyoh/shared';
-import { useMemo } from 'react';
 
 const MIN_MATCHES = 5;
 const MIN_MATCHUP_GAMES = 1;

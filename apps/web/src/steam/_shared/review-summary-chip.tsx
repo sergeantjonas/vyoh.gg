@@ -1,7 +1,7 @@
-import { TOOLTIP_CONTENT_COMPACT } from '@/lib/tooltip';
-import { cn } from '@/lib/utils';
 import * as TooltipPrimitive from '@radix-ui/react-tooltip';
 import type { SteamReviewSummary } from '@vyoh/shared';
+import { TOOLTIP_CONTENT_COMPACT } from '@/lib/tooltip';
+import { cn } from '@/lib/utils';
 
 // Maps Steam's editorial review labels to a colour family. Mirrors the
 // storefront's own palette so visitors recognise "Very Positive" at a

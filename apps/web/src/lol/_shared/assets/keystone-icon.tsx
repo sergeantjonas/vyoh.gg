@@ -1,7 +1,7 @@
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
 import { TOOLTIP_CONTENT_RICH } from '@/lib/tooltip';
 import { cn } from '@/lib/utils';
 import { usePerks } from '@/lol/_shared/analytics/use-perks';
-import * as TooltipPrimitive from '@radix-ui/react-tooltip';
 
 export function KeystoneIcon({ id, className }: { id: number; className?: string }) {
   const perks = usePerks();

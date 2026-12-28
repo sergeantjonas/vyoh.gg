@@ -1,5 +1,10 @@
+import { useVirtualizer } from '@tanstack/react-virtual';
+import type { Duo, MatchSummary } from '@vyoh/shared';
+import { computeLpDeltaMap } from '@vyoh/shared';
+import { m } from 'motion/react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { VirtualizerStats } from '@/components/virtualizer-stats';
-import { SSR_VIEWPORT_HEIGHT, mainScrollRef } from '@/lib/scroll-container';
+import { mainScrollRef, SSR_VIEWPORT_HEIGHT } from '@/lib/scroll-container';
 import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
 import { useChampionName } from '@/lol/champions/use-champions';
 import { useActiveMatch } from '@/lol/matches/active-match-context';
@@ -7,11 +12,6 @@ import { MatchCardSkeleton } from '@/lol/matches/match-list-skeleton';
 import { MatchRow } from '@/lol/matches/match-row';
 import { MATCHES_PAGE_SIZE } from '@/lol/matches/use-matches';
 import { useDuos } from '@/lol/profile/use-duos';
-import { useVirtualizer } from '@tanstack/react-virtual';
-import { computeLpDeltaMap } from '@vyoh/shared';
-import type { Duo, MatchSummary } from '@vyoh/shared';
-import { m } from 'motion/react';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 const SSE_FLASH_TTL_MS = 2500;
 

@@ -1,3 +1,8 @@
+import { createFileRoute } from '@tanstack/react-router';
+import { excludeRemakes, type LolAccount, type MatchSummary } from '@vyoh/shared';
+import { m, useReducedMotion } from 'motion/react';
+import type { ReactNode } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { DeferredMount } from '@/_shared/deferred-mount';
 import { EmptyMatchesIllustration, EmptyState } from '@/components/empty-state';
 import { ChartBoundary } from '@/components/error-boundary';
@@ -24,15 +29,10 @@ import { TrendVisionInvestment } from '@/lol/trends/trend-vision-investment';
 import { TrendWeeklyReview } from '@/lol/trends/trend-weekly-review';
 import { TrendWorstMatchup } from '@/lol/trends/trend-worst-matchup';
 import { TrendWrTrajectory } from '@/lol/trends/trend-wr-trajectory';
-import { TrendsRangeSelector } from '@/lol/trends/trends-range-selector';
 import type { TrendsRangeId } from '@/lol/trends/trends-range-selector';
+import { TrendsRangeSelector } from '@/lol/trends/trends-range-selector';
 import { TrendsSkeleton } from '@/lol/trends/trends-skeleton';
 import { useTrendsWindows } from '@/lol/trends/use-trends-windows';
-import { createFileRoute } from '@tanstack/react-router';
-import { type LolAccount, type MatchSummary, excludeRemakes } from '@vyoh/shared';
-import { m, useReducedMotion } from 'motion/react';
-import { useEffect, useMemo, useState } from 'react';
-import type { ReactNode } from 'react';
 
 export const Route = createFileRoute('/lol/$accountSlug/trends')({
   component: TrendsPage,

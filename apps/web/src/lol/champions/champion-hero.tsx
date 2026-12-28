@@ -1,8 +1,8 @@
+import { useReducedMotion } from 'motion/react';
+import { type ReactNode, useLayoutEffect, useRef } from 'react';
 import { useViewTransitionsSupported } from '@/lib/view-transition-nav';
 import { type ChampionOrigin, useActiveChampion } from '@/lol/champions/active-champion-context';
 import { championCardStyle } from '@/lol/champions/champion-card';
-import { useReducedMotion } from 'motion/react';
-import { type ReactNode, useLayoutEffect, useRef } from 'react';
 
 // Mirrors MatchHero: a dedicated component so the rect-morph useLayoutEffect
 // only runs after this element is in the DOM. (Inlining the same effect on

@@ -1,19 +1,6 @@
 // Baseline: personal — your KDA trajectory across the window with a fitted trend line.
-import { type ChartDataColumn, ChartDataTable } from '@/components/chart-data-table';
-import { ChartTooltipShell } from '@/components/chart-tooltip';
-import {
-  CHART_AXIS,
-  CHART_CURSOR,
-  CHART_GRID,
-  CHART_SERIES,
-  CHART_TREND,
-} from '@/lib/chart-palette';
-import { findPatchBoundaries } from '@/lol/_shared/patch/patch-version';
-import { ConclusionCard } from '@/lol/_shared/ui/conclusion-card';
-import { computeKdaSeries } from '@/lol/trends/trend-stats';
-import type { KdaPoint } from '@/lol/trends/trend-stats';
-import { computeTrendSummary } from '@vyoh/shared';
-import { type MatchSummary, excludeRemakes, formatKda } from '@vyoh/shared';
+
+import { computeTrendSummary, excludeRemakes, formatKda, type MatchSummary } from '@vyoh/shared';
 import { useReducedMotion } from 'motion/react';
 import { useMemo } from 'react';
 import {
@@ -26,6 +13,19 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+import { type ChartDataColumn, ChartDataTable } from '@/components/chart-data-table';
+import { ChartTooltipShell } from '@/components/chart-tooltip';
+import {
+  CHART_AXIS,
+  CHART_CURSOR,
+  CHART_GRID,
+  CHART_SERIES,
+  CHART_TREND,
+} from '@/lib/chart-palette';
+import { findPatchBoundaries } from '@/lol/_shared/patch/patch-version';
+import { ConclusionCard } from '@/lol/_shared/ui/conclusion-card';
+import type { KdaPoint } from '@/lol/trends/trend-stats';
+import { computeKdaSeries } from '@/lol/trends/trend-stats';
 
 interface ChartBoundary {
   gameIndex: number;

@@ -1,7 +1,7 @@
-import { LoginPage } from '@/auth/login-page';
-import { type LoginError, isLoginError, safeNext } from '@/auth/login-search';
-import { routeMeta } from '@/lib/route-meta';
 import { createFileRoute } from '@tanstack/react-router';
+import { LoginPage } from '@/auth/login-page';
+import { isLoginError, type LoginError, safeNext } from '@/auth/login-search';
+import { routeMeta } from '@/lib/route-meta';
 
 // `| undefined` rather than `?` — the validator always returns both keys, and
 // `exactOptionalPropertyTypes` treats "absent" and "present but undefined" as

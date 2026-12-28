@@ -2,10 +2,10 @@
 
 import { describe, expect, it } from 'vitest';
 import {
-  IMMUTABLE_CACHE_CONTROL,
-  MUTABLE_CACHE_CONTROL,
   cacheControlFor,
   contentTypeFor,
+  IMMUTABLE_CACHE_CONTROL,
+  MUTABLE_CACHE_CONTROL,
   resolveClientAsset,
 } from './static-assets.ts';
 

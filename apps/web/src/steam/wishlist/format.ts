@@ -1,5 +1,5 @@
+import { classifyReleasePrecision, OWNER_TIME_ZONE, type SteamWishlistItem } from '@vyoh/shared';
 import { fixedDateFormat } from '@/lib/fixed-date-format';
-import { OWNER_TIME_ZONE, type SteamWishlistItem, classifyReleasePrecision } from '@vyoh/shared';
 
 const DATE_FORMATTER = fixedDateFormat('d MMM y', OWNER_TIME_ZONE);
 

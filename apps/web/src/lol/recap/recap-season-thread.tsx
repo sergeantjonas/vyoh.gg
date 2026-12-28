@@ -1,16 +1,16 @@
-import { ChapterLabel } from '@/components/ui/chapter-label';
-import { fixedDateFormat } from '@/lib/fixed-date-format';
-import { useCachedMatchesWindow } from '@/lol/matches/use-matches';
 import {
-  type LolAccount,
-  OWNER_TIME_ZONE,
   championTheme,
   excludeRemakes,
+  type LolAccount,
   normalizeChampionAlias,
+  OWNER_TIME_ZONE,
   renderSeasonRidge,
 } from '@vyoh/shared';
 import { m } from 'motion/react';
 import { useMemo } from 'react';
+import { ChapterLabel } from '@/components/ui/chapter-label';
+import { fixedDateFormat } from '@/lib/fixed-date-format';
+import { useCachedMatchesWindow } from '@/lol/matches/use-matches';
 
 // The full cached history, not the recap's 20-match layout window — the walk
 // only carries a narrative at season length. Same count as the champion

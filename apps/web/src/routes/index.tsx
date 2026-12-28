@@ -1,3 +1,5 @@
+import { createFileRoute } from '@tanstack/react-router';
+import { useRef } from 'react';
 import { AmbientHero } from '@/home/ambient-hero';
 import { AtmosphereProvider } from '@/home/atmosphere/atmosphere-provider';
 import { useLiveAmbience } from '@/home/atmosphere/use-live-ambience';
@@ -12,8 +14,6 @@ import { useChapters } from '@/home/recap/use-chapters';
 import { useHomeActivityIntensity } from '@/home/use-home-activity-intensity';
 import { usePrimaryAccount } from '@/home/use-primary-account';
 import { routeMeta } from '@/lib/route-meta';
-import { createFileRoute } from '@tanstack/react-router';
-import { useRef } from 'react';
 
 export const Route = createFileRoute('/')({
   component: HomePage,

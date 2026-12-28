@@ -1,10 +1,10 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
+import { STEAM_OWNER_ID } from '../client/steam.config';
 import {
   SteamClientService,
   type SteamPlayerAchievementsResult,
 } from '../client/steam-client.service';
-import { STEAM_OWNER_ID } from '../client/steam.config';
 import { SteamAchievementSchemaService } from './achievement-schema.service';
 
 export interface UnlocksSyncResult {

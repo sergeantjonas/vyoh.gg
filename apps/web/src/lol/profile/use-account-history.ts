@@ -1,9 +1,8 @@
-import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
 import { queryOptions, useQuery } from '@tanstack/react-query';
 import type { AccountHistory, LolAccount } from '@vyoh/shared';
-
 import { API_URL } from '@/lib/api-url';
 import { HttpError } from '@/lib/http-error';
+import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
 
 // Not primed by the landing loader: a few hundred bytes, but the chips sit far
 // below the fold, where arriving after hydration moves nothing the visitor sees.

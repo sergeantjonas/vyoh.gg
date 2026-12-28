@@ -1,6 +1,6 @@
-import { cn } from '@/lib/utils';
 import { m, useReducedMotion } from 'motion/react';
 import type { ComponentType } from 'react';
+import { cn } from '@/lib/utils';
 
 export function StatBar({
   Icon,

@@ -1,8 +1,7 @@
-import { HttpError } from '@/lib/http-error';
 import { queryOptions, useQuery } from '@tanstack/react-query';
 import type { PatchListEntry } from '@vyoh/shared';
-
 import { API_URL } from '@/lib/api-url';
+import { HttpError } from '@/lib/http-error';
 
 async function fetchPatchList(): Promise<PatchListEntry[]> {
   const res = await fetch(`${API_URL}/lol/patches`);

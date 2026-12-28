@@ -1,11 +1,11 @@
-import { useItems } from '@/lol/matches/use-items';
-import { useMatchTimeline } from '@/lol/matches/use-match-timeline';
 import * as TooltipPrimitive from '@radix-ui/react-tooltip';
 import { fireEvent, render, screen } from '@testing-library/react';
 import type { MatchDetail } from '@vyoh/shared';
 import { MotionConfig } from 'motion/react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { useItems } from '@/lol/matches/use-items';
+import { useMatchTimeline } from '@/lol/matches/use-match-timeline';
 import { MatchRecapTab } from './match-detail-view';
 
 vi.mock('@tanstack/react-router', () => ({

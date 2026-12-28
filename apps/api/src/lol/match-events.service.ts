@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { LiveGameEvent, SyncTick } from '@vyoh/shared';
-import { type Observable, Subject, filter } from 'rxjs';
+import { filter, type Observable, Subject } from 'rxjs';
 
 export interface MatchUpdatedEvent {
   puuid: string;

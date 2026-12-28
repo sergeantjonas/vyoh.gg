@@ -1,8 +1,8 @@
-import { isFirefox } from '@/lib/is-firefox';
-import { isWebKit } from '@/lib/is-webkit';
 import { useNavigate } from '@tanstack/react-router';
 import { useCallback, useSyncExternalStore } from 'react';
 import { flushSync } from 'react-dom';
+import { isFirefox } from '@/lib/is-firefox';
+import { isWebKit } from '@/lib/is-webkit';
 
 /**
  * View Transitions API integration for TanStack Router navigations.

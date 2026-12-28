@@ -1,25 +1,25 @@
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import {
+  type Duo,
+  type DuoLpOverlay,
+  emptyRankHistory,
+  type LolAccount,
+  type MatchSummary,
+  normalizeLp,
+  RANKED_QUEUE_KEYS,
+  type RankHistoryPoint,
+  type RankHistoryResponse,
+} from '@vyoh/shared';
+import { MotionConfig } from 'motion/react';
+import type { ReactNode } from 'react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { useIsOwner } from '@/auth/use-viewer';
 import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
 import { MatchWindowProvider } from '@/lol/matches/match-window-context';
 import { useDuoLp } from '@/lol/profile/use-duo-lp';
 import { useDuos } from '@/lol/profile/use-duos';
 import { useRankHistory } from '@/lol/profile/use-rank-history';
-import * as TooltipPrimitive from '@radix-ui/react-tooltip';
-import { act, fireEvent, render, screen } from '@testing-library/react';
-import {
-  type Duo,
-  type DuoLpOverlay,
-  type LolAccount,
-  type MatchSummary,
-  RANKED_QUEUE_KEYS,
-  type RankHistoryPoint,
-  type RankHistoryResponse,
-  emptyRankHistory,
-  normalizeLp,
-} from '@vyoh/shared';
-import { MotionConfig } from 'motion/react';
-import type { ReactNode } from 'react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ProfileLpHistory } from './profile-lp-history';
 
 vi.mock('@/lol/_shared/account/use-account-from-slug', () => ({

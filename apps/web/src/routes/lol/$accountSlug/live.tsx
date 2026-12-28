@@ -1,3 +1,8 @@
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import { createFileRoute, Link } from '@tanstack/react-router';
+import type { LiveGameParticipant, LiveMatch, LolAccount } from '@vyoh/shared';
+import { useEffect, useRef, useState } from 'react';
+import { PolarAngleAxis, PolarGrid, Radar, RadarChart, ResponsiveContainer } from 'recharts';
 import { EmptyLiveGameIllustration, EmptyState } from '@/components/empty-state';
 import { ChartBoundary } from '@/components/error-boundary';
 import { meQueryOptions } from '@/identity/use-me';
@@ -14,7 +19,7 @@ import { useSplashChampion } from '@/lol/_shared/assets/splash-backdrop';
 import { SummonerSpellIcon } from '@/lol/_shared/assets/summoner-spell-icon';
 import { useDDragonVersion } from '@/lol/_shared/patch/use-ddragon-version';
 import { useChampionAliasById, useChampionInfoById } from '@/lol/champions/use-champions';
-import { type LaneAssignment, assignLanes } from '@/lol/live/lane-assignment';
+import { assignLanes, type LaneAssignment } from '@/lol/live/lane-assignment';
 import {
   COMP_AXES,
   computeTeamComp,
@@ -24,11 +29,6 @@ import {
   queueLabel,
 } from '@/lol/live/live-helpers';
 import { liveGameQueryOptions, useLiveGame } from '@/lol/matches/use-live-match';
-import * as TooltipPrimitive from '@radix-ui/react-tooltip';
-import { Link, createFileRoute } from '@tanstack/react-router';
-import type { LiveGameParticipant, LiveMatch, LolAccount } from '@vyoh/shared';
-import { useEffect, useRef, useState } from 'react';
-import { PolarAngleAxis, PolarGrid, Radar, RadarChart, ResponsiveContainer } from 'recharts';
 
 export const Route = createFileRoute('/lol/$accountSlug/live')({
   component: LivePage,

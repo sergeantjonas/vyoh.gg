@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
-  type MatchDetailTabId,
   activeMatchDetailTab,
   buildMatchDetailSectionTabs,
+  type MatchDetailTabId,
 } from './match-detail-tabs';
 
 const SLUG = 'ahri';

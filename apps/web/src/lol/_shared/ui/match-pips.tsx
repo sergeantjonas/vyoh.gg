@@ -1,8 +1,8 @@
-import { TOOLTIP_CONTENT_RICH } from '@/lib/tooltip';
-import { cn } from '@/lib/utils';
 import * as TooltipPrimitive from '@radix-ui/react-tooltip';
 import type { MatchSummary } from '@vyoh/shared';
-import { type Variants, m } from 'motion/react';
+import { m, type Variants } from 'motion/react';
+import { TOOLTIP_CONTENT_RICH } from '@/lib/tooltip';
+import { cn } from '@/lib/utils';
 
 const WIN_COLOR = '#34d399';
 const LOSS_COLOR = '#f87171';

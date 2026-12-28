@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import { LazyMotion, domAnimation } from 'motion/react';
+import { domAnimation, LazyMotion } from 'motion/react';
 import { describe, expect, it } from 'vitest';
 import { ChartTooltipShell } from './chart-tooltip';
 

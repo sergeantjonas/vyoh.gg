@@ -1,7 +1,7 @@
+import { Link } from '@tanstack/react-router';
+import { formatPlaytime, type SteamPortraitSleeping } from '@vyoh/shared';
 import { FactCard } from '@/steam/_shared/fact-card';
 import { FactCardData } from '@/steam/_shared/fact-card-data';
-import { Link } from '@tanstack/react-router';
-import { type SteamPortraitSleeping, formatPlaytime } from '@vyoh/shared';
 
 import { useSteamPortrait } from './use-portrait';
 

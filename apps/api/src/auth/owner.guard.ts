@@ -6,7 +6,7 @@ import {
 } from '@nestjs/common';
 import type { Request } from 'express';
 import { AuthService } from './auth.service';
-import { SESSION_COOKIE, parseCookieHeader } from './cookies';
+import { parseCookieHeader, SESSION_COOKIE } from './cookies';
 
 /**
  * Gate a route on holding a live owner session.

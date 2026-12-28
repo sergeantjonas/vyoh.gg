@@ -1,8 +1,8 @@
+import { createFileRoute, redirect } from '@tanstack/react-router';
 import { routeMeta } from '@/lib/route-meta';
 import { steamWishlistQueryOptions } from '@/steam/use-wishlist';
 import { WishlistAllPanel } from '@/steam/wishlist/wishlist-all-panel';
 import { WishlistSkeleton } from '@/steam/wishlist/wishlist-skeleton';
-import { createFileRoute, redirect } from '@tanstack/react-router';
 
 interface WishlistSearch {
   appid?: number | undefined;

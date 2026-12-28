@@ -1,10 +1,10 @@
-import { useSeriousMatches } from '@/lol/_shared/serious-queues/serious-queues';
-import { useNewMatchNotice } from '@/lol/profile/use-new-match-notice';
 import { render, screen } from '@testing-library/react';
 import type { MatchSummary } from '@vyoh/shared';
 import { MotionConfig } from 'motion/react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { useSeriousMatches } from '@/lol/_shared/serious-queues/serious-queues';
+import { useNewMatchNotice } from '@/lol/profile/use-new-match-notice';
 import { ProfilePostGame } from './profile-post-game';
 
 vi.mock('@/lol/_shared/serious-queues/serious-queues', () => ({

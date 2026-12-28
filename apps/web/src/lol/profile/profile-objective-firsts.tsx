@@ -1,9 +1,9 @@
+import type { ObjectiveFirstTally } from '@vyoh/shared';
+import { m, type Variants } from 'motion/react';
 import { CountUp } from '@/components/count-up';
 import { HeroLabel, HeroNumber } from '@/components/ui/hero-number';
 import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
 import { useObjectiveFirsts } from '@/lol/profile/use-objective-firsts';
-import type { ObjectiveFirstTally } from '@vyoh/shared';
-import { type Variants, m } from 'motion/react';
 
 // Enough games for an early-objective rate to mean something. Below this the
 // strip renders nothing (the Profile carries no permanent empty zone).

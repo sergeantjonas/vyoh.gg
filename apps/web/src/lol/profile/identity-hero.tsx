@@ -1,3 +1,6 @@
+import type { RankEntry } from '@vyoh/shared';
+import { m, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react';
+import { type PointerEvent, useState } from 'react';
 import { useSectionShellState } from '@/_shared/section-layout/section-shell-context';
 import { RelativeTime } from '@/lib/relative-time';
 import { cn } from '@/lib/utils';
@@ -6,9 +9,6 @@ import { championTheme } from '@/lol/_shared/assets/champion-theme';
 import { profileIconUrl } from '@/lol/_shared/assets/summoner-icon';
 import { useDDragonVersion } from '@/lol/_shared/patch/use-ddragon-version';
 import { useChampionName } from '@/lol/champions/use-champions';
-import type { RankEntry } from '@vyoh/shared';
-import { m, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react';
-import { type PointerEvent, useState } from 'react';
 import { HeroRankStrip } from './hero-rank-strip';
 import { IDENTITY_AVATAR_MORPH_ID, IDENTITY_NAME_MORPH_ID } from './identity-layout';
 

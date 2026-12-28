@@ -2,8 +2,8 @@ import { Test } from '@nestjs/testing';
 import { validate } from 'class-validator';
 import { describe, expect, it, vi } from 'vitest';
 import { LolService } from './lol.service';
-import { MatchIdParamDto } from './match-id-param.dto';
 import { MatchController } from './match.controller';
+import { MatchIdParamDto } from './match-id-param.dto';
 
 describe('MatchController', () => {
   async function build(stubs: Partial<LolService>): Promise<MatchController> {

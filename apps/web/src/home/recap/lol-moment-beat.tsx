@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router';
 import {
+  formatRankTitle,
   type LolAccount,
   type LolFavoriteChampionStats,
   type LolHiatusReturnStats,
@@ -10,7 +11,6 @@ import {
   type LolMomentMatchStats,
   type LolRankUpDelta,
   type LolStreakStats,
-  formatRankTitle,
   queueLabel,
 } from '@vyoh/shared';
 import { Clock, Hourglass, Trophy } from 'lucide-react';

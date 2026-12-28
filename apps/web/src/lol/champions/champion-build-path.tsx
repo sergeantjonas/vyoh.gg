@@ -1,3 +1,6 @@
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import type { ChampionBuildFlowEntry } from '@vyoh/shared';
+import { useMemo } from 'react';
 import { TOOLTIP_CONTENT_COMPACT } from '@/lib/tooltip';
 import { cn } from '@/lib/utils';
 import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
@@ -5,9 +8,6 @@ import { ItemIcon } from '@/lol/_shared/assets/item-icon';
 import { ConclusionCard } from '@/lol/_shared/ui/conclusion-card';
 import { useChampionBuildFlow } from '@/lol/champions/use-champion-build-flow';
 import { useItems } from '@/lol/matches/use-items';
-import * as TooltipPrimitive from '@radix-ui/react-tooltip';
-import type { ChampionBuildFlowEntry } from '@vyoh/shared';
-import { useMemo } from 'react';
 
 const MIN_ENTRIES = 5;
 const MAX_STEPS = 3;

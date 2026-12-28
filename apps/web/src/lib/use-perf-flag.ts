@@ -1,5 +1,5 @@
-import { useHydratedValue } from '@/lib/use-hydrated';
 import { useState } from 'react';
+import { useHydratedValue } from '@/lib/use-hydrated';
 
 const STORAGE_KEY = 'vyoh:perf';
 

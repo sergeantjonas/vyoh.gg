@@ -1,11 +1,11 @@
 import { NotFoundException } from '@nestjs/common';
-import { NO_CURATION } from '@vyoh/shared';
 import type {
   SteamGameAchievements,
   SteamGameScreenshots,
   SteamOwnedGame,
   SteamOwnedGames,
 } from '@vyoh/shared';
+import { NO_CURATION } from '@vyoh/shared';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { SteamAchievementsService } from '../achievements/achievements.service';

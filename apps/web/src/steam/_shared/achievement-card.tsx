@@ -1,7 +1,7 @@
+import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 import { RarityPercent } from '@/steam/_shared/rarity-percent';
 import { steamAchievementIconUrl } from '@/steam/_shared/steam-image';
-import type { ReactNode } from 'react';
 
 // Steam's own client highlights very-rare unlocks distinctly; on a dense list
 // this is the readability difference between "row 23 of 87" and "wait, that's

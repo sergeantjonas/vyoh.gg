@@ -15,14 +15,14 @@
 
 import 'dotenv/config';
 import { NestFactory } from '@nestjs/core';
-import { NO_CURATION } from '@vyoh/shared';
 import {
   COMPLETIONIST_PLAYTIME_MINUTES,
   GENRE_TAG_RANK_LIMIT,
-  MEANINGFUL_PLAYTIME_MINUTES,
   isGenreTag,
   isSteamGameAppType,
   isUmbrellaGenreTag,
+  MEANINGFUL_PLAYTIME_MINUTES,
+  NO_CURATION,
   selectGenreTags,
 } from '@vyoh/shared';
 import { AppModule } from '../app.module';

@@ -1,3 +1,4 @@
+import { createFileRoute } from '@tanstack/react-router';
 import { routeMeta } from '@/lib/route-meta';
 import { LastSessionChip } from '@/steam/last-session-chip';
 import { OwnedGamesChip } from '@/steam/owned-games-chip';
@@ -6,7 +7,6 @@ import { TrophyCaseStrip } from '@/steam/profile/trophy-case-strip';
 import { RecentUnlocksChip } from '@/steam/recent-unlocks-chip';
 import { UpcomingChip } from '@/steam/upcoming-chip';
 import { WishlistChip } from '@/steam/wishlist-chip';
-import { createFileRoute } from '@tanstack/react-router';
 
 export const Route = createFileRoute('/steam/')({
   component: SteamPage,

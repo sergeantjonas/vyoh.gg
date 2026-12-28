@@ -3,8 +3,8 @@ import type { IdentityService } from '../identity/identity.service';
 import type { PrismaService } from '../prisma/prisma.service';
 import {
   HomeSessionLengthsService,
-  type LolSessionMatch,
   histogramSessionLengths,
+  type LolSessionMatch,
   stitchLolSessions,
 } from './home-session-lengths.service';
 

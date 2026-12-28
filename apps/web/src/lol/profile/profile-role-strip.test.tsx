@@ -1,7 +1,7 @@
-import { useSeriousMatches } from '@/lol/_shared/serious-queues/serious-queues';
 import { render, screen } from '@testing-library/react';
 import type { MatchSummary } from '@vyoh/shared';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { useSeriousMatches } from '@/lol/_shared/serious-queues/serious-queues';
 import { ProfileRoleStrip } from './profile-role-strip';
 
 vi.mock('@/lol/_shared/serious-queues/serious-queues', () => ({

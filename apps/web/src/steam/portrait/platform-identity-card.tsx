@@ -1,8 +1,8 @@
+import type { SteamPlatform, SteamPlatformMix } from '@vyoh/shared';
+import { formatPercent, formatPlaytime } from '@vyoh/shared';
 import { FactCard } from '@/steam/_shared/fact-card';
 import { FactCardData } from '@/steam/_shared/fact-card-data';
 import { useSteamPlatformMix } from '@/steam/use-platform-mix';
-import type { SteamPlatform, SteamPlatformMix } from '@vyoh/shared';
-import { formatPercent, formatPlaytime } from '@vyoh/shared';
 import { useSteamPortrait } from './use-portrait';
 
 const TITLE = 'Platform';

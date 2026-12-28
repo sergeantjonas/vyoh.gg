@@ -6,11 +6,11 @@ import {
   type ChampionLanePhase,
   type ChampionRecap,
   type ChampionRuneDiversityEntry,
-  type MatchSummary,
   computeChampionDetail,
   computeTrendSummary,
   deriveChampionRecap,
   excludeRemakes,
+  type MatchSummary,
 } from '@vyoh/shared';
 import { IdentityService } from '../identity/identity.service';
 import { PrismaService } from '../prisma/prisma.service';

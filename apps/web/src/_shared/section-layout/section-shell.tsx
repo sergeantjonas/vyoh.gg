@@ -1,9 +1,9 @@
-import { mainScrollRef } from '@/lib/scroll-container';
-import { useMediaQuery } from '@/lib/use-media-query';
-import { cn } from '@/lib/utils';
 import { useReducedMotion } from 'motion/react';
 import { type ReactNode, type Ref, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { mainScrollRef } from '@/lib/scroll-container';
+import { useMediaQuery } from '@/lib/use-media-query';
+import { cn } from '@/lib/utils';
 import {
   SectionLiveChip,
   type SectionLiveTab,

@@ -1,3 +1,4 @@
+import { createFileRoute } from '@tanstack/react-router';
 import { primeQuietly } from '@/lib/prime-quietly';
 import { routeMeta } from '@/lib/route-meta';
 import { AntiPortraitSection } from '@/steam/portrait/anti-portrait-section';
@@ -5,7 +6,6 @@ import { BacklogBand } from '@/steam/portrait/backlog-band';
 import { PortraitSection } from '@/steam/portrait/portrait-section';
 import { portraitQueryOptions } from '@/steam/portrait/use-portrait';
 import { platformMixQueryOptions } from '@/steam/use-platform-mix';
-import { createFileRoute } from '@tanstack/react-router';
 
 export const Route = createFileRoute('/steam/portrait')({
   component: SteamPortraitPage,

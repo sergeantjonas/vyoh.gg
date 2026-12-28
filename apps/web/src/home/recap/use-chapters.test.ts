@@ -5,7 +5,7 @@ import type {
   RecapChapterDescriptor,
   RecapChaptersResponse,
 } from '@vyoh/shared';
-import { type ReactNode, createElement } from 'react';
+import { createElement, type ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // Mock landing-config so useChapters() runs against deterministic curator

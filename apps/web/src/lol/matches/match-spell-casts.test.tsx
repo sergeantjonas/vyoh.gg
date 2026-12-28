@@ -1,10 +1,10 @@
-import { useSummonerSpells } from '@/lol/_shared/analytics/use-summoner-spells';
-import { useChampionSpells } from '@/lol/matches/use-champion-spells';
 import * as TooltipPrimitive from '@radix-ui/react-tooltip';
 import { render } from '@testing-library/react';
 import type { ParticipantDetail, ParticipantOwnerExtras } from '@vyoh/shared';
 import { MotionConfig } from 'motion/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { useSummonerSpells } from '@/lol/_shared/analytics/use-summoner-spells';
+import { useChampionSpells } from '@/lol/matches/use-champion-spells';
 import { MatchSpellCasts } from './match-spell-casts';
 
 vi.mock('@/lol/matches/use-champion-spells', () => ({

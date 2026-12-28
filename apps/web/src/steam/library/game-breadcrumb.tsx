@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router';
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -8,7 +9,6 @@ import {
 } from '@/components/ui/breadcrumb';
 import { useActiveGame } from '@/steam/library/active-game-context';
 import { useLibraryPrefs } from '@/steam/library/use-library-prefs';
-import { Link } from '@tanstack/react-router';
 
 // Mirror of ChampionBreadcrumb / MatchBreadcrumb: clicking back captures the
 // hero + logo rects so the destination row can morph the two elements back

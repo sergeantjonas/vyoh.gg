@@ -1,11 +1,11 @@
+import type { SteamOwnedGame } from '@vyoh/shared';
+import { Check, Tag, X } from 'lucide-react';
+import { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
 import { useSteamTags } from '@/steam/use-tags';
-import type { SteamOwnedGame } from '@vyoh/shared';
-import { Check, Tag, X } from 'lucide-react';
-import { useMemo, useState } from 'react';
 
 // Floor: surface only tags that show up on at least this many owned titles.
 // Picked low enough to keep genre-shaped tags ("Roguelike", "Co-op") visible

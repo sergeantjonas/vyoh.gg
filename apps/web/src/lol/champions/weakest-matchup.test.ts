@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type MatchupRow, buildWeakestMatchup } from './weakest-matchup';
+import { buildWeakestMatchup, type MatchupRow } from './weakest-matchup';
 
 const row = (champion: string, games: number, wins: number): MatchupRow => ({
   champion,

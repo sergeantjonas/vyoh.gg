@@ -1,5 +1,5 @@
-import { cn } from '@/lib/utils';
 import { Check, CircleSlash, MinusCircle } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 // Visual mirror of Valve's own Deck compatibility badge taxonomy. Tier 0
 // (Unknown) is omitted from the rendered set: an "unknown" chip would just

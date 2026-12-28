@@ -1,4 +1,3 @@
-import { useSteamPlatformMix } from '@/steam/use-platform-mix';
 import * as TooltipPrimitive from '@radix-ui/react-tooltip';
 import { render, screen } from '@testing-library/react';
 import type {
@@ -11,6 +10,7 @@ import { configureAxe } from 'jest-axe';
 import { MotionConfig } from 'motion/react';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { useSteamPlatformMix } from '@/steam/use-platform-mix';
 import { PortraitSection } from './portrait-section';
 import { useSteamPortrait } from './use-portrait';
 

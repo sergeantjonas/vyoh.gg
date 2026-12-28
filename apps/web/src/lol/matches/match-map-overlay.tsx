@@ -1,3 +1,19 @@
+import * as DialogPrimitive from '@radix-ui/react-dialog';
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import type { ParticipantDetail } from '@vyoh/shared';
+import { formatGameTime } from '@vyoh/shared';
+import { m, useReducedMotion } from 'motion/react';
+import {
+  type ComponentType,
+  type CSSProperties,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import { Area, AreaChart, Brush, ReferenceLine, ResponsiveContainer, XAxis, YAxis } from 'recharts';
 import {
   BaronNashorIcon,
   ChemtechDrakeIcon,
@@ -18,22 +34,6 @@ import { cn } from '@/lib/utils';
 import { mapIconUrl } from '@/lol/_shared/assets/champion-icon';
 import { useChampionName } from '@/lol/champions/use-champions';
 import { useMatchTimeline } from '@/lol/matches/use-match-timeline';
-import * as DialogPrimitive from '@radix-ui/react-dialog';
-import * as TooltipPrimitive from '@radix-ui/react-tooltip';
-import { formatGameTime } from '@vyoh/shared';
-import type { ParticipantDetail } from '@vyoh/shared';
-import { m, useReducedMotion } from 'motion/react';
-import {
-  type CSSProperties,
-  type ComponentType,
-  type ReactNode,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
-import { Area, AreaChart, Brush, ReferenceLine, ResponsiveContainer, XAxis, YAxis } from 'recharts';
 
 const MINIMAP_URL = mapIconUrl(11);
 

@@ -1,12 +1,12 @@
-import { SplashProvider } from '@/lol/_shared/assets/splash-backdrop';
-import { liveGameQueryOptions } from '@/lol/matches/use-live-match';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { RouteComponent } from '@tanstack/react-router';
 import type { LiveMatch } from '@vyoh/shared';
-import { type ReactNode, act } from 'react';
+import { act, type ReactNode } from 'react';
 import { hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { SplashProvider } from '@/lol/_shared/assets/splash-backdrop';
+import { liveGameQueryOptions } from '@/lol/matches/use-live-match';
 import { meQueryOptions } from './identity/use-me';
 import { Route } from './routes/lol/$accountSlug/live';
 

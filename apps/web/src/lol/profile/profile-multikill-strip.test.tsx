@@ -1,10 +1,10 @@
-import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
-import { useNarrativeLifetime } from '@/lol/profile/use-narrative-lifetime';
 import { render, screen } from '@testing-library/react';
 import type { LolAccount, MatchNarrativeLifetime } from '@vyoh/shared';
 import { configureAxe } from 'jest-axe';
 import { MotionConfig } from 'motion/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
+import { useNarrativeLifetime } from '@/lol/profile/use-narrative-lifetime';
 import { ProfileMultikillStrip } from './profile-multikill-strip';
 
 vi.mock('@/lol/_shared/account/use-account-from-slug', () => ({

@@ -1,7 +1,8 @@
 // Baseline: personal — your first-blood-game WR vs your overall WR (NOT a role-population baseline).
-import { ConclusionCard } from '@/lol/_shared/ui/conclusion-card';
-import { type MatchSummary, excludeRemakes, formatPercent } from '@vyoh/shared';
+
+import { excludeRemakes, formatPercent, type MatchSummary } from '@vyoh/shared';
 import { useMemo } from 'react';
+import { ConclusionCard } from '@/lol/_shared/ui/conclusion-card';
 
 const MIN_SAMPLE = 5;
 

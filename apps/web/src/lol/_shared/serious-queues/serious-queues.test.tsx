@@ -4,8 +4,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   CONFIGURABLE_SERIOUS_QUEUES,
   DEFAULT_SERIOUS_QUEUE_IDS,
-  SeriousQueuesProvider,
   filterToSerious,
+  SeriousQueuesProvider,
   useSeriousQueues,
 } from './serious-queues';
 

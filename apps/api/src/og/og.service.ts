@@ -1,9 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import {
-  OWNER_TIME_ZONE,
-  RANKED_QUEUE_KEYS,
-  RANKED_QUEUE_KEY_TO_TYPE,
-  type SteamGameRecap,
   championTheme,
   excludeRemakes,
   formatDuration,
@@ -11,16 +7,20 @@ import {
   formatPercent,
   formatPlaytimeFromSeconds,
   getPrimaryAccount,
+  OWNER_TIME_ZONE,
   queueLabel,
+  RANKED_QUEUE_KEY_TO_TYPE,
+  RANKED_QUEUE_KEYS,
   renderSeasonRidge,
+  type SteamGameRecap,
   selectChampionOfYear,
 } from '@vyoh/shared';
 import { HomeLifetimeTotalsService } from '../home/home-lifetime-totals.service';
 import { IdentityService } from '../identity/identity.service';
 import { LolImageService } from '../img/lol-image.service';
 import { SteamImageService } from '../img/steam-image.service';
-import { LolChampionAnalyticsService } from '../lol/lol-champion-analytics.service';
 import { LolService } from '../lol/lol.service';
+import { LolChampionAnalyticsService } from '../lol/lol-champion-analytics.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { SteamGameCurationService } from '../steam/library/game-curation.service';
 import { SteamGameRecapService } from '../steam/library/game-recap.service';

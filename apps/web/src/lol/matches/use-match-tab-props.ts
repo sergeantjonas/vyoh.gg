@@ -1,6 +1,6 @@
+import type { MatchDetail } from '@vyoh/shared';
 import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
 import { useMatchDetail } from '@/lol/matches/use-match-detail';
-import type { MatchDetail } from '@vyoh/shared';
 
 // Tab routes share the same data needs (detail, the owner's participant slot)
 // as the layout. The layout already gates render on detail.data, so by the

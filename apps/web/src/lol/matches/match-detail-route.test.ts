@@ -1,9 +1,9 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { matchDetailQueryOptions } from '@/lol/matches/use-match-detail';
 // Lives here rather than beside the route file: the TanStack Router generator
 // scans `src/routes/` and a test module dropped in there risks being picked up
 // as a route and written into routeTree.gen.ts.
 import { Route } from '@/routes/lol/$accountSlug/matches/$matchId';
-import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const params = { accountSlug: 'vyoh-euw', matchId: 'EUW1_1234567890' };
 

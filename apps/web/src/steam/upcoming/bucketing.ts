@@ -1,9 +1,9 @@
 import {
+  classifyReleasePrecision,
+  OWNER_TIME_ZONE,
   type ReleasePrecision,
   type SteamUpcomingItem,
-  classifyReleasePrecision,
 } from '@vyoh/shared';
-import { OWNER_TIME_ZONE } from '@vyoh/shared';
 
 // Date-bucketing for the Upcoming view. Pure functions of
 // `(items, now)` — no network, no DB — so they're cheap to recompute on every

@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import {
-  type LolAccount,
   assertAccountOwnerInvariants,
   assertAccountVisibilityInvariants,
   getOwnerAccounts,
@@ -8,6 +7,7 @@ import {
   getVisibleAccounts,
   isHiddenAccount,
   isOwnerAccount,
+  type LolAccount,
 } from './account';
 
 const stub = (overrides: Partial<LolAccount>): LolAccount => ({

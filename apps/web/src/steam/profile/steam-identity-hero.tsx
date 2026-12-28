@@ -1,3 +1,6 @@
+import { isSteamGameAppType } from '@vyoh/shared';
+import { m, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react';
+import { Fragment, type PointerEvent, type ReactNode, useState } from 'react';
 import { useSectionShellState } from '@/_shared/section-layout/section-shell-context';
 import { RelativeTime } from '@/lib/relative-time';
 import { useHydratedSync } from '@/lib/use-hydrated';
@@ -6,9 +9,6 @@ import { steamLibraryHeroUrl } from '@/steam/_shared/steam-image';
 import { useSteamOwnedGames } from '@/steam/use-owned-games';
 import { useSteamPlayerState } from '@/steam/use-player-state';
 import { useSteamSummary } from '@/steam/use-steam-summary';
-import { isSteamGameAppType } from '@vyoh/shared';
-import { m, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react';
-import { Fragment, type PointerEvent, type ReactNode, useState } from 'react';
 import { STEAM_IDENTITY_AVATAR_MORPH_ID, STEAM_IDENTITY_NAME_MORPH_ID } from './identity-layout';
 import { SteamStatBand } from './steam-stat-band';
 

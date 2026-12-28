@@ -1,9 +1,9 @@
-import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
-import { useObjectiveParticipation } from '@/lol/profile/use-objective-participation';
 import { render, screen } from '@testing-library/react';
 import type { LolAccount, ObjectiveParticipation } from '@vyoh/shared';
 import { configureAxe } from 'jest-axe';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
+import { useObjectiveParticipation } from '@/lol/profile/use-objective-participation';
 import { ProfileObjectiveParticipation } from './profile-objective-participation';
 
 vi.mock('@/lol/_shared/account/use-account-from-slug', () => ({

@@ -1,9 +1,9 @@
 import { Injectable, Logger, type OnModuleInit } from '@nestjs/common';
 import {
-  type LolAccount,
-  type LolAccountWithSummary,
   assertAccountOwnerInvariants,
   assertAccountVisibilityInvariants,
+  type LolAccount,
+  type LolAccountWithSummary,
 } from '@vyoh/shared';
 import { PrismaService } from '../prisma/prisma.service';
 

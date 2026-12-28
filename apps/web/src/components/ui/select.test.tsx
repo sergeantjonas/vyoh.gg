@@ -1,3 +1,5 @@
+import { render, screen } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
 import {
   Select,
   SelectContent,
@@ -8,8 +10,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
 
 // Radix Select mounts its content subtree even while closed, so the grouping
 // primitives render without driving the trigger open — which happy-dom cannot

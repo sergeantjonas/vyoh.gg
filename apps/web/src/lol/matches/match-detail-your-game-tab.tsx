@@ -1,3 +1,6 @@
+import type { MatchDetail } from '@vyoh/shared';
+import { useReducedMotion } from 'motion/react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { CvSection } from '@/_shared/cv-section';
 import { ChartBoundary } from '@/components/error-boundary';
 import { useActiveScrollContainer } from '@/lib/scroll-container-context';
@@ -9,9 +12,6 @@ import { MatchRunePage } from '@/lol/matches/match-rune-page';
 import { MatchSkillOrder } from '@/lol/matches/match-skill-order';
 import { MatchSpellCasts } from '@/lol/matches/match-spell-casts';
 import { useScrollspy } from '@/lol/matches/use-scrollspy';
-import type { MatchDetail } from '@vyoh/shared';
-import { useReducedMotion } from 'motion/react';
-import { Suspense, lazy, useEffect, useState } from 'react';
 import { ChartFallback } from './match-detail-shared';
 
 // Recharts-backed chart loads behind a lazy boundary so the Recap tab

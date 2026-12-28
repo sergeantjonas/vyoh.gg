@@ -2,8 +2,8 @@ import { Injectable, Logger } from '@nestjs/common';
 import type { SteamCurationSets, SteamPlayerState } from '@vyoh/shared';
 import { isHiddenGame } from '@vyoh/shared';
 import { PrismaService } from '../../prisma/prisma.service';
-import { SteamClientService } from '../client/steam-client.service';
 import { STEAM_OWNER_ID } from '../client/steam.config';
+import { SteamClientService } from '../client/steam-client.service';
 import type { SteamPlayerRaw } from '../client/types';
 import { SteamPlaySessionsService } from './play-sessions.service';
 

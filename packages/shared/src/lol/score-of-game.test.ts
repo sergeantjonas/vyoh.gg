@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type ScoreParticipant, gradeOf, scoreOfGame } from './score-of-game.ts';
+import { gradeOf, type ScoreParticipant, scoreOfGame } from './score-of-game.ts';
 
 function player(puuid: string, overrides: Partial<ScoreParticipant> = {}): ScoreParticipant {
   return {

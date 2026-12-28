@@ -1,11 +1,11 @@
+import { Link } from '@tanstack/react-router';
+import type { OnThisDayYear } from '@vyoh/shared';
+import { m, type Variants } from 'motion/react';
 import { CvSection } from '@/_shared/cv-section';
 import { SectionTitle } from '@/components/ui/section-title';
 import { fixedDateFormat } from '@/lib/fixed-date-format';
 import { ChampionSquareIcon } from '@/lol/_shared/assets/champion-square-icon';
 import { useChampionName } from '@/lol/champions/use-champions';
-import { Link } from '@tanstack/react-router';
-import type { OnThisDayYear } from '@vyoh/shared';
-import { type Variants, m } from 'motion/react';
 import { useOnThisDay } from './use-on-this-day';
 
 const container: Variants = {

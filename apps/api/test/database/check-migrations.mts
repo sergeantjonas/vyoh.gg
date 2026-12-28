@@ -7,7 +7,7 @@
 // Dropping a column takes two merges: first the schema and the code go without
 // it, and once that is live a migration drops it.
 import { execFileSync } from 'node:child_process';
-import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { look, misfits } from './fits.mts';

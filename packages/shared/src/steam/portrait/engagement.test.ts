@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
   COMPLETIONIST_PLAYTIME_MINUTES,
-  MEANINGFUL_PLAYTIME_MINUTES,
-  RECENT_PLAYTIME_MINUTES,
   engagementCohort,
   excludeBarelyPlayedInWindow,
   excludeBarelyTouched,
   isMeaningfullyPlayed,
   isRecentlyEngaged,
+  MEANINGFUL_PLAYTIME_MINUTES,
+  RECENT_PLAYTIME_MINUTES,
   selectEngagementCohort,
   summariseEngagement,
 } from './engagement.ts';

@@ -1,10 +1,10 @@
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import type { LolAccount } from '@vyoh/shared';
+import { RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { toastError, toastMessage, toastSuccess } from '@/lib/toast';
 import { TOOLTIP_CONTENT_COMPACT } from '@/lib/tooltip';
 import { useSyncAccount } from '@/lol/matches/use-matches';
-import * as TooltipPrimitive from '@radix-ui/react-tooltip';
-import type { LolAccount } from '@vyoh/shared';
-import { RefreshCw } from 'lucide-react';
 
 export function RefreshAccountButton({ account }: { account: LolAccount | undefined }) {
   const sync = useSyncAccount(account);

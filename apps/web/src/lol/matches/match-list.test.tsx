@@ -1,5 +1,3 @@
-import { mainScrollRef } from '@/lib/scroll-container';
-import { mockFetchRoutes } from '@/lol/_shared/static/mock-lol-static';
 import * as TooltipPrimitive from '@radix-ui/react-tooltip';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
@@ -7,6 +5,8 @@ import type { MatchSummary } from '@vyoh/shared';
 import { MotionConfig } from 'motion/react';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { mainScrollRef } from '@/lib/scroll-container';
+import { mockFetchRoutes } from '@/lol/_shared/static/mock-lol-static';
 import { ActiveMatchProvider, useActiveMatch } from './active-match-context';
 import { MatchList } from './match-list';
 

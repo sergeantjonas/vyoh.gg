@@ -1,9 +1,9 @@
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import { m, useReducedMotion } from 'motion/react';
 import { TOOLTIP_CONTENT_RICH } from '@/lib/tooltip';
 import { cn } from '@/lib/utils';
 import { ItemIcon } from '@/lol/_shared/assets/item-icon';
 import { useItems } from '@/lol/matches/use-items';
-import * as TooltipPrimitive from '@radix-ui/react-tooltip';
-import { m, useReducedMotion } from 'motion/react';
 import { itemReveal, itemsContainer } from './recap-motion';
 
 function ItemSlot({ id }: { id: number }) {

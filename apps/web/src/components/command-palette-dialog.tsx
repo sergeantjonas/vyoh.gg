@@ -1,54 +1,19 @@
-import { useIsOwner } from '@/auth/use-viewer';
-import { LeagueOfLegendsIcon, SteamIcon } from '@/components/brand-icons';
-import { buildChips, buildSteamChips } from '@/components/command-palette-chips';
-import { matchesQuery } from '@/components/command-palette-matcher';
-import { CommandPalettePreview } from '@/components/command-palette-preview';
-import {
-  type RecentItem,
-  type RecentKind,
-  deriveRecentsScope,
-  loadRecents,
-  recordRecent,
-} from '@/components/command-palette-recents';
-import {
-  CommandDialog,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-  CommandShortcut,
-} from '@/components/ui/command';
-import { DialogTitle } from '@/components/ui/dialog';
-import { type ShareableChapter, shareChapterCard } from '@/home/recap/share-chapter-card';
-import { useMe } from '@/identity/use-me';
-import { clearMatchHighlights, paintMatchHighlights } from '@/lib/highlight-matches';
-import { RelativeTime } from '@/lib/relative-time';
-import { useAudio } from '@/lib/use-audio';
-import { cn } from '@/lib/utils';
-import { ChampionSquareIcon } from '@/lol/_shared/assets/champion-square-icon';
-import { useChampionName, useChampions } from '@/lol/champions/use-champions';
-import { prefetchCachedMatches } from '@/lol/matches/use-matches';
-import { joinNearestEntries } from '@/steam/_shared/nearest-entries';
-import { completionCandidatesQueryOptions } from '@/steam/use-completion-candidates';
-import { steamOwnedGamesQueryOptions } from '@/steam/use-owned-games';
-import { steamWishlistQueryOptions } from '@/steam/use-wishlist';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { InfiniteData } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useRouterState } from '@tanstack/react-router';
 import {
   type CachedMatchesResult,
-  type MatchSummary,
-  type SteamOwnedGames,
-  type SteamWishlist,
-  type WishlistPaletteTarget,
   excludeRemakes,
+  type MatchSummary,
   nameMatchesQuery,
   parseMatchQuery,
   parsePaletteVerb,
   parseSteamLibraryQuery,
   parseWishlistQuery,
   queueLabel,
+  type SteamOwnedGames,
+  type SteamWishlist,
+  type WishlistPaletteTarget,
 } from '@vyoh/shared';
 import {
   CalendarClock,
@@ -81,6 +46,41 @@ import {
   useRef,
   useState,
 } from 'react';
+import { useIsOwner } from '@/auth/use-viewer';
+import { LeagueOfLegendsIcon, SteamIcon } from '@/components/brand-icons';
+import { buildChips, buildSteamChips } from '@/components/command-palette-chips';
+import { matchesQuery } from '@/components/command-palette-matcher';
+import { CommandPalettePreview } from '@/components/command-palette-preview';
+import {
+  deriveRecentsScope,
+  loadRecents,
+  type RecentItem,
+  type RecentKind,
+  recordRecent,
+} from '@/components/command-palette-recents';
+import {
+  CommandDialog,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+  CommandShortcut,
+} from '@/components/ui/command';
+import { DialogTitle } from '@/components/ui/dialog';
+import { type ShareableChapter, shareChapterCard } from '@/home/recap/share-chapter-card';
+import { useMe } from '@/identity/use-me';
+import { clearMatchHighlights, paintMatchHighlights } from '@/lib/highlight-matches';
+import { RelativeTime } from '@/lib/relative-time';
+import { useAudio } from '@/lib/use-audio';
+import { cn } from '@/lib/utils';
+import { ChampionSquareIcon } from '@/lol/_shared/assets/champion-square-icon';
+import { useChampionName, useChampions } from '@/lol/champions/use-champions';
+import { prefetchCachedMatches } from '@/lol/matches/use-matches';
+import { joinNearestEntries } from '@/steam/_shared/nearest-entries';
+import { completionCandidatesQueryOptions } from '@/steam/use-completion-candidates';
+import { steamOwnedGamesQueryOptions } from '@/steam/use-owned-games';
+import { steamWishlistQueryOptions } from '@/steam/use-wishlist';
 
 type Props = {
   open: boolean;

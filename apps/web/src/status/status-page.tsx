@@ -1,11 +1,3 @@
-import { CuratedGamesSection } from '@/admin/curated-games-section';
-import { TrackedAccountsSection } from '@/admin/tracked-accounts-section';
-import { OwnerAction } from '@/auth/owner-action';
-import { useIsOwner } from '@/auth/use-viewer';
-import { Button } from '@/components/ui/button';
-import { useMe } from '@/identity/use-me';
-import { toastError, toastInfo, toastSuccess } from '@/lib/toast';
-import { cn } from '@/lib/utils';
 import { Link } from '@tanstack/react-router';
 import {
   type AppWindowSnapshot,
@@ -16,6 +8,14 @@ import {
   type SyncTick,
   type SyncTickAccountResult,
 } from '@vyoh/shared';
+import { CuratedGamesSection } from '@/admin/curated-games-section';
+import { TrackedAccountsSection } from '@/admin/tracked-accounts-section';
+import { OwnerAction } from '@/auth/owner-action';
+import { useIsOwner } from '@/auth/use-viewer';
+import { Button } from '@/components/ui/button';
+import { useMe } from '@/identity/use-me';
+import { toastError, toastInfo, toastSuccess } from '@/lib/toast';
+import { cn } from '@/lib/utils';
 
 const TICK_TIME_FMT = new Intl.DateTimeFormat('en-GB', {
   hour: '2-digit',
@@ -23,6 +23,7 @@ const TICK_TIME_FMT = new Intl.DateTimeFormat('en-GB', {
   second: '2-digit',
   timeZone: OWNER_TIME_ZONE,
 });
+
 import { Lock, Pause, Play, RefreshCw } from 'lucide-react';
 import { DisclaimersCard } from './disclaimers-card';
 import { FieldVitalsCard } from './field-vitals-card';

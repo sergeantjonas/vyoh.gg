@@ -1,8 +1,8 @@
+import { createFileRoute } from '@tanstack/react-router';
 import { routeMeta } from '@/lib/route-meta';
 import { UpcomingPanel } from '@/steam/upcoming/upcoming-panel';
 import { UpcomingSkeleton } from '@/steam/upcoming/upcoming-skeleton';
 import { steamUpcomingQueryOptions } from '@/steam/use-upcoming';
-import { createFileRoute } from '@tanstack/react-router';
 
 export const Route = createFileRoute('/steam/upcoming')({
   component: UpcomingPage,

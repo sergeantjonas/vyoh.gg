@@ -1,3 +1,12 @@
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import type {
+  MatchTimelineBuildEvent,
+  MatchTimelineProjection,
+  ParticipantDetail,
+} from '@vyoh/shared';
+import { formatGameTime, RANKED_QUEUE_IDS } from '@vyoh/shared';
+import { m, useReducedMotion } from 'motion/react';
+import { useState } from 'react';
 import { ShimmerBlock } from '@/components/shimmer-block';
 import { SectionTitle } from '@/components/ui/section-title';
 import { TOOLTIP_CONTENT_RICH } from '@/lib/tooltip';
@@ -7,15 +16,6 @@ import { ItemIcon } from '@/lol/_shared/assets/item-icon';
 import { useChampionName } from '@/lol/champions/use-champions';
 import { useItems } from '@/lol/matches/use-items';
 import { useMatchTimeline } from '@/lol/matches/use-match-timeline';
-import * as TooltipPrimitive from '@radix-ui/react-tooltip';
-import { RANKED_QUEUE_IDS, formatGameTime } from '@vyoh/shared';
-import type {
-  MatchTimelineBuildEvent,
-  MatchTimelineProjection,
-  ParticipantDetail,
-} from '@vyoh/shared';
-import { m, useReducedMotion } from 'motion/react';
-import { useState } from 'react';
 
 const NOISE_CATEGORIES = new Set(['Consumable', 'Trinket']);
 

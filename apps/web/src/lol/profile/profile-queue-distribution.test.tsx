@@ -1,7 +1,7 @@
-import { MatchWindowProvider } from '@/lol/matches/match-window-context';
 import { render, screen } from '@testing-library/react';
 import type { MatchSummary } from '@vyoh/shared';
 import { describe, expect, it, vi } from 'vitest';
+import { MatchWindowProvider } from '@/lol/matches/match-window-context';
 import { ProfileQueueDistribution } from './profile-queue-distribution';
 
 vi.mock('@/lol/_shared/queue/queue-color', () => ({

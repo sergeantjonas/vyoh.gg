@@ -1,9 +1,9 @@
+import { render, screen } from '@testing-library/react';
+import { deriveChampionRecap, type LolAccount, type MatchSummary } from '@vyoh/shared';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mainScrollRef } from '@/lib/scroll-container';
 import { useChampionRecap } from '@/lol/champions/use-champion-recap';
 import { useChampionName } from '@/lol/champions/use-champions';
-import { render, screen } from '@testing-library/react';
-import { type LolAccount, type MatchSummary, deriveChampionRecap } from '@vyoh/shared';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/lol/champions/use-champion-recap', () => ({
   useChampionRecap: vi.fn(),
@@ -70,10 +70,10 @@ vi.mock('motion/react', async () => {
   };
 });
 
+import { motionValue } from 'motion/react';
 import { AHRI_SKIN_ROTATION } from '@/home/landing-config';
 import { useAssetClaim } from '@/home/recap/use-asset-claim';
 import { useSkinRotation } from '@/home/recap/use-skin-rotation';
-import { motionValue } from 'motion/react';
 import { AhriChapter } from './ahri-chapter';
 
 const account: LolAccount = {

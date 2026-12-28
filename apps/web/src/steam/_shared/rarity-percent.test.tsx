@@ -2,7 +2,7 @@ import * as TooltipPrimitive from '@radix-ui/react-tooltip';
 import { render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { describe, expect, it } from 'vitest';
-import { RarityPercent, formatRarityPercent, formatRarityPercentEditorial } from './rarity-percent';
+import { formatRarityPercent, formatRarityPercentEditorial, RarityPercent } from './rarity-percent';
 
 function renderWithProvider(ui: ReactNode) {
   return render(<TooltipPrimitive.Provider>{ui}</TooltipPrimitive.Provider>);

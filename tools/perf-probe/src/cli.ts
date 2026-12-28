@@ -1,10 +1,10 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { type Browser, type Page, chromium, firefox } from 'playwright';
+import { type Browser, chromium, firefox, type Page } from 'playwright';
 import { INIT_SCRIPT } from './probe-init-script.js';
 import { SCENARIOS, type Scenario, type ScreenshotMoment } from './scenarios.js';
-import { type PhaseMetrics, analysePhase } from './trace-analyse.js';
+import { analysePhase, type PhaseMetrics } from './trace-analyse.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(__dirname, '../../..');

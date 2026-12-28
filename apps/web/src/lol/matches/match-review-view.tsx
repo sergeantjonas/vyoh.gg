@@ -1,37 +1,37 @@
-import { SectionTitle } from '@/components/ui/section-title';
-import { CHART_SERIES } from '@/lib/chart-palette';
-import { TOOLTIP_CONTENT_COMPACT } from '@/lib/tooltip';
-import { cn } from '@/lib/utils';
-import { ChampionSquareIcon } from '@/lol/_shared/assets/champion-square-icon';
 import * as TooltipPrimitive from '@radix-ui/react-tooltip';
 import { Group } from '@visx/group';
 import { ParentSize } from '@visx/responsive';
 import { scaleLinear } from '@visx/scale';
 import { LinePath } from '@visx/shape';
 import {
+  formatKda,
+  formatPercent,
   type LolAccount,
   type MatchBaseline,
   type MatchDetail,
   type MatchSummary,
   type MatchTimelineProjection,
   type ParticipantOwnerExtras,
-  SR_LANE_QUEUE_IDS,
-  formatKda,
-  formatPercent,
   queueLabel,
+  SR_LANE_QUEUE_IDS,
 } from '@vyoh/shared';
 import { m, useReducedMotion } from 'motion/react';
 import { type MouseEvent, useMemo, useState } from 'react';
+import { SectionTitle } from '@/components/ui/section-title';
+import { CHART_SERIES } from '@/lib/chart-palette';
+import { TOOLTIP_CONTENT_COMPACT } from '@/lib/tooltip';
+import { cn } from '@/lib/utils';
+import { ChampionSquareIcon } from '@/lol/_shared/assets/champion-square-icon';
 import {
-  type GoldPoint,
-  type HighlightChip,
-  type VerdictResult,
   buildHighlightChips,
+  type GoldPoint,
   getLaningVerdict,
   getLateVerdict,
   getMidVerdict,
+  type HighlightChip,
+  type VerdictResult,
 } from './match-review-logic';
-import { type NarrativeSentence, buildNarrativeSentences } from './narrativeTemplates';
+import { buildNarrativeSentences, type NarrativeSentence } from './narrativeTemplates';
 import { useMatchBaseline } from './use-match-baseline';
 
 // --- Data helpers ---

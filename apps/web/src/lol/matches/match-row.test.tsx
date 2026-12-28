@@ -1,10 +1,10 @@
-import { mockFetchRoutes } from '@/lol/_shared/static/mock-lol-static';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react';
 import type { Duo, MatchSummary } from '@vyoh/shared';
 import { MotionConfig } from 'motion/react';
 import { type ReactNode, useLayoutEffect } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { mockFetchRoutes } from '@/lol/_shared/static/mock-lol-static';
 import { ActiveMatchProvider, useActiveMatch } from './active-match-context';
 import { MatchRow } from './match-row';
 

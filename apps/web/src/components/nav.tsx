@@ -1,3 +1,23 @@
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import { useQueryClient } from '@tanstack/react-query';
+import { Link, useRouterState } from '@tanstack/react-router';
+import {
+  getVisibleAccounts,
+  type LolAccountWithSummary,
+  RANKED_QUEUE_TYPE_TO_KEY,
+  type RankedQueueKey,
+} from '@vyoh/shared';
+import { formatRank } from '@vyoh/shared/lol/rank-history';
+import { Activity, Home, ScrollText, Search } from 'lucide-react';
+import { m } from 'motion/react';
+import {
+  type ComponentType,
+  type CSSProperties,
+  type ReactNode,
+  type SVGProps,
+  useRef,
+  useState,
+} from 'react';
 import { OwnerBadge } from '@/auth/owner-badge';
 import { useIsOwner } from '@/auth/use-viewer';
 import { AudioToggle } from '@/components/audio-toggle';
@@ -25,26 +45,6 @@ import { prefetchCachedMatches } from '@/lol/matches/use-matches';
 import { patchListQueryOptions } from '@/lol/patches/use-patch-list';
 import { SteamReviewDot } from '@/steam/curation/review-dot';
 import { steamOwnedGamesQueryOptions } from '@/steam/use-owned-games';
-import * as TooltipPrimitive from '@radix-ui/react-tooltip';
-import { useQueryClient } from '@tanstack/react-query';
-import { Link, useRouterState } from '@tanstack/react-router';
-import {
-  type LolAccountWithSummary,
-  RANKED_QUEUE_TYPE_TO_KEY,
-  type RankedQueueKey,
-  getVisibleAccounts,
-} from '@vyoh/shared';
-import { formatRank } from '@vyoh/shared/lol/rank-history';
-import { Activity, Home, ScrollText, Search } from 'lucide-react';
-import { m } from 'motion/react';
-import {
-  type CSSProperties,
-  type ComponentType,
-  type ReactNode,
-  type SVGProps,
-  useRef,
-  useState,
-} from 'react';
 
 function isItemActive(pathname: string, to: string) {
   if (to === '/') return pathname === '/';

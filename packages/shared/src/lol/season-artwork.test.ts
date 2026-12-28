@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type SeasonArtworkMatch, renderSeasonRidge } from './season-artwork.ts';
+import { renderSeasonRidge, type SeasonArtworkMatch } from './season-artwork.ts';
 
 function season(): SeasonArtworkMatch[] {
   const colors = ['#f04444', '#3b82f6', '#22c55e', '#e879f9'];

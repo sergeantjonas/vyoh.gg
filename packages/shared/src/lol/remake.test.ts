@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { REMAKE_DURATION_S, isRemakeMatch } from './remake.ts';
+import { isRemakeMatch, REMAKE_DURATION_S } from './remake.ts';
 
 describe('isRemakeMatch', () => {
   it('requires both the early-surrender flag and a duration under the threshold', () => {

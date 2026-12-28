@@ -1,5 +1,3 @@
-import { seedViewer } from '@/auth/mock-viewer';
-import { CommandPalettePreviewSteamGame } from '@/components/command-palette-preview-steam-game';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
 import type {
@@ -10,6 +8,8 @@ import type {
 } from '@vyoh/shared';
 import type { ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
+import { seedViewer } from '@/auth/mock-viewer';
+import { CommandPalettePreviewSteamGame } from '@/components/command-palette-preview-steam-game';
 
 vi.mock('@/steam/_shared/steam-image', () => ({
   steamLibraryCapsuleUrl: (appid: number) => `https://test/capsule/${appid}.webp`,

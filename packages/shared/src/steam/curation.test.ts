@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
-  NO_CURATION,
-  type SteamCurationSets,
   curationForOwner,
   excludeHiddenGames,
   excludeUnfeaturedGames,
   isHiddenGame,
+  NO_CURATION,
+  type SteamCurationSets,
   visibleAppidFilter,
 } from './curation.ts';
 

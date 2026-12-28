@@ -1,13 +1,13 @@
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import { excludeRemakes, formatPercent, type MatchSummary } from '@vyoh/shared';
+import type { CSSProperties } from 'react';
+import { useMemo } from 'react';
 import { type ChartDataColumn, ChartDataTable } from '@/components/chart-data-table';
 import { TOOLTIP_CONTENT_COMPACT } from '@/lib/tooltip';
 import { ConclusionCard } from '@/lol/_shared/ui/conclusion-card';
+import type { HourDayStat } from '@/lol/profile/use-habits-stats';
 // Baseline: personal — your hour-of-week WR; tooltip compares cell WR to your overall.
 import { computeHabitsStats } from '@/lol/profile/use-habits-stats';
-import type { HourDayStat } from '@/lol/profile/use-habits-stats';
-import * as TooltipPrimitive from '@radix-ui/react-tooltip';
-import { type MatchSummary, excludeRemakes, formatPercent } from '@vyoh/shared';
-import type { CSSProperties } from 'react';
-import { useMemo } from 'react';
 
 const DAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const DAY_SHORT = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];

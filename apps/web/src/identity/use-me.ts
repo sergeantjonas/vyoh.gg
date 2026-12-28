@@ -1,8 +1,7 @@
-import { HttpError } from '@/lib/http-error';
 import { queryOptions, useQuery } from '@tanstack/react-query';
 import type { Me } from '@vyoh/shared';
-
 import { API_URL } from '@/lib/api-url';
+import { HttpError } from '@/lib/http-error';
 
 async function fetchMe(): Promise<Me> {
   const res = await fetch(`${API_URL}/me`);

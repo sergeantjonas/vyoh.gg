@@ -1,5 +1,5 @@
-import { mainScrollRef } from '@/lib/scroll-container';
 import { type RefObject, useEffect } from 'react';
+import { mainScrollRef } from '@/lib/scroll-container';
 
 /**
  * IntersectionObserver `rootMargin` for the preload trigger. 50% of the

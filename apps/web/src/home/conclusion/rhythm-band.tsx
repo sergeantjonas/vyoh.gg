@@ -1,12 +1,12 @@
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import type { HomeChronotypeHour, HomeDaySplitHour, HomeSessionLengthsBucket } from '@vyoh/shared';
+import { formatHoursMinutes, formatPercent } from '@vyoh/shared';
 import { SectionTitle } from '@/components/ui/section-title';
 import { SHADOW_BODY, SHADOW_LABEL } from '@/home/recap/chapter-shadows';
 import { useHomeChronotype } from '@/home/use-home-chronotype';
 import { useHomeDaySplit } from '@/home/use-home-day-split';
 import { useHomeSessionLengths } from '@/home/use-home-session-lengths';
 import { TOOLTIP_CONTENT_RICH } from '@/lib/tooltip';
-import * as TooltipPrimitive from '@radix-ui/react-tooltip';
-import type { HomeChronotypeHour, HomeDaySplitHour, HomeSessionLengthsBucket } from '@vyoh/shared';
-import { formatHoursMinutes, formatPercent } from '@vyoh/shared';
 
 function StripHeader({ label, legend }: { label: string; legend?: React.ReactNode }) {
   // The legend slot is always rendered (even when empty) so every strip

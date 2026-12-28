@@ -1,9 +1,9 @@
-import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
-import { useCarryProfile } from '@/lol/profile/use-carry-profile';
 import { render, screen } from '@testing-library/react';
 import type { CarryProfile, LolAccount } from '@vyoh/shared';
 import { configureAxe } from 'jest-axe';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
+import { useCarryProfile } from '@/lol/profile/use-carry-profile';
 import { ProfileCarryProfile } from './profile-carry-profile';
 
 vi.mock('@/lol/_shared/account/use-account-from-slug', () => ({

@@ -3,10 +3,10 @@ import { describe, expect, it } from 'vitest';
 import { verdictPreview } from '../lol/champion-recap.ts';
 import type { SteamAchievement, SteamGameAchievements } from './achievements.ts';
 import {
-  STEAM_RECAP_RECENT_UNLOCKS_LIMIT,
-  STEAM_RECAP_UNLOCKS_PER_WEEK_LIMIT,
   deriveSteamGameRecap,
   formatReleaseDateChip,
+  STEAM_RECAP_RECENT_UNLOCKS_LIMIT,
+  STEAM_RECAP_UNLOCKS_PER_WEEK_LIMIT,
   verdictParagraphSteam,
 } from './game-recap.ts';
 import type { SteamOwnedGame } from './owned-games.ts';

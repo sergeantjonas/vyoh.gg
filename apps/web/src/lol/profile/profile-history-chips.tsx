@@ -1,8 +1,8 @@
+import { Link } from '@tanstack/react-router';
+import { OWNER_TIME_ZONE, queueLabel } from '@vyoh/shared';
 import { SectionTitle } from '@/components/ui/section-title';
 import { fixedDateFormat } from '@/lib/fixed-date-format';
 import { useChampionName } from '@/lol/champions/use-champions';
-import { Link } from '@tanstack/react-router';
-import { OWNER_TIME_ZONE, queueLabel } from '@vyoh/shared';
 import { useAccountHistory } from './use-account-history';
 
 const GAMES = new Intl.NumberFormat('en-GB');

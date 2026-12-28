@@ -1,3 +1,6 @@
+import type { SteamOwnedGame } from '@vyoh/shared';
+import { useReducedMotion } from 'motion/react';
+import { type SyntheticEvent, useLayoutEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
 import {
   makeHeroFallbackHandlers,
@@ -7,9 +10,6 @@ import {
 import { GameHeroTrailerPill } from '@/steam/game/game-hero-trailer-pill';
 import type { GameOrigin } from '@/steam/library/active-game-context';
 import { useActiveGame } from '@/steam/library/active-game-context';
-import type { SteamOwnedGame } from '@vyoh/shared';
-import { useReducedMotion } from 'motion/react';
-import { type SyntheticEvent, useLayoutEffect, useRef, useState } from 'react';
 
 // Panel hero block for `/steam/library/$appid`. Carries the hero img
 // (1920×620), dark gradient, logo wordmark (or text fallback), and the

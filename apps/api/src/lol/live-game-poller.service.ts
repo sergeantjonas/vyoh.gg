@@ -1,7 +1,6 @@
 import { Injectable, Logger, type OnModuleDestroy } from '@nestjs/common';
-import { RANKED_QUEUE_KEYS, RANKED_QUEUE_KEY_TO_TYPE, RANKED_QUEUE_MAP } from '@vyoh/shared';
-import type { LolAccount } from '@vyoh/shared';
-import type { LiveBan, LiveGameParticipant, LiveMatch } from '@vyoh/shared';
+import type { LiveBan, LiveGameParticipant, LiveMatch, LolAccount } from '@vyoh/shared';
+import { RANKED_QUEUE_KEY_TO_TYPE, RANKED_QUEUE_KEYS, RANKED_QUEUE_MAP } from '@vyoh/shared';
 import type { OnListening } from '../background/background-work.service';
 import { IdentityService } from '../identity/identity.service';
 import { PrismaService } from '../prisma/prisma.service';

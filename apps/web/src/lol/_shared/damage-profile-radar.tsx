@@ -1,7 +1,3 @@
-import { CHART_AXIS, CHART_GRID, CHART_SERIES } from '@/lib/chart-palette';
-import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
-import { ConclusionCard } from '@/lol/_shared/ui/conclusion-card';
-import { useDamageProfile } from '@/lol/_shared/use-damage-profile';
 import type { DamageProfile } from '@vyoh/shared';
 import {
   PolarAngleAxis,
@@ -11,6 +7,10 @@ import {
   RadarChart,
   ResponsiveContainer,
 } from 'recharts';
+import { CHART_AXIS, CHART_GRID, CHART_SERIES } from '@/lib/chart-palette';
+import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
+import { ConclusionCard } from '@/lol/_shared/ui/conclusion-card';
+import { useDamageProfile } from '@/lol/_shared/use-damage-profile';
 
 // Enough games for the share averages to settle. Matches the champion-detail
 // sibling tiles (lane-phase, rune-diversity); the profile-wide scope clears it

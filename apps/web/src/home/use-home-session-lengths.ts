@@ -1,8 +1,7 @@
-import { HttpError } from '@/lib/http-error';
 import { useQuery } from '@tanstack/react-query';
 import type { HomeSessionLengths } from '@vyoh/shared';
-
 import { API_URL } from '@/lib/api-url';
+import { HttpError } from '@/lib/http-error';
 
 async function fetchHomeSessionLengths(): Promise<HomeSessionLengths> {
   const res = await fetch(`${API_URL}/home/session-lengths`);

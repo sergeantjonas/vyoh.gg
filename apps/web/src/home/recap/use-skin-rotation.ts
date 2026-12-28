@@ -1,4 +1,4 @@
-import { type MotionValue, animate, useMotionValue, useReducedMotion } from 'motion/react';
+import { animate, type MotionValue, useMotionValue, useReducedMotion } from 'motion/react';
 import { useEffect, useState } from 'react';
 
 /**

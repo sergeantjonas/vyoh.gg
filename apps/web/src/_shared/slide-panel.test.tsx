@@ -1,10 +1,10 @@
-import { SectionShellProvider } from '@/_shared/section-layout/section-shell-context';
-import { SlidePanel } from '@/_shared/slide-panel';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { configureAxe } from 'jest-axe';
 import type { ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
+import { SectionShellProvider } from '@/_shared/section-layout/section-shell-context';
+import { SlidePanel } from '@/_shared/slide-panel';
 
 function wrap(ui: ReactNode) {
   return render(ui);

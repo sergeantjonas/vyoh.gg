@@ -1,6 +1,6 @@
-import { ChartTooltipShell } from '@/components/chart-tooltip';
 import { formatRank } from '@vyoh/shared/lol/rank-history';
-import { type ChartPoint, POINT_FMT, formatBucketHeader } from './profile-lp-history-helpers';
+import { ChartTooltipShell } from '@/components/chart-tooltip';
+import { type ChartPoint, formatBucketHeader, POINT_FMT } from './profile-lp-history-helpers';
 
 export function LpTooltip({
   active,

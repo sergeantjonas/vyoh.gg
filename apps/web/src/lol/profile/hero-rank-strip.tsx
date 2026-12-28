@@ -1,19 +1,19 @@
+import {
+  formatPercent,
+  queueLabel,
+  RANKED_QUEUE_KEY_TO_ID,
+  RANKED_QUEUE_KEY_TO_TYPE,
+  RANKED_QUEUE_KEYS,
+  type RankEntry,
+  type RankedQueueKey,
+} from '@vyoh/shared';
+import { Flame } from 'lucide-react';
+import { m, useReducedMotion } from 'motion/react';
 import { PersonalRecord } from '@/components/personal-record';
 import { Sparkline } from '@/components/ui/sparkline';
 import { cn } from '@/lib/utils';
 import { rankEmblemUrl } from '@/lol/_shared/assets/champion-icon';
 import { useRankedEmblemYear } from '@/lol/_shared/use-ranked-emblem-year';
-import {
-  RANKED_QUEUE_KEYS,
-  RANKED_QUEUE_KEY_TO_ID,
-  RANKED_QUEUE_KEY_TO_TYPE,
-  type RankEntry,
-  type RankedQueueKey,
-  formatPercent,
-  queueLabel,
-} from '@vyoh/shared';
-import { Flame } from 'lucide-react';
-import { m, useReducedMotion } from 'motion/react';
 import { TIER_COLOR, TIER_GLOW } from './tier-colors';
 
 // Queue rendering uses the canonical compact labels ("Ranked Solo" / "Ranked

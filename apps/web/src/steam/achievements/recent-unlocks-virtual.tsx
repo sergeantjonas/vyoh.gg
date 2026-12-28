@@ -1,12 +1,12 @@
-import { ChapterLabel } from '@/components/ui/chapter-label';
-import { VirtualizerStats } from '@/components/virtualizer-stats';
-import { SSR_VIEWPORT_HEIGHT, mainScrollRef } from '@/lib/scroll-container';
-import { AchievementCardInner } from '@/steam/_shared/achievement-card';
-import { formatRowDate, groupByMonth } from '@/steam/achievements/group-by-month';
 import { Link } from '@tanstack/react-router';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import type { SteamRecentUnlock } from '@vyoh/shared';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { ChapterLabel } from '@/components/ui/chapter-label';
+import { VirtualizerStats } from '@/components/virtualizer-stats';
+import { mainScrollRef, SSR_VIEWPORT_HEIGHT } from '@/lib/scroll-container';
+import { AchievementCardInner } from '@/steam/_shared/achievement-card';
+import { formatRowDate, groupByMonth } from '@/steam/achievements/group-by-month';
 
 // Row baselines — header is the month-label strip (text + count), row is
 // the icon-plus-meta card. Real sizes flow back through

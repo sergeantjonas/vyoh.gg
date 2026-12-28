@@ -1,9 +1,9 @@
+import { Link } from '@tanstack/react-router';
+import { m, type Variants } from 'motion/react';
 import { CvSection } from '@/_shared/cv-section';
 import { SectionTitle } from '@/components/ui/section-title';
 import { ChampionSquareIcon } from '@/lol/_shared/assets/champion-square-icon';
 import { useChampionName } from '@/lol/champions/use-champions';
-import { Link } from '@tanstack/react-router';
-import { type Variants, m } from 'motion/react';
 import { useChampionMasteryList } from './use-champion-mastery-list';
 
 const container: Variants = {

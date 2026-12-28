@@ -1,8 +1,7 @@
-import { HttpError } from '@/lib/http-error';
 import { useQuery } from '@tanstack/react-query';
 import type { ChampionPair, LolAccount } from '@vyoh/shared';
-
 import { API_URL } from '@/lib/api-url';
+import { HttpError } from '@/lib/http-error';
 
 async function fetchChampionPairs(account: LolAccount, count: number): Promise<ChampionPair[]> {
   const url = new URL(

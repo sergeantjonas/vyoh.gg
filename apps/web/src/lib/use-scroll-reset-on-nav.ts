@@ -1,5 +1,5 @@
-import { mainScrollRef } from '@/lib/scroll-container';
 import { useLayoutEffect, useRef } from 'react';
+import { mainScrollRef } from '@/lib/scroll-container';
 
 export type ScrollResetSkip =
   // Back-nav restore: detail page → list. The list drives its own scroll

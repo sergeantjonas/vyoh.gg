@@ -1,8 +1,8 @@
-import { adminSteamReviewCountQueryKey } from '@/admin/use-admin-steam-games';
-import { seedViewer } from '@/auth/mock-viewer';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { adminSteamReviewCountQueryKey } from '@/admin/use-admin-steam-games';
+import { seedViewer } from '@/auth/mock-viewer';
 import { SteamReviewDot } from './review-dot';
 
 function renderDot({ isOwner, pendingReview }: { isOwner: boolean; pendingReview: number | null }) {

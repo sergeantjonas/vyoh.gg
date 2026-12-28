@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { SteamModule } from '../steam/steam.module';
-import { ImgPrewarmService } from './img-prewarm.service';
 import { ImgController } from './img.controller';
+import { ImgPrewarmService } from './img-prewarm.service';
 import { LolImageService } from './lol-image.service';
 import { SteamImageService } from './steam-image.service';
 

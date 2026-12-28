@@ -7,13 +7,6 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
-import {
-  RANKED_QUEUE_KEYS,
-  RANKED_QUEUE_KEY_TO_TYPE,
-  RANKED_QUEUE_MAP,
-  RANKED_QUEUE_TYPE_TO_KEY,
-  emptyRankHistory,
-} from '@vyoh/shared';
 import type {
   CachedMatchesResult,
   ComparableRank,
@@ -27,11 +20,18 @@ import type {
   RankHistoryResponse,
   SummonerProfile,
 } from '@vyoh/shared';
+import {
+  emptyRankHistory,
+  RANKED_QUEUE_KEY_TO_TYPE,
+  RANKED_QUEUE_KEYS,
+  RANKED_QUEUE_MAP,
+  RANKED_QUEUE_TYPE_TO_KEY,
+} from '@vyoh/shared';
 import { pickHigherRank } from '@vyoh/shared/lol/rank-history';
-import { type Observable, interval, map, merge } from 'rxjs';
+import { interval, map, merge, type Observable } from 'rxjs';
 import { IdentityService } from '../identity/identity.service';
 import { PrismaService } from '../prisma/prisma.service';
-import { type Platform, type Regional, platformToRegional } from '../riot/regions';
+import { type Platform, platformToRegional, type Regional } from '../riot/regions';
 import { RiotService } from '../riot/riot.service';
 import type { RiotMatchTimeline } from '../riot/types';
 import { LiveGamePollerService } from './live-game-poller.service';
@@ -40,8 +40,8 @@ import { extractItems, riotMatchToDetail, riotMatchToSummary } from './match-map
 import { projectMatchForStorage } from './match-projection';
 import { riotTimelineToProjection } from './timeline-mapper';
 import {
-  type TimelineSummaryMetrics,
   riotTimelineToSummaryMetrics,
+  type TimelineSummaryMetrics,
 } from './timeline-summary-mapper';
 
 const DEFAULT_MATCH_COUNT = 20;

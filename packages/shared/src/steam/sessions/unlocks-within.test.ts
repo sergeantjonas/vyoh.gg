@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  SESSION_UNLOCK_SLACK_MS,
   isUnlockWithin,
+  SESSION_UNLOCK_SLACK_MS,
   unlocksOffCamera,
   unlocksWithin,
 } from './unlocks-within.ts';

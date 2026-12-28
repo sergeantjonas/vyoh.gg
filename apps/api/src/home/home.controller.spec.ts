@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { HomeController } from './home.controller';
 import type { HomeActivityIntensityService } from './home-activity-intensity.service';
 import type { HomeChronotypeService } from './home-chronotype.service';
 import type { HomeDaySplitService } from './home-day-split.service';
@@ -7,7 +8,6 @@ import type { HomeLifetimeTotalsService } from './home-lifetime-totals.service';
 import type { HomeSessionLengthsService } from './home-session-lengths.service';
 import type { HomeTodayService } from './home-today.service';
 import type { HomeWeeklyTotalsService } from './home-weekly-totals.service';
-import { HomeController } from './home.controller';
 
 function makeController() {
   const chronotype = { getChronotype: vi.fn().mockResolvedValue({ buckets: [] }) };

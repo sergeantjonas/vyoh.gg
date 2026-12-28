@@ -1,7 +1,7 @@
+import { relativeTimeAgo } from '@vyoh/shared';
 import { CardShell } from '@/components/card-shell';
 import { useHydrated } from '@/lib/use-hydrated';
 import { useSteamOwnedGames } from '@/steam/use-owned-games';
-import { relativeTimeAgo } from '@vyoh/shared';
 import { useGameAchievements } from './use-game-achievements';
 
 interface LastProgressedCardProps {

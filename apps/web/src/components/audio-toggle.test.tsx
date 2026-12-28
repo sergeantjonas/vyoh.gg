@@ -1,9 +1,9 @@
-import { __testOnlyResetAudioPrefsCache } from '@/lib/use-audio';
 import * as TooltipPrimitive from '@radix-ui/react-tooltip';
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { configureAxe } from 'jest-axe';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { __testOnlyResetAudioPrefsCache } from '@/lib/use-audio';
 import { AudioToggle } from './audio-toggle';
 
 const ENABLED_KEY = 'vyoh:audio-enabled';

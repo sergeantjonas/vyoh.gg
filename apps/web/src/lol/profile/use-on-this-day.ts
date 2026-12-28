@@ -1,9 +1,8 @@
-import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
 import { queryOptions, useQuery } from '@tanstack/react-query';
 import type { LolAccount, OnThisDay } from '@vyoh/shared';
-
 import { API_URL } from '@/lib/api-url';
 import { HttpError } from '@/lib/http-error';
+import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
 
 // Not primed by the landing loader: the answer is well under 1 kB, but the card
 // renders nothing on about half the days of the year and sits far below the fold.

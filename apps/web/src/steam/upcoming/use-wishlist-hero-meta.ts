@@ -1,11 +1,9 @@
-import { useIsOwner } from '@/auth/use-viewer';
-import { viewerScope, viewerScopedQuery } from '@/auth/viewer-scope';
 import { queryOptions, useQuery } from '@tanstack/react-query';
 import type { SteamWishlistHeroMeta } from '@vyoh/shared';
-
-import { HttpError } from '@/lib/http-error';
-
+import { useIsOwner } from '@/auth/use-viewer';
+import { viewerScope, viewerScopedQuery } from '@/auth/viewer-scope';
 import { API_URL } from '@/lib/api-url';
+import { HttpError } from '@/lib/http-error';
 
 async function fetchWishlistHeroMeta(appid: number): Promise<SteamWishlistHeroMeta> {
   const res = await fetch(`${API_URL}/steam/wishlist/${appid}/hero-meta`, {

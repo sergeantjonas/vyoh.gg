@@ -1,13 +1,13 @@
-import { cn } from '@/lib/utils';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { cn } from '@/lib/utils';
 import {
+  brusselsCivilDate,
   type CivilDate,
   type DayRelease,
-  brusselsCivilDate,
   pickCalendarAnchor,
 } from './bucketing';
-import { ReleaseCapsule, dayCountdownLabel } from './release-capsule';
+import { dayCountdownLabel, ReleaseCapsule } from './release-capsule';
 
 // Invisible-grid calendar (§ Art direction): empty cells are a faint numeral on
 // the page background — no borders, no boxes. Occupied days are art-forward

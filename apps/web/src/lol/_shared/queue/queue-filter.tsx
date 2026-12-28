@@ -1,3 +1,4 @@
+import { useNavigate, useSearch } from '@tanstack/react-router';
 import {
   Select,
   SelectContent,
@@ -6,7 +7,6 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { QUEUE_OPTIONS } from '@/lol/_shared/queue/queue-options';
-import { useNavigate, useSearch } from '@tanstack/react-router';
 
 const ALL_VALUE = '__all__';
 

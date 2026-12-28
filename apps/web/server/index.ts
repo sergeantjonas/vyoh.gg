@@ -4,7 +4,7 @@ import { access } from 'node:fs/promises';
 import { join } from 'node:path';
 import process from 'node:process';
 import { pathToFileURL } from 'node:url';
-import { type FetchHandler, createNodeServer } from './node-adapter.ts';
+import { createNodeServer, type FetchHandler } from './node-adapter.ts';
 
 /**
  * Production entry for the web tier. Run directly as TypeScript

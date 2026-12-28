@@ -1,7 +1,3 @@
-import { LandingHeading } from '@/home/landing-heading';
-import { mockFetchRoutes } from '@/lol/_shared/static/mock-lol-static';
-import { ActiveMatchProvider } from '@/lol/matches/active-match-context';
-import { MatchRow } from '@/lol/matches/match-row';
 import * as TooltipPrimitive from '@radix-ui/react-tooltip';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render } from '@testing-library/react';
@@ -10,6 +6,10 @@ import { configureAxe } from 'jest-axe';
 import { MotionConfig } from 'motion/react';
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { LandingHeading } from '@/home/landing-heading';
+import { mockFetchRoutes } from '@/lol/_shared/static/mock-lol-static';
+import { ActiveMatchProvider } from '@/lol/matches/active-match-context';
+import { MatchRow } from '@/lol/matches/match-row';
 import { CommandPaletteProvider } from './command-palette-context';
 import CommandPaletteDialog from './command-palette-dialog';
 import { Nav } from './nav';

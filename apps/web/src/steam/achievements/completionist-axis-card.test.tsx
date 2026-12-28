@@ -1,10 +1,10 @@
-import { useLibraryCompletion } from '@/steam/use-library-completion';
-import { useSteamOwnedGames } from '@/steam/use-owned-games';
-import { useSteamTags } from '@/steam/use-tags';
 import { render, screen } from '@testing-library/react';
 import type { SteamGameCompletion, SteamOwnedGame } from '@vyoh/shared';
 import { MotionConfig } from 'motion/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { useLibraryCompletion } from '@/steam/use-library-completion';
+import { useSteamOwnedGames } from '@/steam/use-owned-games';
+import { useSteamTags } from '@/steam/use-tags';
 import { CompletionistAxisCard } from './completionist-axis-card';
 
 vi.mock('@/steam/use-library-completion', () => ({

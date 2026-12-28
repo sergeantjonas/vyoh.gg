@@ -1,9 +1,10 @@
 // Baseline: personal — your death-timing histogram; peak window is internal to your data, no external floor.
+
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import { excludeRemakes, formatPercent, type MatchSummary } from '@vyoh/shared';
+import { useMemo } from 'react';
 import { TOOLTIP_CONTENT_COMPACT } from '@/lib/tooltip';
 import { ConclusionCard } from '@/lol/_shared/ui/conclusion-card';
-import * as TooltipPrimitive from '@radix-ui/react-tooltip';
-import { type MatchSummary, excludeRemakes, formatPercent } from '@vyoh/shared';
-import { useMemo } from 'react';
 
 const MIN_SAMPLE = 5;
 // Bucket deaths into 3-minute bands. Game ends rarely happen past 35 min so

@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MotionConfig } from 'motion/react';
 import { describe, expect, it, vi } from 'vitest';
-import { MAX_COUNT, MatchCountSelector, deriveCountOptions } from './match-count-selector';
+import { deriveCountOptions, MAX_COUNT, MatchCountSelector } from './match-count-selector';
 
 function renderSelector(props: { value: number; total: number; onChange?: (v: number) => void }) {
   return render(

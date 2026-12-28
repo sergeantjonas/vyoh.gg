@@ -1,7 +1,7 @@
-import { useHomeLifetimeTotals } from '@/home/use-home-lifetime-totals';
 import { render, screen } from '@testing-library/react';
 import type { HomeLifetimeTotals } from '@vyoh/shared';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { useHomeLifetimeTotals } from '@/home/use-home-lifetime-totals';
 import { LifetimeTotalsStrip } from './lifetime-totals-strip';
 
 vi.mock('@/home/use-home-lifetime-totals', () => ({ useHomeLifetimeTotals: vi.fn() }));

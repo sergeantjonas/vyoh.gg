@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { type SteamCurationSets, curationForOwner } from '@vyoh/shared';
+import { curationForOwner, type SteamCurationSets } from '@vyoh/shared';
 import { PrismaService } from '../../prisma/prisma.service';
 
 // Nearly every Steam read path consults the overlay, so it is cached in-process

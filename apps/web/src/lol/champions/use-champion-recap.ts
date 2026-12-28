@@ -1,9 +1,8 @@
-import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
 import { queryOptions, useQuery } from '@tanstack/react-query';
 import type { ChampionRecap, LolAccount } from '@vyoh/shared';
-
 import { API_URL } from '@/lib/api-url';
 import { HttpError } from '@/lib/http-error';
+import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
 
 /**
  * Tanstack-Query options for the per-champion landing-chapter recap. The

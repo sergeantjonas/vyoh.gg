@@ -1,3 +1,6 @@
+import type { LiveMatch, LolAccount, SteamOwnedGames, SteamPlayerState } from '@vyoh/shared';
+import { isSteamGameAppType } from '@vyoh/shared';
+import { useMemo } from 'react';
 import { usePrimaryAccount } from '@/home/use-primary-account';
 import { useHydrated } from '@/lib/use-hydrated';
 import { championTheme } from '@/lol/_shared/assets/champion-theme';
@@ -6,9 +9,6 @@ import { isUserParticipant } from '@/lol/live/live-helpers';
 import { useLiveGame } from '@/lol/matches/use-live-match';
 import { useSteamOwnedGames } from '@/steam/use-owned-games';
 import { useSteamPlayerState } from '@/steam/use-player-state';
-import type { LiveMatch, LolAccount, SteamOwnedGames, SteamPlayerState } from '@vyoh/shared';
-import { isSteamGameAppType } from '@vyoh/shared';
-import { useMemo } from 'react';
 import { type LiveAmbience, oklchHueFromHex } from './live-ambience';
 
 // Steam's brand blue, matching the accent the Steam moments aggregator

@@ -1,3 +1,35 @@
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import type { Bounds, BrushHandleRenderProps } from '@visx/brush';
+// visx 4 added an `exports` map with only a "." entry, so the old
+// `@visx/brush/lib/*` deep imports no longer resolve. Both types are
+// re-exported from the package root.
+import { Brush } from '@visx/brush';
+import { Group } from '@visx/group';
+import { ParentSize } from '@visx/responsive';
+import { scaleLinear } from '@visx/scale';
+import { LinePath } from '@visx/shape';
+import {
+  excludeRemakes,
+  RANKED_QUEUE_KEY_LABEL,
+  RANKED_QUEUE_KEY_TO_ID,
+  RANKED_QUEUE_KEYS,
+  type RankedQueueKey,
+} from '@vyoh/shared';
+import { detectSeasons, formatRank } from '@vyoh/shared/lol/rank-history';
+import { m, useReducedMotion } from 'motion/react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  CartesianGrid,
+  Line,
+  LineChart,
+  ReferenceArea,
+  ReferenceDot,
+  ReferenceLine,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
 import { useIsOwner } from '@/auth/use-viewer';
 // Baseline: personal — your LP snapshots; streak overlay derives from your match results.
 import { type ChartDataColumn, ChartDataTable } from '@/components/chart-data-table';
@@ -19,38 +51,6 @@ import { useMatchWindow } from '@/lol/matches/match-window-context';
 import { useDuoLp } from '@/lol/profile/use-duo-lp';
 import { useDuos } from '@/lol/profile/use-duos';
 import { type RangeKey, useRankHistory } from '@/lol/profile/use-rank-history';
-import * as TooltipPrimitive from '@radix-ui/react-tooltip';
-// visx 4 added an `exports` map with only a "." entry, so the old
-// `@visx/brush/lib/*` deep imports no longer resolve. Both types are
-// re-exported from the package root.
-import { Brush } from '@visx/brush';
-import type { Bounds, BrushHandleRenderProps } from '@visx/brush';
-import { Group } from '@visx/group';
-import { ParentSize } from '@visx/responsive';
-import { scaleLinear } from '@visx/scale';
-import { LinePath } from '@visx/shape';
-import {
-  RANKED_QUEUE_KEYS,
-  RANKED_QUEUE_KEY_LABEL,
-  RANKED_QUEUE_KEY_TO_ID,
-  type RankedQueueKey,
-  excludeRemakes,
-} from '@vyoh/shared';
-import { detectSeasons, formatRank } from '@vyoh/shared/lol/rank-history';
-import { m, useReducedMotion } from 'motion/react';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import {
-  CartesianGrid,
-  Line,
-  LineChart,
-  ReferenceArea,
-  ReferenceDot,
-  ReferenceLine,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts';
 import {
   QUEUE_COLOR,
   RANGE_LABEL,
@@ -59,7 +59,6 @@ import {
 } from './profile-lp-history-constants';
 import {
   type ChartPoint,
-  POINT_FMT,
   findLongestStreak,
   findSnapshotIndices,
   findTierChanges,
@@ -67,6 +66,7 @@ import {
   makeDayTicks,
   makeTickFormatter,
   mapRealToVisual,
+  POINT_FMT,
   toChartPoints,
 } from './profile-lp-history-helpers';
 import { LpTooltip } from './profile-lp-history-tooltip';

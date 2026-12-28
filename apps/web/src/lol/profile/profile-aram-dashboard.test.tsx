@@ -1,9 +1,9 @@
-import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
-import { useAramProfile } from '@/lol/profile/use-aram-profile';
 import { render, screen } from '@testing-library/react';
 import type { AramProfile, LolAccount } from '@vyoh/shared';
 import { configureAxe } from 'jest-axe';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
+import { useAramProfile } from '@/lol/profile/use-aram-profile';
 import { ProfileAramDashboard } from './profile-aram-dashboard';
 
 vi.mock('@/lol/_shared/account/use-account-from-slug', () => ({

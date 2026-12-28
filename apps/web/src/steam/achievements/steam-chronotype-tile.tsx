@@ -1,8 +1,8 @@
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import type { SteamChronotypeHour } from '@vyoh/shared';
 import { ChapterLabel } from '@/components/ui/chapter-label';
 import { TOOLTIP_CONTENT_RICH } from '@/lib/tooltip';
 import { useSteamChronotype } from '@/steam/use-steam-chronotype';
-import * as TooltipPrimitive from '@radix-ui/react-tooltip';
-import type { SteamChronotypeHour } from '@vyoh/shared';
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (

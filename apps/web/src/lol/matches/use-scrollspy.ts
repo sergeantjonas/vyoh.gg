@@ -1,5 +1,5 @@
-import { useActiveScrollContainer } from '@/lib/scroll-container-context';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useActiveScrollContainer } from '@/lib/scroll-container-context';
 
 // Threshold for "this section is now at the top." Prefer the most-local
 // sticky chrome above the scroll content:

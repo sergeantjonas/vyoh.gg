@@ -1,5 +1,5 @@
-import { cn } from '@/lib/utils';
 import { Link } from '@tanstack/react-router';
+import { cn } from '@/lib/utils';
 
 /** Closes a page that shows Riot data with the way to Riot's required notice. */
 export function DisclaimersLink({ className }: { className?: string }) {

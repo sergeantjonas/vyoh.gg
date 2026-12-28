@@ -1,13 +1,13 @@
-import { mainScrollRef } from '@/lib/scroll-container';
 import {
-  type ReactNode,
   createContext,
+  type ReactNode,
   useCallback,
   useContext,
   useMemo,
   useRef,
   useState,
 } from 'react';
+import { mainScrollRef } from '@/lib/scroll-container';
 
 export type GameOrigin = {
   appid: number;

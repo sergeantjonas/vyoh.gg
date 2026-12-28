@@ -1,3 +1,14 @@
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import {
+  type DetectedSeason,
+  OWNER_TIME_ZONE,
+  RANKED_QUEUE_KEY_LABEL,
+  RANKED_QUEUE_KEYS,
+  type RankedQueueKey,
+} from '@vyoh/shared';
+import { detectSeasons } from '@vyoh/shared/lol/rank-history';
+import { AnimatePresence, m, useReducedMotion } from 'motion/react';
+import { useMemo, useState } from 'react';
 import { SectionTitle } from '@/components/ui/section-title';
 import { fixedDateFormat } from '@/lib/fixed-date-format';
 import { TOOLTIP_CONTENT_COMPACT } from '@/lib/tooltip';
@@ -6,12 +17,6 @@ import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug'
 import { rankEmblemUrl } from '@/lol/_shared/assets/champion-icon';
 import { useRankedEmblemYear } from '@/lol/_shared/use-ranked-emblem-year';
 import { useRankHistory } from '@/lol/profile/use-rank-history';
-import * as TooltipPrimitive from '@radix-ui/react-tooltip';
-import { RANKED_QUEUE_KEYS, RANKED_QUEUE_KEY_LABEL, type RankedQueueKey } from '@vyoh/shared';
-import { type DetectedSeason, OWNER_TIME_ZONE } from '@vyoh/shared';
-import { detectSeasons } from '@vyoh/shared/lol/rank-history';
-import { AnimatePresence, m, useReducedMotion } from 'motion/react';
-import { useMemo, useState } from 'react';
 
 const TIER_COLOR: Record<string, string> = {
   IRON: 'text-slate-400',

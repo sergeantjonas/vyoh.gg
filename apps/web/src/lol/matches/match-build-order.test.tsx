@@ -1,10 +1,10 @@
-import { useItems } from '@/lol/matches/use-items';
-import { useMatchTimeline } from '@/lol/matches/use-match-timeline';
 import * as TooltipPrimitive from '@radix-ui/react-tooltip';
 import { fireEvent, render, screen } from '@testing-library/react';
 import type { ParticipantDetail } from '@vyoh/shared';
 import { MotionConfig } from 'motion/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { useItems } from '@/lol/matches/use-items';
+import { useMatchTimeline } from '@/lol/matches/use-match-timeline';
 import { MatchBuildOrder } from './match-build-order';
 
 vi.mock('@/lol/matches/use-match-timeline', () => ({

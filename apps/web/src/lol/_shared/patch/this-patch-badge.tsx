@@ -1,7 +1,7 @@
-import { TOOLTIP_CONTENT_COMPACT } from '@/lib/tooltip';
 import * as TooltipPrimitive from '@radix-ui/react-tooltip';
 import type { MatchSummary } from '@vyoh/shared';
 import { useMemo } from 'react';
+import { TOOLTIP_CONTENT_COMPACT } from '@/lib/tooltip';
 import { truncatePatch } from './patch-version';
 
 // Returns the most recently played match's gameVersion (full 4-part string),

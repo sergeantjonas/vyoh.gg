@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { ROLE_LABEL, RoleIcon, isRolePosition, rolePositionIconUrl } from './role-icon';
+import { isRolePosition, ROLE_LABEL, RoleIcon, rolePositionIconUrl } from './role-icon';
 
 describe('RoleIcon', () => {
   it('renders an img with the proxy URL for the position', () => {

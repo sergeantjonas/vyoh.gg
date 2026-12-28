@@ -1,3 +1,8 @@
+import { createFileRoute, Link } from '@tanstack/react-router';
+import { excludeRemakes, RANKED_QUEUE_KEY_TO_TYPE, RANKED_QUEUE_KEYS } from '@vyoh/shared';
+import { normalizeLp } from '@vyoh/shared/lol/rank-history';
+import { ChevronRight } from 'lucide-react';
+import { lazy, Suspense, useEffect, useMemo } from 'react';
 import { CvSection, SectionPlaceholder } from '@/_shared/cv-section';
 import { ChartBoundary } from '@/components/error-boundary';
 import { meQueryOptions } from '@/identity/use-me';
@@ -29,11 +34,6 @@ import { ProfileStatsBar } from '@/lol/profile/profile-stats-bar';
 import { profileRankQueryOptions, useProfileRank } from '@/lol/profile/use-profile-rank';
 import { useRankHistory } from '@/lol/profile/use-rank-history';
 import { selectChampionOfYear } from '@/lol/recap/recap-champion';
-import { Link, createFileRoute } from '@tanstack/react-router';
-import { RANKED_QUEUE_KEYS, RANKED_QUEUE_KEY_TO_TYPE, excludeRemakes } from '@vyoh/shared';
-import { normalizeLp } from '@vyoh/shared/lol/rank-history';
-import { ChevronRight } from 'lucide-react';
-import { Suspense, lazy, useEffect, useMemo } from 'react';
 
 // Heavy below-fold sections — Recharts, large render trees, or both. Splitting
 // them out of the eager profile-route chunk lets the above-fold hero + light

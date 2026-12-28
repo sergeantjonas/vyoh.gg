@@ -1,15 +1,15 @@
 import { Injectable } from '@nestjs/common';
 import {
-  type LaunchDriftObservation,
-  type LaunchDriftUnlockRow,
-  type RecapCandidate,
-  type SteamCurationSets,
   deriveLaunchDrift,
   excludeBlipSessions,
   excludeUnfeaturedGames,
+  type LaunchDriftObservation,
+  type LaunchDriftUnlockRow,
   launchDriftBaseSignal,
   launchDriftDaysSince,
+  type RecapCandidate,
   recapScore,
+  type SteamCurationSets,
 } from '@vyoh/shared';
 
 import { PrismaService } from '../prisma/prisma.service';

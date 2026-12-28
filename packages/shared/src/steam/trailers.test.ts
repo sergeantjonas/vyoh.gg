@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type SteamAdaptiveTrailer, pickAdaptiveTrailer, steamTrailerCdnUrl } from './trailers';
+import { pickAdaptiveTrailer, type SteamAdaptiveTrailer, steamTrailerCdnUrl } from './trailers';
 
 const av1: SteamAdaptiveTrailer = {
   cdnPath: '2050650/657549/abc/1750745214/dash_av1.mpd',

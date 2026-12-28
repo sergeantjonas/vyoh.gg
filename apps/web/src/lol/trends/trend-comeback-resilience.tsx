@@ -1,7 +1,8 @@
 // Baseline: fixed-reference — your behind-5k WR vs a fixed POPULATION_BEHIND_WR (~30%).
-import { ConclusionCard } from '@/lol/_shared/ui/conclusion-card';
-import { type MatchSummary, excludeRemakes } from '@vyoh/shared';
+
+import { excludeRemakes, type MatchSummary } from '@vyoh/shared';
 import { useMemo } from 'react';
+import { ConclusionCard } from '@/lol/_shared/ui/conclusion-card';
 
 // "Behind early" threshold: the user's team is down at least 5k gold by the
 // 15-minute frame. That's a substantial deficit — equivalent to several
