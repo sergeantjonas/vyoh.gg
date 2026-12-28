@@ -55,8 +55,7 @@ function requestOrigin(req: IncomingMessage): string {
   return `${proto}://${host}`;
 }
 
-function toWebRequest(req: IncomingMessage): Request {
-  const url = new URL(req.url ?? '/', requestOrigin(req));
+function toWebRequest(req: IncomingMessage, url: URL): Request {
   const headers = new Headers();
   for (const [name, value] of Object.entries(req.headers)) {
     if (value === undefined) continue;
@@ -140,21 +139,30 @@ export function createNodeServer({ fetch: fetchHandler, clientDir }: NodeServerO
   // Only about this process: a page without the api still says what it can.
   const health: HealthResponse = { status: 'ok', ...readDeployment(process.env) };
 
-  async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> {
+  async function handle(req: IncomingMessage, res: ServerResponse, url: URL): Promise<void> {
     const isHead = req.method === 'HEAD';
-    const pathname = new URL(req.url ?? '/', 'http://localhost').pathname;
+    const { pathname } = url;
     if (pathname === '/health') {
       const headers = { 'cache-control': 'no-store' };
       await writeWebResponse(res, Response.json(health, { headers }), isHead);
       return;
     }
     if (await serveStatic(req, res, pathname, root, isHead)) return;
-    await writeWebResponse(res, await fetchHandler(toWebRequest(req)), isHead);
+    await writeWebResponse(res, await fetchHandler(toWebRequest(req, url)), isHead);
   }
 
   return createServer((req, res) => {
     const started = performance.now();
-    handle(req, res).catch((error: unknown) => {
+    // Once, and before anything else: `//` and a broken `Host` make no address. A
+    // throw here or in the catch below would leave the visitor without an answer.
+    // `Request` refuses an address with a user name or a password.
+    const url = URL.parse(req.url ?? '/', requestOrigin(req));
+    if (url === null || url.username !== '' || url.password !== '') {
+      res.writeHead(400, { 'content-type': 'text/plain; charset=utf-8' });
+      res.end('Bad Request');
+      return;
+    }
+    handle(req, res, url).catch((error: unknown) => {
       console.error(`[web] ${req.method} ${req.url} failed:`, error);
       // What fails in here or while the answer is sent. A render that fails never
       // comes this far, because Start answers it with a 500 of its own:
@@ -166,7 +174,7 @@ export function createNodeServer({ fetch: fetchHandler, clientDir }: NodeServerO
       // grouping by the thing that actually broke.
       Sentry.captureException(error, {
         tags: {
-          route: `${req.method ?? '?'} ${new URL(req.url ?? '/', 'http://x').pathname}`,
+          route: `${req.method ?? '?'} ${url.pathname}`,
         },
         // What tells a visitor hanging up from nginx timing the render out:
         // both close the socket the same way, and only one is a failure.
