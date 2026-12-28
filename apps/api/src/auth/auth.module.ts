@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { resolveWebOrigin } from '../env';
+import { readWebOrigin, resolveWebOrigin } from '../env';
 import { AUTH_CONFIG, resolveAuthConfig } from './auth.config';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
@@ -14,7 +14,8 @@ import { ViewerGuard } from './viewer';
     ViewerGuard,
     {
       provide: AUTH_CONFIG,
-      useFactory: () => resolveAuthConfig(process.env, resolveWebOrigin(process.env.WEB_ORIGIN)),
+      useFactory: () =>
+        resolveAuthConfig(process.env, resolveWebOrigin(readWebOrigin(process.env))),
     },
   ],
   // Both guards inject `AuthService`, so any module using one needs it too.

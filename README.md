@@ -96,7 +96,7 @@ CI builds both images on every push to `main`. `deploy.sh` copies the compose fi
 
 Two things are worth knowing about the build, both learned by getting them wrong:
 
-- **`VITE_API_URL` is a build argument, not an environment variable.** It is baked into the bundle and into the markup `head()` emits, so moving the api means rebuilding the image. Its runtime counterpart, `API_INTERNAL_URL`, lets SSR loaders reach the api over the compose network instead of back out through the public hostname.
+- **The addresses of the site and the api are in the code,** and are baked into the bundle and into the markup `head()` emits, so moving the api means rebuilding the image. A built page therefore talks to the live api. `VITE_API_URL=http://localhost:2010` at build time gives one that talks to the laptop's. The runtime counterpart, `API_INTERNAL_URL`, lets SSR loaders reach the api over the compose network instead of back out through the public hostname.
 - **The container is a different environment from the dev box** — no `.git`, no timezone, and unset build args arrive as empty strings rather than as undefined. All three produced silent, shipping-quality defects on the first containerised build; the mechanisms are written up in [`docs/repo-conventions.md`](docs/repo-conventions-web.md#the-production-image-is-a-different-environment-and-three-things-diverge-there).
 
 ## Managing the tracked roster

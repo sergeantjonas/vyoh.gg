@@ -30,19 +30,25 @@ import { envOrigin } from './env-origin';
 // Declaring the one field the server branch reads keeps that boundary intact.
 declare const process: { env: Record<string, string | undefined> } | undefined;
 
+const LIVE_ORIGIN = 'https://api.vyoh.gg';
+
 // Vite serves the app on :2009 while Nest listens on :2010, so in dev the
 // browser is genuinely cross-origin and the base has to be absolute. This is
 // also the literal every fetch assertion in the suite compares against.
 const DEV_ORIGIN = 'http://localhost:2010';
 
 /**
- * Absolute, browser-reachable origin of the api, baked at build time from
- * `VITE_API_URL`.
+ * Absolute, browser-reachable origin of the api, baked at build time. A build
+ * takes the live one, unless `VITE_API_URL` names another, as a trial of a build
+ * on the laptop has to.
  *
  * Use for URLs that get **rendered into markup**. Identical on both sides of a
  * server render by construction.
  */
-export const API_PUBLIC_URL: string = envOrigin(import.meta.env.VITE_API_URL, DEV_ORIGIN);
+export const API_PUBLIC_URL: string = envOrigin(
+  import.meta.env.VITE_API_URL,
+  import.meta.env.PROD ? LIVE_ORIGIN : DEV_ORIGIN,
+);
 
 function resolveFetchOrigin(): string {
   // Vite substitutes a literal for `import.meta.env.SSR` per build, so the

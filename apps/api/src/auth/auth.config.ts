@@ -14,8 +14,15 @@ export type AuthConfig = {
   secureCookies: boolean;
 };
 
+/** GitHub's own number for the owner, which stays the same when the username changes. */
+const OWNER_GITHUB_USER_ID = '10808486';
+
+/** The GitHub app of the live site. Dev has one of its own, in `apps/api/.env`. */
+const LIVE_CLIENT_ID = 'Ov23cteZ5asGQhxBcpZe';
+
 export function resolveAuthConfig(env: NodeJS.ProcessEnv, webOrigin: string): AuthConfig {
-  const ownerGithubUserId = Number(env.OWNER_GITHUB_USER_ID);
+  const isProduction = env.NODE_ENV === 'production';
+  const ownerGithubUserId = Number(env.OWNER_GITHUB_USER_ID || OWNER_GITHUB_USER_ID);
   // A username here instead of the numeric id would parse as NaN and match
   // nobody, which fails safe — but it fails silently at login rather than at
   // boot, so name the mistake while the stack trace still points at the cause.
@@ -27,11 +34,11 @@ export function resolveAuthConfig(env: NodeJS.ProcessEnv, webOrigin: string): Au
 
   return {
     ownerGithubUserId,
-    clientId: env.GITHUB_OAUTH_CLIENT_ID ?? '',
+    clientId: env.GITHUB_OAUTH_CLIENT_ID || (isProduction ? LIVE_CLIENT_ID : ''),
     clientSecret: env.GITHUB_OAUTH_CLIENT_SECRET ?? '',
     sessionSecret: env.SESSION_SECRET ?? '',
     cookieDomain: env.SESSION_COOKIE_DOMAIN || undefined,
     webOrigin,
-    secureCookies: env.NODE_ENV === 'production',
+    secureCookies: isProduction,
   };
 }

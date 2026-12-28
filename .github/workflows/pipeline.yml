@@ -143,17 +143,13 @@ jobs:
     permissions:
       contents: read
       packages: write
-    # The build-arg values live here, once, because both bake passes must hand
-    # docker-bake.hcl identical inputs: a push pass that saw different ones
-    # would rebuild and publish a web bundle neither smoke ever ran.
-    # `BUILD_COMMIT` and `NODE_VERSION` join them from steps of their own.
+    # `BUILD_COMMIT` and `NODE_VERSION` join these from steps of their own. All of
+    # them are for the whole job, because both bake passes must hand
+    # docker-bake.hcl identical inputs: a push pass that saw different ones would
+    # rebuild and publish a web bundle neither smoke ever ran.
     env:
       API_IMAGE: ghcr.io/sergeantjonas/vyoh-api
       WEB_IMAGE: ghcr.io/sergeantjonas/vyoh-web
-      VITE_API_URL: ${{ vars.VITE_API_URL }}
-      VITE_SITE_URL: ${{ vars.VITE_SITE_URL }}
-      VITE_SENTRY_DSN: ${{ vars.VITE_SENTRY_DSN }}
-      VITE_SENTRY_SAMPLE_RATE: ${{ vars.VITE_SENTRY_SAMPLE_RATE }}
     steps:
       - uses: actions/checkout@v5
 
@@ -176,26 +172,6 @@ jobs:
         run: |
           version=$(jq -er .devEngines.runtime.version package.json)
           echo "NODE_VERSION=$version" >> "$GITHUB_ENV"
-
-      # Repository variables, not secrets: both are already public in the
-      # served bundle. Asserted because Vite bakes them in, so an unset value
-      # produces an image that builds green, pushes green, and points the whole
-      # client at localhost — a failure that first surfaces in a browser.
-      - name: Assert the build-arg variables are set
-        shell: bash
-        run: |
-          : "${VITE_API_URL:?set the VITE_API_URL repository variable}"
-          : "${VITE_SITE_URL:?set the VITE_SITE_URL repository variable}"
-          # A warning rather than a failure: an absent DSN disables the browser
-          # SDK by design, so this must not block a build made before the Sentry
-          # account exists. It is surfaced because the failure is otherwise
-          # invisible — a typo, or a value set as an *environment* variable
-          # rather than a repository one, both arrive here as empty and ship an
-          # image that silently reports nothing. `vars` only reads environment
-          # variables when the job declares `environment:`, and this one does not.
-          if [ -z "${VITE_SENTRY_DSN}" ]; then
-            echo "::warning::VITE_SENTRY_DSN is unset — this image reports no browser errors"
-          fi
 
       - name: Resolve the short commit sha
         id: commit

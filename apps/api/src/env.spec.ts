@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { requireEnv, resolveCorsOrigin, resolveWebOrigin } from './env';
+import { readWebOrigin, requireEnv, resolveCorsOrigin, resolveWebOrigin } from './env';
 
 describe('requireEnv', () => {
   const originalValue = process.env.VYOH_ENV_SPEC;
@@ -22,6 +22,19 @@ describe('requireEnv', () => {
   it('treats an empty string as missing', () => {
     process.env.VYOH_ENV_SPEC = '';
     expect(() => requireEnv('VYOH_ENV_SPEC')).toThrow(/Missing required env var/);
+  });
+});
+
+describe('readWebOrigin', () => {
+  it('is the site in production, and unset in dev', () => {
+    expect(readWebOrigin({ NODE_ENV: 'production' })).toBe('https://vyoh.gg,https://www.vyoh.gg');
+    expect(readWebOrigin({ NODE_ENV: 'production', WEB_ORIGIN: '' })).toContain('https://vyoh.gg');
+    expect(readWebOrigin({})).toBeUndefined();
+  });
+
+  it('takes the variable first', () => {
+    const env = { NODE_ENV: 'production', WEB_ORIGIN: 'http://localhost:3909' };
+    expect(readWebOrigin(env)).toBe('http://localhost:3909');
   });
 });
 

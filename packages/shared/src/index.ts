@@ -335,6 +335,7 @@ export {
   WEB_VITAL_NAVIGATION_TYPES,
   WEB_VITAL_RATINGS,
 } from './rum.ts';
+export { pageServerDsn, WEB_SENTRY_DSN } from './sentry-dsn.ts';
 export type {
   AppWindowSnapshot,
   LimiterCounts,

@@ -6,6 +6,14 @@ export function requireEnv(key: string): string {
   return value;
 }
 
+/** The site. `www` is an origin of its own to a browser, though nginx only sends it on. */
+const LIVE_WEB_ORIGIN = 'https://vyoh.gg,https://www.vyoh.gg';
+
+/** `WEB_ORIGIN` wins, for a trial of the image on another address. Unset in dev. */
+export function readWebOrigin(env: NodeJS.ProcessEnv): string | undefined {
+  return env.WEB_ORIGIN || (env.NODE_ENV === 'production' ? LIVE_WEB_ORIGIN : undefined);
+}
+
 /**
  * Any localhost port. Dev serves the app on :2009 and probes bind ephemeral
  * ports, so pinning one number would break both.
@@ -13,14 +21,8 @@ export function requireEnv(key: string): string {
 const LOCALHOST_ORIGINS = /^http:\/\/localhost:\d+$/;
 
 /**
- * Resolve `WEB_ORIGIN` into what `enableCors` wants.
- *
- * The value is a comma-separated list of absolute origins, because apex and
- * `www` are two origins to a browser even when Nginx serves them as one site.
- * Unset, this falls back to the dev localhost pattern — which is why
- * `bootstrap` requires the var under `NODE_ENV=production`: without that gate,
- * a deploy that forgot to set it would come up looking healthy and only fail
- * once a browser made the first cross-origin request.
+ * Resolve what `readWebOrigin` gives into what `enableCors` wants: a
+ * comma-separated list of absolute origins, or in dev the localhost pattern.
  */
 export function resolveCorsOrigin(value: string | undefined): string[] | RegExp {
   const origins = splitOrigins(value);
