@@ -247,9 +247,14 @@ function moduleField(text: string, name: string): string[] | null {
   return null;
 }
 
-/** The module-relative import specifier a symbol is imported from, if any. */
+/**
+ * The module-relative import specifier a symbol is imported from, if any. Reads
+ * either quote: with only one, the lint finds no controller and passes on all.
+ */
 function importPathFor(text: string, symbol: string): string | null {
-  const re = new RegExp(`import\\s*\\{[^}]*\\b${symbol}\\b[^}]*\\}\\s*from\\s*"([^"]+)"`);
+  const re = new RegExp(
+    `import\\s*\\{[^}]*\\b${symbol}\\b[^}]*\\}\\s*from\\s*["']([^"']+)["']`
+  );
   return re.exec(text)?.[1] ?? null;
 }
 
@@ -284,9 +289,10 @@ function guardedModulesMissingAuth(moduleFiles: readonly string[]): string[] {
 // The decorator lines attached to one route decorator, walking down to the
 // method signature. Scoped rather than a whole-file `includes()` for the same
 // reason `methodBody` is: a guard on a neighbouring route would satisfy the
-// loose version, and that is exactly the regression being linted for.
+// loose version, and that is exactly the regression being linted for. The route
+// is written with double quotes, and found in a file that uses either.
 function decoratorsFor(text: string, route: string): string[] {
-  const start = text.indexOf(`@${route}`);
+  const start = text.replaceAll("'", '"').indexOf(`@${route}`);
   if (start === -1) return [];
   const out: string[] = [];
   for (const raw of text.slice(start).split("\n")) {
@@ -779,6 +785,9 @@ describe("project conventions (structural lints)", () => {
   it("the guard lint reads decorators on the annotated route only", () => {
     const guarded = '  @Post("sync")\n  @UseGuards(OwnerGuard)\n  triggerSync() {}\n';
     expect(decoratorsFor(guarded, 'Post("sync")')).toContain("@UseGuards(OwnerGuard)");
+    expect(decoratorsFor(guarded.replaceAll('"', "'"), 'Post("sync")')).toContain(
+      "@UseGuards(OwnerGuard)"
+    );
 
     // Order-independent: `@HttpCode` sits between the two on lol.controller.
     const interleaved =
@@ -868,6 +877,12 @@ describe("project conventions (structural lints)", () => {
     expect(
       importPathFor(
         'import { A, SteamController, B } from "./steam.controller";',
+        "SteamController"
+      )
+    ).toBe("./steam.controller");
+    expect(
+      importPathFor(
+        "import { SteamController } from './steam.controller';",
         "SteamController"
       )
     ).toBe("./steam.controller");
