@@ -1,5 +1,6 @@
 import { Injectable, Logger } from "@nestjs/common";
 import { Cron, CronExpression } from "@nestjs/schedule";
+import * as Sentry from "@sentry/nestjs";
 import {
   RUM_RETENTION_DAYS,
   RUM_SUMMARY_MIN_SAMPLES,
@@ -11,7 +12,6 @@ import {
   type WebVitalsSummary,
 } from "@vyoh/shared";
 import { PrismaService } from "../prisma/prisma.service";
-import { reportCronFailure } from "../sync-jobs/report-cron-failure";
 
 const DAY_MS = 86_400_000;
 
@@ -100,11 +100,9 @@ export class RumService {
   }
 
   @Cron(CronExpression.EVERY_HOUR, { name: "rum-prune" })
-  async tick(): Promise<void> {
-    await reportCronFailure("rum-prune", () => this.prune());
-  }
-
   async prune(now = new Date()): Promise<number> {
+    // As in `MatchSyncService.syncAll`.
+    Sentry.getIsolationScope().setTag("syncJob", "rum-prune");
     const cutoff = new Date(now.getTime() - RUM_RETENTION_DAYS * DAY_MS);
     const aged = await this.prisma.webVitalSample.deleteMany({
       where: { recordedAt: { lt: cutoff } },

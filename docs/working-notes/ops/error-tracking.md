@@ -1,6 +1,6 @@
 # Error tracking — wiring the launch gate
 
-**Status:** Active — **all five chunks landed (E1a–E2b 2026-09-13 → 09-17, E3 2026-09-17), and the launch gate is closed.** E3's upload runs on every `main` image build since `SENTRY_ORG` and `SENTRY_AUTH_TOKEN` were set (09-17, 09-18); the 2026-09-23 build logged `Uploaded files to Sentry` under release `f95a651`. What keeps this Active is the Steam-429 gap below. Production noise is filtered as it arrives, most recently on 2026-10-01 (§ Noise): headless crawlers filtered, unanswered api fetches grouped into one warning issue, and one-off upstream failures in background jobs held back for 10 minutes. The api reports, scrubbed, and is inert until `SENTRY_DSN` is set, so the account can arrive later without touching code. The gate itself is [observability-floor.md § Chunk 2](observability-floor.md); this note is its analysis and plan. The decision it was waiting on is made here: **hosted Sentry at launch, self-hosting deferred and cheap to revisit.** The work is five chunks and needs no box. Nothing about it is novel except the redaction problem, which is the one part that can make this change *worse* than shipping without it — read that section before writing any code.
+**Status:** Active — on Sentry 11 since 2026-12-28 (§ Sentry 11). **All five chunks landed (E1a–E2b 2026-09-13 → 09-17, E3 2026-09-17), and the launch gate is closed.** E3's upload runs on every `main` image build since `SENTRY_ORG` and `SENTRY_AUTH_TOKEN` were set (09-17, 09-18); the 2026-09-23 build logged `Uploaded files to Sentry` under release `f95a651`. What keeps this Active is the Steam-429 gap below. Production noise is filtered as it arrives, most recently on 2026-10-01 (§ Noise): headless crawlers filtered, unanswered api fetches grouped into one warning issue, and one-off upstream failures in background jobs held back for 10 minutes. The api reports, scrubbed, and is inert until `SENTRY_DSN` is set, so the account can arrive later without touching code. The gate itself is [observability-floor.md § Chunk 2](observability-floor.md); this note is its analysis and plan. The decision it was waiting on is made here: **hosted Sentry at launch, self-hosting deferred and cheap to revisit.** The work is five chunks and needs no box. Nothing about it is novel except the redaction problem, which is the one part that can make this change *worse* than shipping without it — read that section before writing any code.
 
 ## The decision
 
@@ -25,7 +25,7 @@ On the request and cron paths, every exception is already caught; those catch si
 - **[fallback-exception.filter.ts](../../../apps/api/src/fallback-exception.filter.ts)** is `@Catch()` and classifies every failure into a `Verdict`. Its `verdict.log` field is *deliberately undefined for a deliberate 4xx* — the comment there says those "are the handler's own answer and logging them would only bury the real failures". **That field is the report signal, but the level is not the predicate.** Read `classify()` before wiring: 5xx `HttpException`, `SteamRateLimiterTimeoutError` and every `SteamClientError` 429/502/504 all log at **`warn`**; only Prisma errors and the unknown catch-all reach `error`. So `level === "error"` would drop every upstream 5xx — including the Steam failure this note asks you to verify with. **Report where `verdict.log` is present and `verdict.status >= 500`**, which reports real failures and still never reports a 404 or a validation rejection. Getting this backwards is how a tracker becomes noise that nobody reads within a week.
 - **[riot.exception-filter.ts](../../../apps/api/src/riot/riot.exception-filter.ts)** is `@Catch(RiotError)` and is registered *after* the catch-all, so Nest gives it every `RiotError` and the fallback filter never sees one. Missing this was a real gap found in review: it maps to 502/503/504 and logs at `warn`, so the entire LoL half of the app would have reported request failures nowhere while Steam's were tracked. Same predicate, 5xx only, so a 404 summoner miss and a Riot 429 stay out.
 - **[sync-job-registry.service.ts](../../../apps/api/src/sync-jobs/sync-job-registry.service.ts)** already catches every cron failure, logs the stack, and stores a redacted one-liner for `/status`. Its `catch` is where a *background* failure should report, and it is the more valuable of the two: a cron that has been failing for a week is exactly the thing nobody notices, and `/status` shows only the latest run.
-- **[report-cron-failure.ts](../../../apps/api/src/sync-jobs/report-cron-failure.ts)** does the same for the two jobs that do not run through the registry, `match-sync` and `rum-prune` (2026-12-28), also for a match sync at start or by hand. Until then Sentry reported those itself, by wrapping the method under `@Cron`. It cannot do that for `@nestjs/schedule` 12, which is an ES module: Sentry 10 hooks into `require`. Sentry 11 does see it (both tried in a small Nest app).
+- **A `@Cron` job outside the registry,** `match-sync` and `rum-prune`, is reported by Sentry itself: it wraps the method under `@Cron`, so a run at start or by hand counts too. Sentry 10 could not do that for `@nestjs/schedule` 12, an ES module, and nothing said so. [cron-failures.spec.ts](../../../apps/api/src/sync-jobs/cron-failures.spec.ts) fails when it stops working again.
 
 **web**
 
@@ -53,7 +53,7 @@ The defence used to be `redactSecrets()` private to the sync-job registry, and i
 
 **One deliberate passthrough, stated so it is not mistaken for an oversight:** a value that is neither string, array nor plain object — a Date, a class instance, an `Error` — passes through intact rather than being mangled into something it is not. That is safe for `beforeSend`, which receives an event an SDK has already normalised to plain JSON. It is *not* safe for un-normalised input, so do not hand it any. Where it cannot vouch for a value it substitutes the marker — losing context in a report is recoverable, leaking a credential is not.
 
-**How to apply:** pass the whole event through `redactSecretsDeep` from `beforeSend`, `beforeSendTransaction` and the breadcrumb hook — every path out, not just `event.message`. Set `sendDefaultPii: false` explicitly rather than relying on the default. Then **verify by triggering a real Steam failure and reading the event in the Sentry UI**, not by reading the code — this is the one requirement in this note that a test cannot honestly close, because the thing being checked is what left the process.
+**How to apply:** pass the whole event through `redactSecretsDeep` from `beforeSend`, `beforeSendTransaction` and the breadcrumb hook — every path out, not just `event.message`. Give every `Sentry.init` the shared `DATA_COLLECTION` (§ Sentry 11). Then **verify by triggering a real Steam failure and reading the event in the Sentry UI**, not by reading the code — this is the one requirement in this note that a test cannot honestly close, because the thing being checked is what left the process.
 
 ## Sourcemaps
 
@@ -73,7 +73,28 @@ A tracker that cries wolf is worse than none, and each of these is known in adva
 - **Prefetch traffic.** [speculation-rules-prefetch.md:32](../cross-cutting/speculation-rules-prefetch.md) already sets the constraint that prefetch requests must not pollute error-tracking attributes.
 - **Background query refresh failures**, per the `QueryCache` note above.
 - **Known gap, accepted for now:** a Steam 429 on the request path or an awaited refresh reports nowhere. The catch-all filter excludes it by design and `execute()` captures nothing, and a background job's 429 reports only once it has persisted for 10 minutes (the transient-failure bullet above), so brief quota exhaustion is invisible. That is the one failure the `/status` board does surface, which is why it is a gap rather than a blocker.
-- **Quota guard.** Set a sample rate before the first deploy, not after. Do not lean on deduplication for this: `dedupeIntegration` is not among the Node SDK's defaults, so nothing is collapsing repeats unless it is added explicitly. A crash loop can burn a month of free tier in minutes, and the deploy that causes it is exactly when the tracker must still be working.
+- **Quota guard.** Set a sample rate before the first deploy, not after. Do not lean on deduplication for this: both servers send repeats on purpose (§ Sentry 11). A crash loop can burn a month of free tier in minutes, and the deploy that causes it is exactly when the tracker must still be working.
+
+## Sentry 11
+
+In since 2026-12-28. `sendDefaultPii` is gone, and what is not switched off is sent. [data-collection.ts](../../../packages/shared/src/data-collection.ts) says for all three places what may be collected, and the typecheck fails when an update adds something to choose.
+
+Tried with a stand-in for Sentry, with recognisable values in the address, a cookie, a body and a query, and an error in the browser, the page server, the api, a query and a job:
+
+| Sent to Sentry | 10 | 11 without settings | 11 as set here |
+|---|---|---|---|
+| The visitor's address | no | yes | no |
+| Cookies | the header, blanked | the header, blanked | no |
+| The body of a request | **yes** | yes | no |
+| The values in a call that Prisma refuses | **yes** | yes | no |
+| The page's address with its query, the referrer, the browser's name | yes | yes | yes |
+| An error that repeats | each time | once, until another one comes | each time |
+
+- **`sendDefaultPii: false` did not hold back bodies** in 10. Until this version, an error in a request sent its body along: the web vitals of a page, a list of match ids, or what the owner's own forms send.
+- **Prisma quotes the whole call** in the message of a `PrismaClientValidationError`. No setting of Sentry reaches the text of an error, so [drop-query-values.ts](../../../apps/api/src/prisma/drop-query-values.ts) takes the values out. What Postgres itself quotes, such as a text that is not a number, stays in. No raw query here takes such a value today.
+- **Repeats are sent on purpose.** 11 drops an error on a server that equals the one before it. A job that fails for a week would then look like one that failed once.
+- **Cheaper than 10** (median of 4, in turns, 2 cores each): the api takes 364 MB and no longer 438, the page server 269 and no longer 321, and it starts in 177 ms and no longer 294. Requests are as fast. The lazy chunk of the browser grew from 27.6 to 29.6 kB with gzip, and the first script is the same.
+- **The upload of source maps** goes through another program, in Node. `setCommits: false`, because it would send commits with the name and address of their author, and `SENTRY_CLI_NO_TELEMETRY`, because `telemetry: false` does not reach that program (7 requests to Sentry's makers per build). A refused upload still fails the build.
 
 ## Chunks
 
@@ -121,7 +142,7 @@ Each is independently committable and needs no VPS.
 
   **Both bake passes in `ci.yml` carry the secret, and that is not redundancy.** The `secret` line in `docker-bake.hcl` reads it from each pass's step `env:`, and BuildKit leaves secrets out of the cache key: the build pass runs the upload and the push pass reuses its layers, so a token on the push pass alone would hit a cached layer built without one and upload nothing while reporting success. (Until 2026-10-17 these were two `build-push-action` steps sharing `scope=web`; same reasoning.)
 
-  **`@sentry/cli`'s install script is declined**, tested rather than assumed — the binary it needs arrives through a platform-specific optional dependency (`@sentry/cli-linux-x64` and friends), so `sentry-cli --version` answers with the hook off. pnpm adds the `allowBuilds` entry as a placeholder demanding a decision; `false` is the decision.
+  *(Until Sentry 11, whose plugin uploads from Node and has no `@sentry/cli`.)* **`@sentry/cli`'s install script is declined**, tested rather than assumed — the binary it needs arrives through a platform-specific optional dependency (`@sentry/cli-linux-x64` and friends), so `sentry-cli --version` answers with the hook off. pnpm adds the `allowBuilds` entry as a placeholder demanding a decision; `false` is the decision.
 
   **The first real run failed the upload and reported success anyway — 2026-09-17.** `sentry-cli releases new 2e51a1e` exited 1 in both web steps, the images published, and the job was green. The plugin logs upload failures and lets the build continue by default, which is reasonable for a plugin and wrong here: the image ships, deploys, and serves minified traces while every check says green. That is the exact failure this chunk exists to remove, rebuilt one layer up. An `errorHandler` now rethrows, so a supplied token that cannot upload is a build failure. Verified both ways: no token builds clean with 210 maps, a bad token exits 1.
 
