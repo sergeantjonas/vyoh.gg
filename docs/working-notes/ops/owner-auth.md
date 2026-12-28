@@ -84,7 +84,7 @@ No `User` table. A single GitHub user ID is the entire authorization model — o
 | `SESSION_COOKIE_DOMAIN` | Empty in dev (same-origin), `.vyoh.gg` if subdomain split in prod |
 | `SESSION_SECRET` | HMAC key for the OAuth state token only — session IDs are random, not signed |
 
-All but `SESSION_COOKIE_DOMAIN` go through `requireEnv` in `bootstrap()` so the api refuses to start without them — empty is that one's correct dev value, and `requireEnv` treats empty as missing.
+*(Since 2026-12-28 the first two have a value in `auth.config.ts`, and only dev needs a client id of its own.)* All but `SESSION_COOKIE_DOMAIN` go through `requireEnv` in `bootstrap()` so the api refuses to start without them — empty is that one's correct dev value, and `requireEnv` treats empty as missing.
 
 ### Routes gated (all five, shipped)
 

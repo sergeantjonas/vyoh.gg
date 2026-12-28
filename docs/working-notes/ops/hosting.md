@@ -95,7 +95,7 @@ and noticing that something has quietly stopped working all live in
 
 **1. DNS first, before any image is built.** Point `vyoh.gg`, `www.vyoh.gg` and `api.vyoh.gg` at the box ([§ 4](#4-custom-domain)), then verify with `dig +short` against the address SCP → Network lists for the *server* — the gateway sits beside it on that page, and an A record pointing there still issues a certificate over IPv6 while serving nothing over v4 ([§ 9 IPv6](#ipv6)). This has to precede the first build rather than follow it: `VITE_API_URL` is a **build argument** baked into the bundle and into the markup `head()` emits, so changing the api hostname later means rebuilding the web image, not editing a file. The prod OAuth app in step 3 also needs the final api hostname before it can be registered.
 
-*(Since 2026-12-28 these three are in the code, and there are no variables to set.)* Same ordering, same reason, one layer out: **set the `VITE_API_URL`, `VITE_SITE_URL` and `VITE_SENTRY_DSN` repository variables in GitHub before the first push to `main` that should produce a deployable image** ([image-pipeline.md](image-pipeline.md)). A push to `main` is now what builds the web image, so the hostname has to be settled before that push rather than before a deploy. The job refuses to build without both, which makes forgetting loud rather than silent. These do **not** replace the `.env` line in step 2: `compose.prod.yaml` keeps its `build:` block, and compose interpolates `build.args` at config load even under `up --no-build`, so `VITE_API_URL` is required on the box too.
+*(Since 2026-12-28 these three are in the code, and there are no variables to set.)* Same ordering, same reason, one layer out: **set the `VITE_API_URL`, `VITE_SITE_URL` and `VITE_SENTRY_DSN` repository variables in GitHub before the first push to `main` that should produce a deployable image** ([image-pipeline.md](image-pipeline.md)). A push to `main` is now what builds the web image, so the hostname has to be settled before that push rather than before a deploy. The job refuses to build without both, which makes forgetting loud rather than silent. These do **not** replace the `.env` line in step 2: `compose.prod.yaml` keeps its `build:` block, and compose interpolates `build.args` at config load even under `up --no-build`, so `VITE_API_URL` is required on the box too (until 2026-12-28).
 
 **2. Write `/srv/vyoh/.env` on the box, by hand.** `scripts/deploy.sh` excludes `.env` from its rsync — production secrets have no local counterpart — so it has to exist there before the first deploy, not after. `mkdir -p /srv/vyoh` and `scp` a filled-in copy of [`.env.example`](../../../.env.example), then `chmod 600 /srv/vyoh/.env` as deploy. Whatever mode it arrives with, it holds every production secret; the live copy sat at 0664, readable by every account on the box, until 2026-09-29.
 
@@ -105,7 +105,7 @@ rather than as a restarting container — but it also means **step 5 cannot
 succeed until this file is complete**, including the four owner-auth values from
 step 3.
 
-**3. Register the production GitHub OAuth app.** A **separate** app from the dev one: the client secret is shared across every redirect URI on a registration, so reusing dev's makes a laptop leak a production credential. Callback URL is `https://api.vyoh.gg/auth/github/callback`. Put the id, the secret, a fresh `SESSION_SECRET` (`openssl rand -hex 32`) and `OWNER_GITHUB_USER_ID` into the `.env` from step 2. Detail in [owner-auth.md](owner-auth.md).
+**3. Register the production GitHub OAuth app.** A **separate** app from the dev one: the client secret is shared across every redirect URI on a registration, so reusing dev's makes a laptop leak a production credential. Callback URL is `https://api.vyoh.gg/auth/github/callback`. Put the secret and a fresh `SESSION_SECRET` (`openssl rand -hex 32`) into the `.env` from step 2. The app's id and the owner's are in `apps/api/src/auth/auth.config.ts` since 2026-12-28. Detail in [owner-auth.md](owner-auth.md).
 
 **4. Install nginx config, then TLS.** [`deploy/nginx/README.md`](../../../deploy/nginx/README.md). Three traps inside it, all of which fail a first install specifically. The configs arrive on the box in step 5's rsync, so this step has to send them up by hand first (`rsync -az deploy/ vyoh:/srv/vyoh/deploy/`) — it reads their files before the thing that delivers them has run. `/var/cache/nginx` must exist, because nginx's `mkdir()` for the image-proxy `proxy_cache_path` goes one level deep and `nginx -t` fails with ENOENT before it parses a vhost. And `vyoh-cache.conf` goes into `conf.d/` **before** enabling the vhosts, because they reference the `limit_req_zone` it declares and nginx will refuse to load a vhost naming a zone that does not exist yet.
 
@@ -178,7 +178,8 @@ Nginx deliberately does **not** add CORS headers: a doubled
 
 Wired through [`compose.prod.yaml`](../../../compose.prod.yaml) and documented in
 `.env.example`. Compose fails to start rather than defaulting on
-`POSTGRES_PASSWORD`, `RIOT_API_KEY`, `WEB_ORIGIN` and `VITE_API_URL`.
+`POSTGRES_PASSWORD`, the keys of Riot and Steam, and the two secrets of the
+sign-in. The addresses are in the code since 2026-12-28.
 
 - `DATABASE_URL` — **built by compose**, not read from `.env`: inside the stack
   the host is the `postgres` service, not the `localhost` the dev URL names.
@@ -186,7 +187,7 @@ Wired through [`compose.prod.yaml`](../../../compose.prod.yaml) and documented i
   which `deploy.sh` deliberately does not rsync.
 - `PORT` — set explicitly per service (2010 api, 2009 web); the published ports
   are `WEB_PORT`/`API_PORT` and bind loopback only.
-- `TZ` — `Europe/Brussels`. Not hygiene: containers are UTC, and any
+- `TZ` — `Europe/Brussels`, in both Dockerfiles since 2026-12-28. Not hygiene: containers are UTC, and any
   `Intl.DateTimeFormat` without an explicit `timeZone` resolves to the process
   zone, so a UTC server renders a date one day off from the browser and React
   throws away the server tree. Caught on `/steam/achievements` in chunk 6.

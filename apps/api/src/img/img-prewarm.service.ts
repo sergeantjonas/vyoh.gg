@@ -10,7 +10,7 @@ import { SteamService } from '../steam/steam.service';
 // one — it's to populate the Nginx HTTP cache that will sit in front of the
 // proxy at the hosting sweep. Until then the requests do real work and are
 // discarded by the prewarm itself; the loop is wired now so it's exercised
-// on every boot and can be flipped on in production with two env flags.
+// on every boot. Neither flag is set in production.
 //
 // Gated behind `STEAM_PREWARM=1` and `LOL_PREWARM=1` independently so dev
 // restarts don't repeatedly hit upstream CDNs for nothing. Concurrency is

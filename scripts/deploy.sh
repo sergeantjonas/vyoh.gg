@@ -69,7 +69,7 @@ if [[ $tag == sha-* ]]; then
   build_commit="${tag#sha-}"
 else
   build_commit=""
-  yellow "${tag} is a moving tag — BUILD_COMMIT left unset; the status page and Sentry releases will not name a commit."
+  yellow "${tag} is a moving tag — BUILD_COMMIT left unset; the status page and Sentry releases will not name a commit, and the page server reports no errors."
 fi
 
 if [[ -n "$(git status --porcelain)" ]]; then
@@ -218,19 +218,14 @@ notices=0
 
 # Read from .env rather than the container: an empty value is the thing being
 # looked for, and `printenv` cannot distinguish unset from empty across the
-# compose default. Values are never printed, only names.
-empty_dsns="$(ssh "$host" 'cd '"${remote}"' 2>/dev/null || exit 0
-for v in SENTRY_DSN SENTRY_WEB_DSN; do
-  val=$(sed -n "s/^${v}=//p" .env 2>/dev/null)
-  if [ -z "$val" ]; then echo "$v"; fi
-done' || true)"
+# compose default. The value is never printed.
+empty_dsn="$(ssh "$host" 'cd '"${remote}"' 2>/dev/null || exit 0
+val=$(sed -n "s/^SENTRY_DSN=//p" .env 2>/dev/null)
+if [ -z "$val" ]; then echo empty; fi' || true)"
 
-if [[ -n $empty_dsns ]]; then
+if [[ -n $empty_dsn ]]; then
   notices=1
-  while read -r v; do
-    [[ -z $v ]] && continue
-    yellow "  ${v} is empty — that tier reports nothing, and looks identical to having nothing to report"
-  done <<< "$empty_dsns"
+  yellow "  SENTRY_DSN is empty — the api reports nothing, and looks identical to having nothing to report"
 fi
 
 # The rsync above ships deploy/ to the box; it does not install anything.
