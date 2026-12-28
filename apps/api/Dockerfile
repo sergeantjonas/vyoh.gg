@@ -132,7 +132,8 @@ RUN set -eu; \
                'typescript' '@typescript+*' '@swc+*' \
                'unplugin-swc' 'tsx' 'esbuild' '@esbuild+*' 'vitest' '@vitest+*' \
                'happy-dom' 'rolldown' '@rolldown+*' 'prettier' \
-               '@electric-sql+pglite'; do \
+               '@electric-sql+pglite' '@vyoh+platform' '@vyoh+server' \
+               '@oasdiff+*' '@playwright+*' 'fastify' '@fastify+*' 'pino'; do \
       find node_modules/.pnpm -maxdepth 1 -type d -name "${pkg}@*" -exec rm -rf {} +; \
     done; \
     for bindir in node_modules/.bin apps/api/node_modules/.bin; do \

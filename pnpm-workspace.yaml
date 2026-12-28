@@ -39,6 +39,11 @@ allowBuilds:
   prisma: true
   protobufjs: true
   sharp: true
+# A new version waits a day before it can be installed, so a bad release is
+# usually pulled before it reaches this repo. Our own packages skip the wait.
+minimumReleaseAge: 1440
+minimumReleaseAgeExclude:
+  - "@vyoh/*"
 # Node itself comes with an install too, so a script installs first when Node or
 # a library changed since the last one.
 verifyDepsBeforeRun: install
