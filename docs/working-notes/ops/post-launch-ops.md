@@ -36,7 +36,7 @@ Chunk 4 makes that drift loud rather than automating it away.
 VYOH_IMAGE_TAG=sha-<old> scripts/deploy.sh
 ```
 
-A tag, not a rebuild, which is the whole point of the registry pipeline: recovery under incident pressure costs a pull rather than a Vite SSR build on a box that is already unhappy. `/srv/vyoh/.image-tag` records what is running and is the answer to "what is live", not "what was last known good". **Untested as of writing — that is chunk 2.**
+A tag, not a rebuild, which is the whole point of the registry pipeline: recovery under incident pressure costs a pull rather than a Vite SSR build on a box that is already unhappy. `/srv/vyoh/.image-tag` records what is running and is the answer to "what is live", not "what was last known good". **A tag from before `sha-fe5668b` (2026-12-28) needs the Compose file of its own commit too,** because its api does not start without the settings that are in the code now: run the script from a checkout of that commit. The old names have to be in the box's `.env` for it. **Untested as of writing — that is chunk 2.**
 
 A rollback moves images only. It does not undo a migration, so the old code then runs on the new tables. Ask first whether it can, from a checkout of what is live, with Docker running:
 
@@ -122,7 +122,7 @@ Worth finding out and writing down: how long the round trip takes, and whether a
 
 `deploy.sh` reads both DSNs from `/srv/vyoh/.env` after the smoke and names any that is empty, as a warning. Values are never printed, only variable names. It reads the file rather than asking the container because an *empty* value is the thing being looked for, and `printenv` cannot distinguish unset from empty once the compose `:-` default has been applied. The original scoping follows.
 
-`SENTRY_DSN` and `SENTRY_WEB_DSN` carry `:-` defaults rather than `:?` guards, deliberately: an absent DSN disables the SDK, which is correct in dev and must not fail a boot. The cost is that an empty one is indistinguishable at runtime from a healthy one with nothing to report. Between first deploy and the evening of 2026-09-17, production reported nothing and looked exactly like production reporting nothing because nothing had gone wrong.
+*(Since 2026-12-28 only the api's is left there. The site's is in the code.)* `SENTRY_DSN` and `SENTRY_WEB_DSN` carry `:-` defaults rather than `:?` guards, deliberately: an absent DSN disables the SDK, which is correct in dev and must not fail a boot. The cost is that an empty one is indistinguishable at runtime from a healthy one with nothing to report. Between first deploy and the evening of 2026-09-17, production reported nothing and looked exactly like production reporting nothing because nothing had gone wrong.
 
 **Shape:** have `deploy.sh` read the two values from `/srv/vyoh/.env` and print a warning — not a failure — when either is empty. A failure would be wrong: a deploy with error tracking off is a legitimate state, it just should not be a silent one.
 
