@@ -9,7 +9,6 @@
 # The Node that package.json names. The Dockerfiles have no version of their own.
 variable "NODE_VERSION" {}
 variable "BUILD_COMMIT" {}
-variable "SENTRY_ORG" {}
 
 target "api-meta" {}
 target "web-meta" {}
@@ -41,11 +40,7 @@ target "web" {
   args = {
     NODE_VERSION = NODE_VERSION
     BUILD_COMMIT = BUILD_COMMIT
-    SENTRY_ORG   = SENTRY_ORG
   }
-  # Sourcemap upload. A secret mount rather than a build arg: an ARG is readable
-  # via `docker history` on an anonymously pullable package.
-  secret     = ["id=sentry_auth_token,env=SENTRY_AUTH_TOKEN"]
   cache-from = ["type=gha,scope=web"]
   cache-to   = ["type=gha,scope=web,mode=max"]
 }

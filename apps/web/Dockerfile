@@ -15,16 +15,6 @@
 ARG NODE_VERSION
 FROM node:${NODE_VERSION}-bookworm-slim AS deps
 
-# `ca-certificates` is not in node:*-slim — the image ships an empty
-# /etc/ssl/certs. Node carries its own bundled trust store, so npm and pnpm
-# reach the registry fine and the gap stays invisible until a binary reads the
-# *system* store. Sentry's uploader was one before version 11 of the SDK, and
-# died on `SSL certificate problem: unable to get local issuer certificate`.
-# Nothing is known to need it now. It stays for the next such binary.
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends ca-certificates \
-    && rm -rf /var/lib/apt/lists/*
-
 WORKDIR /repo
 # The base image already is the Node that package.json names, so pnpm must not
 # fetch it again, and must not reinstall when a script runs.
@@ -72,21 +62,7 @@ ENV VITE_API_URL=${VITE_API_URL} \
     BUILD_COMMIT=${BUILD_COMMIT} \
     VITE_SENTRY_DSN=${VITE_SENTRY_DSN}
 
-# Sourcemap upload (E3). The org is a public identifier and rides as an ARG;
-# the auth token is a BuildKit secret mount, which exists only for the duration
-# of this RUN and is never written to a layer. An ARG would be readable via
-# `docker history` on a package that is anonymously pullable.
-#
-# `|| true` on the read: absent secret means an unauthenticated build (a local
-# `docker build`, or a fork's CI), and vite.config.ts already no-ops the plugin
-# when the token is empty. Failing here instead would make the image
-# unbuildable without a Sentry account, which is the wrong trade for a public
-# repo.
-ARG SENTRY_ORG
-RUN --mount=type=secret,id=sentry_auth_token \
-    SENTRY_AUTH_TOKEN="$(cat /run/secrets/sentry_auth_token 2>/dev/null || true)" \
-    SENTRY_ORG="${SENTRY_ORG}" \
-    pnpm --filter @vyoh/web build
+RUN pnpm --filter @vyoh/web build
 
 # ---------------------------------------------------------------------------
 

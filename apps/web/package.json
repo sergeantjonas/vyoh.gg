@@ -62,7 +62,6 @@
   },
   "devDependencies": {
     "@rolldown/plugin-babel": "0.3.2",
-    "@sentry/vite-plugin": "11.29.0",
     "@size-limit/file": "14.3.0",
     "@tailwindcss/vite": "4.3.5",
     "@testing-library/react": "16.3.3",
