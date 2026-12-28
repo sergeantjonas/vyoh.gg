@@ -7,6 +7,7 @@ import {
   IMMUTABLE_CACHE_CONTROL,
   MUTABLE_CACHE_CONTROL,
   resolveClientAsset,
+  sourceMapFor,
 } from './static-assets.ts';
 
 const ROOT = '/srv/vyoh/client';
@@ -63,4 +64,22 @@ describe('contentTypeFor', () => {
   it('falls back to a type the browser will not execute', () => {
     expect(contentTypeFor('/a/thing.unknown')).toBe('application/octet-stream');
   });
+});
+
+describe('sourceMapFor', () => {
+  it('names the map to whoever fetches a script without running it', () => {
+    expect(sourceMapFor('/assets/app-abc123.js', undefined)).toBe('/assets/app-abc123.js.map');
+    expect(sourceMapFor('/assets/app-abc123.js', 'document')).toBe('/assets/app-abc123.js.map');
+  });
+
+  it('leaves it out for a page that loads the script', () => {
+    expect(sourceMapFor('/assets/app-abc123.js', 'script')).toBeNull();
+  });
+
+  it.each(['/assets/app-abc123.css', '/assets/app-abc123.js.map', '/robots.txt'])(
+    'has none for %s',
+    (pathname) => {
+      expect(sourceMapFor(pathname, undefined)).toBeNull();
+    },
+  );
 });

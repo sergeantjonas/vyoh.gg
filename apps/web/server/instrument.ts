@@ -1,3 +1,4 @@
+import { setSourceMapsSupport } from 'node:module';
 import * as Sentry from '@sentry/node';
 import { DATA_COLLECTION, scrubPayload } from '@vyoh/shared';
 import { isClientDisconnect } from './client-disconnect.ts';
@@ -10,6 +11,12 @@ import { isClientDisconnect } from './client-disconnect.ts';
  * Kept erasable-syntax-only along with the rest of `server/` — this file runs as
  * raw TypeScript under Node's type stripping, not through a build.
  */
+
+// A stack from the built bundle then names the file and line that it came from.
+// Node reads the maps from disk, so nothing has to be uploaded to Sentry. Before
+// the bundle is loaded, because Node only remembers the map of what it loads
+// after this. Without those of libraries, which only cost memory.
+setSourceMapsSupport(true, { nodeModules: false });
 
 Sentry.init({
   dsn: process.env.SENTRY_DSN,

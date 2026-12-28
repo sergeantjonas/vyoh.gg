@@ -1,6 +1,6 @@
 # Error tracking — wiring the launch gate
 
-**Status:** Active — on Sentry 11 since 2026-12-28 (§ Sentry 11). **All five chunks landed (E1a–E2b 2026-09-13 → 09-17, E3 2026-09-17), and the launch gate is closed.** E3's upload runs on every `main` image build since `SENTRY_ORG` and `SENTRY_AUTH_TOKEN` were set (09-17, 09-18); the 2026-09-23 build logged `Uploaded files to Sentry` under release `f95a651`. What keeps this Active is the Steam-429 gap below. Production noise is filtered as it arrives, most recently on 2026-10-01 (§ Noise): headless crawlers filtered, unanswered api fetches grouped into one warning issue, and one-off upstream failures in background jobs held back for 10 minutes. The api reports, scrubbed, and is inert until `SENTRY_DSN` is set, so the account can arrive later without touching code. The gate itself is [observability-floor.md § Chunk 2](observability-floor.md); this note is its analysis and plan. The decision it was waiting on is made here: **hosted Sentry at launch, self-hosting deferred and cheap to revisit.** The work is five chunks and needs no box. Nothing about it is novel except the redaction problem, which is the one part that can make this change *worse* than shipping without it — read that section before writing any code.
+**Status:** Active — on Sentry 11 since 2026-12-28 (§ Sentry 11). Since the same day Sentry fetches the source maps from the site, and the images are built without an upload (§ Source maps without an upload). **All five chunks landed (E1a–E2b 2026-09-13 → 09-17, E3 2026-09-17), and the launch gate is closed.** E3's upload ran on every `main` image build from 09-18 to 2026-12-28; the 2026-09-23 build logged `Uploaded files to Sentry` under release `f95a651`. What keeps this Active is the Steam-429 gap below. Production noise is filtered as it arrives, most recently on 2026-10-01 (§ Noise): headless crawlers filtered, unanswered api fetches grouped into one warning issue, and one-off upstream failures in background jobs held back for 10 minutes. The api reports, scrubbed, and is inert until `SENTRY_DSN` is set, so the account can arrive later without touching code. The gate itself is [observability-floor.md § Chunk 2](observability-floor.md); this note is its analysis and plan. The decision it was waiting on is made here: **hosted Sentry at launch, self-hosting deferred and cheap to revisit.** The work is five chunks and needs no box. Nothing about it is novel except the redaction problem, which is the one part that can make this change *worse* than shipping without it — read that section before writing any code.
 
 ## The decision
 
@@ -97,6 +97,16 @@ Tried with a stand-in for Sentry, with recognisable values in the address, a coo
 - **Repeats are sent on purpose.** 11 drops an error on a server that equals the one before it. A job that fails for a week would then look like one that failed once.
 - **Cheaper than 10** (median of 4, in turns, 2 cores each): the api takes 364 MB and no longer 438, the page server 269 and no longer 321, and it starts in 177 ms and no longer 294. Requests are as fast. The lazy chunk of the browser grew from 27.6 to 29.6 kB with gzip, and the first script is the same.
 - **The upload of source maps** goes through another program, in Node. `setCommits: false`, because it would send commits with the name and address of their author, and `SENTRY_CLI_NO_TELEMETRY`, because `telemetry: false` does not reach that program (7 requests to Sentry's makers per build). A refused upload still fails the build.
+
+## Source maps without an upload
+
+Since 2026-12-28, and in the place of E3's upload. The shared pipeline of the platform has no step for it, and this way the build needs no secret.
+
+- **A browser's error:** Sentry fetches the script from the site, reads where its map is in the `SourceMap` header, and fetches that. The page server sends the header to everyone but a page that loads the script ([static-assets.ts](../../../apps/web/server/static-assets.ts)). With it, a first visit would be 3.4 kB larger (93 scripts through nginx with HTTP/2).
+- **An error of the page server:** Node reads the maps from disk and puts the real file and line in the stack before Sentry gets it ([instrument.ts](../../../apps/web/server/instrument.ts)). The image holds `apps/web/src` so that Sentry can show the lines around it.
+- **It costs the page server nothing that can be measured** (median of 4, in turns, 2 cores each): 274 MB where it was 272, a start in 238 ms where it was 233, and `/` in 4.3 ms where it was 5.0.
+- **Everyone may read the maps.** The repo is public, and the maps hold nothing that is not in there or in a public library. They have been on the site since E3, and only their address is easier to find now.
+- **What an upload did better:** a tab that stays open during a deploy runs scripts that the site no longer has. An error from such a tab has only the built code in its stack.
 
 ## Chunks
 
