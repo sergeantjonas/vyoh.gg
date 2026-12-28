@@ -1,5 +1,6 @@
 import { formatTimeAgo } from '@vyoh/shared';
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState, useSyncExternalStore } from 'react';
+import { NEVER_CHANGES } from '@/lib/use-hydrated';
 
 const MINUTE_MS = 60 * 1000;
 const HOUR_MS = 60 * MINUTE_MS;
@@ -15,6 +16,11 @@ function msUntilNextChange(elapsedMs: number): number {
   if (elapsedMs < DAY_MS) return HOUR_MS - (elapsedMs % HOUR_MS);
   if (elapsedMs < WEEK_MS) return DAY_MS - (elapsedMs % DAY_MS);
   return WEEK_MS - (elapsedMs % WEEK_MS);
+}
+
+// Asked during the server render too, where there is no document yet.
+function servedText(id: string): string | null | undefined {
+  return typeof document === 'undefined' ? null : document.getElementById(id)?.textContent;
 }
 
 /**
@@ -35,6 +41,11 @@ function msUntilNextChange(elapsedMs: number): number {
  * so the wake-up that should have stepped the string never ran — which is the
  * exact shape of the overnight report. Re-reading the clock on the way back in
  * corrects it before the viewer can look.
+ *
+ * The server read its own clock some moments before the browser does, and when
+ * the string rolled over in between, React threw the served page away and drew
+ * it again. So the render that hydrates repeats what the server wrote, and React
+ * renders once more when the browser's clock says something else.
  */
 export function RelativeTime({ iso }: { iso: string }) {
   const [now, setNow] = useState(() => Date.now());
@@ -64,5 +75,17 @@ export function RelativeTime({ iso }: { iso: string }) {
     };
   }, [iso]);
 
-  return <>{formatTimeAgo(iso, now)}</>;
+  const id = useId();
+  const text = formatTimeAgo(iso, now);
+  const shown = useSyncExternalStore(
+    NEVER_CHANGES,
+    () => text,
+    () => servedText(id) ?? text,
+  );
+
+  return (
+    <time id={id} dateTime={iso}>
+      {shown}
+    </time>
+  );
 }

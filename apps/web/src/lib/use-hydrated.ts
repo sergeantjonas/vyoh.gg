@@ -31,7 +31,7 @@ export function useHydrated(): boolean {
 // Prefer this wherever the answer changes the shape of the tree. `useHydrated`
 // stays the right call when the browser-only branch simply cannot be entered
 // before an effect has run.
-const NEVER_CHANGES = () => () => {};
+export const NEVER_CHANGES = () => () => {};
 const HYDRATED = () => true;
 const HYDRATING = () => false;
 

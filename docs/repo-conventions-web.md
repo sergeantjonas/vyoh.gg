@@ -78,6 +78,7 @@ The rule is about *when* a value is read, not whether it is browser-only:
 | localStorage / a persisted pref | lazy `useState` initialiser on its own | keep the initialiser and return `useHydratedValue(value, served)` — [use-hydrated.ts](../apps/web/src/lib/use-hydrated.ts) — or seed the default and adopt the stored value in an effect — [serious-queues.tsx](../apps/web/src/lol/_shared/serious-queues/serious-queues.tsx) |
 | The visitor's platform | a module constant from `navigator.platform` | `useHydratedSync()` — [shortcut-label.tsx](../apps/web/src/components/shortcut-label.tsx). A server on a Mac also reports `MacIntel`, so a local run hides this one |
 | The reduced-motion preference | Motion's `useReducedMotion()`, which is `null` on the server and `true` while hydrating | the media query in the stylesheet where that can decide it ([motion.css](../apps/web/src/styles/motion.css) § Reduced motion), else `usePrefersReducedMotion()` — [use-prefers-reduced-motion.ts](../apps/web/src/lib/use-prefers-reduced-motion.ts) |
+| The time since something | `formatTimeAgo(iso)` in a render | `<RelativeTime>` — [relative-time.tsx](../apps/web/src/lib/relative-time.tsx), which hydrates with the server's text |
 | A portal, or anything needing the DOM | `typeof document === "undefined"` | `useHydrated()` — [use-hydrated.ts](../apps/web/src/lib/use-hydrated.ts) |
 | A virtualizer's scroll element | let it measure `null` and emit nothing | state `initialRect` — `SSR_VIEWPORT_HEIGHT` in [scroll-container.ts](../apps/web/src/lib/scroll-container.ts) |
 
