@@ -1,6 +1,7 @@
-import { useQueryClient } from '@tanstack/react-query';
+import { type Query, type QueryClient, useQueryClient } from '@tanstack/react-query';
 import type { LiveMatch, SteamPlayerState } from '@vyoh/shared';
 import { useEffect, useRef } from 'react';
+import { PLAYER_STATE_KEY } from '@/steam/use-player-state';
 
 const FAVICON_DEFAULT = '/vyoh-orb-96.png';
 // Badge position in the bottom-right of a 64×64 canvas.
@@ -51,6 +52,17 @@ function setFaviconHref(href: string) {
   if (el) el.href = href;
 }
 
+// The owner's page holds two: the public one, from before it knew who is looking,
+// and the owner's. Nothing refreshes the first any more, so it can go on naming a
+// game that has ended. Both are fetched in the browser, so one clock dates them.
+function newestPlayerState(queryClient: QueryClient): SteamPlayerState | undefined {
+  let newest: Query | undefined;
+  for (const query of queryClient.getQueryCache().findAll({ queryKey: PLAYER_STATE_KEY })) {
+    if (query.state.dataUpdatedAt > (newest?.state.dataUpdatedAt ?? 0)) newest = query;
+  }
+  return newest?.state.data as SteamPlayerState | undefined;
+}
+
 // How long (ms) to show the "just finished" blue dot after a game ends.
 const FINISHED_DURATION_MS = 60_000;
 
@@ -61,8 +73,7 @@ export function useFaviconDot() {
 
   useEffect(() => {
     function isCurrentlyLive(): boolean {
-      const playerState = queryClient.getQueryData<SteamPlayerState>(['steam', 'player-state']);
-      if (playerState?.currentGame != null) return true;
+      if (newestPlayerState(queryClient)?.currentGame != null) return true;
       const lolQueries = queryClient.getQueriesData<LiveMatch | null>({
         queryKey: ['lol', 'live'],
       });
