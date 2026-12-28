@@ -57,7 +57,7 @@ export function RecapRankArc({ account }: { account: LolAccount | undefined }) {
     return { peak, lpDelta, seasons };
   }, [data]);
 
-  if (!summary || !summary.peak) {
+  if (!summary?.peak) {
     return (
       <ChapterShell>
         <ChapterLabel>Rank arc</ChapterLabel>

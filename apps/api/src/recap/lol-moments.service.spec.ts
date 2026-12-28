@@ -237,7 +237,7 @@ describe('LolMomentsService.detectOffMetaPicks', () => {
     const result = await service.detectOffMetaPicks(NOW);
     expect(result).toHaveLength(1);
     const candidate = result[0];
-    if (!candidate || candidate.kind !== 'lol-moment') {
+    if (candidate?.kind !== 'lol-moment') {
       throw new Error('expected a lol-moment candidate');
     }
     expect(candidate.momentType).toBe('OFF_META_PICK');
@@ -421,7 +421,7 @@ describe('LolMomentsService.detectRankUps', () => {
     const result = await service.detectRankUps(NOW);
     expect(result).toHaveLength(1);
     const c = result[0];
-    if (!c || c.kind !== 'lol-moment') {
+    if (c?.kind !== 'lol-moment') {
       throw new Error('expected a lol-moment candidate');
     }
     expect(c.momentType).toBe('RANK_UP');
@@ -467,7 +467,7 @@ describe('LolMomentsService.detectRankUps', () => {
     const result = await service.detectRankUps(NOW);
     expect(result).toHaveLength(1);
     const c = result[0];
-    if (!c || c.kind !== 'lol-moment') {
+    if (c?.kind !== 'lol-moment') {
       throw new Error('expected a lol-moment candidate');
     }
     expect(c.baseSignal).toBe(35);
@@ -500,7 +500,7 @@ describe('LolMomentsService.detectRankUps', () => {
     const result = await service.detectRankUps(NOW);
     expect(result).toHaveLength(1);
     const c = result[0];
-    if (!c || c.kind !== 'lol-moment') throw new Error('expected lol-moment');
+    if (c?.kind !== 'lol-moment') throw new Error('expected lol-moment');
     expect(c.matchId).toBe('EUW_DIVPROMO');
   });
 
@@ -599,7 +599,7 @@ describe('LolMomentsService.detectKdaOutliers', () => {
     const result = await service.detectKdaOutliers(NOW);
     expect(result).toHaveLength(1);
     const c = result[0];
-    if (!c || c.kind !== 'lol-moment') {
+    if (c?.kind !== 'lol-moment') {
       throw new Error('expected a lol-moment candidate');
     }
     expect(c.momentType).toBe('KDA_OUTLIER');
@@ -685,7 +685,7 @@ describe('LolMomentsService.detectKdaOutliers', () => {
     const result = await service.detectKdaOutliers(NOW);
     expect(result).toHaveLength(1);
     const c = result[0];
-    if (!c || c.kind !== 'lol-moment') throw new Error('expected lol-moment');
+    if (c?.kind !== 'lol-moment') throw new Error('expected lol-moment');
     expect(c.matchId).toBe('EUW_BIGGER');
   });
 
@@ -784,7 +784,7 @@ describe('LolMomentsService.detectReturnsFromHiatus', () => {
     const result = await service.detectReturnsFromHiatus(NOW);
     expect(result).toHaveLength(1);
     const c = result[0];
-    if (!c || c.kind !== 'lol-moment') {
+    if (c?.kind !== 'lol-moment') {
       throw new Error('expected a lol-moment candidate');
     }
     expect(c.momentType).toBe('RETURN_FROM_HIATUS');
@@ -818,7 +818,7 @@ describe('LolMomentsService.detectReturnsFromHiatus', () => {
     const result = await service.detectReturnsFromHiatus(NOW);
     expect(result).toHaveLength(1);
     const c = result[0];
-    if (!c || c.kind !== 'lol-moment') throw new Error('expected lol-moment');
+    if (c?.kind !== 'lol-moment') throw new Error('expected lol-moment');
     // Actual gap is ~248d but cap is 90d → baseSignal = 90 × 0.4 = 36.
     expect(c.hiatusReturn?.gapDays).toBeGreaterThan(90);
     expect(c.baseSignal).toBeCloseTo(36);
@@ -849,7 +849,7 @@ describe('LolMomentsService.detectReturnsFromHiatus', () => {
     const result = await service.detectReturnsFromHiatus(NOW);
     expect(result).toHaveLength(1);
     const c = result[0];
-    if (!c || c.kind !== 'lol-moment') throw new Error('expected lol-moment');
+    if (c?.kind !== 'lol-moment') throw new Error('expected lol-moment');
     expect(c.matchId).toBe('EUW_R2');
     expect(c.hiatusReturn?.gapDays).toBe(14);
   });
@@ -988,7 +988,7 @@ describe('LolMomentsService.detectStreaks', () => {
     const result = await service.detectStreaks(NOW);
     expect(result).toHaveLength(1);
     const c = result[0];
-    if (!c || c.kind !== 'lol-moment') throw new Error('expected lol-moment');
+    if (c?.kind !== 'lol-moment') throw new Error('expected lol-moment');
     expect(c.momentType).toBe('STREAK_5W');
     expect(c.matchId).toBe('EUW_HOT_0');
     expect(c.championAlias).toBe('Ahri'); // head match's champion
@@ -1009,7 +1009,7 @@ describe('LolMomentsService.detectStreaks', () => {
     const result = await service.detectStreaks(NOW);
     expect(result).toHaveLength(1);
     const c = result[0];
-    if (!c || c.kind !== 'lol-moment') throw new Error('expected lol-moment');
+    if (c?.kind !== 'lol-moment') throw new Error('expected lol-moment');
     expect(c.momentType).toBe('STREAK_5L');
     expect(c.slug).toBe('lol-moment-streak-l-EUW_COLD_0');
     expect(c.streak).toEqual({ result: 'L', length: 5 });
@@ -1026,7 +1026,7 @@ describe('LolMomentsService.detectStreaks', () => {
     const { service } = makeService({ streakRows: rows });
     const result = await service.detectStreaks(NOW);
     const c = result[0];
-    if (!c || c.kind !== 'lol-moment') throw new Error('expected lol-moment');
+    if (c?.kind !== 'lol-moment') throw new Error('expected lol-moment');
     expect(c.streak?.length).toBe(8);
     expect(c.baseSignal).toBeCloseTo(24); // 8 × 3
   });
@@ -1043,7 +1043,7 @@ describe('LolMomentsService.detectStreaks', () => {
     const { service } = makeService({ streakRows: rows });
     const result = await service.detectStreaks(NOW);
     const c = result[0];
-    if (!c || c.kind !== 'lol-moment') throw new Error('expected lol-moment');
+    if (c?.kind !== 'lol-moment') throw new Error('expected lol-moment');
     expect(c.streak?.length).toBeGreaterThan(15);
     expect(c.baseSignal).toBeCloseTo(45);
   });
@@ -1154,7 +1154,7 @@ describe('LolMomentsService.detectMarathons', () => {
     const result = await service.detectMarathons(NOW);
     expect(result).toHaveLength(1);
     const c = result[0];
-    if (!c || c.kind !== 'lol-moment') throw new Error('expected lol-moment');
+    if (c?.kind !== 'lol-moment') throw new Error('expected lol-moment');
     expect(c.momentType).toBe('MARATHON');
     expect(c.matchId).toBe('EUW_CAP');
     expect(c.championAlias).toBe('Ahri');
@@ -1181,7 +1181,7 @@ describe('LolMomentsService.detectMarathons', () => {
     const result = await service.detectMarathons(NOW);
     expect(result).toHaveLength(1);
     const c = result[0];
-    if (!c || c.kind !== 'lol-moment') throw new Error('expected lol-moment');
+    if (c?.kind !== 'lol-moment') throw new Error('expected lol-moment');
     // Recent cap match (NEW_5) is the freshest end.
     expect(c.matchId).toBe('EUW_NEW_5');
     expect(c.marathon?.matchCount).toBe(6);
@@ -1198,7 +1198,7 @@ describe('LolMomentsService.detectMarathons', () => {
     const { service } = makeService({ marathonRows: rows });
     const result = await service.detectMarathons(NOW);
     const c = result[0];
-    if (!c || c.kind !== 'lol-moment') throw new Error('expected lol-moment');
+    if (c?.kind !== 'lol-moment') throw new Error('expected lol-moment');
     expect(c.marathon?.matchCount).toBe(20);
     expect(c.baseSignal).toBeCloseTo(30);
   });
@@ -1276,7 +1276,7 @@ describe('LolMomentsService.detectFavoriteChampions', () => {
     const result = await service.detectFavoriteChampions(NOW);
     expect(result).toHaveLength(1);
     const c = result[0];
-    if (!c || c.kind !== 'lol-moment') throw new Error('expected lol-moment');
+    if (c?.kind !== 'lol-moment') throw new Error('expected lol-moment');
     expect(c.championAlias).toBe('Lulu');
     expect(c.favoriteChampion?.gameCount).toBe(12); // 7 + 5
     expect(c.favoriteChampion?.winCount).toBe(7);
@@ -1312,7 +1312,7 @@ describe('LolMomentsService.detectFavoriteChampions', () => {
     });
     const result = await service.detectFavoriteChampions(NOW);
     const c = result[0];
-    if (!c || c.kind !== 'lol-moment') throw new Error('expected lol-moment');
+    if (c?.kind !== 'lol-moment') throw new Error('expected lol-moment');
     expect(c.championAlias).toBe('Renekton');
     expect(c.favoriteChampion?.gameCount).toBe(10);
   });
@@ -1335,7 +1335,7 @@ describe('LolMomentsService.detectFavoriteChampions', () => {
     });
     const result = await service.detectFavoriteChampions(NOW);
     const c = result[0];
-    if (!c || c.kind !== 'lol-moment') throw new Error('expected lol-moment');
+    if (c?.kind !== 'lol-moment') throw new Error('expected lol-moment');
     expect(c.daysSince).toBe(1);
   });
 
@@ -1374,7 +1374,7 @@ describe('LolMomentsService.detectFavoriteChampions', () => {
     });
     const result = await service.detectFavoriteChampions(NOW);
     const c = result[0];
-    if (!c || c.kind !== 'lol-moment') throw new Error('expected lol-moment');
+    if (c?.kind !== 'lol-moment') throw new Error('expected lol-moment');
     expect(c.matchId).toBe('EUW_BEST');
     expect(c.matchStats?.kills).toBe(12);
   });
@@ -1448,7 +1448,7 @@ describe('LolMomentsService.detectLifetimePeak', () => {
     const result = await service.detectLifetimePeak(NOW);
     expect(result).toHaveLength(1);
     const c = result[0];
-    if (!c || c.kind !== 'lol-moment') throw new Error('expected lol-moment');
+    if (c?.kind !== 'lol-moment') throw new Error('expected lol-moment');
     expect(c.lifetimePeak?.tier).toBe('EMERALD');
     expect(c.lifetimePeak?.rank).toBe('I');
     expect(c.lifetimePeak?.leaguePoints).toBe(30);
@@ -1468,7 +1468,7 @@ describe('LolMomentsService.detectLifetimePeak', () => {
     });
     const result = await service.detectLifetimePeak(NOW);
     const c = result[0];
-    if (!c || c.kind !== 'lol-moment') throw new Error('expected lol-moment');
+    if (c?.kind !== 'lol-moment') throw new Error('expected lol-moment');
     expect(c.daysSince).toBe(0);
   });
 
@@ -1487,7 +1487,7 @@ describe('LolMomentsService.detectLifetimePeak', () => {
     });
     const result = await service.detectLifetimePeak(NOW);
     const c = result[0];
-    if (!c || c.kind !== 'lol-moment') throw new Error('expected lol-moment');
+    if (c?.kind !== 'lol-moment') throw new Error('expected lol-moment');
     expect(c.lifetimePeak?.achievedAt).toBe(peakDate.toISOString());
   });
 
@@ -1498,7 +1498,7 @@ describe('LolMomentsService.detectLifetimePeak', () => {
     });
     const result = await service.detectLifetimePeak(NOW);
     const c = result[0];
-    if (!c || c.kind !== 'lol-moment') throw new Error('expected lol-moment');
+    if (c?.kind !== 'lol-moment') throw new Error('expected lol-moment');
     // Ahri fallback satisfies routes/index.tsx's `Boolean(championAlias)`
     // filter while remaining honest under the retrospective register —
     // Ahri is the page's structural anchor LoL subject anyway.

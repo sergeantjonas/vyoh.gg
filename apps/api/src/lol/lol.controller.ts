@@ -6,7 +6,6 @@ import {
   HttpCode,
   type MessageEvent,
   Param,
-  ParseIntPipe,
   Post,
   Query,
   Sse,

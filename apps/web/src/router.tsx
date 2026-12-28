@@ -124,6 +124,7 @@ export function getRouter() {
     // still catch a crash in the router itself, which is the tier-1 job it was
     // given, and the QueryClient it provides is lexically the same instance the
     // loaders read out of router context.
+    // biome-ignore lint/correctness/noComponentHookFactories: made once with its router, whose QueryClient it needs
     Wrap: ({ children }) => (
       <StrictMode>
         <QueryClientProvider client={queryClient}>

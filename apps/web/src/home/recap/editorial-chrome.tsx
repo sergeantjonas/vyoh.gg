@@ -239,8 +239,8 @@ export function EditorialChrome() {
         display: chapterInViewport ? undefined : 'none',
       }}
     >
+      {/* biome-ignore lint/a11y/useSemanticElements: <fieldset> is for form-control groups; this is a navigation button group */}
       <div
-        // biome-ignore lint/a11y/useSemanticElements: <fieldset> is for form-control groups; this is a navigation button group
         role="group"
         aria-label="Beat navigation"
         className="flex flex-col items-center rounded-md bg-black/30 px-3 py-2 backdrop-blur-md"

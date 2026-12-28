@@ -66,9 +66,9 @@ export function MultiBeat({ index, beatCount, slug, ariaLabel, className, childr
   if (reducedMotion) {
     return (
       <ChapterBeatNudgeContext.Provider value={true}>
+        {/* biome-ignore lint/a11y/useSemanticElements: carousel slide per W3C WAI-ARIA APG, not a form group */}
         <div
           ref={ref}
-          // biome-ignore lint/a11y/useSemanticElements: carousel slide per W3C WAI-ARIA APG, not a form group
           role="group"
           aria-roledescription="slide"
           aria-label={label}
@@ -84,9 +84,9 @@ export function MultiBeat({ index, beatCount, slug, ariaLabel, className, childr
 
   return (
     <ChapterBeatNudgeContext.Provider value={nudged}>
+      {/* biome-ignore lint/a11y/useSemanticElements: carousel slide per W3C WAI-ARIA APG, not a form group */}
       <div
         ref={ref}
-        // biome-ignore lint/a11y/useSemanticElements: carousel slide per W3C WAI-ARIA APG, not a form group
         role="group"
         aria-roledescription="slide"
         aria-label={label}

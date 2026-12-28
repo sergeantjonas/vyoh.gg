@@ -378,7 +378,7 @@ function pickStandoutUnlock(
   });
 
   const pick = candidates[0];
-  if (!pick || !pick.unlockedAt) return null;
+  if (!pick?.unlockedAt) return null;
 
   const daysAgo = Math.floor(
     (now.getTime() - new Date(pick.unlockedAt).getTime()) / (1000 * 60 * 60 * 24),

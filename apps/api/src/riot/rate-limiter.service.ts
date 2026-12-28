@@ -9,7 +9,6 @@ const REGIONALS: Regional[] = ['americas', 'europe', 'asia', 'sea'];
 
 const SCHEDULE_DEADLINE_MS = 15_000;
 const STILL_QUEUED_WARNING_MS = 10_000;
-const SLOW_QUEUE_LOG_MS = 2_000;
 const MAX_CONCURRENT_PER_REGIONAL = 8;
 const COUNTER_DUMP_INTERVAL_MS = 30_000;
 

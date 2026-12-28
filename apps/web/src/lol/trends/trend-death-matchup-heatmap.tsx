@@ -185,6 +185,7 @@ function Heatmap({ rows, maxValue }: { rows: MatchupRow[]; maxValue: number }) {
                   const h = yScale.bandwidth();
                   const isEmpty = value === 0;
                   return (
+                    // biome-ignore lint/suspicious/noArrayIndexKey: the index is the span of minutes that the cell stands for
                     <TooltipPrimitive.Root key={`${row.championName}-${i}`} delayDuration={80}>
                       <TooltipPrimitive.Trigger asChild>
                         <rect

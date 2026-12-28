@@ -397,6 +397,7 @@ function PatchEntrySection({
                   <h3 className="text-sm font-medium">{group.name}</h3>
                   <ul className="mt-0.5 flex flex-col gap-0.5 text-xs text-muted-foreground">
                     {group.changes.map((line, i) => (
+                      // biome-ignore lint/suspicious/noArrayIndexKey: the lines of a patch note never move, and two can be equal
                       <li key={`${group.name}-${i}`} className="flex items-start gap-1.5">
                         <ChangeKindGlyph kind={line.changeType} />
                         <span className="min-w-0">{line.changeText}</span>

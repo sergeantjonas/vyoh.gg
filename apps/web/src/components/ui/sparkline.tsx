@@ -47,6 +47,7 @@ function Sparkline({
     .join(' ');
   const label = rest['aria-label'];
   const svg = (
+    // biome-ignore lint/a11y/noSvgWithoutTitle: without a label it only decorates the number beside it, and is hidden
     <svg
       data-slot="sparkline"
       viewBox={`0 0 ${width} ${height}`}

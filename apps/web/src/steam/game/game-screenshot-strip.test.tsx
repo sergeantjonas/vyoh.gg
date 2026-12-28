@@ -33,6 +33,11 @@ function makeCarouselApiStub(): CarouselApiStub {
   };
 }
 
+function carouselSpy(name: 'on' | 'off' | 'scrollTo') {
+  if (!lastCarouselApi) throw new Error('the carousel has handed out no api yet');
+  return lastCarouselApi[name] as ReturnType<typeof vi.fn>;
+}
+
 vi.mock('@/components/ui/carousel', () => {
   const Passthrough = ({ children }: { children: ReactNode }) => <div>{children}</div>;
   return {
@@ -178,10 +183,7 @@ describe('GameScreenshotStrip', () => {
       { filename: 'ss_2.jpg', ordinal: 2 },
     ]);
     render(<GameScreenshotStrip appid={42} />);
-    expect(lastCarouselApi).not.toBeNull();
-    const events = (lastCarouselApi?.on as ReturnType<typeof vi.fn>).mock.calls.map(
-      (c) => c[0] as string,
-    );
+    const events = carouselSpy('on').mock.calls.map((c) => c[0] as string);
     expect(events).toContain('select');
     expect(events).toContain('reInit');
   });
@@ -192,16 +194,10 @@ describe('GameScreenshotStrip', () => {
       { filename: 'ss_2.jpg', ordinal: 2 },
     ]);
     const { rerender } = render(<GameScreenshotStrip appid={42} />);
-    const initialScrollToCalls = (lastCarouselApi?.scrollTo as ReturnType<typeof vi.fn>).mock.calls
-      .length;
+    const initialScrollToCalls = carouselSpy('scrollTo').mock.calls.length;
     rerender(<GameScreenshotStrip appid={730} />);
-    expect(
-      (lastCarouselApi?.scrollTo as ReturnType<typeof vi.fn>).mock.calls.length,
-    ).toBeGreaterThan(initialScrollToCalls);
-    expect((lastCarouselApi?.scrollTo as ReturnType<typeof vi.fn>).mock.calls.at(-1)).toEqual([
-      0,
-      true,
-    ]);
+    expect(carouselSpy('scrollTo').mock.calls.length).toBeGreaterThan(initialScrollToCalls);
+    expect(carouselSpy('scrollTo').mock.calls.at(-1)).toEqual([0, true]);
   });
 
   it('calls autoplay.play() on initial mount (modal closed branch)', () => {
@@ -234,12 +230,12 @@ describe('GameScreenshotStrip', () => {
     render(<GameScreenshotStrip appid={42} />);
     // Open the dialog by clicking the lightbox trigger.
     fireEvent.click(screen.getByRole('button', { name: /View screenshot 1 of 2 fullscreen/ }));
-    (lastCarouselApi?.scrollTo as ReturnType<typeof vi.fn>).mockClear();
+    carouselSpy('scrollTo').mockClear();
     fireEvent.keyDown(window, { key: 'ArrowRight' });
     // Starting screenshotIdx = 0 (the test mock keeps selectedScrollSnap at
     // 0 unless we trigger a select event). ArrowRight → screenshotIdx+1=1.
     // With no trailers, baseOffset=0, so api.scrollTo(0+1)=1.
-    const rightCalls = (lastCarouselApi?.scrollTo as ReturnType<typeof vi.fn>).mock.calls;
+    const rightCalls = carouselSpy('scrollTo').mock.calls;
     expect(rightCalls.length).toBe(1);
     expect(rightCalls[0]?.[0]).toBe(1);
     fireEvent.keyDown(window, { key: 'Escape' });
@@ -417,11 +413,9 @@ describe('GameScreenshotStrip', () => {
       { filename: 'ss_2.jpg', ordinal: 2 },
     ]);
     const { unmount } = render(<GameScreenshotStrip appid={42} />);
-    const offBefore = (lastCarouselApi?.off as ReturnType<typeof vi.fn>).mock.calls.length;
+    const offBefore = carouselSpy('off').mock.calls.length;
     unmount();
-    expect((lastCarouselApi?.off as ReturnType<typeof vi.fn>).mock.calls.length).toBeGreaterThan(
-      offBefore,
-    );
+    expect(carouselSpy('off').mock.calls.length).toBeGreaterThan(offBefore);
   });
 
   describe('trailer items', () => {
