@@ -112,8 +112,10 @@ const Carousel = React.forwardRef<HTMLElement, React.HTMLAttributes<HTMLElement>
           canScrollNext,
         }}
       >
+        {/* biome-ignore lint/a11y/useSemanticElements: a carousel per the W3C WAI-ARIA APG, not a form group */}
         <section
           ref={ref}
+          role="group"
           onKeyDownCapture={handleKeyDown}
           className={cn('relative', className)}
           aria-roledescription="carousel"
@@ -151,6 +153,7 @@ const CarouselItem = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLD
   ({ className, ...props }, ref) => {
     const { orientation } = useCarousel();
     return (
+      // biome-ignore lint/a11y/useSemanticElements: carousel slide per W3C WAI-ARIA APG, not a form group
       <div
         ref={ref}
         role="group"

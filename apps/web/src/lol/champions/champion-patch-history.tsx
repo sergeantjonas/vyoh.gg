@@ -109,6 +109,7 @@ export function ChampionPatchHistory({
                     // docs/repo-conventions.md.
                     isCurrent && 'border-foreground/25 bg-card/80',
                   )}
+                  role="img"
                   aria-label={`Patch ${p.patch}: ${p.wins}-${p.losses} (${wrText} WR)`}
                 >
                   <div

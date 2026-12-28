@@ -337,6 +337,7 @@ describe('ChampionTable', () => {
       ]);
       const chromes = screen.getAllByTestId('chrome');
       expect(chromes).toHaveLength(1);
+      expect(screen.getByRole('img', { name: 'Played in 2 roles: Mid, Top' })).toBeTruthy();
     });
   });
 

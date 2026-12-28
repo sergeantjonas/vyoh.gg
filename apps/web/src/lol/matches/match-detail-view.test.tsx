@@ -270,7 +270,7 @@ describe('MatchRecapTab badges', () => {
       csTotal: 300,
     }) as MatchDetail['participants'][number];
     const { container } = renderShell(<MatchRecapTab detail={detail} accountSlug="me" />);
-    const chips = screen.getAllByLabelText(/^Score of game /);
+    const chips = screen.getAllByRole('img', { name: /^Score of game / });
     expect(chips).toHaveLength(4);
     const leader = chips.find((c) => c.closest('li')?.textContent?.includes('Ahri'));
     expect(leader?.getAttribute('aria-label')).toBe('Score of game S+, 1 of 4');
@@ -292,7 +292,7 @@ describe('MatchRecapTab badges', () => {
   it('grades nothing in a remake-length game', () => {
     const detail = { ...buildDetail(), durationSec: 120 } as MatchDetail;
     renderShell(<MatchRecapTab detail={detail} accountSlug="me" />);
-    expect(screen.queryAllByLabelText(/^Score of game /)).toHaveLength(0);
+    expect(screen.queryAllByRole('img', { name: /^Score of game / })).toHaveLength(0);
   });
 
   it('renders First Blood + First Tower chips for whichever team claimed them', () => {

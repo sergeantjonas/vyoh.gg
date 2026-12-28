@@ -163,6 +163,7 @@ describe('CommandPaletteDialog', () => {
     fireEvent.change(screen.getByPlaceholderText('Type a command or search…'), {
       target: { value: 'with:nidalee wins' },
     });
+    expect(screen.getByRole('group', { name: 'Active filters' })).not.toBeNull();
     expect(screen.getByRole('button', { name: 'Remove filter: with: nidalee' })).not.toBeNull();
     expect(screen.getByRole('button', { name: 'Remove filter: wins' })).not.toBeNull();
   });

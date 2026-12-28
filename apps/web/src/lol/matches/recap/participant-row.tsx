@@ -37,6 +37,7 @@ function GradeChip({ grade }: { grade: ScoreOfGame }) {
     <TooltipPrimitive.Root delayDuration={300}>
       <TooltipPrimitive.Trigger asChild>
         <span
+          role="img"
           aria-label={`Score of game ${grade.grade}, ${standing}`}
           className={cn(
             'shrink-0 cursor-default font-mono text-[11px] font-semibold tabular-nums',
