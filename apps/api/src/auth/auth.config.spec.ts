@@ -15,6 +15,14 @@ describe('resolveAuthConfig', () => {
     expect(resolveAuthConfig(env(), 'http://web.test').ownerGithubUserId).toBe(10_808_486);
   });
 
+  it('knows the owner and the live GitHub app without a variable', () => {
+    const none = { OWNER_GITHUB_USER_ID: '', GITHUB_OAUTH_CLIENT_ID: '' };
+    const live = resolveAuthConfig(env({ ...none, NODE_ENV: 'production' }), 'https://vyoh.gg');
+    expect(live.ownerGithubUserId).toBe(10_808_486);
+    expect(live.clientId).toMatch(/^Ov23/);
+    expect(resolveAuthConfig(env(none), 'http://web.test').clientId).toBe('');
+  });
+
   it('leaves the cookie domain unset when it is empty', () => {
     // A Domain on a localhost cookie stops the browser sending it back, so
     // empty has to mean absent rather than an empty-string attribute.
@@ -31,7 +39,7 @@ describe('resolveAuthConfig', () => {
     ).toBe(true);
   });
 
-  it.each(['vyoh', '', '0', '-1', '12.5'])(
+  it.each(['vyoh', '0', '-1', '12.5'])(
     'refuses %o as an owner id rather than matching nobody at login',
     (value) => {
       expect(() =>

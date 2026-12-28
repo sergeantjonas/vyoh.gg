@@ -141,7 +141,7 @@ When adding a component with interactive elements (buttons, links, dialogs, tabs
 
 Anything that opens many pages or fires many requests (Playwright sweeps, load tests, before/after page comparisons) runs against a local api or recorded answers, never `api.vyoh.gg` or `vyoh.gg`. A proxy in front of the live api counts as the live api: until its cache is filled, every request goes through. Opening a few pages by hand after a deploy is fine.
 
-**How to apply:** use the local api with the seeded database (`pnpm bootstrap`). When only production data shows the problem, record the answers first, one request at a time, then run the sweep with a proxy that answers from the recording and fails on a miss instead of forwarding it.
+**How to apply:** use the local api with the seeded database (`pnpm bootstrap`). A production build talks to the live api by itself, so build it with `VITE_API_URL=http://localhost:2010`. When only production data shows the problem, record the answers first, one request at a time, then run the sweep with a proxy that answers from the recording and fails on a miss instead of forwarding it.
 
 ## Environment
 

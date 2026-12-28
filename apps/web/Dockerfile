@@ -2,13 +2,12 @@
 # check=skip=InvalidDefaultArgInFrom
 #
 # TanStack Start web tier. Built from the repo root:
-#   docker build -f apps/web/Dockerfile --build-arg NODE_VERSION=<as in package.json> \
-#     --build-arg VITE_API_URL=https://api.vyoh.gg .
+#   docker build -f apps/web/Dockerfile --build-arg NODE_VERSION=<as in package.json> .
 #
-# `VITE_API_URL` is a build argument, not an environment variable, because Vite
-# bakes it into the client bundle and into the markup `head()` emits. Changing
-# where the api lives means rebuilding this image. `API_INTERNAL_URL` is the
-# runtime counterpart and is set on the container instead — see
+# The addresses of the live site are in the code. Another one is a build argument,
+# not an environment variable, because Vite bakes it into the client bundle and
+# into the markup `head()` emits. `API_INTERNAL_URL` is the runtime counterpart of
+# `VITE_API_URL` and is set on the container instead — see
 # apps/web/src/lib/api-url.ts.
 
 # From package.json, so an image never runs another Node than the tests did. A
@@ -59,22 +58,19 @@ FROM deps AS build
 COPY packages/shared packages/shared
 COPY apps/web apps/web
 
+# For a trial of the image on the laptop, which has other addresses and a stand-in
+# for Sentry. Empty means the live ones.
 ARG VITE_API_URL
 ARG VITE_SITE_URL
+ARG VITE_SENTRY_DSN
 # Read by vite.config.ts. Without it the build falls back to `git rev-parse`,
 # which has no repository to ask inside the image and reports "dev" on the
 # status page.
 ARG BUILD_COMMIT
-# Browser error reporting. A DSN is an ingest endpoint rather than a
-# credential, so baking it into a public image is fine — unlike the auth token
-# E3's sourcemap upload will need, which must never be an ARG here.
-ARG VITE_SENTRY_DSN
-ARG VITE_SENTRY_SAMPLE_RATE
 ENV VITE_API_URL=${VITE_API_URL} \
     VITE_SITE_URL=${VITE_SITE_URL} \
     BUILD_COMMIT=${BUILD_COMMIT} \
-    VITE_SENTRY_DSN=${VITE_SENTRY_DSN} \
-    VITE_SENTRY_SAMPLE_RATE=${VITE_SENTRY_SAMPLE_RATE}
+    VITE_SENTRY_DSN=${VITE_SENTRY_DSN}
 
 # Sourcemap upload (E3). The org is a public identifier and rides as an ARG;
 # the auth token is a BuildKit secret mount, which exists only for the duration
@@ -125,7 +121,10 @@ RUN --mount=type=cache,id=pnpm-store,target=/pnpm-store \
 
 FROM node:${NODE_VERSION}-bookworm-slim AS runtime
 
-ENV NODE_ENV=production
+# The zone is the owner's. A server that writes a date in another one than the
+# browser makes React throw the whole server render away.
+ENV NODE_ENV=production \
+    TZ=Europe/Brussels
 WORKDIR /app
 
 COPY --from=prod-deps --chown=node:node /out/node_modules ./node_modules

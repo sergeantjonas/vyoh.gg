@@ -8,11 +8,7 @@
 
 # The Node that package.json names. The Dockerfiles have no version of their own.
 variable "NODE_VERSION" {}
-variable "VITE_API_URL" {}
-variable "VITE_SITE_URL" {}
 variable "BUILD_COMMIT" {}
-variable "VITE_SENTRY_DSN" {}
-variable "VITE_SENTRY_SAMPLE_RATE" {}
 variable "SENTRY_ORG" {}
 
 target "api-meta" {}
@@ -43,13 +39,9 @@ target "web" {
   # BUILD_COMMIT is a build arg here and a runtime env for the api: Vite bakes
   # it into the bundle, so the web tier cannot read it from compose.
   args = {
-    NODE_VERSION            = NODE_VERSION
-    VITE_API_URL            = VITE_API_URL
-    VITE_SITE_URL           = VITE_SITE_URL
-    BUILD_COMMIT            = BUILD_COMMIT
-    VITE_SENTRY_DSN         = VITE_SENTRY_DSN
-    VITE_SENTRY_SAMPLE_RATE = VITE_SENTRY_SAMPLE_RATE
-    SENTRY_ORG              = SENTRY_ORG
+    NODE_VERSION = NODE_VERSION
+    BUILD_COMMIT = BUILD_COMMIT
+    SENTRY_ORG   = SENTRY_ORG
   }
   # Sourcemap upload. A secret mount rather than a build arg: an ARG is readable
   # via `docker history` on an anonymously pullable package.

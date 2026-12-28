@@ -107,6 +107,7 @@ Since 2026-12-28, and in the place of E3's upload. The shared pipeline of the pl
 - **It costs the page server nothing that can be measured** (median of 4, in turns, 2 cores each): 274 MB where it was 272, a start in 238 ms where it was 233, and `/` in 4.3 ms where it was 5.0.
 - **Everyone may read the maps.** The repo is public, and the maps hold nothing that is not in there or in a public library. They have been on the site since E3, and only their address is easier to find now.
 - **What an upload did better:** a tab that stays open during a deploy runs scripts that the site no longer has. An error from such a tab has only the built code in its stack.
+- **Only the live version reports.** The DSN of the site is in the code ([sentry-dsn.ts](../../../packages/shared/src/sentry-dsn.ts)), because every page holds it anyway, so a local build and a check of an image have to be silent by themselves. The api's stays a secret. A browser reports from `https://vyoh.gg` only, and a server when a deploy told it its commit. `SENTRY_DSN` and `VITE_SENTRY_DSN` win, for a trial with a stand-in.
 
 ## Chunks
 

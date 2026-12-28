@@ -174,7 +174,10 @@ RUN MALLOC_CONF="abort_conf:true,${MALLOC_CONF}" grep -q jemalloc /proc/self/map
 # queue behind conversions until the upstream fetch times out.
 ENV UV_THREADPOOL_SIZE=8
 
-ENV NODE_ENV=production
+# The zone is the owner's, because the dates here are too: what "today" is, a
+# streak of days, the hours that somebody plays.
+ENV NODE_ENV=production \
+    TZ=Europe/Brussels
 WORKDIR /app
 
 # `node_modules` comes across whole rather than through `pnpm deploy --prod`,

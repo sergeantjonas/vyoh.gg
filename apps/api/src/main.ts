@@ -9,7 +9,7 @@ import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { AppModule } from './app.module';
 import { BackgroundWork } from './background/background-work.service';
-import { requireEnv, resolveCorsOrigin } from './env';
+import { readWebOrigin, requireEnv, resolveCorsOrigin } from './env';
 import { FallbackExceptionFilter } from './fallback-exception.filter';
 import { HttpLoggingInterceptor } from './http-logging.interceptor';
 import { RiotExceptionFilter } from './riot/riot.exception-filter';
@@ -21,13 +21,10 @@ async function bootstrap() {
   // never succeed — better to fail at start than to look healthy and lock the
   // owner out of their own status page. `SESSION_COOKIE_DOMAIN` is deliberately
   // absent: empty is its correct dev value, which `requireEnv` rejects.
-  requireEnv('OWNER_GITHUB_USER_ID');
-  requireEnv('GITHUB_OAUTH_CLIENT_ID');
+  // Production has the id of its own GitHub app in the code (`auth.config.ts`).
+  if (process.env.NODE_ENV !== 'production') requireEnv('GITHUB_OAUTH_CLIENT_ID');
   requireEnv('GITHUB_OAUTH_CLIENT_SECRET');
   requireEnv('SESSION_SECRET');
-  // Only in production: unset, `resolveCorsOrigin` falls back to any localhost
-  // port, which is right for dev and wrong for a public deploy.
-  if (process.env.NODE_ENV === 'production') requireEnv('WEB_ORIGIN');
 
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
   // Nothing downstream reads `req.ip` today, but Express resolves it to
@@ -50,7 +47,7 @@ async function bootstrap() {
   // the same site. Safe alongside the origin allowlist above — a credentialed
   // request is only honoured against an echoed origin, never a wildcard.
   app.enableCors({
-    origin: resolveCorsOrigin(process.env.WEB_ORIGIN),
+    origin: resolveCorsOrigin(readWebOrigin(process.env)),
     credentials: true,
   });
   const port = Number(process.env.PORT ?? 2010);

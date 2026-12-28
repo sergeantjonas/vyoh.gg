@@ -16,7 +16,7 @@
 
 import { envOrigin } from './env-origin';
 
-const PRODUCTION_ORIGIN = 'https://vyoh.gg';
+export const PRODUCTION_ORIGIN = 'https://vyoh.gg';
 
 /** Absolute origin of the site, no trailing slash. */
 export const SITE_URL: string = envOrigin(import.meta.env.VITE_SITE_URL, PRODUCTION_ORIGIN);

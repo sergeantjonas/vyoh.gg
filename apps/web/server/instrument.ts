@@ -1,12 +1,11 @@
 import { setSourceMapsSupport } from 'node:module';
 import * as Sentry from '@sentry/node';
-import { DATA_COLLECTION, scrubPayload } from '@vyoh/shared';
+import { DATA_COLLECTION, pageServerDsn, scrubPayload } from '@vyoh/shared';
 import { isClientDisconnect } from './client-disconnect.ts';
 
 /**
  * Error reporting for the SSR tier. Imported first in `index.ts` for its side
- * effect; an absent `SENTRY_DSN` disables the SDK, so this is inert until the
- * value is set and silent in every local run.
+ * effect. Only the live version has a DSN, and without one the SDK is off.
  *
  * Kept erasable-syntax-only along with the rest of `server/` — this file runs as
  * raw TypeScript under Node's type stripping, not through a build.
@@ -19,17 +18,14 @@ import { isClientDisconnect } from './client-disconnect.ts';
 setSourceMapsSupport(true, { nodeModules: false });
 
 Sentry.init({
-  dsn: process.env.SENTRY_DSN,
+  dsn: pageServerDsn(process.env),
   environment: process.env.NODE_ENV ?? 'development',
   release: process.env.BUILD_COMMIT || undefined,
   dataCollection: DATA_COLLECTION satisfies Sentry.ExhaustiveDataCollection,
   // Repeats are sent too, for the reason in the api's `instrument.ts`.
   integrations: (defaults) => defaults.filter(({ name }) => name !== 'Dedupe'),
-  // Tracing is omitted rather than zeroed, and `|| 1` rather than `??`, for the reasons
-  // spelled out in the api's `instrument.ts`: a zero still installs the whole
-  // performance stack, and a set-but-empty sample rate parses to 0 and silently
-  // discards every error.
-  sampleRate: Number(process.env.SENTRY_SAMPLE_RATE || 1),
+  // Tracing is omitted rather than zeroed, for the reason in the api's
+  // `instrument.ts`: a zero still installs the whole performance stack.
   beforeSend: (event) => (isClientDisconnect(event) ? null : scrubPayload(event)),
   beforeSendTransaction: scrubPayload,
   beforeBreadcrumb: scrubPayload,

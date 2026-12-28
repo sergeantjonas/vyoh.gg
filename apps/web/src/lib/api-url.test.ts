@@ -1,7 +1,22 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { API_PUBLIC_URL, API_URL } from './api-url';
 
 describe('api base', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.resetModules();
+  });
+
+  it('is the live api in a build, unless VITE_API_URL names another', async () => {
+    vi.stubEnv('PROD', true);
+    vi.resetModules();
+    expect((await import('./api-url')).API_PUBLIC_URL).toBe('https://api.vyoh.gg');
+
+    vi.stubEnv('VITE_API_URL', 'http://localhost:3910');
+    vi.resetModules();
+    expect((await import('./api-url')).API_PUBLIC_URL).toBe('http://localhost:3910');
+  });
+
   it('falls back to the dev api origin when VITE_API_URL is unset', () => {
     // Over a hundred fetch assertions across the suite compare against this
     // literal. This is the one place that states it, so a changed fallback

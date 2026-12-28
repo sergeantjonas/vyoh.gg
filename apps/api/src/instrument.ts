@@ -28,12 +28,6 @@ Sentry.init({
   // OpenTelemetry, builds a span per request and throws it away. Absent is what
   // actually means "no tracing", and tracing is the largest quota consumer
   // while buying nothing here — paint budgets are measured in the browser.
-  //
-  // `|| 1` rather than `??`: a set-but-empty `SENTRY_SAMPLE_RATE=` yields
-  // `Number("") === 0`, which the SDK accepts as a valid rate and then drops
-  // every error while still looking enabled. That is the worst failure this
-  // file can have, so empty falls back rather than being honoured.
-  sampleRate: Number(process.env.SENTRY_SAMPLE_RATE || 1),
   beforeSend: (event) => scrubPayload(dropQueryValues(event)),
   beforeSendTransaction: scrubPayload,
   beforeBreadcrumb: scrubPayload,

@@ -1,21 +1,17 @@
 import * as Sentry from '@sentry/react';
-import { DATA_COLLECTION, scrubPayload } from '@vyoh/shared';
+import { DATA_COLLECTION, scrubPayload, WEB_SENTRY_DSN } from '@vyoh/shared';
 import { API_URL } from './lib/api-url';
 import { BENIGN_ERROR_PATTERNS, type EarlyError, earlyErrorValue } from './lib/early-errors';
 import type { ErrorTier } from './lib/report-error';
+import { PRODUCTION_ORIGIN } from './lib/site-url';
 
 /**
  * Error reporting for the browser. Imported first in `client.tsx` for its side
  * effect, so the SDK's global handlers are installed before anything hydrates.
  *
- * The DSN is a **build** argument, not a runtime one: Vite bakes it into the
- * bundle, so changing it means rebuilding the web image rather than editing a
- * file on the box. That puts it in the same class as `VITE_API_URL`. It is
- * public by design — a DSN is an ingest endpoint, not a credential — which is
- * why it rides a GitHub Actions repository *variable* rather than a secret.
- *
- * An absent DSN disables the SDK, so this is inert until the value is set and
- * silent in every local run and every test.
+ * Only a page on the live address has a DSN, and without one the SDK is off, so
+ * every local run and every test is silent. `VITE_SENTRY_DSN` is for a trial of a
+ * build, with a stand-in for Sentry.
  *
  * Loaded as its own chunk rather than statically, so the SDK's ~27 kB stays off
  * the initial bundle and the route budget in docs/repo-conventions-web.md still
@@ -51,7 +47,9 @@ function isApiUnreachable(error: unknown): boolean {
 }
 
 Sentry.init({
-  dsn: import.meta.env.VITE_SENTRY_DSN,
+  dsn:
+    import.meta.env.VITE_SENTRY_DSN ||
+    (globalThis.location?.origin === PRODUCTION_ORIGIN ? WEB_SENTRY_DSN : undefined),
   enabled: !isAutomatedBrowser(),
   environment: import.meta.env.MODE,
   // `vite.config.ts` falls back to "dev" when no BUILD_COMMIT is set and there
@@ -64,14 +62,10 @@ Sentry.init({
   // covers the same events once the SDK's own handler is the one catching them.
   ignoreErrors: [...BENIGN_ERROR_PATTERNS],
   dataCollection: DATA_COLLECTION satisfies Sentry.ExhaustiveDataCollection,
-  // `|| 1` rather than `??`, for the reason spelled out in the api's
-  // `instrument.ts`: a set-but-empty value parses to 0, which the SDK accepts
-  // as valid and then uses to discard every error while still looking enabled.
-  //
-  // The lever matters more here than on either server. This is the only tier
-  // whose event volume scales with visitors rather than with owner activity,
-  // so it is the one that can burn a month of quota in an afternoon.
-  sampleRate: Number(import.meta.env.VITE_SENTRY_SAMPLE_RATE || 1),
+  // Every error. This is the only tier whose volume grows with the visitors, so
+  // it is the first to turn down when it burns the month's quota. Not to 0: the
+  // SDK then drops everything while still looking enabled.
+  sampleRate: 1,
   // Tracing is omitted rather than zeroed: the SDK gates on `!= null`, so a
   // zero still installs the whole performance stack and builds a span per
   // navigation before discarding it.

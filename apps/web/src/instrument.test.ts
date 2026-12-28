@@ -1,3 +1,4 @@
+import { WEB_SENTRY_DSN } from '@vyoh/shared';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { API_URL } from './lib/api-url';
 
@@ -29,6 +30,24 @@ describe('instrument', () => {
 
   afterEach(() => {
     vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  });
+
+  it.each([
+    ['the live site', 'https://vyoh.gg', '', WEB_SENTRY_DSN],
+    ['a build on the laptop', 'http://localhost:3909', '', undefined],
+    [
+      'a trial with a stand-in',
+      'http://localhost:3909',
+      'http://a@localhost/1',
+      'http://a@localhost/1',
+    ],
+  ])('sends the errors of %s to the right place', async (_, origin, standIn, dsn) => {
+    vi.stubGlobal('location', { origin });
+    vi.stubEnv('VITE_SENTRY_DSN', standIn);
+    await loadWith({ webdriver: false, userAgent: CHROME });
+
+    expect(init).toHaveBeenCalledWith(expect.objectContaining({ dsn }));
   });
 
   it.each([
