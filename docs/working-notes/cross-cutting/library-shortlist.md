@@ -616,7 +616,7 @@ What it is: The other major spring-physics animation library; predates Motion (F
 Why we kept Motion:
 
 - Motion's layout animation API (`layout`, `layoutId`) has no equivalent in react-spring. We rely on it heavily.
-- LazyMotion's `domMax` mode keeps the bundle reasonable while preserving all features (see [CLAUDE.md](../../../CLAUDE.md) — "do not downgrade to `domAnimation`").
+- LazyMotion's `domLayout` mode keeps the bundle reasonable while preserving all features (see [CLAUDE.md](../../../CLAUDE.md) — "do not downgrade to `domAnimation`").
 - Motion's recent rebrand (Framer Motion → Motion) consolidated the React + JS APIs; react-spring's API has not converged with the platform the same way.
 
 When to reconsider: If Motion's licensing changes adversely (currently MIT). Not a real risk as of 2026.

@@ -7,7 +7,7 @@ Investigation started after the main roadmaps (views, match-depth, trends) shipp
 ## Tooling in place
 
 - **Bundle visualizer:** `rollup-plugin-visualizer` added as devDep. Run `ANALYZE=1 pnpm run build` from `apps/web/` to emit `dist/stats.html` (treemap) + `dist/stats.json` (parseable). Gated by `process.env.ANALYZE === "1"` in [apps/web/vite.config.ts](../../../apps/web/vite.config.ts) so normal builds are unaffected.
-- **Bundle budget:** `size-limit` configured in [apps/web/.size-limit.cjs](../../../apps/web/.size-limit.cjs) (not `package.json`). Run `pnpm run size` (full report) or `pnpm run size:cc` (silent, exit-code only — CI-friendly) after a build. Current budgets: **initial JS 272 kB gzip** (~3.1% headroom over 263.71 kB, 2026-10-17), Recharts lazy chunk 85 kB gzip (~20% over 68.26 kB). The check reads `dist/client/`, so the pattern is `pnpm run build && pnpm run size:cc`. The initial-JS entry derives its file list from `dist/client/.vite/manifest.json` at config load and **throws** if the walk looks partial — see the 2026-07-25 and 2026-07-26 sections below for why.
+- **Bundle budget:** `size-limit` configured in [apps/web/.size-limit.cjs](../../../apps/web/.size-limit.cjs) (not `package.json`). Run `pnpm run size` (full report) or `pnpm run size:cc` (silent, exit-code only — CI-friendly) after a build. Current budgets: **initial JS 272 kB gzip** (~1.7% headroom over 267.4 kB, 2026-12-28), Recharts lazy chunk 83 kB gzip (~6% over 78.4 kB). The check reads `dist/client/`, so the pattern is `pnpm run build && pnpm run size:cc`. The initial-JS entry derives its file list from `dist/client/.vite/manifest.json` at config load and **throws** if the walk looks partial — see the 2026-07-25 and 2026-07-26 sections below for why.
 - **Web Vitals:** wired via [apps/web/src/lib/web-vitals.ts](../../../apps/web/src/lib/web-vitals.ts) + dev-only [PerfOverlay](../../../apps/web/src/components/perf-overlay.tsx) gated by `usePerfFlag()`. Live updates enabled (`reportAllChanges: true` for CLS/INP/LCP). Activation: append `?perf` (or `?perf=1`) once — persists to `localStorage` for the session, survives TanStack Router validateSearch stripping. Clear `vyoh:perf` from localStorage to disable.
 - **Lighthouse:** run it from Chrome against `vite preview`; the readings below predate that and come from the PerfOverlay. Firefox lacks the live CPU-throttling Chrome offers, so deeper throttled measurement requires Chrome/Edge.
 
@@ -45,12 +45,40 @@ Notable lazy chunk: **`CategoricalChart-*.js` (Recharts) at 68.25 kB gzip / 230.
 The 112 kB / 28.5% motion footprint is **intentional spend**, not a misconfiguration:
 
 - `LazyMotion + m` is already used everywhere (`m` in 48/53 files, `useReducedMotion` in 26/53).
-- No stray `framer-motion` direct imports; the `framer-motion` 29 kB is a transitive dep of `motion@12`.
-- `domMax` is the right preset because the app uses `layoutId` (6 sites: nav pill, tab pill, card morph, match-count selector, champion-sort selector, champion table). Downgrading to `domAnimation` would break those.
-- Motion v12 has no "animation + layout but no drag" intermediate preset.
-- Async-loading the feature pack via `features={() => import(...)}` would save 50-80 kB but cause first-render animation misses — unacceptable for the showpiece brand.
+- No stray `framer-motion` direct imports; the `framer-motion` 29 kB is a transitive dep of `motion`.
+- `domLayout` is the right preset because the app uses `layoutId` (nav pill, tab underlines, the selectors, the identity that moves into the strip) and nothing uses drag or pan. Downgrading to `domAnimation` would break those. Motion 12 had no such preset, so it was `domMax` until 2026-12-28.
+- Loading the features with an `import()` keeps the entrances away for longer. Refused in May 2026 on that expectation, and measured on 2026-12-28 with motion 15, below.
 
 **Rule for future perf work:** target non-visual code (eager imports, unused libs). Don't propose downgrading motion features, async-loading the pack, or removing decorative motion usage to "save weight."
+
+### Motion 15, 2026-12-28
+
+| | First script | With the recap page | With `/` |
+|---|---|---|---|
+| motion 12.43, `domMax` | 259.4 kB | 279.2 kB | 329.3 kB |
+| motion 15, `domMax` | 271.7 kB | 291.6 kB | 347.8 kB |
+| **motion 15, `domLayout`** | **267.4 kB** | **287.3 kB** | **342.2 kB** |
+| motion 15, `domLayout` loaded later | 231.4 kB | 291.6 kB | 347.9 kB |
+
+Loading it later looks like 36 kB won, and is not. The server writes the entrance of nearly every page as hidden, so the headline waits for that chunk. When the headline is half visible, against motion 12, in Chromium behind nginx with HTTP/2 (median of 14 to 18 loads, of which the slowest and the fastest differ by 150 to 740 ms):
+
+| | In the first script | Later | Later, with a `modulepreload` in the document |
+|---|---|---|---|
+| 4 Mbit, 100 ms: `/` | −148 ms | +314 ms | +35 ms |
+| 4 Mbit, 100 ms: recap | +24 ms | +276 ms | +146 ms |
+| 4 Mbit, 100 ms: 404 page | +18 ms | +413 ms | +395 ms |
+| 50 Mbit, 15 ms: `/` | +9 ms | +14 ms | +35 ms |
+| 50 Mbit, 15 ms: recap | +19 ms | +30 ms | +31 ms |
+
+The −148 ms is chance: in a second series on 4 Mbit, with the build that shipped, `/` came 13 ms later than with motion 12, the recap 33 and the 404 page 2. The 8 kB more explain about 16. What counts is that loading later is slower in each row.
+
+The preload also delays the first paint on 4 Mbit by 50 to 90 ms, because rolldown splits the chunk into eight files that share the line with the stylesheets. Grouping them into one made the first script or the pages larger.
+
+Motion 15 writes the opacity 0 of an entrance as 0.001, so a browser counts hidden text as painted. **So LCP can drop on a page whose largest text has an entrance, without anyone seeing it sooner.** Keep that in mind for the field data from the deploy on.
+
+Of the 13 kB more on `/`, 8 are in the first script and the rest mostly in the function `animate()` (`count-up.tsx`). The five `motion.div` there became `m.div`, because `motion` of version 15 brings a loader for layout and drag, 1.6 kB.
+
+An element that is leaving is `inert` since motion 15: it takes no clicks, and focus inside it goes to the page when the fade begins, where it did so at the end of it.
 
 ## Open levers (non-motion)
 

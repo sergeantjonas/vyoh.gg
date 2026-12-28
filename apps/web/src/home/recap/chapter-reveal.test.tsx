@@ -29,8 +29,9 @@ describe('ChapterReveal', () => {
     expect(wrapper).toBeTruthy();
     expect(wrapper?.tagName).toBe('DIV');
     // Initial state: opacity 0, translateY at the rise offset. motion sets
-    // these inline via the `initial` prop.
-    expect(wrapper?.style.opacity).toBe('0');
+    // these inline via the `initial` prop, and writes 0 as 0.001 so that a
+    // browser counts the element as painted.
+    expect(wrapper?.style.opacity).toBe('0.001');
   });
 
   it('renders the end-state plainly under reduced motion (no inline opacity, no motion wrapper)', () => {
@@ -72,7 +73,7 @@ describe('ChapterReveal', () => {
       </ChapterReveal>,
     );
     const wrapper = container.querySelector("[data-testid='content']")?.parentElement;
-    expect(wrapper?.style.opacity).toBe('0');
+    expect(wrapper?.style.opacity).toBe('0.001');
   });
 
   it('applies a blur filter at the initial state when the blur prop is set (hero-tier reveal)', () => {

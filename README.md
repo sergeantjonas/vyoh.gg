@@ -25,7 +25,7 @@ Next: TFT integration, owner auth + admin surfaces, and the pre-deploy sweep. Op
 
 ## Stack
 
-- **Frontend** — React 19, Vite 8, Tailwind CSS 4, shadcn-style primitives, motion (with `LazyMotion` `domMax` features for `layoutId` animations), TanStack Router (file-based) + TanStack Query 5, Recharts (lazy-loaded with the trends route), Radix UI primitives (Dialog + Tooltip), Sonner for toast feedback, react-calendar-heatmap for the activity grid, react-blurhash for splash placeholders, web-vitals for real-user perf metrics.
+- **Frontend** — React 19, Vite 8, Tailwind CSS 4, shadcn-style primitives, motion (with `LazyMotion` `domLayout` features for `layoutId` animations), TanStack Router (file-based) + TanStack Query 5, Recharts (lazy-loaded with the trends route), Radix UI primitives (Dialog + Tooltip), Sonner for toast feedback, react-calendar-heatmap for the activity grid, react-blurhash for splash placeholders, web-vitals for real-user perf metrics.
 - **Build-time tooling (`tools/`)** — separate workspace for asset/precompute scripts. Houses `champion-assets/`, which uses node-vibrant + sharp + blurhash to derive a static JSON of per-champion dominant color and blurhash placeholders consumed at runtime, and `perf-probe/`, a Playwright compositor/paint probe that backs the per-route paint budgets in [docs/repo-conventions.md](docs/repo-conventions.md).
 - **Backend** — NestJS 12, built by SWC; Vitest in both apps via `unplugin-swc` (so decorator metadata works without Jest). Bottleneck rate limiter (per-regional cluster, chained 20 req/s + 100 req/2 min) plus a custom `RiotExceptionFilter` that maps Riot errors to friendly HTTP status codes. Server-side OG card rendering via `satori` + `@resvg/resvg-js`.
 - **Database** — Postgres 16 (Docker Compose), Prisma 7 with the new driver-adapter API (`@prisma/adapter-pg` + `prisma.config.ts`). `Summoner` and `Match` (composite key `(matchId, puuid)`) tables back the per-summoner cache.
@@ -130,7 +130,7 @@ Web bundle size is a deliberate, ongoing budget. Each layer of the bootstrap was
 
 Plus the Geist variable font, split into per-script woff2 files: Latin 28.4 kB, Latin-ext 15.3 kB, Cyrillic 14.7 kB — only the matching locale loads per visitor.
 
-The biggest single jump in the bootstrap was `motion/react` (+39 kB gzip). Once routes landed it was reined in by `LazyMotion` (`domMax` features only, loaded once at the root) plus per-route code splitting; the web-bundle size budget is now enforced as a dedicated CI job.
+The biggest single jump in the bootstrap was `motion/react` (+39 kB gzip). Once routes landed it was reined in by `LazyMotion` (only the features in use, loaded once at the root) plus per-route code splitting; the web-bundle size budget is now enforced as a dedicated CI job.
 
 **Real-user web vitals.** Beyond the build-time bundle budget, the web app reports the standard [Core Web Vitals](https://web.dev/articles/vitals) at runtime — LCP, INP, CLS, FCP, TTFB. Each metric streams from [apps/web/src/lib/web-vitals.ts](apps/web/src/lib/web-vitals.ts) to a multi-subscriber bus, with a console reporter wired by default (color-coded by `good` / `needs-improvement` / `poor`). A live overlay is available on any page by appending `?perf=1` to the URL — useful for local dev and for pulling numbers off the deployed site without DevTools. Additional sinks (an analytics endpoint, a Grafana exporter) plug into the same bus.
 

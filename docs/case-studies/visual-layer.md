@@ -2,7 +2,7 @@
 
 ## TL;DR
 
-Five visual-layer decisions that look like trivia individually but break the product when any one regresses: the splash backdrop lives in a Provider at the *root* layout, not the leaf routes, so it persists across sub-tab navigation; the active-champion context lives in a non-route file because nesting it inside a TanStack Router file caused the bundler to instantiate two separate context instances; the route-transition `AnimatePresence` is keyed on the *first path segment* so inner tab switches don't re-mount the LoL header; the `LazyMotion` feature bundle is `domMax`, not `domAnimation`, because the lighter bundle silently disables layout animations; and Radix Tooltips are portalled to escape `overflow-hidden` ancestors. None of these are interesting on their own. All five together are the difference between "the page feels coherent across navigation" and "everything flickers on every click."
+Five visual-layer decisions that look like trivia individually but break the product when any one regresses: the splash backdrop lives in a Provider at the *root* layout, not the leaf routes, so it persists across sub-tab navigation; the active-champion context lives in a non-route file because nesting it inside a TanStack Router file caused the bundler to instantiate two separate context instances; the route-transition `AnimatePresence` is keyed on the *first path segment* so inner tab switches don't re-mount the LoL header; the `LazyMotion` feature bundle is `domLayout`, not `domAnimation`, because the lighter bundle silently disables layout animations; and Radix Tooltips are portalled to escape `overflow-hidden` ancestors. None of these are interesting on their own. All five together are the difference between "the page feels coherent across navigation" and "everything flickers on every click."
 
 ## SplashProvider at the root
 
@@ -88,17 +88,17 @@ A second `AnimatePresence` inside `$accountSlug.tsx` handles the inner sub-tab t
 
 The seam between them is implicit — the outer presence never *sees* an inner navigation because `scope` doesn't change. The two presences never compete for the same DOM, so there's no transition-clobbering. This is what "compose, don't coordinate" looks like for animation state.
 
-## LazyMotion features must be domMax
+## LazyMotion features must include layout
 
 The motion bundle posture is documented in [motion-without-gimmicks.md](./motion-without-gimmicks.md). The constraint specific to this visual layer:
 
 ```ts
-<LazyMotion features={domMax}>
+<LazyMotion features={domLayout}>
 ```
 
-`domAnimation` is the lighter bundle (~half the size of `domMax`). Switching to it silently disables *layout animations* — `m.div` with `layout` or `layoutId` props stops animating, falling back to a hard cut. The sliding nav pill, the LoL sub-tab underline that travels between active tabs, and the trend-count selector all rely on `layoutId`. They keep rendering (so the page doesn't crash or look obviously broken) but stop animating — a regression that's easy to miss in PR review because nothing looks wrong, the page just feels less alive.
+`domAnimation` is the lighter bundle. Switching to it silently disables *layout animations* — `m.div` with `layout` or `layoutId` props stops animating, falling back to a hard cut. The sliding nav pill, the LoL sub-tab underline that travels between active tabs, and the trend-count selector all rely on `layoutId`. They keep rendering (so the page doesn't crash or look obviously broken) but stop animating — a regression that's easy to miss in PR review because nothing looks wrong, the page just feels less alive.
 
-The cost is ~5 KB gzip on the deferred chunk. Accepted because the alternative is a silent feature regression on the most visible interactive elements.
+The cost is part of the first script. Accepted because the alternative is a silent feature regression on the most visible interactive elements. `domMax` would add drag for 4 KB more, which nothing here uses.
 
 ## Radix Tooltip with portal and collision detection
 
@@ -132,7 +132,7 @@ Each of these decisions has a low-effort regression path:
 
 - Moving `SplashProvider` inside the `<Outlet />` subtree (refactor that "feels cleaner") would re-introduce the cross-route flash.
 - Inlining the hover-champion context back into a route file (an "encapsulation" PR) would re-introduce the dual-instance bug, but only on routes that happen to resolve via the directory path — silently passing tests that touch only the file-resolved routes.
-- Downgrading `domMax` to `domAnimation` (a bundle-size PR) would disable layout animations silently.
+- Downgrading `domLayout` to `domAnimation` (a bundle-size PR) would disable layout animations silently.
 - Removing the Radix `Portal` wrapper (a "we don't need this, the content fits") would clip tooltips when content gets longer.
 
 The cluster of patterns is therefore *worth documenting as patterns*, not just as code. The shipped state is correct; the failure modes from accidentally regressing any one of them are subtle enough that a PR reviewer wouldn't necessarily catch them. The intended use of this case study is exactly that — a thing to point at in review when one of these guardrails comes under pressure.
@@ -146,7 +146,7 @@ What from this case study is still load-bearing in the current codebase:
 - `SplashProvider` mounted at the root layout (unchanged).
 - Owner-sequence claims-stack picking the deepest active claim — still how a sub-route like Live overrides the LoL layout's top-played claim.
 - Outer `AnimatePresence` keyed on the first path segment (unchanged).
-- `LazyMotion` `domMax` feature bundle (unchanged).
+- `LazyMotion` with layout animations (`domMax` until 2026-12-28, `domLayout` of Motion 15 since).
 - Radix Tooltip portal escape from `overflow-hidden` ancestors (unchanged).
 
 What's archived:

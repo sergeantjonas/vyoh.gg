@@ -89,6 +89,16 @@ describe('getRouter', () => {
     expect(props?.reducedMotion).toBe('user');
   });
 
+  it('loads layout animations at once, for everything with layout or layoutId', () => {
+    // Without them the tab underlines and pills still render and only stop
+    // gliding, so no other test fails.
+    const wrapped = getRouter().options.Wrap?.({ children: null });
+    const lazyMotion = findElementByType(wrapped ?? null, 'LazyMotion');
+
+    const props = lazyMotion?.props as { features?: unknown } | undefined;
+    expect(props?.features).toHaveProperty('layout');
+  });
+
   it('provides the same QueryClient it puts in router context', () => {
     // Two clients would type-check fine and silently double the cache: loaders
     // would prime one and components would read the other.

@@ -1,6 +1,17 @@
 import { cleanup } from '@testing-library/react';
 import { afterEach, beforeEach, vi } from 'vitest';
 
+// Cancelling an animation rejects its `finished` promise, and no browser reports
+// that as an unhandled rejection. happy-dom does, and Motion cancels one whenever
+// an element leaves before its animation ends. Tests of `server/` have no DOM.
+if (typeof Animation !== 'undefined') {
+  const cancel = Animation.prototype.cancel;
+  Animation.prototype.cancel = function (this: Animation) {
+    this.finished.catch(() => {});
+    cancel.call(this);
+  };
+}
+
 // Every test starts with a `fetch` that refuses to reach the network and
 // records the attempt. A test that triggers a real request fails in `afterEach`
 // naming the URL, instead of quietly succeeding.
