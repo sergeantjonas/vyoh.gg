@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { DATA_COLLECTION } from "./data-collection.ts";
 
-// Sentry's own rule: a header passes when its name contains an allowed one.
+// Sentry's own rule: a header passes when its name contains an allowed one,
+// whatever the capitals in either.
 const passes = (header: string) =>
-  DATA_COLLECTION.httpHeaders.request.allow.some((name) => header.includes(name));
+  DATA_COLLECTION.httpHeaders.request.allow.some((name) =>
+    header.toLowerCase().includes(name.toLowerCase())
+  );
 
 describe("DATA_COLLECTION", () => {
   it.each([
