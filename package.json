@@ -27,7 +27,8 @@
     "verify:cc": "pnpm run check:cc && pnpm run typecheck:cc && pnpm run test:cc"
   },
   "devDependencies": {
-    "@biomejs/biome": "1.9.4",
+    "@biomejs/biome": "2.6.12",
+    "@vyoh/platform": "0.6.0",
     "concurrently": "10.1.0",
     "playwright": "1.66.1",
     "typescript": "7.1.2"
