@@ -101,7 +101,12 @@ describe("POST /rum", () => {
 
   it("answers a JSON body past the limit of Nest's own parser with 413, not 500", async () => {
     const body = JSON.stringify({ ...BEACON, pad: "x".repeat(101 * 1024) });
-    expect((await post(body, "application/json")).status).toBe(413);
+    const res = await post(body, "application/json");
+    expect(res.status).toBe(413);
+    expect(await res.json()).toEqual({
+      statusCode: 413,
+      message: "request entity too large",
+    });
   });
 
   it("answers a gzip body that inflates past the limit with 413, not 500", async () => {
@@ -110,6 +115,11 @@ describe("POST /rum", () => {
     const bomb = gzipSync(JSON.stringify({ ...BEACON, pad: "x".repeat(20_000) }));
     const res = await post(bomb, undefined, { "content-encoding": "gzip" });
     expect(res.status).toBe(413);
+  });
+
+  it("answers a body that is not the gzip it says it is with 400, not 500", async () => {
+    const res = await post("{}", undefined, { "content-encoding": "gzip" });
+    expect(res.status).toBe(400);
   });
 
   it("answers an unsupported charset with 415, not 500", async () => {
