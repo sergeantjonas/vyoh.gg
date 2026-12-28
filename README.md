@@ -82,7 +82,7 @@ pnpm --filter @vyoh/api test:database      # tests against a real postgres (dock
 pnpm --filter @vyoh/web build              # production build with bundle report
 ```
 
-CI runs `pnpm ci:check` (Biome in non-writing CI mode), `pnpm typecheck`, `pnpm -r test --coverage` (uploaded to Codecov), the migrations against a real Postgres, a production `pnpm audit`, and a web-bundle size budget on every PR and every push to `main`.
+CI runs `pnpm ci:check` (Biome in non-writing CI mode), `pnpm typecheck`, the tests, the migrations against a real Postgres, a production `pnpm audit`, and a web-bundle size budget on every PR and every push to `main`. After a merge, `coverage.yml` measures the coverage for Codecov and is red below a package's minimum. It blocks nothing.
 
 ## Deployment
 
