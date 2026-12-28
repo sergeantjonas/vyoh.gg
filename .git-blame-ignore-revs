@@ -1,0 +1,5 @@
+# Commits that only changed the format. GitHub reads this file by itself, and
+# `pnpm bootstrap` tells git on this machine to (docs/repo-conventions.md).
+
+# 2026-12-28, the shared settings of Biome 2
+41e4665e8eafdd69ca73ccf298752dffc0c96b4f
