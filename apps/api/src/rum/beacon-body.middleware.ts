@@ -1,4 +1,4 @@
-import { BadRequestException, HttpException } from "@nestjs/common";
+import { BadRequestException } from "@nestjs/common";
 import { text } from "body-parser";
 import type { NextFunction, Request, Response } from "express";
 
@@ -12,22 +12,9 @@ import type { NextFunction, Request, Response } from "express";
  */
 export const RUM_BODY_LIMIT = "4kb";
 
-const parseText = text({ type: "text/plain", limit: RUM_BODY_LIMIT });
-
-// body-parser fails with its own http-errors (413 too large, 415 bad charset or
-// encoding, 400 aborted), which Nest's filter does not recognise and would
-// answer, log and report as a 500. A gzip body that inflates past the limit
-// gets through nginx's size cap, so this is reachable by anyone.
-export function readBeaconText(req: Request, res: Response, next: NextFunction): void {
-  parseText(req, res, (err?: unknown) => {
-    const status = (err as { status?: unknown } | undefined)?.status;
-    if (typeof status === "number" && status >= 400 && status < 500) {
-      next(new HttpException((err as Error).message, status));
-      return;
-    }
-    next(err);
-  });
-}
+// A gzip body that inflates past the limit gets through nginx's size cap, so
+// anyone can make this fail. `FallbackExceptionFilter` answers that with a 413.
+export const readBeaconText = text({ type: "text/plain", limit: RUM_BODY_LIMIT });
 
 export function parseBeaconJson(req: Request, _res: Response, next: NextFunction): void {
   if (typeof req.body === "string") {
