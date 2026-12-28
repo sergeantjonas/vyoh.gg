@@ -209,9 +209,6 @@ function momentCopy(args: {
     emblemYear,
     accentClass,
   } = args;
-  const A = ({ children }: { children: ReactNode }) => (
-    <Accent className={accentClass}>{children}</Accent>
-  );
   const defaultReceipt = matchStats ? matchStatsReceipt({ matchStats }) : null;
 
   if (momentType === 'RANK_UP' && rankUp) {
@@ -237,7 +234,9 @@ function momentCopy(args: {
       ariaLabel: `Rank up: ${toTitle}`,
       body: (
         <>
-          Climbed from <A>{fromTitle}</A> to <A>{toTitle}</A>, championed by <A>{displayName}</A>.
+          Climbed from <Accent className={accentClass}>{fromTitle}</Accent> to{' '}
+          <Accent className={accentClass}>{toTitle}</Accent>, championed by{' '}
+          <Accent className={accentClass}>{displayName}</Accent>.
         </>
       ),
       receipt: defaultReceipt,
@@ -262,7 +261,8 @@ function momentCopy(args: {
       ariaLabel: `Marathon session on ${displayName}`,
       body: (
         <>
-          <A>{marathon.matchCount}</A> ranked games in one sitting, capped on <A>{displayName}</A>.
+          <Accent className={accentClass}>{marathon.matchCount}</Accent> ranked games in one
+          sitting, capped on <Accent className={accentClass}>{displayName}</Accent>.
         </>
       ),
       // Marathon receipt leads with matchCount (the chapter's load-bearing
@@ -310,11 +310,13 @@ function momentCopy(args: {
       ariaLabel: `${isHot ? 'Hot streak' : 'Cold streak'} on ${displayName}`,
       body: isHot ? (
         <>
-          <A>{streak.length}</A> ranked wins in a row, last on <A>{displayName}</A>.
+          <Accent className={accentClass}>{streak.length}</Accent> ranked wins in a row, last on{' '}
+          <Accent className={accentClass}>{displayName}</Accent>.
         </>
       ) : (
         <>
-          <A>{streak.length}</A> ranked losses straight, last on <A>{displayName}</A>.
+          <Accent className={accentClass}>{streak.length}</Accent> ranked losses straight, last on{' '}
+          <Accent className={accentClass}>{displayName}</Accent>.
         </>
       ),
       // Streak receipt: the count is the lede; "in a row" / "straight" the
@@ -352,7 +354,8 @@ function momentCopy(args: {
       ariaLabel: `Return from hiatus on ${displayName}`,
       body: (
         <>
-          <A>{gapLabel}</A> away from ranked, then back on <A>{displayName}</A>.
+          <Accent className={accentClass}>{gapLabel}</Accent> away from ranked, then back on{' '}
+          <Accent className={accentClass}>{displayName}</Accent>.
         </>
       ),
       // Return receipt: gap is the lede ("Three months / 35 days"), "quiet"
@@ -392,11 +395,12 @@ function momentCopy(args: {
       ariaLabel: `Standout game on ${displayName}`,
       body: (
         <>
-          Posted a <A>{matchKdaLabel}</A> KDA on <A>{displayName}</A>
+          Posted a <Accent className={accentClass}>{matchKdaLabel}</Accent> KDA on{' '}
+          <Accent className={accentClass}>{displayName}</Accent>
           {factorLabel ? (
             <>
               {' '}
-              — <A>{factorLabel}</A> the 30-day baseline
+              — <Accent className={accentClass}>{factorLabel}</Accent> the 30-day baseline
             </>
           ) : null}
           .
@@ -450,16 +454,16 @@ function momentCopy(args: {
       ariaLabel: `Lifetime peak: ${rankTitle}`,
       body: (
         <>
-          Lifetime peak — <A>{rankTitle}</A>
+          Lifetime peak — <Accent className={accentClass}>{rankTitle}</Accent>
           {displayName ? (
             <>
-              , championed by <A>{displayName}</A>
+              , championed by <Accent className={accentClass}>{displayName}</Accent>
             </>
           ) : null}
           {peakYear !== null ? (
             <>
               {' '}
-              · <A>Season {peakYear}</A>
+              · <Accent className={accentClass}>Season {peakYear}</Accent>
             </>
           ) : null}
           .
@@ -490,8 +494,10 @@ function momentCopy(args: {
       ariaLabel: `Side-project of the month: ${displayName}`,
       body: (
         <>
-          Outside of <A>{anchorDisplayName}</A>, <A>{displayName}</A> took <A>{gameLabel}</A> this
-          month — <A>{wlLabel}</A>.
+          Outside of <Accent className={accentClass}>{anchorDisplayName}</Accent>,{' '}
+          <Accent className={accentClass}>{displayName}</Accent> took{' '}
+          <Accent className={accentClass}>{gameLabel}</Accent> this month —{' '}
+          <Accent className={accentClass}>{wlLabel}</Accent>.
         </>
       ),
       // Headline receipt: gameCount as the lede, with W/L as the substat.
@@ -525,7 +531,8 @@ function momentCopy(args: {
     ariaLabel: `Off-meta pick: ${displayName}`,
     body: (
       <>
-        Stepped off <A>{anchorDisplayName}</A> for a one-off run on <A>{displayName}</A>.
+        Stepped off <Accent className={accentClass}>{anchorDisplayName}</Accent> for a one-off run
+        on <Accent className={accentClass}>{displayName}</Accent>.
       </>
     ),
     receipt: defaultReceipt,
