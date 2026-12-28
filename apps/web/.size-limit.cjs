@@ -98,6 +98,10 @@ module.exports = [
     // serializer plugins sit in the root graph; no app module moved in or out
     // of the initial set. A security floor, not a feature, so the ceiling moves
     // and headroom returns to ~3 %.
+    //
+    // The ceiling stays on 2026-12-28: 259.4 kB → 267.4 kB with Motion 15,
+    // whose features are 12 kB larger, 4 of which went with drag. That leaves
+    // 1.7 %.
     name: 'initial JS (entry + static imports)',
     path: initialJsPaths(),
     limit: '272 kB',

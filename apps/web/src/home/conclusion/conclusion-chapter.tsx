@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router';
 import { formatRank } from '@vyoh/shared/lol/rank-history';
-import { motion } from 'motion/react';
+import { m } from 'motion/react';
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { currentBrusselsHour, paletteForHour } from '@/home/ambient-hero';
 import type { AtmosphereClaim } from '@/home/atmosphere/use-atmosphere-claim';
@@ -65,7 +65,7 @@ function ConclusionMasthead() {
   const steamPersona = steam?.personaName ?? null;
 
   return (
-    <motion.div
+    <m.div
       initial={false}
       animate={{ opacity: nudged ? 1 : 0 }}
       transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
@@ -177,7 +177,7 @@ function ConclusionMasthead() {
           </p>
         </Link>
       </ChapterReveal>
-    </motion.div>
+    </m.div>
   );
 }
 

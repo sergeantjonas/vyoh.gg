@@ -6,7 +6,7 @@ import {
   type LolAccount,
   verdictParagraph,
 } from '@vyoh/shared';
-import { motion } from 'motion/react';
+import { m } from 'motion/react';
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { CountUp } from '@/components/count-up';
 import { currentBrusselsHour, paletteForHour } from '@/home/ambient-hero';
@@ -409,7 +409,7 @@ function AhriChapterMasthead({
     if (nudged && !hasEntered) setHasEntered(true);
   }, [nudged, hasEntered]);
   return (
-    <motion.div
+    <m.div
       initial={false}
       animate={{ opacity: nudged ? 1 : 0 }}
       // 0.2s outer fade for back/forward chapter transitions — matches the
@@ -490,7 +490,7 @@ function AhriChapterMasthead({
           </p>
         </Link>
       </ChapterReveal>
-    </motion.div>
+    </m.div>
   );
 }
 

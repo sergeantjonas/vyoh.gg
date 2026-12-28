@@ -1,7 +1,7 @@
 import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createRouter } from '@tanstack/react-router';
 import { setupRouterSsrQueryIntegration } from '@tanstack/react-router-ssr-query';
-import { domMax, LazyMotion, MotionConfig } from 'motion/react';
+import { domLayout, LazyMotion, MotionConfig } from 'motion/react';
 import { lazy, StrictMode, Suspense } from 'react';
 import { AppErrorFallback, ErrorBoundary } from '@/components/error-boundary';
 import { Loader } from '@/components/loader';
@@ -128,7 +128,12 @@ export function getRouter() {
     Wrap: ({ children }) => (
       <StrictMode>
         <QueryClientProvider client={queryClient}>
-          <LazyMotion features={domMax}>
+          {/* Everything but drag and pan, which nothing here uses: an `m.*`
+              with either does nothing and reports nothing until this is
+              `domMax`. In the first script on purpose. Nearly every page opens
+              with a hidden entrance, and loaded later it kept the headline away
+              for longer (perf-baseline.md § Motion cost). */}
+          <LazyMotion features={domLayout}>
             {/* reducedMotion="user" drops transform + layout animations under
                 the OS preference while leaving opacity/color animations intact
                 — the "replace, don't disable" principle as a single switch.

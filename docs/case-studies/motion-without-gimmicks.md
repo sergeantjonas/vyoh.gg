@@ -2,7 +2,7 @@
 
 ## TL;DR
 
-The dashboard moves — match cards have ambient tilt, KDA numbers count up on first paint, freshly-arrived matches pulse green or red for a beat, and clicking a card transitions its rectangle into the detail-page hero rather than cutting. None of it is decorative. Each animation answers a *question the user would otherwise have to construct in their head*: where did this thing come from, what just changed, did the system register what I did. The discipline is mostly about what was *not* shipped — no parallax, no auto-rotating carousels, no entrance animations on cached data, no per-list-row stagger, no looping idle ambience outside the splash backdrop. Two structural decisions carry the rest: `LazyMotion + domMax` at the root so motion ships as a code-split chunk rather than baseline bundle weight, and `useReducedMotion` as a real branch in every animated component instead of a CSS afterthought.
+The dashboard moves — match cards have ambient tilt, KDA numbers count up on first paint, freshly-arrived matches pulse green or red for a beat, and clicking a card transitions its rectangle into the detail-page hero rather than cutting. None of it is decorative. Each animation answers a *question the user would otherwise have to construct in their head*: where did this thing come from, what just changed, did the system register what I did. The discipline is mostly about what was *not* shipped — no parallax, no auto-rotating carousels, no entrance animations on cached data, no per-list-row stagger, no looping idle ambience outside the splash backdrop. Two structural decisions carry the rest: one `LazyMotion` at the root that names exactly the features the app uses, and `useReducedMotion` as a real branch in every animated component instead of a CSS afterthought.
 
 ## The thesis
 
@@ -14,30 +14,28 @@ A "data dashboard" earns its motion budget by motion that *means something*. Thr
 
 Every animation in this app has to pass all three or it doesn't ship.
 
-## Bundle posture — LazyMotion + domMax
+## Bundle posture — LazyMotion + domLayout
 
-The full `motion/react` features bundle is ~30 KB gzipped. Loading it baseline-eagerly on a page where the user might never trigger an animation is a tax on the time-to-interactive of users who came for a number, not for choreography.
-
-`LazyMotion` defers the feature bundle and exposes `m.*` components that read features from context:
+The features behind `motion/react` are ~40 KB gzipped, and a `motion.div` brings what it might need. `LazyMotion` exposes `m.*` components that read their features from context instead, so one line decides what ships:
 
 ```tsx
-import { LazyMotion, domMax } from "motion/react";
+import { LazyMotion, domLayout } from "motion/react";
 
 function App() {
   return (
-    <LazyMotion features={domMax}>
+    <LazyMotion features={domLayout}>
       <Router />
     </LazyMotion>
   );
 }
 ```
 
-`domMax` is the kitchen-sink (drag, layout, exit animations, gesture handling). `domAnimation` is the smaller subset. The choice between them is a real one — `domAnimation` is half the size, but the card-to-detail return transition uses layout-driven WAAPI plus exit detection that depends on `AnimatePresence` features included only in `domMax`. The cost of the larger feature set is real; the choice was deliberate, not default.
+`domMax` is the kitchen-sink (drag, layout, exit animations, gesture handling). `domAnimation` is the smaller subset, without layout animations, and the sliding tab underlines and selector pills are layout animations. `domLayout`, which Motion 15 has, is everything but drag and pan. Nothing here uses Motion's drag or pan, so that saves 4 KB for nothing lost.
 
 Two consequences worth naming:
 
-- Every animated component imports from `motion/react` as `m.div` / `m.section` rather than `motion.div`. The lowercase form is the context-aware variant. A grep for `motion\.` in the codebase returns zero hits in component code; it shows up only in the type import.
-- The features bundle still has to *land* before the first animation fires. For below-the-fold animation this is invisible. For above-the-fold animation (the entrance of the Profile page itself) it means the first paint is the static layout, and the entrance plays on hydration tick. This trade is intentional — instant text beats animated text by a wide margin on perceived speed.
+- Every animated component uses `m.div` / `m.section` rather than `motion.div`. The short form is the context-aware variant.
+- The features are in the first script, although `LazyMotion` can load them with an `import()`. That made the first script 36 KB smaller, and the page slower: the server writes an entrance as hidden, so the headline waited for a second round trip. On a 4 Mbit line it came a quarter to half a second later. A smaller number on the bundle report is not the goal, text on the screen is.
 
 ## Reduced motion as a real branch
 
@@ -199,7 +197,7 @@ Each of these would have been a 10-line addition. Adding them collectively would
 ## What this earns
 
 - **A motion vocabulary the user reads as information.** Counts settle, cards travel, recent events pulse once. Each verb is reserved for one kind of event, so a return visit to the page parses the choreography at a glance.
-- **A baseline ceiling on bundle weight.** `LazyMotion` keeps the feature bundle out of the initial chunk. The animations land when they're needed, not when the route first paints.
+- **A baseline ceiling on bundle weight.** `LazyMotion` names the features that ship, and the size budget in CI fails when that grows unnoticed.
 - **A reduced-motion contract that's actually contractual.** Every animated component renders a non-animated path that carries the same information. A reduced-motion user never sees fewer numbers, they just see them statically.
 - **A pattern for shared-element transitions before View Transitions API stabilizes.** The card-to-hero replay works in every modern browser, falls back to a hard cut under reduced-motion, and doesn't depend on browser-native transition APIs landing.
 

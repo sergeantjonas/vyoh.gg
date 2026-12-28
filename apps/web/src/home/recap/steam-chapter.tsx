@@ -12,7 +12,7 @@ import {
   formatReleaseDateChip,
   verdictParagraphSteam,
 } from '@vyoh/shared';
-import { motion } from 'motion/react';
+import { m } from 'motion/react';
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 
 import { CountUp } from '@/components/count-up';
@@ -445,7 +445,7 @@ function SteamChapterTitleCard({
     if (nudged && !hasEntered) setHasEntered(true);
   }, [nudged, hasEntered]);
   return (
-    <motion.div
+    <m.div
       initial={false}
       animate={{ opacity: nudged ? 1 : 0 }}
       // 0.2s is short enough that the title card fully fades in during a
@@ -517,7 +517,7 @@ function SteamChapterTitleCard({
           ) : null}
         </Link>
       </ChapterReveal>
-    </motion.div>
+    </m.div>
   );
 }
 

@@ -50,10 +50,10 @@ Per-route chunks split cleanly (Trends 12 kB, MatchDetail 12 kB, Profile 29 kB) 
 The instinctive perf move on the audit is to shrink the 112 kB motion footprint. Three concrete options exist:
 
 1. Downgrade `domMax` to `domAnimation` — saves ~5 kB. Breaks every `layoutId` transition. Reject.
-2. Async-load the feature pack via `features={() => import("motion/feature-max")}` — saves 50–80 kB. The first paint after each navigation renders without features wired, so the first frame of every entrance animation gets dropped. The app's brand is in those entrance frames. Reject.
+2. Async-load the feature pack via `features={() => import("motion/feature-max")}` — saves 50–80 kB. The first paint after each navigation renders without features wired, so the first frame of every entrance animation gets dropped. The app's brand is in those entrance frames. Reject. *(Measured in December 2026 with server rendering and Motion 15: 36 kB off the first script, and a headline that shows a quarter to half a second later on a 4 Mbit line. Still rejected, now with numbers.)*
 3. Strip decorative motion usage — saves variable kB. Defeats the point of the project. Reject.
 
-What's actually in the 112 kB is *appropriately* sized for the features used: `LazyMotion + m` is everywhere (`m` imported in 48/53 motion-using files), `useReducedMotion` is honored in 26/53, no stray `framer-motion` direct imports leak the eager bundle (the visible `framer-motion` 29 kB inside the 112 kB total is a transitive dep of `motion@12`, not a duplicate), and `domMax` is the smallest preset that includes layout animations. Motion v12 has no "animation + layout but no drag" intermediate preset.
+What's actually in the 112 kB is *appropriately* sized for the features used: `LazyMotion + m` is everywhere (`m` imported in 48/53 motion-using files), `useReducedMotion` is honored in 26/53, no stray `framer-motion` direct imports leak the eager bundle (the visible `framer-motion` 29 kB inside the 112 kB total is a transitive dep of `motion@12`, not a duplicate), and `domMax` is the smallest preset that includes layout animations. Motion v12 has no "animation + layout but no drag" intermediate preset. *(Motion 15 has, and the app uses it since: `domLayout`, 4 kB less.)*
 
 The rule, codified in [docs/working-notes/cross-cutting/perf-baseline.md](../working-notes/cross-cutting/perf-baseline.md) so the next session doesn't redo the audit:
 

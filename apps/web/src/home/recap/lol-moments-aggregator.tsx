@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router';
 import type { LolAccount, LolMomentChapterDescriptor } from '@vyoh/shared';
-import { motion } from 'motion/react';
+import { m } from 'motion/react';
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 
 import { currentBrusselsHour, paletteForHour } from '@/home/ambient-hero';
@@ -59,7 +59,7 @@ function LolMomentsAggregatorMasthead({
     if (nudged && !hasEntered) setHasEntered(true);
   }, [nudged, hasEntered]);
   return (
-    <motion.div
+    <m.div
       initial={false}
       animate={{ opacity: nudged ? 1 : 0 }}
       transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
@@ -120,7 +120,7 @@ function LolMomentsAggregatorMasthead({
           </p>
         </Link>
       </ChapterReveal>
-    </motion.div>
+    </m.div>
   );
 }
 
