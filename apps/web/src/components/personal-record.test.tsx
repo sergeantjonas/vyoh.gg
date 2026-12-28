@@ -35,7 +35,7 @@ describe('PersonalRecord', () => {
       </PersonalRecord>,
     );
     expect(getWrapper().dataset.recordFire).toBe('false');
-    expect(screen.queryByLabelText('New personal best')).toBeNull();
+    expect(screen.queryByRole('img', { name: 'New personal best' })).toBeNull();
   });
 
   it('persists the first observed value as the baseline even when not firing', () => {
@@ -55,7 +55,7 @@ describe('PersonalRecord', () => {
       </PersonalRecord>,
     );
     expect(getWrapper().dataset.recordFire).toBe('true');
-    expect(screen.getByLabelText('New personal best')).toBeTruthy();
+    expect(screen.getByRole('img', { name: 'New personal best' })).toBeTruthy();
     expect(getPersisted('kda-up')).toBe('5');
   });
 
@@ -78,7 +78,7 @@ describe('PersonalRecord', () => {
       </PersonalRecord>,
     );
     expect(getWrapper().dataset.recordFire).toBe('false');
-    expect(screen.queryByLabelText('New personal best')).toBeNull();
+    expect(screen.queryByRole('img', { name: 'New personal best' })).toBeNull();
   });
 
   it('does NOT fire and does NOT overwrite when the value is worse than the prior best', () => {
@@ -132,16 +132,16 @@ describe('PersonalRecord', () => {
         <span>5</span>
       </PersonalRecord>,
     );
-    expect(screen.getByLabelText('New personal best')).toBeTruthy();
+    expect(screen.getByRole('img', { name: 'New personal best' })).toBeTruthy();
     act(() => {
       vi.advanceTimersByTime(2000);
     });
     // Flare has decayed but the affordance lingers long enough to be read.
-    expect(screen.getByLabelText('New personal best')).toBeTruthy();
+    expect(screen.getByRole('img', { name: 'New personal best' })).toBeTruthy();
     act(() => {
       vi.advanceTimersByTime(4000);
     });
-    expect(screen.queryByLabelText('New personal best')).toBeNull();
+    expect(screen.queryByRole('img', { name: 'New personal best' })).toBeNull();
   });
 
   it('ignores non-finite values (NaN, Infinity) without firing or persisting', () => {

@@ -80,7 +80,7 @@ describe('Carousel', () => {
   it('renders the section with carousel role and propagates orientation to items', () => {
     const { container } = renderCarousel();
     const section = container.querySelector('[aria-roledescription="carousel"]');
-    expect(section).not.toBeNull();
+    expect(section?.getAttribute('role')).toBe('group');
     expect(container.querySelectorAll('[aria-roledescription="slide"]').length).toBe(2);
   });
 

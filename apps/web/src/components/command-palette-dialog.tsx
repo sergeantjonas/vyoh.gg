@@ -628,7 +628,12 @@ export default function CommandPaletteDialog({ open, onOpenChange }: Props) {
         onKeyDown={handleInputKeyDown}
       />
       {chips.length > 0 && (
-        <div className="flex flex-wrap gap-1.5 border-b px-3 py-2" aria-label="Active filters">
+        // biome-ignore lint/a11y/useSemanticElements: a group of buttons, and <fieldset> is for the fields of a form
+        <div
+          role="group"
+          className="flex flex-wrap gap-1.5 border-b px-3 py-2"
+          aria-label="Active filters"
+        >
           {chips.map((chip) => (
             <button
               key={chip.key}

@@ -98,6 +98,7 @@ export function PersonalRecord({
       {children}
       {showBadge && (
         <span
+          role="img"
           aria-label="New personal best"
           // Floating superscript per the spec — no chip chrome (background +
           // border made the chip look like it sat in a fog of the flare's own

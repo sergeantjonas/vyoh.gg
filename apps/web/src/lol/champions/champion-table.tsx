@@ -82,7 +82,8 @@ function RoleBreakdown({ roles }: { roles: ChampionRoleSplit[] }) {
       <TooltipPrimitive.Trigger asChild>
         <span
           className="inline-flex items-center gap-0.5"
-          aria-label={`Played in ${roles.length} roles`}
+          role="img"
+          aria-label={`Played in ${roles.length} roles: ${roles.map((r) => ROLE_LABEL[r.position]).join(', ')}`}
         >
           {roles.map((r) => (
             // Dominant role lands closest to full opacity; supporting roles

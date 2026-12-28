@@ -44,6 +44,7 @@ describe('ChampionPatchHistory', () => {
     expect(screen.getAllByText(/24\./).length).toBeGreaterThanOrEqual(2);
     expect(screen.getAllByText(/^\d+%$/).length).toBeGreaterThanOrEqual(2);
     expect(screen.getAllByText(/W \d+L/).length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByRole('img', { name: 'Patch 24.20: 1-1 (50% WR)' })).toBeTruthy();
   });
 
   it('renders a single-patch verdict when only one patch is present', () => {
