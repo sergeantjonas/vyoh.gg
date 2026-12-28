@@ -129,7 +129,7 @@ FROM deps AS prod-deps
 # layer cannot leave while this container is the thing that runs migrations.
 RUN set -eu; \
     for pkg in '@biomejs+*' 'concurrently' 'playwright' 'playwright-core' \
-               'typescript' '@swc+*' \
+               'typescript' '@typescript+*' '@swc+*' \
                'unplugin-swc' 'tsx' 'esbuild' '@esbuild+*' 'vitest' '@vitest+*' \
                'happy-dom' 'rolldown' '@rolldown+*' 'prettier' \
                '@electric-sql+pglite'; do \

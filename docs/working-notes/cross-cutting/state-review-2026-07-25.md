@@ -320,7 +320,7 @@ Also stale in the same neighbourhood: "pnpm 10" at `README.md:33`, `README.md:54
 **Progress 2026-07-26:**
 
 - `size-limit` + `@size-limit/file` → 13.0.1 — **DONE.** Reports byte-identical numbers to v12 (229.55 kB / 68.25 kB), still exits 1 when over budget, `--silent` still parses.
-- `typescript` → 7.0.2 — **ATTEMPTED AND REVERTED.** TypeScript 7.0 ships the `tsc` executable only and does not expose the programmatic compiler API, which `@nestjs/cli` requires: `nest build` fails outright with *"the compiler API is expected to return in 7.1"*. Everything else was clean under 7 (all five packages `tsc --noEmit` rc=0, full test suite green, web build green), which is exactly what makes it dangerous. **Retry when TypeScript 7.1 ships.** See F-16 for the CI gap this exposed.
+- `typescript` → 7.0.2 — **ATTEMPTED AND REVERTED.** TypeScript 7.0 ships the `tsc` executable only and does not expose the programmatic compiler API, which `@nestjs/cli` requires: `nest build` fails outright with *"the compiler API is expected to return in 7.1"*. Everything else was clean under 7 (all five packages `tsc --noEmit` rc=0, full test suite green, web build green), which is exactly what makes it dangerous. **Retry when TypeScript 7.1 ships.** See F-16 for the CI gap this exposed. **Done 2026-12-28** on 7.1.2: `swc` builds the api without the Nest CLI, which still asks for that API.
 - `@biomejs/biome` → 2.5.5, `@types/node` → 26 — not attempted.
 
 ---
