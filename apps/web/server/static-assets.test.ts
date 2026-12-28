@@ -7,7 +7,7 @@ import {
   IMMUTABLE_CACHE_CONTROL,
   MUTABLE_CACHE_CONTROL,
   resolveClientAsset,
-  sourceMapFor,
+  sourceMapLine,
 } from './static-assets.ts';
 
 const ROOT = '/srv/vyoh/client';
@@ -66,20 +66,21 @@ describe('contentTypeFor', () => {
   });
 });
 
-describe('sourceMapFor', () => {
+describe('sourceMapLine', () => {
   it('names the map to whoever fetches a script without running it', () => {
-    expect(sourceMapFor('/assets/app-abc123.js', undefined)).toBe('/assets/app-abc123.js.map');
-    expect(sourceMapFor('/assets/app-abc123.js', 'document')).toBe('/assets/app-abc123.js.map');
+    const line = '\n//# sourceMappingURL=app-abc123.js.map\n';
+    expect(sourceMapLine('/assets/app-abc123.js', undefined)).toBe(line);
+    expect(sourceMapLine('/assets/app-abc123.js', 'document')).toBe(line);
   });
 
-  it('leaves it out for a page that loads the script', () => {
-    expect(sourceMapFor('/assets/app-abc123.js', 'script')).toBeNull();
+  it('is empty for a page that loads the script', () => {
+    expect(sourceMapLine('/assets/app-abc123.js', 'script')).toBe('');
   });
 
   it.each(['/assets/app-abc123.css', '/assets/app-abc123.js.map', '/robots.txt'])(
-    'has none for %s',
+    'is empty for %s',
     (pathname) => {
-      expect(sourceMapFor(pathname, undefined)).toBeNull();
+      expect(sourceMapLine(pathname, undefined)).toBe('');
     },
   );
 });

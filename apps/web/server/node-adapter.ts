@@ -10,7 +10,7 @@ import {
   cacheControlFor,
   contentTypeFor,
   resolveClientAsset,
-  sourceMapFor,
+  sourceMapLine,
 } from './static-assets.ts';
 
 /**
@@ -119,18 +119,18 @@ async function serveStatic(
     return false;
   }
 
-  const sourceMap = sourceMapFor(pathname, firstHeader(req.headers['sec-fetch-dest']));
+  const lastLine = sourceMapLine(pathname, firstHeader(req.headers['sec-fetch-dest']));
   res.writeHead(200, {
     'content-type': contentTypeFor(file),
-    'content-length': String(size),
+    'content-length': String(size + Buffer.byteLength(lastLine)),
     'cache-control': cacheControlFor(pathname),
-    ...(sourceMap && { sourcemap: sourceMap }),
   });
   if (isHead) {
     res.end();
     return true;
   }
-  await pipeline(createReadStream(file), res);
+  await pipeline(createReadStream(file), res, { end: lastLine === '' });
+  if (lastLine !== '') res.end(lastLine);
   return true;
 }
 

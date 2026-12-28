@@ -25,18 +25,20 @@ export function cacheControlFor(pathname: string): string {
 }
 
 /**
- * Where the source map of a script is, for the `SourceMap` header. Sentry fetches
- * the script and then its map to make a stack from the built code readable. The
- * maps may be read by anyone, as the repo is public.
+ * The line that names the source map of a script, to send after the script itself.
+ * Sentry fetches a script, looks for this line, and fetches the map, to make a
+ * stack from the built code readable. It does not look at a `SourceMap` header.
+ * The maps may be read by anyone, as the repo is public.
  *
  * A browser that loads a script for a page says so in `Sec-Fetch-Dest`, and gets
- * no header. It has no use for one, and a page loads about a hundred scripts, so
- * that would add 3 kB to a first visit. There is no `Vary` for this, because
- * nothing between the site and a browser keeps a copy.
+ * the script as it was built. It has no use for the line, and a page loads about a
+ * hundred scripts. There is no `Vary` for this, because nothing between the site
+ * and a browser keeps a copy.
  */
-export function sourceMapFor(pathname: string, fetchDest: string | undefined): string | null {
-  if (fetchDest === 'script' || !/^\/assets\/[^/]+\.js$/.test(pathname)) return null;
-  return `${pathname}.map`;
+export function sourceMapLine(pathname: string, fetchDest: string | undefined): string {
+  const script = /^\/assets\/([^/]+\.js)$/.exec(pathname)?.[1];
+  if (script === undefined || fetchDest === 'script') return '';
+  return `\n//# sourceMappingURL=${script}.map\n`;
 }
 
 /**
