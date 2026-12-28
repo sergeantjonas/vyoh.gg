@@ -1,6 +1,5 @@
 import { execFile, execFileSync, spawn } from "node:child_process";
 import { once } from "node:events";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { type AddressInfo, createServer } from "node:net";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -10,8 +9,7 @@ import { Client } from "pg";
 import { afterAll, beforeAll, describe, test } from "vitest";
 import { type Throwaway, startPostgres, withClient } from "./postgres.mts";
 
-const TEMPORARY = "node_modules/.tmp";
-const BUILT = `${TEMPORARY}/api-build/src`;
+const BUILT = "node_modules/.tmp/api-build/src";
 /** `outside.cjs` makes crons due two seconds after the api listens. */
 const PAST_THE_CRONS_MS = 6_000;
 const PRISMA_CONNECTIONS = 7;
@@ -23,24 +21,12 @@ beforeAll(async () => {
 });
 afterAll(() => postgres.stop());
 
-/** In a folder of its own, because `dist` belongs to `pnpm dev`. */
+/**
+ * In a folder of its own, because `dist` belongs to `pnpm dev`. Of the two
+ * `--out-dir` that swc gets this way, it takes the last.
+ */
 function buildApi() {
-  const tsconfig = `${TEMPORARY}/tsconfig.api-build.json`;
-  const config = `${TEMPORARY}/nest-cli.json`;
-  mkdirSync(TEMPORARY, { recursive: true });
-  writeFileSync(
-    tsconfig,
-    JSON.stringify({
-      extends: "../../tsconfig.build.json",
-      compilerOptions: { outDir: "./api-build" },
-    })
-  );
-  writeFileSync(
-    config,
-    readFileSync("nest-cli.json", "utf8").replaceAll('"dist/src"', `"${BUILT}"`)
-  );
-  // Nest reads both from the folder that it runs in.
-  execFileSync("node_modules/.bin/nest", ["build", "-p", tsconfig, "-c", config]);
+  execFileSync("pnpm", ["run", "build", "--out-dir", path.dirname(BUILT)]);
 }
 
 /** A database with every table, and a row that an hourly job deletes. */

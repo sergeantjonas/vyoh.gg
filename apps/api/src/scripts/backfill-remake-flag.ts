@@ -9,7 +9,7 @@
 // and store it. Re-run riotMatchToSummary and patch Match.remake only when
 // the new flag differs.
 //
-// Build first (nest build), then: node dist/src/scripts/backfill-remake-flag.js.
+// Build first (pnpm build), then: node dist/src/scripts/backfill-remake-flag.js.
 // Lives under src/ so SWC emits decorator metadata for Nest DI.
 
 import "dotenv/config";

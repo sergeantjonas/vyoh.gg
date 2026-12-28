@@ -8,7 +8,7 @@
 //   - this script does NOT touch hasTimeline — only csAt10. The flag stays
 //     false because we never read a timeline, only a challenge field.
 //
-// Build first (nest build), then:
+// Build first (pnpm build), then:
 //   node dist/src/scripts/backfill-cs-at-10-from-challenges.js
 
 import "dotenv/config";

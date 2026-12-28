@@ -102,9 +102,9 @@ The Mozilla/4.0 trick is brittle (Google could remove it tomorrow) but the fonts
 
 ## Constraint 3 — SWC's `outDir` is verbatim
 
-This one bit production. NestJS uses SWC as its TypeScript builder in this project; SWC's `outDir` semantics differ from `tsc`'s — it doesn't strip the `rootDir` prefix the way `tsc` would. So `src/og/og-fonts.ts` lands at `dist/src/og/og-fonts.js`, not `dist/og/og-fonts.js`. Which means `__dirname` at runtime resolves to `dist/src/og/`, not `dist/og/`.
+This one bit production. NestJS used SWC as its TypeScript builder in this project; SWC's `outDir` semantics differ from `tsc`'s — it doesn't strip the `rootDir` prefix the way `tsc` would. So `src/og/og-fonts.ts` lands at `dist/src/og/og-fonts.js`, not `dist/og/og-fonts.js`. Which means `__dirname` at runtime resolves to `dist/src/og/`, not `dist/og/`.
 
-`nest-cli.json`'s `assets` config has to mirror this:
+`nest-cli.json`'s `assets` config had to mirror this:
 
 ```json
 {
@@ -116,9 +116,11 @@ This one bit production. NestJS uses SWC as its TypeScript builder in this proje
 }
 ```
 
-`dist/og/fonts/` (the intuitive path) doesn't work. The first version of this used the intuitive path and worked fine in dev (where the fonts loaded from `src/og/fonts/` directly), failed in production with `ENOENT`. The diagnostic was confusing: "the fonts are checked in, why is `readFileSync` failing." The answer was that the asset copy and the `__dirname` resolution had diverged by one path segment.
+`dist/og/fonts/` (the intuitive path) didn't work. The first version of this used the intuitive path and worked fine in dev (where the fonts loaded from `src/og/fonts/` directly), failed in production with `ENOENT`. The diagnostic was confusing: "the fonts are checked in, why is `readFileSync` failing." The answer was that the asset copy and the `__dirname` resolution had diverged by one path segment.
 
-The lesson generalizes: any time `__dirname`-relative file loads are involved in a NestJS service, the asset-copy paths in `nest-cli.json` must match the actual `outDir` shape SWC produces — not the intuitive shape `tsc` would have produced.
+The lesson generalizes: with the Nest CLI, any `__dirname`-relative file load needs asset-copy paths in `nest-cli.json` that match the `outDir` shape SWC produces — not the intuitive shape `tsc` would have produced.
+
+Since December 2026 there is no second path to keep in step. The API is built by `swc` itself, without the Nest CLI, and `--copy-files` puts every file that is not code beside the compiled one.
 
 ## Why this beats a headless browser
 

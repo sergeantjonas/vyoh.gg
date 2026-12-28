@@ -5,7 +5,7 @@ import sharp from "sharp";
 import { runBackgroundImageWork } from "../../img/image-work";
 
 // Ultraface-RFB-320 — vendored in `models/` beside this file, and copied to
-// `dist` by `nest-cli.json` like the fonts of `src/og`.
+// `dist` by the build like the fonts of `src/og`.
 // ~1.2 MB ONNX model trained on WIDER FACE, designed for mobile/server
 // inference. Outputs softmax scores + normalized bboxes for ≤ 4420 anchors.
 //

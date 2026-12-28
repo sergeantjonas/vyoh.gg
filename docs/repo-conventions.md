@@ -100,6 +100,12 @@ It also leaves alone what the code before it reads and writes, because that code
 
 **How to apply:** `prisma migrate dev` runs a file before you can put the two lines around it, so write it with `--create-only`, add them, and run it with `pnpm --filter @vyoh/api db:deploy`. Then `pnpm --filter @vyoh/api db:check` asks what CI will ask. It does not see a new `unique` on a column that was there, or a change of meaning.
 
+### swc builds the api, without the Nest CLI
+
+The scripts in `apps/api/package.json` call `swc` with the settings that the Nest CLI gave it (`apps/api/swc.build.json`). It copies every file under `src` that is not code beside the compiled one, and it does not look at types: only `pnpm typecheck` does.
+
+**How to apply:** in `start:dev` the first build ends with `;` and not `&&`, so that a syntax error at the start is only waited for. `chokidar` is a dependency because `swc --watch` needs it and only names it as optional. The flags are written out three times, for a faster start. Change them together.
+
 ### Committed generated files must be documented here
 
 Generated files (codegen output, router manifests, OpenAPI clients, Prisma artefacts) default to gitignored. Commit a generated file only when there is a deliberate reason (e.g. zero-cold-start dev, diff-as-audit-log), and record that reason in this section so the next reviewer doesn't raise it as a defect.

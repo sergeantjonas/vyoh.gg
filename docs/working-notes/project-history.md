@@ -538,14 +538,14 @@ Preserve this. happy-dom does not reliably advance Motion timelines.
 
 ### API dist spec files
 
-Nest's SWC builder currently emits spec files into `apps/api/dist/`.
+The build of the api puts spec files into `apps/api/dist/`.
 
 This is cosmetic only. Specs are not imported by the runtime tree.
 
 Possible future fixes:
 
-1. configure SWC builder exclude in `nest-cli.json`
-2. add `.swcrc` rules
+1. give `swc` an `--ignore` in the scripts of `apps/api/package.json`
+2. add an `exclude` to `apps/api/swc.build.json`
 3. move tests to `__tests__/` directories
 
 Defer until it actually bothers us.

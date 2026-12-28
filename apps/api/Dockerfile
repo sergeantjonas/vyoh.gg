@@ -98,7 +98,7 @@ RUN pnpm --filter @vyoh/api build
 # `node_modules` layer depends only on the install inputs above, never on source.
 # After the source copy it would re-run on every api or shared change and give a
 # ~350 MB layer a fresh digest to export, push and pull. The build stage keeps
-# the toolchain nest and swc need.
+# the toolchain swc needs.
 FROM deps AS prod-deps
 
 # Strip the build and test toolchain out of what the runtime stage will copy.
@@ -129,7 +129,7 @@ FROM deps AS prod-deps
 # layer cannot leave while this container is the thing that runs migrations.
 RUN set -eu; \
     for pkg in '@biomejs+*' 'concurrently' 'playwright' 'playwright-core' \
-               'typescript' '@nestjs+cli' '@nestjs+schematics' '@swc+*' \
+               'typescript' '@swc+*' \
                'unplugin-swc' 'tsx' 'esbuild' '@esbuild+*' 'vitest' '@vitest+*' \
                'happy-dom' 'rolldown' '@rolldown+*' 'prettier' \
                '@electric-sql+pglite'; do \

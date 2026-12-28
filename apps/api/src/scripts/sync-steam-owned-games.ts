@@ -3,7 +3,7 @@
 // DB, for manual retries after a Steam maintenance window, and for verifying
 // schema changes in chunk 2b before they land on the scheduler.
 //
-// Build first (nest build), then: node dist/src/scripts/sync-steam-owned-games.js.
+// Build first (pnpm build), then: node dist/src/scripts/sync-steam-owned-games.js.
 // Lives under src/ so SWC emits decorator metadata for Nest DI (mirrors the
 // pattern in backfill-*.ts).
 

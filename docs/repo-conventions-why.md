@@ -46,6 +46,12 @@ Tried on 2026-12-27 with Prisma 7.9: of a file with two statements the first one
 
 Of the 24 changes with a migration before the rule, the check would have refused three: `queueId` became required, `queueType` was dropped, and so were two columns with screenshots. Going back past any of those would have broken the api.
 
+### swc builds the api, without the Nest CLI
+
+The Nest CLI needs the compiler API of TypeScript, which version 7 does not have (tried on 2026-12-28 with 7.1.2: `nest build`, `nest start` and `nest generate` all fail). From the same sources both made the same 594 files.
+
+With scripts that call each other through pnpm, `start:dev` gave its first answer after 1.65 s. With the flags written out it is 1.22 s, and with the Nest CLI it was 1.31 s (median of 5, on the laptop).
+
 ### Use `useChampionName()` for all champion name display
 
 Champion aliases from the Riot API are internal identifiers that diverge from display names for multi-word champions and renamed champions (e.g. `"JarvanIV"` → `"Jarvan IV"`, `"MonkeyKing"` → `"Wukong"`, `"AurelionSol"` → `"Aurelion Sol"`). Rendering the alias produces incorrect UI silently.

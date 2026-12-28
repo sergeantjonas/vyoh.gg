@@ -9,7 +9,7 @@
 // can be argued from output rather than from taste. Neither flag writes
 // anything — this script only reads.
 //
-// Build first (nest build), then:
+// Build first (pnpm build), then:
 //   node dist/src/scripts/probe-portrait-fingerprint.js
 //   node dist/src/scripts/probe-portrait-fingerprint.js --floor 120 --rank-limit 8
 

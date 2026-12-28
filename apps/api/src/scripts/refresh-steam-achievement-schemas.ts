@@ -4,7 +4,7 @@
 // next monthly tick, and for re-pulling descriptions after a Steam-side change
 // (e.g. publisher edits an achievement's localized strings).
 //
-// Build first (nest build), then:
+// Build first (pnpm build), then:
 //   node dist/src/scripts/refresh-steam-achievement-schemas.js
 // Lives under src/ so SWC emits decorator metadata for Nest DI (mirrors the
 // pattern in sync-steam-owned-games.ts).
