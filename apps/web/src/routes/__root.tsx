@@ -141,7 +141,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: 'stylesheet', href: viewTransitionsCss },
       { rel: 'stylesheet', href: motionCss },
       // No canonical here — see <CanonicalUrl /> below.
-      { rel: 'icon', type: 'image/svg+xml', href: '/vyoh-orb-favicon.svg' },
+      { rel: 'icon', type: 'image/png', sizes: '96x96', href: '/vyoh-orb-96.png' },
       { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
       { rel: 'manifest', href: '/manifest.json' },
     ],

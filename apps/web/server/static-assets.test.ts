@@ -41,7 +41,7 @@ describe('cacheControlFor', () => {
     expect(cacheControlFor('/assets/app-abc123.js')).toBe(IMMUTABLE_CACHE_CONTROL);
   });
 
-  it.each(['/robots.txt', '/manifest.json', '/vyoh-orb-favicon.svg'])(
+  it.each(['/robots.txt', '/manifest.json', '/vyoh-orb-96.png'])(
     'keeps %s revalidating, since the name survives a deploy',
     (pathname) => {
       expect(cacheControlFor(pathname)).toBe(MUTABLE_CACHE_CONTROL);

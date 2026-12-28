@@ -19,7 +19,7 @@ export function NotFound() {
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
       >
-        <OrbGlyph className="size-32 sm:size-40" />
+        <OrbGlyph large className="size-32 sm:size-40" />
       </m.div>
 
       <div className="flex flex-col items-center gap-4">
