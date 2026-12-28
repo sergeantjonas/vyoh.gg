@@ -1,26 +1,15 @@
 // Baseline: personal — top KDA performance from your own games; tie-break favours wins, then biggest behind-at-15 comeback.
-import { CHAPTER_LABEL_CLASS } from "@/components/ui/chapter-label";
-import {
-  sectionChildVariants,
-  sectionContainerVariants,
-} from "@/components/ui/section-variants";
-import { fixedDateFormat } from "@/lib/fixed-date-format";
-import { cn } from "@/lib/utils";
-import { ChampionSquareIcon } from "@/lol/_shared/assets/champion-square-icon";
-import { useChampionName } from "@/lol/champions/use-champions";
-import {
-  CHAPTER_SHELL_CLASS,
-  CHAPTER_SHELL_EMPTY_CLASS,
-} from "@/lol/recap/chapter-shell";
-import { Link } from "@tanstack/react-router";
-import {
-  type MatchSummary,
-  OWNER_TIME_ZONE,
-  excludeRemakes,
-  formatKda,
-} from "@vyoh/shared";
-import { m } from "motion/react";
-import { useMemo } from "react";
+import { CHAPTER_LABEL_CLASS } from '@/components/ui/chapter-label';
+import { sectionChildVariants, sectionContainerVariants } from '@/components/ui/section-variants';
+import { fixedDateFormat } from '@/lib/fixed-date-format';
+import { cn } from '@/lib/utils';
+import { ChampionSquareIcon } from '@/lol/_shared/assets/champion-square-icon';
+import { useChampionName } from '@/lol/champions/use-champions';
+import { CHAPTER_SHELL_CLASS, CHAPTER_SHELL_EMPTY_CLASS } from '@/lol/recap/chapter-shell';
+import { Link } from '@tanstack/react-router';
+import { type MatchSummary, OWNER_TIME_ZONE, excludeRemakes, formatKda } from '@vyoh/shared';
+import { m } from 'motion/react';
+import { useMemo } from 'react';
 
 function kdaValue(m: MatchSummary): number {
   if (m.deaths === 0) return m.kills + m.assists;
@@ -51,13 +40,13 @@ function pickSignature(matches: MatchSummary[]): MatchSummary | null {
   return best;
 }
 
-const DATE_FMT = fixedDateFormat("d MMM", OWNER_TIME_ZONE);
+const DATE_FMT = fixedDateFormat('d MMM', OWNER_TIME_ZONE);
 
 function formatDate(iso: string): string {
   try {
     return DATE_FMT.format(new Date(iso));
   } catch {
-    return "";
+    return '';
   }
 }
 
@@ -83,7 +72,7 @@ export function RecapSignatureGame({
       >
         <m.h2
           variants={sectionChildVariants.eyebrow}
-          className={cn("motion-entrance", CHAPTER_LABEL_CLASS)}
+          className={cn('motion-entrance', CHAPTER_LABEL_CLASS)}
         >
           Signature game
         </m.h2>
@@ -102,9 +91,9 @@ export function RecapSignatureGame({
   const dateLabel = formatDate(pick.playedAt);
   const headline = pick.win
     ? pick.teamGoldDiffAt15 <= -3000
-      ? "Comeback win"
-      : "Standout win"
-    : "Carry performance";
+      ? 'Comeback win'
+      : 'Standout win'
+    : 'Carry performance';
 
   return (
     <m.section
@@ -117,7 +106,7 @@ export function RecapSignatureGame({
     >
       <m.h2
         variants={sectionChildVariants.eyebrow}
-        className={cn("motion-entrance", CHAPTER_LABEL_CLASS)}
+        className={cn('motion-entrance', CHAPTER_LABEL_CLASS)}
       >
         Signature game
       </m.h2>
@@ -138,7 +127,7 @@ export function RecapSignatureGame({
             </p>
             <p className="text-sm text-muted-foreground">
               {pick.kills}/{pick.deaths}/{pick.assists} · KDA {kdaText}
-              {dateLabel ? ` · ${dateLabel}` : ""}
+              {dateLabel ? ` · ${dateLabel}` : ''}
             </p>
           </div>
         </Link>

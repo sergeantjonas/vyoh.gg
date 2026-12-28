@@ -19,7 +19,7 @@ const EMPTY_QUERY: ParsedSteamLibraryQuery = {
   devs: [],
   pubs: [],
   franchises: [],
-  freeText: "",
+  freeText: '',
 };
 
 export function parseSteamLibraryQuery(input: string): ParsedSteamLibraryQuery {
@@ -32,18 +32,18 @@ export function parseSteamLibraryQuery(input: string): ParsedSteamLibraryQuery {
   const freeTokens: string[] = [];
 
   for (const token of tokens) {
-    if (token.startsWith("dev:")) {
-      const value = token.slice("dev:".length);
+    if (token.startsWith('dev:')) {
+      const value = token.slice('dev:'.length);
       if (value) devs.push(value);
       continue;
     }
-    if (token.startsWith("pub:")) {
-      const value = token.slice("pub:".length);
+    if (token.startsWith('pub:')) {
+      const value = token.slice('pub:'.length);
       if (value) pubs.push(value);
       continue;
     }
-    if (token.startsWith("franchise:")) {
-      const value = token.slice("franchise:".length);
+    if (token.startsWith('franchise:')) {
+      const value = token.slice('franchise:'.length);
       if (value) franchises.push(value);
       continue;
     }
@@ -54,7 +54,7 @@ export function parseSteamLibraryQuery(input: string): ParsedSteamLibraryQuery {
     devs,
     pubs,
     franchises,
-    freeText: freeTokens.join(" "),
+    freeText: freeTokens.join(' '),
   };
 }
 
@@ -65,8 +65,8 @@ export function parseSteamLibraryQuery(input: string): ParsedSteamLibraryQuery {
 export function kebabCase(input: string): string {
   return input
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
 }
 
 // Does any entry in `names` match the query under hyphen-insensitive
@@ -75,7 +75,7 @@ export function kebabCase(input: string): string {
 // comparing both sides as alphanumerics-only papers over that. Returns true
 // for empty `query` (no filter applied).
 function flatten(input: string): string {
-  return input.toLowerCase().replace(/[^a-z0-9]+/g, "");
+  return input.toLowerCase().replace(/[^a-z0-9]+/g, '');
 }
 
 export function nameMatchesQuery(names: string[], query: string): boolean {

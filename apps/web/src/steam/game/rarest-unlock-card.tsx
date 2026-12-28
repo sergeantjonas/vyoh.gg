@@ -1,7 +1,7 @@
-import { CardShell } from "@/components/card-shell";
-import { RarityPercent } from "@/steam/_shared/rarity-percent";
-import { steamAchievementIconUrl } from "@/steam/_shared/steam-image";
-import { useGameAchievements } from "./use-game-achievements";
+import { CardShell } from '@/components/card-shell';
+import { RarityPercent } from '@/steam/_shared/rarity-percent';
+import { steamAchievementIconUrl } from '@/steam/_shared/steam-image';
+import { useGameAchievements } from './use-game-achievements';
 
 interface RarestUnlockCardProps {
   appid: number;
@@ -11,10 +11,10 @@ interface RarestUnlockCardProps {
 }
 
 function rarityQualifier(pct: number): string {
-  if (pct < 1) return "Very rare";
-  if (pct < 5) return "Rare";
-  if (pct < 25) return "Uncommon";
-  return "Common";
+  if (pct < 1) return 'Very rare';
+  if (pct < 5) return 'Rare';
+  if (pct < 25) return 'Uncommon';
+  return 'Common';
 }
 
 export function RarestUnlockCard({ appid, frosted = true }: RarestUnlockCardProps) {
@@ -29,10 +29,7 @@ export function RarestUnlockCard({ appid, frosted = true }: RarestUnlockCardProp
   let rarest = null as null | (typeof achievements)[number];
   for (const a of achievements) {
     if (a.unlockedAt === null || a.globalPercent === null) continue;
-    if (
-      rarest === null ||
-      a.globalPercent < (rarest.globalPercent ?? Number.POSITIVE_INFINITY)
-    ) {
+    if (rarest === null || a.globalPercent < (rarest.globalPercent ?? Number.POSITIVE_INFINITY)) {
       rarest = a;
     }
   }
@@ -61,7 +58,7 @@ export function RarestUnlockCard({ appid, frosted = true }: RarestUnlockCardProp
           />
           <p className="line-clamp-2 text-xs text-muted-foreground">
             <span className="font-medium text-amber-300/90">{qualifier}</span>
-            {rarest.description ? ` · ${rarest.description}` : ""}
+            {rarest.description ? ` · ${rarest.description}` : ''}
           </p>
         </div>
       }

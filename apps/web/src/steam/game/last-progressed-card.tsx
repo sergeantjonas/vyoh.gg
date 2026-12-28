@@ -1,8 +1,8 @@
-import { CardShell } from "@/components/card-shell";
-import { useHydrated } from "@/lib/use-hydrated";
-import { useSteamOwnedGames } from "@/steam/use-owned-games";
-import { relativeTimeAgo } from "@vyoh/shared";
-import { useGameAchievements } from "./use-game-achievements";
+import { CardShell } from '@/components/card-shell';
+import { useHydrated } from '@/lib/use-hydrated';
+import { useSteamOwnedGames } from '@/steam/use-owned-games';
+import { relativeTimeAgo } from '@vyoh/shared';
+import { useGameAchievements } from './use-game-achievements';
 
 interface LastProgressedCardProps {
   appid: number;
@@ -114,7 +114,7 @@ function computeVerdict({
     return {
       verdict: `Stuck at ${unlocked}/${total} — last unlock ${relativeTimeAgo(lastUnlockIso as string)}.`,
       indicator: compactAgo(
-        lastLaunchMs !== null ? Math.max(lastLaunchMs, lastUnlockMs) : lastUnlockMs
+        lastLaunchMs !== null ? Math.max(lastLaunchMs, lastUnlockMs) : lastUnlockMs,
       ),
     };
   }
@@ -146,8 +146,7 @@ export function LastProgressedCard({ appid, frosted = true }: LastProgressedCard
   // current; the panel says why there is nothing to report.
   if (ach.data?.statsPrivateAt) return null;
 
-  const hasSchema =
-    ach.data?.achievements !== null && ach.data?.achievements !== undefined;
+  const hasSchema = ach.data?.achievements !== null && ach.data?.achievements !== undefined;
   const achievements = ach.data?.achievements ?? [];
   const unlocked = achievements.filter((a) => a.unlockedAt !== null).length;
   const lastUnlockIso = achievements

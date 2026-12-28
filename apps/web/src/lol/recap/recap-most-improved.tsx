@@ -1,11 +1,11 @@
 // Baseline: personal — per-champion WR in the recent half of the window vs the older half.
-import { ChapterLabel } from "@/components/ui/chapter-label";
-import { ChampionSquareIcon } from "@/lol/_shared/assets/champion-square-icon";
-import { useChampionName } from "@/lol/champions/use-champions";
-import { ChapterShell } from "@/lol/recap/chapter-shell";
-import { Link } from "@tanstack/react-router";
-import { type MatchSummary, excludeRemakes, formatPercent } from "@vyoh/shared";
-import { useMemo } from "react";
+import { ChapterLabel } from '@/components/ui/chapter-label';
+import { ChampionSquareIcon } from '@/lol/_shared/assets/champion-square-icon';
+import { useChampionName } from '@/lol/champions/use-champions';
+import { ChapterShell } from '@/lol/recap/chapter-shell';
+import { Link } from '@tanstack/react-router';
+import { type MatchSummary, excludeRemakes, formatPercent } from '@vyoh/shared';
+import { useMemo } from 'react';
 
 const MIN_GAMES_PER_HALF = 4;
 
@@ -77,8 +77,7 @@ export function RecapMostImproved({
       <ChapterShell>
         <ChapterLabel>Most improved</ChapterLabel>
         <p className="text-base text-muted-foreground">
-          Once a champion in your pool gains traction late in the window, that lift will
-          land here.
+          Once a champion in your pool gains traction late in the window, that lift will land here.
         </p>
       </ChapterShell>
     );
@@ -112,8 +111,8 @@ export function RecapMostImproved({
         </div>
       </div>
       <p className="text-sm text-muted-foreground/80">
-        Early window: {best.earlyGames} games. Recent window: {best.recentGames} games.
-        Whatever changed, keep doing it.
+        Early window: {best.earlyGames} games. Recent window: {best.recentGames} games. Whatever
+        changed, keep doing it.
       </p>
     </ChapterShell>
   );

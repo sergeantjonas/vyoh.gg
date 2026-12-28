@@ -1,11 +1,11 @@
-import { Injectable } from "@nestjs/common";
-import type { SteamCurationSets, SteamUpcoming, SteamUpcomingItem } from "@vyoh/shared";
-import { excludeHiddenGames, isHiddenGame } from "@vyoh/shared";
-import { PrismaService } from "../../prisma/prisma.service";
-import { STEAM_OWNER_ID } from "../client/steam.config";
-import { SteamService, buildStoreUrl } from "../steam.service";
+import { Injectable } from '@nestjs/common';
+import type { SteamCurationSets, SteamUpcoming, SteamUpcomingItem } from '@vyoh/shared';
+import { excludeHiddenGames, isHiddenGame } from '@vyoh/shared';
+import { PrismaService } from '../../prisma/prisma.service';
+import { STEAM_OWNER_ID } from '../client/steam.config';
+import { SteamService, buildStoreUrl } from '../steam.service';
 
-export type UpcomingSource = SteamUpcomingItem["source"];
+export type UpcomingSource = SteamUpcomingItem['source'];
 
 // Merges the two places an unreleased title can live. The wishlist is the
 // obvious one; the library is the one this service exists for — Steam removes a
@@ -17,7 +17,7 @@ export type UpcomingSource = SteamUpcomingItem["source"];
 export class SteamUpcomingService {
   constructor(
     private readonly steam: SteamService,
-    private readonly prisma: PrismaService
+    private readonly prisma: PrismaService,
   ) {}
 
   async getUpcoming(curation: SteamCurationSets): Promise<SteamUpcoming> {
@@ -40,7 +40,7 @@ export class SteamUpcomingService {
         releaseDate: item.releaseDate,
         comingSoon: true,
         dateAdded: item.dateAdded,
-        source: "wishlist",
+        source: 'wishlist',
       });
     }
     // Owned wins on collision. The two sets are normally disjoint, but a title
@@ -74,13 +74,10 @@ export class SteamUpcomingService {
   // the set as far as the caller is concerned. That is deliberately the same
   // answer as "never wishlisted": the route 404s either way, and a visitor
   // cannot tell a hidden pre-order from an appid the owner has no interest in.
-  async membershipOf(
-    appid: number,
-    curation: SteamCurationSets
-  ): Promise<UpcomingSource | null> {
+  async membershipOf(appid: number, curation: SteamCurationSets): Promise<UpcomingSource | null> {
     if (isHiddenGame(appid, curation)) return null;
-    if (await this.isOwnedUnreleased(appid)) return "owned";
-    return (await this.steam.isWishlisted(appid)) ? "wishlist" : null;
+    if (await this.isOwnedUnreleased(appid)) return 'owned';
+    return (await this.steam.isWishlisted(appid)) ? 'wishlist' : null;
   }
 
   // The single-appid form of `ownedUnreleased`'s predicate; the two must stay in
@@ -104,9 +101,7 @@ export class SteamUpcomingService {
   // tiny (a handful of rows against ~230 owned games), then narrowed to titles
   // the owner currently holds — enrichment also covers wishlist-only appids,
   // and those are the live wishlist call's job, not this query's.
-  private async ownedUnreleased(
-    curation: SteamCurationSets
-  ): Promise<SteamUpcomingItem[]> {
+  private async ownedUnreleased(curation: SteamCurationSets): Promise<SteamUpcomingItem[]> {
     const unreleased = await this.prisma.steamGameEnrichment.findMany({
       where: { comingSoon: true },
       select: { appid: true, releaseDate: true },
@@ -130,7 +125,7 @@ export class SteamUpcomingService {
       // unreleased title the daily owned-games sync sees it within a day of
       // purchase, so this is the pre-order date to within that day.
       dateAdded: Math.floor(game.firstSeenAt.getTime() / 1000),
-      source: "owned",
+      source: 'owned',
     }));
   }
 }

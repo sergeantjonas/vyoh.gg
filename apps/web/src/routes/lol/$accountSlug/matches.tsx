@@ -1,21 +1,18 @@
-import { EmptyMatchesIllustration, EmptyState } from "@/components/empty-state";
-import { Loader } from "@/components/loader";
-import { Button } from "@/components/ui/button";
-import { meQueryOptions } from "@/identity/use-me";
-import { routeMeta } from "@/lib/route-meta";
-import { findAccountBySlug } from "@/lol/_shared/account/find-account-by-slug";
-import { useAccountFromSlug } from "@/lol/_shared/account/use-account-from-slug";
-import { QueueFilter } from "@/lol/_shared/queue/queue-filter";
-import { MatchList } from "@/lol/matches/match-list";
-import { MatchListSkeleton } from "@/lol/matches/match-list-skeleton";
-import {
-  cachedMatchesInfiniteQueryOptions,
-  useCachedMatches,
-} from "@/lol/matches/use-matches";
-import { Outlet, createFileRoute, useNavigate, useSearch } from "@tanstack/react-router";
-import { useEffect, useMemo } from "react";
+import { EmptyMatchesIllustration, EmptyState } from '@/components/empty-state';
+import { Loader } from '@/components/loader';
+import { Button } from '@/components/ui/button';
+import { meQueryOptions } from '@/identity/use-me';
+import { routeMeta } from '@/lib/route-meta';
+import { findAccountBySlug } from '@/lol/_shared/account/find-account-by-slug';
+import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
+import { QueueFilter } from '@/lol/_shared/queue/queue-filter';
+import { MatchList } from '@/lol/matches/match-list';
+import { MatchListSkeleton } from '@/lol/matches/match-list-skeleton';
+import { cachedMatchesInfiniteQueryOptions, useCachedMatches } from '@/lol/matches/use-matches';
+import { Outlet, createFileRoute, useNavigate, useSearch } from '@tanstack/react-router';
+import { useEffect, useMemo } from 'react';
 
-export const Route = createFileRoute("/lol/$accountSlug/matches")({
+export const Route = createFileRoute('/lol/$accountSlug/matches')({
   component: MatchesLayout,
   // Overrides the router's generic pending spinner: this route has a skeleton
   // that mirrors its own layout, which is the bar the convention sets. Only
@@ -56,7 +53,7 @@ export const Route = createFileRoute("/lol/$accountSlug/matches")({
 // $matchId child wraps its content in <SlidePanel> to overlay the list.
 function MatchesLayout() {
   const { accountSlug } = Route.useParams();
-  const { queue } = useSearch({ from: "/lol/$accountSlug" });
+  const { queue } = useSearch({ from: '/lol/$accountSlug' });
   const account = useAccountFromSlug(accountSlug);
   const matches = useCachedMatches(account, queue);
   const navigate = useNavigate();
@@ -70,7 +67,7 @@ function MatchesLayout() {
 
   const flat = useMemo(
     () => matches.data?.pages.flatMap((p) => p.matches) ?? [],
-    [matches.data?.pages]
+    [matches.data?.pages],
   );
 
   return (
@@ -113,11 +110,11 @@ function MatchesLayout() {
       {!matches.isPending && !matches.isError && flat.length === 0 && (
         <EmptyState
           illustration={<EmptyMatchesIllustration />}
-          title={queueIsFiltered ? "No matches in this queue" : "No matches cached yet"}
+          title={queueIsFiltered ? 'No matches in this queue' : 'No matches cached yet'}
           hint={
             queueIsFiltered
-              ? "Try a different queue or clear the filter."
-              : "The background sync runs every 5 minutes — check back shortly, or hit refresh."
+              ? 'Try a different queue or clear the filter.'
+              : 'The background sync runs every 5 minutes — check back shortly, or hit refresh.'
           }
           action={
             queueIsFiltered ? (
@@ -126,7 +123,7 @@ function MatchesLayout() {
                 size="sm"
                 onClick={() =>
                   navigate({
-                    to: ".",
+                    to: '.',
                     search: (prev) => {
                       const { queue: _, ...rest } = prev;
                       return rest;

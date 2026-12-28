@@ -1,11 +1,11 @@
-import { VirtualizerStats } from "@/components/virtualizer-stats";
-import { mainScrollRef } from "@/lib/scroll-container";
-import { useActiveGame } from "@/steam/library/active-game-context";
-import { LibraryRow } from "@/steam/library/library-row";
-import { useVirtualizer } from "@tanstack/react-virtual";
-import type { SteamOwnedGame } from "@vyoh/shared";
-import type { CSSProperties } from "react";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { VirtualizerStats } from '@/components/virtualizer-stats';
+import { mainScrollRef } from '@/lib/scroll-container';
+import { useActiveGame } from '@/steam/library/active-game-context';
+import { LibraryRow } from '@/steam/library/library-row';
+import { useVirtualizer } from '@tanstack/react-virtual';
+import type { SteamOwnedGame } from '@vyoh/shared';
+import type { CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 // Row footprint constants. Rows are a fixed-size shell (h-36 / @xl:h-40 =
 // 144 / 160) inside an `<li>` with 8px padding-bottom, so the LI's
@@ -71,18 +71,17 @@ export function LibraryListVirtual({
   // restore reads the first commit's list height, before a measured tier
   // could land in a second one.
   const [wide, setWide] = useState(
-    () => typeof window !== "undefined" && window.matchMedia("(min-width: 40rem)").matches
+    () => typeof window !== 'undefined' && window.matchMedia('(min-width: 40rem)').matches,
   );
   // Measured before paint, not in an effect, so no frame is ever laid out on
   // the wrong tier.
   useLayoutEffect(() => {
     const list = parentRef.current;
     if (!list) return;
-    const remPx =
-      Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    const remPx = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
     const update = (width: number) => setWide(width >= ROW_WIDE_MIN_REM * remPx);
     update(list.getBoundingClientRect().width);
-    if (typeof ResizeObserver === "undefined") return;
+    if (typeof ResizeObserver === 'undefined') return;
     const observer = new ResizeObserver((entries) => {
       const entry = entries[0];
       if (entry) update(entry.contentRect.width);
@@ -144,7 +143,7 @@ export function LibraryListVirtual({
     const idx = games.findIndex((g) => g.appid === target);
     if (idx < 0) return;
     coldArrivalScrolledRef.current = true;
-    virtualizer.scrollToIndex(idx, { align: "center" });
+    virtualizer.scrollToIndex(idx, { align: 'center' });
   }, [games, virtualizer, restoredScrollY, scrollMargin]);
 
   const items = virtualizer.getVirtualItems();
@@ -178,16 +177,16 @@ export function LibraryListVirtual({
             dataIndex={virtualRow.index}
             mountStagger={isInitialMountWindow}
             style={{
-              position: "absolute",
+              position: 'absolute',
               top: 0,
               left: 0,
               right: 0,
               transform: `translateY(${virtualRow.start - scrollMargin}px)`,
               paddingBottom: 8,
               opacity: heldDuringSettle ? SETTLE_HOLD_OPACITY : 1,
-              transition: "opacity 350ms ease-out",
+              transition: 'opacity 350ms ease-out',
               ...(isInitialMountWindow
-                ? ({ ["--i" as string]: virtualRow.index } as CSSProperties)
+                ? ({ ['--i' as string]: virtualRow.index } as CSSProperties)
                 : {}),
             }}
           />

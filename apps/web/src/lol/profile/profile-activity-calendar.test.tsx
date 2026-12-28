@@ -1,24 +1,24 @@
-import { useAccountFromSlug } from "@/lol/_shared/account/use-account-from-slug";
-import { useCachedMatchesWindow } from "@/lol/matches/use-matches";
-import * as TooltipPrimitive from "@radix-ui/react-tooltip";
-import { render, screen } from "@testing-library/react";
-import type { LolAccount, MatchSummary } from "@vyoh/shared";
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { ProfileActivityCalendar } from "./profile-activity-calendar";
+import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
+import { useCachedMatchesWindow } from '@/lol/matches/use-matches';
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import { render, screen } from '@testing-library/react';
+import type { LolAccount, MatchSummary } from '@vyoh/shared';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { ProfileActivityCalendar } from './profile-activity-calendar';
 
-vi.mock("@/lol/_shared/account/use-account-from-slug", () => ({
+vi.mock('@/lol/_shared/account/use-account-from-slug', () => ({
   useAccountFromSlug: vi.fn(),
 }));
 
-vi.mock("@/lol/matches/use-matches", () => ({
+vi.mock('@/lol/matches/use-matches', () => ({
   useCachedMatchesWindow: vi.fn(),
 }));
 
 const account: LolAccount = {
-  region: "euw1",
-  gameName: "Jonas",
-  tagLine: "EUW",
-  slug: "jonas-euw",
+  region: 'euw1',
+  gameName: 'Jonas',
+  tagLine: 'EUW',
+  slug: 'jonas-euw',
 };
 
 function mockData(matches: MatchSummary[] | undefined): void {
@@ -33,7 +33,7 @@ function match(daysAgo: number, idx: number): MatchSummary {
   return {
     matchId: `M_${idx}`,
     queueId: 420,
-    champion: "Ahri",
+    champion: 'Ahri',
     kills: 0,
     deaths: 0,
     assists: 0,
@@ -41,8 +41,8 @@ function match(daysAgo: number, idx: number): MatchSummary {
     durationSec: 1800,
     playedAt: ts,
     remake: false,
-    teamPosition: "MIDDLE",
-    gameVersion: "16.9.1.1",
+    teamPosition: 'MIDDLE',
+    gameVersion: '16.9.1.1',
     visionScore: 0,
     damageShare: 0,
     firstBloodKill: false,
@@ -66,7 +66,7 @@ function renderCalendar() {
   return render(
     <TooltipPrimitive.Provider>
       <ProfileActivityCalendar accountSlug="jonas-euw" />
-    </TooltipPrimitive.Provider>
+    </TooltipPrimitive.Provider>,
   );
 }
 
@@ -75,21 +75,21 @@ afterEach(() => {
   vi.mocked(useCachedMatchesWindow).mockReset();
 });
 
-describe("ProfileActivityCalendar", () => {
-  it("renders nothing when there are no matches", () => {
+describe('ProfileActivityCalendar', () => {
+  it('renders nothing when there are no matches', () => {
     mockData([]);
     const { container } = renderCalendar();
     expect(container.firstChild).toBeNull();
   });
 
-  it("renders the Activity heading when matches exist", () => {
+  it('renders the Activity heading when matches exist', () => {
     const matches = [match(1, 0), match(30, 1)];
     mockData(matches);
     renderCalendar();
-    expect(screen.getByText("Activity")).toBeTruthy();
+    expect(screen.getByText('Activity')).toBeTruthy();
   });
 
-  it("omits the capped-window line when the oldest match is older than 365 days", () => {
+  it('omits the capped-window line when the oldest match is older than 365 days', () => {
     // oldest match 400 days ago → startDate falls back to fullYearAgo → no capping.
     const matches = [match(1, 0), match(400, 1)];
     mockData(matches);
@@ -97,7 +97,7 @@ describe("ProfileActivityCalendar", () => {
     expect(screen.queryByText(/days · from/)).toBeNull();
   });
 
-  it("renders the capped window line when the oldest match is younger than 365 days", () => {
+  it('renders the capped window line when the oldest match is younger than 365 days', () => {
     // 60 days back is well inside the year → capped window triggers.
     const matches = [match(1, 0), match(60, 1)];
     mockData(matches);

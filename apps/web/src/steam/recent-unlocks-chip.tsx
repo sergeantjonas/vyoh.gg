@@ -1,9 +1,9 @@
-import { CardShell } from "@/components/card-shell";
-import { Link } from "@tanstack/react-router";
-import { relativeTimeAgo } from "@vyoh/shared";
-import { FactCardData } from "./_shared/fact-card-data";
-import { steamAchievementIconUrl } from "./_shared/steam-image";
-import { useRecentUnlocks } from "./use-recent-unlocks";
+import { CardShell } from '@/components/card-shell';
+import { Link } from '@tanstack/react-router';
+import { relativeTimeAgo } from '@vyoh/shared';
+import { FactCardData } from './_shared/fact-card-data';
+import { steamAchievementIconUrl } from './_shared/steam-image';
+import { useRecentUnlocks } from './use-recent-unlocks';
 
 // Fetch 5 rows for the Profile chip — enough to fill the evidence list
 // without dwarfing sibling chips. The full cross-game feed lives at
@@ -59,9 +59,7 @@ export function RecentUnlocksChip() {
                         <p className="truncate text-sm font-medium text-foreground/90">
                           {u.displayName}
                         </p>
-                        <p className="truncate text-xs text-muted-foreground">
-                          {u.gameName}
-                        </p>
+                        <p className="truncate text-xs text-muted-foreground">{u.gameName}</p>
                       </div>
                       <span className="shrink-0 text-xs tabular-nums text-muted-foreground/70">
                         {relativeTimeAgo(u.unlockedAt)}

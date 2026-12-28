@@ -5,10 +5,10 @@ import {
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb";
-import { useActiveGame } from "@/steam/library/active-game-context";
-import { useLibraryPrefs } from "@/steam/library/use-library-prefs";
-import { Link } from "@tanstack/react-router";
+} from '@/components/ui/breadcrumb';
+import { useActiveGame } from '@/steam/library/active-game-context';
+import { useLibraryPrefs } from '@/steam/library/use-library-prefs';
+import { Link } from '@tanstack/react-router';
 
 // Mirror of ChampionBreadcrumb / MatchBreadcrumb: clicking back captures the
 // hero + logo rects so the destination row can morph the two elements back
@@ -18,13 +18,7 @@ import { Link } from "@tanstack/react-router";
 //
 // Tile layout intentionally skips the morph (visual intent is preserved by
 // the existing forward VT; back-nav just needs scroll restoration).
-export function GameBreadcrumb({
-  appid,
-  gameName,
-}: {
-  appid: number;
-  gameName: string;
-}) {
+export function GameBreadcrumb({ appid, gameName }: { appid: number; gameName: string }) {
   const { setOriginRect } = useActiveGame();
   const [{ layout }] = useLibraryPrefs();
   return (
@@ -47,14 +41,10 @@ export function GameBreadcrumb({
               // play from frame 0 in the real DOM.
               viewTransition={false}
               onClick={() => {
-                if (layout !== "rows") return;
-                const heroEl = document.querySelector(
-                  `[data-steam-game-hero="${appid}"]`
-                );
+                if (layout !== 'rows') return;
+                const heroEl = document.querySelector(`[data-steam-game-hero="${appid}"]`);
                 if (!(heroEl instanceof HTMLElement)) return;
-                const logoEl = document.querySelector(
-                  `[data-steam-game-logo="${appid}"]`
-                );
+                const logoEl = document.querySelector(`[data-steam-game-logo="${appid}"]`);
                 setOriginRect({
                   appid,
                   heroRect: heroEl.getBoundingClientRect(),
@@ -64,9 +54,8 @@ export function GameBreadcrumb({
                   // needed for the backward animation — but keeping the
                   // field on the origin shape lets a future variant pick
                   // it up without a context-type change.
-                  logoRect:
-                    logoEl instanceof HTMLElement ? logoEl.getBoundingClientRect() : null,
-                  direction: "backward",
+                  logoRect: logoEl instanceof HTMLElement ? logoEl.getBoundingClientRect() : null,
+                  direction: 'backward',
                 });
               }}
             >

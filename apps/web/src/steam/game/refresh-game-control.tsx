@@ -1,11 +1,11 @@
-import { OwnerAction } from "@/auth/owner-action";
-import { useIsOwner } from "@/auth/use-viewer";
-import { Button } from "@/components/ui/button";
-import { toastError, toastInfo } from "@/lib/toast";
-import { cn } from "@/lib/utils";
-import { type SteamGameRefreshLegs, formatPlaytimeVerbose } from "@vyoh/shared";
-import { Lock, RefreshCw } from "lucide-react";
-import type { useRefreshSteamGame } from "./use-refresh-steam-game";
+import { OwnerAction } from '@/auth/owner-action';
+import { useIsOwner } from '@/auth/use-viewer';
+import { Button } from '@/components/ui/button';
+import { toastError, toastInfo } from '@/lib/toast';
+import { cn } from '@/lib/utils';
+import { type SteamGameRefreshLegs, formatPlaytimeVerbose } from '@vyoh/shared';
+import { Lock, RefreshCw } from 'lucide-react';
+import type { useRefreshSteamGame } from './use-refresh-steam-game';
 
 type RefreshMutation = ReturnType<typeof useRefreshSteamGame>;
 
@@ -37,8 +37,7 @@ export function RefreshGameControl({
   const onRefresh = () => {
     refresh.mutate(undefined, {
       onSuccess: (result) => {
-        if (!result.ran)
-          void toastInfo("A refresh is already running — try again in a moment");
+        if (!result.ran) void toastInfo('A refresh is already running — try again in a moment');
       },
       onError: (err) => void toastError(`Refresh failed: ${err.message}`),
     });
@@ -58,11 +57,7 @@ export function RefreshGameControl({
         disabled={!isOwner || refresh.isPending}
         aria-label="Refresh this game from Steam"
       >
-        {isOwner ? (
-          <RefreshCw className={cn(refresh.isPending && "animate-spin")} />
-        ) : (
-          <Lock />
-        )}
+        {isOwner ? <RefreshCw className={cn(refresh.isPending && 'animate-spin')} /> : <Lock />}
       </Button>
     </OwnerAction>
   );
@@ -89,34 +84,31 @@ export function describeLegs(legs: SteamGameRefreshLegs): string[] {
   const { schema, unlocks, rarity, enrichment, playtime } = legs;
   return [
     schema.failed
-      ? "schema fetch failed"
+      ? 'schema fetch failed'
       : schema.achievementCount === null
-        ? "no achievement schema"
+        ? 'no achievement schema'
         : `${schema.achievementCount} achievements in schema`,
     unlocks.statsPrivate
-      ? "unlock stats private on Steam"
+      ? 'unlock stats private on Steam'
       : unlocks.failed
-        ? "unlock fetch failed"
-        : `${unlocks.newUnlocks} new ${unlocks.newUnlocks === 1 ? "unlock" : "unlocks"}`,
-    rarity.failed
-      ? "rarity fetch failed"
-      : `rarity for ${rarity.rowsWritten} achievements`,
+        ? 'unlock fetch failed'
+        : `${unlocks.newUnlocks} new ${unlocks.newUnlocks === 1 ? 'unlock' : 'unlocks'}`,
+    rarity.failed ? 'rarity fetch failed' : `rarity for ${rarity.rowsWritten} achievements`,
     enrichment.failed
-      ? "store data failed"
+      ? 'store data failed'
       : enrichment.written
-        ? "store data refreshed"
-        : "store data unchanged",
+        ? 'store data refreshed'
+        : 'store data unchanged',
     describePlaytime(playtime),
   ];
 }
 
-function describePlaytime(playtime: SteamGameRefreshLegs["playtime"]): string {
-  if (playtime.failed) return "library snapshot failed";
+function describePlaytime(playtime: SteamGameRefreshLegs['playtime']): string {
+  if (playtime.failed) return 'library snapshot failed';
   const { beforeMinutes: before, afterMinutes: after } = playtime;
-  if (after === null) return "no playtime in the library snapshot";
-  if (before === null)
-    return `playtime ${formatPlaytimeVerbose(after)} (library snapshot)`;
-  if (after === before) return "playtime unchanged (library snapshot)";
+  if (after === null) return 'no playtime in the library snapshot';
+  if (before === null) return `playtime ${formatPlaytimeVerbose(after)} (library snapshot)`;
+  if (after === before) return 'playtime unchanged (library snapshot)';
   if (after > before) {
     return `playtime up ${formatPlaytimeVerbose(after - before)} (library snapshot)`;
   }

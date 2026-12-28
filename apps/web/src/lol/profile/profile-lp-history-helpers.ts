@@ -1,6 +1,6 @@
-import { fixedDateFormat } from "@/lib/fixed-date-format";
-import { OWNER_TIME_ZONE, type RankHistoryPoint } from "@vyoh/shared";
-import { normalizeLp } from "@vyoh/shared/lol/rank-history";
+import { fixedDateFormat } from '@/lib/fixed-date-format';
+import { OWNER_TIME_ZONE, type RankHistoryPoint } from '@vyoh/shared';
+import { normalizeLp } from '@vyoh/shared/lol/rank-history';
 import {
   DAY_KEY_FMT,
   MAX_VISUAL_GAP_MS,
@@ -8,27 +8,27 @@ import {
   SESSION_GAP_MS,
   STREAK_MIN_LENGTH,
   formatTierShort,
-} from "./profile-lp-history-constants";
+} from './profile-lp-history-constants';
 
 // Every reading on this chart is a moment in the owner's day, so all four
 // formatters pin the zone and share one locale — an unpinned `Intl` resolves
 // to the host's, which differs between a UTC container and a visitor's
 // browser and makes React throw away the server-rendered tree.
-const AXIS_TICK_FMT = fixedDateFormat("d MMM", OWNER_TIME_ZONE);
+const AXIS_TICK_FMT = fixedDateFormat('d MMM', OWNER_TIME_ZONE);
 
-const BUCKET_DAY_FMT = fixedDateFormat("EEE d MMM", OWNER_TIME_ZONE);
+const BUCKET_DAY_FMT = fixedDateFormat('EEE d MMM', OWNER_TIME_ZONE);
 
-const BUCKET_TIME_FMT = new Intl.DateTimeFormat("en-GB", {
-  hour: "2-digit",
-  minute: "2-digit",
+const BUCKET_TIME_FMT = new Intl.DateTimeFormat('en-GB', {
+  hour: '2-digit',
+  minute: '2-digit',
   timeZone: OWNER_TIME_ZONE,
 });
 
 /** A single unbucketed point, for the chart tooltip and the data table. */
-export const POINT_FMT = fixedDateFormat("d MMM y, HH:mm", OWNER_TIME_ZONE);
+export const POINT_FMT = fixedDateFormat('d MMM y, HH:mm', OWNER_TIME_ZONE);
 
 export interface BucketMeta {
-  kind: "session" | "day";
+  kind: 'session' | 'day';
   gameCount: number;
   openLp: number;
   closeLp: number;
@@ -69,14 +69,14 @@ function withDerivedFields(p: RankHistoryPoint): RawPoint {
 
 function aggregateBuckets(
   raw: RawPoint[],
-  resolution: Resolution
+  resolution: Resolution,
 ): Array<RawPoint & { bucket?: BucketMeta }> {
-  if (resolution === "per-game" || raw.length === 0) {
+  if (resolution === 'per-game' || raw.length === 0) {
     return raw.map((p) => ({ ...p }));
   }
 
   const sameBucket = (prev: RawPoint, curr: RawPoint): boolean =>
-    resolution === "session"
+    resolution === 'session'
       ? curr.realT - prev.realT <= SESSION_GAP_MS
       : DAY_KEY_FMT.format(curr.realT) === DAY_KEY_FMT.format(prev.realT);
 
@@ -150,7 +150,7 @@ function aggregateBuckets(
 
 export function toChartPoints(
   points: RankHistoryPoint[],
-  resolution: Resolution = "per-game"
+  resolution: Resolution = 'per-game',
 ): ChartPoint[] {
   if (points.length === 0) return [];
   const aggregated = aggregateBuckets(points.map(withDerivedFields), resolution);
@@ -199,7 +199,7 @@ export function mapRealToVisual(realT: number, points: ChartPoint[]): number {
 export interface Streak {
   startIdx: number;
   endIdx: number;
-  type: "win" | "loss";
+  type: 'win' | 'loss';
   length: number;
 }
 
@@ -208,7 +208,7 @@ export function findLongestStreak(points: ChartPoint[]): Streak | null {
 
   let best: Streak | null = null;
   let runStart = 0;
-  let runType: "win" | "loss" | null = null;
+  let runType: 'win' | 'loss' | null = null;
 
   for (let i = 1; i < points.length; i++) {
     const prev = points[i - 1];
@@ -216,7 +216,7 @@ export function findLongestStreak(points: ChartPoint[]): Streak | null {
     if (!prev || !curr) continue;
     const delta = curr.totalLp - prev.totalLp;
     if (delta === 0) continue;
-    const t: "win" | "loss" = delta > 0 ? "win" : "loss";
+    const t: 'win' | 'loss' = delta > 0 ? 'win' : 'loss';
 
     if (t !== runType) {
       runStart = i - 1;
@@ -234,7 +234,7 @@ export function findLongestStreak(points: ChartPoint[]): Streak | null {
 
 export interface TierChange {
   idx: number;
-  direction: "up" | "down";
+  direction: 'up' | 'down';
   label: string;
 }
 
@@ -247,7 +247,7 @@ export function findTierChanges(points: ChartPoint[]): TierChange[] {
     if (prev.tier !== curr.tier || prev.rank !== curr.rank) {
       changes.push({
         idx: i,
-        direction: curr.totalLp >= prev.totalLp ? "up" : "down",
+        direction: curr.totalLp >= prev.totalLp ? 'up' : 'down',
         label: formatTierShort(curr.tier, curr.rank),
       });
     }
@@ -274,13 +274,13 @@ export function makeDayTicks(points: ChartPoint[]): number[] {
 
 export function makeTickFormatter(points: ChartPoint[]): (visualT: number) => string {
   const map = new Map(points.map((p) => [p.t, AXIS_TICK_FMT.format(new Date(p.realT))]));
-  return (t) => map.get(t) ?? "";
+  return (t) => map.get(t) ?? '';
 }
 
 export function formatBucketHeader(bucket: BucketMeta): string {
   const start = new Date(bucket.startRealT);
   const end = new Date(bucket.endRealT);
-  if (bucket.kind === "day") {
+  if (bucket.kind === 'day') {
     return BUCKET_DAY_FMT.format(start);
   }
   const dateStr = BUCKET_DAY_FMT.format(start);
@@ -294,10 +294,7 @@ export function formatBucketHeader(bucket: BucketMeta): string {
 // rather than pinned to an endpoint. Deduplicated because a day bucket can hold
 // several games.
 const SNAPSHOT_LEAD_MS = 24 * 60 * 60 * 1000;
-export function findSnapshotIndices(
-  gameStarts: readonly number[],
-  points: ChartPoint[]
-): number[] {
+export function findSnapshotIndices(gameStarts: readonly number[], points: ChartPoint[]): number[] {
   const first = points[0];
   if (!first) return [];
   const found = new Set<number>();

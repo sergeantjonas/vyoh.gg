@@ -1,36 +1,32 @@
-import { Button } from "@/components/ui/button";
+import { Button } from '@/components/ui/button';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
-import { cn } from "@/lib/utils";
-import { useAccountFromSlug } from "@/lol/_shared/account/use-account-from-slug";
-import { itemIconUrl, runeIconUrl } from "@/lol/_shared/assets/champion-icon";
-import { ChampionSquareIcon } from "@/lol/_shared/assets/champion-square-icon";
-import { ItemIcon } from "@/lol/_shared/assets/item-icon";
-import { useSplashChampion } from "@/lol/_shared/assets/splash-backdrop";
-import { DisclaimersLink } from "@/lol/_shared/disclaimers-link";
+} from '@/components/ui/select';
+import { cn } from '@/lib/utils';
+import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
+import { itemIconUrl, runeIconUrl } from '@/lol/_shared/assets/champion-icon';
+import { ChampionSquareIcon } from '@/lol/_shared/assets/champion-square-icon';
+import { ItemIcon } from '@/lol/_shared/assets/item-icon';
+import { useSplashChampion } from '@/lol/_shared/assets/splash-backdrop';
+import { DisclaimersLink } from '@/lol/_shared/disclaimers-link';
 import {
   useChampionAliasFromName,
   useChampionName,
   useChampions,
-} from "@/lol/champions/use-champions";
-import { useCachedMatchesWindow } from "@/lol/matches/use-matches";
-import { AbilityChangeList } from "@/lol/patches/ability-change-list";
-import { ChangeKindGlyph } from "@/lol/patches/change-kind-glyph";
-import { usePatchChanges } from "@/lol/patches/use-patch-changes";
-import { usePatchList } from "@/lol/patches/use-patch-list";
-import { useNavigate } from "@tanstack/react-router";
-import type {
-  ChampionPatchChangeGroup,
-  MatchSummary,
-  PatchEntryChangeGroup,
-} from "@vyoh/shared";
-import { excludeRemakes } from "@vyoh/shared";
-import { type CSSProperties, useMemo, useState } from "react";
+} from '@/lol/champions/use-champions';
+import { useCachedMatchesWindow } from '@/lol/matches/use-matches';
+import { AbilityChangeList } from '@/lol/patches/ability-change-list';
+import { ChangeKindGlyph } from '@/lol/patches/change-kind-glyph';
+import { usePatchChanges } from '@/lol/patches/use-patch-changes';
+import { usePatchList } from '@/lol/patches/use-patch-list';
+import { useNavigate } from '@tanstack/react-router';
+import type { ChampionPatchChangeGroup, MatchSummary, PatchEntryChangeGroup } from '@vyoh/shared';
+import { excludeRemakes } from '@vyoh/shared';
+import { type CSSProperties, useMemo, useState } from 'react';
 
 // Default count for the personalized play-count window. Mirrors the account
 // layout's DEFAULT_COUNT — we just need a stable recent window to derive
@@ -46,14 +42,12 @@ export function PatchesPage({
 }) {
   // Personalized mode is gated on `asSlug` being present. When absent, the
   // page renders neutrally: no match fetch, no play-count sort, no toggle.
-  const account = useAccountFromSlug(asSlug ?? "");
+  const account = useAccountFromSlug(asSlug ?? '');
   const matchesQuery = useCachedMatchesWindow(
     asSlug ? account : undefined,
-    PERSONALIZED_MATCH_COUNT
+    PERSONALIZED_MATCH_COUNT,
   );
-  const matches: MatchSummary[] | undefined = asSlug
-    ? matchesQuery.data?.matches
-    : undefined;
+  const matches: MatchSummary[] | undefined = asSlug ? matchesQuery.data?.matches : undefined;
   const championName = useChampionName();
   const championAliasFromName = useChampionAliasFromName();
   // The api resolves the alias in the same join as the champion id, so it is
@@ -72,10 +66,7 @@ export function PatchesPage({
     return buildPlayCounts(matches, championName);
   }, [matches, championsReady, championName]);
 
-  const myChampions = useMemo(
-    () => new Set(playCountByWikiName.keys()),
-    [playCountByWikiName]
-  );
+  const myChampions = useMemo(() => new Set(playCountByWikiName.keys()), [playCountByWikiName]);
 
   const { data: patchList, isError: listFailed, refetch: refetchList } = usePatchList();
   const navigate = useNavigate();
@@ -93,11 +84,11 @@ export function PatchesPage({
   const patchDateLabel = useMemo(() => {
     const iso = patchList?.find((p) => p.version === selectedVersion)?.patchDate;
     if (!iso) return null;
-    return new Date(iso).toLocaleDateString("en-US", {
-      month: "long",
-      day: "numeric",
-      year: "numeric",
-      timeZone: "UTC",
+    return new Date(iso).toLocaleDateString('en-US', {
+      month: 'long',
+      day: 'numeric',
+      year: 'numeric',
+      timeZone: 'UTC',
     });
   }, [patchList, selectedVersion]);
 
@@ -172,10 +163,10 @@ export function PatchesPage({
     // index for shareable URLs ("the current patch").
     const search = asSlug ? { as: asSlug } : {};
     if (next === newestVersion) {
-      navigate({ to: "/lol/patches", search });
+      navigate({ to: '/lol/patches', search });
     } else {
       navigate({
-        to: "/lol/patches/$version",
+        to: '/lol/patches/$version',
         params: { version: next },
         search,
       });
@@ -191,14 +182,14 @@ export function PatchesPage({
         <div
           className="flex items-center justify-between gap-3"
           data-mount-stagger=""
-          style={{ "--i": 0 } as CSSProperties}
+          style={{ '--i': 0 } as CSSProperties}
         >
           <p
             className="text-xs uppercase tracking-[0.2em] text-muted-foreground/60"
-            style={{ viewTransitionName: "patches-header" }}
+            style={{ viewTransitionName: 'patches-header' }}
           >
             Patch {patchChanges.patchVersion}
-            {patchDateLabel ? ` · ${patchDateLabel}` : ""}
+            {patchDateLabel ? ` · ${patchDateLabel}` : ''}
           </p>
           {patchList && patchList.length > 1 ? (
             <div className="flex items-center gap-2">
@@ -223,18 +214,18 @@ export function PatchesPage({
         <h1
           className="text-2xl font-semibold leading-tight"
           data-mount-stagger=""
-          style={{ "--i": 1 } as CSSProperties}
+          style={{ '--i': 1 } as CSSProperties}
         >
           Champion changes
         </h1>
         <p
           className="text-sm text-muted-foreground/80"
           data-mount-stagger=""
-          style={{ "--i": 2 } as CSSProperties}
+          style={{ '--i': 2 } as CSSProperties}
         >
-          {sortedChampions.length} champion{sortedChampions.length === 1 ? "" : "s"}{" "}
-          changed this patch
-          {asSlug ? ". Yours are ringed and sorted to the top." : "."}
+          {sortedChampions.length} champion{sortedChampions.length === 1 ? '' : 's'} changed this
+          patch
+          {asSlug ? '. Yours are ringed and sorted to the top.' : '.'}
         </p>
       </header>
 
@@ -249,7 +240,7 @@ export function PatchesPage({
       <section
         className="overflow-hidden rounded-lg border bg-card/60 backdrop-blur-sm"
         data-mount-stagger-frosted=""
-        style={{ "--i": 3 } as CSSProperties}
+        style={{ '--i': 3 } as CSSProperties}
       >
         <div className="flex items-center justify-between border-b px-3 py-2">
           <span className="text-xs uppercase tracking-wide text-muted-foreground">
@@ -261,10 +252,8 @@ export function PatchesPage({
               onClick={() => setMyOnly((p) => !p)}
               aria-pressed={myOnly}
               className={cn(
-                "cursor-pointer rounded-md px-3 py-1 text-xs transition-colors",
-                myOnly
-                  ? "bg-muted text-foreground"
-                  : "text-muted-foreground hover:text-foreground"
+                'cursor-pointer rounded-md px-3 py-1 text-xs transition-colors',
+                myOnly ? 'bg-muted text-foreground' : 'text-muted-foreground hover:text-foreground',
               )}
             >
               My champions only
@@ -275,8 +264,8 @@ export function PatchesPage({
         {visibleChampions.length === 0 ? (
           <p className="px-3 py-12 text-center text-sm text-muted-foreground">
             {myOnly
-              ? "None of your most-played champions were changed this patch."
-              : "No champion changes for this patch."}
+              ? 'None of your most-played champions were changed this patch.'
+              : 'No champion changes for this patch.'}
           </p>
         ) : (
           <ul className="flex flex-col divide-y">
@@ -341,9 +330,9 @@ function PatchEntrySection({
 }: {
   title: string;
   groups: PatchEntryChangeGroup[];
-  iconShape: "square" | "circle";
+  iconShape: 'square' | 'circle';
   patch: string;
-  kind: "item" | "rune";
+  kind: 'item' | 'rune';
   // Slot in the page mount cascade (frost-safe translate-only variant).
   staggerIndex: number;
 }) {
@@ -354,7 +343,7 @@ function PatchEntrySection({
     <section
       className="overflow-hidden rounded-lg border bg-card/60 backdrop-blur-sm"
       data-mount-stagger-frosted=""
-      style={{ "--i": staggerIndex } as CSSProperties}
+      style={{ '--i': staggerIndex } as CSSProperties}
     >
       <button
         type="button"
@@ -365,8 +354,8 @@ function PatchEntrySection({
         <span
           aria-hidden
           className={cn(
-            "inline-block text-muted-foreground transition-transform",
-            open && "rotate-90"
+            'inline-block text-muted-foreground transition-transform',
+            open && 'rotate-90',
           )}
         >
           ›
@@ -381,7 +370,7 @@ function PatchEntrySection({
           {groups.map((group) => {
             const iconUrl =
               group.entityId !== null
-                ? kind === "item"
+                ? kind === 'item'
                   ? itemIconUrl(group.entityId, patch)
                   : runeIconUrl(group.entityId, patch)
                 : null;
@@ -392,15 +381,15 @@ function PatchEntrySection({
                     iconUrl={iconUrl}
                     alt={group.name}
                     className={cn(
-                      "size-9 shrink-0",
-                      iconShape === "circle" ? "rounded-full" : "rounded-md"
+                      'size-9 shrink-0',
+                      iconShape === 'circle' ? 'rounded-full' : 'rounded-md',
                     )}
                   />
                 ) : (
                   <span
                     className={cn(
-                      "size-9 shrink-0 bg-muted/40",
-                      iconShape === "circle" ? "rounded-full" : "rounded-md"
+                      'size-9 shrink-0 bg-muted/40',
+                      iconShape === 'circle' ? 'rounded-full' : 'rounded-md',
                     )}
                   />
                 )}
@@ -445,8 +434,8 @@ function ChampionRow({
         championName={alias}
         alt={group.champion}
         className={cn(
-          "size-12 shrink-0 rounded-md",
-          isMyChampion && "ring-2 ring-primary/60 ring-offset-2 ring-offset-card/30"
+          'size-12 shrink-0 rounded-md',
+          isMyChampion && 'ring-2 ring-primary/60 ring-offset-2 ring-offset-card/30',
         )}
       />
       <div className="min-w-0 flex-1">
@@ -508,7 +497,7 @@ function PatchesUnavailable({ onRetry }: { onRetry: () => void }) {
 
 function buildPlayCounts(
   matches: MatchSummary[],
-  resolve: (alias: string) => string
+  resolve: (alias: string) => string,
 ): Map<string, number> {
   const counts = new Map<string, number>();
   for (const m of excludeRemakes(matches)) {

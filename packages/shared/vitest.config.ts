@@ -1,14 +1,14 @@
-import { defineConfig } from "vitest/config";
+import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   test: {
-    environment: "node",
-    include: ["src/**/*.{test,spec}.ts"],
+    environment: 'node',
+    include: ['src/**/*.{test,spec}.ts'],
     coverage: {
-      provider: "v8",
-      reporter: ["text-summary", "lcov"],
-      include: ["src/**/*.ts"],
-      exclude: ["src/**/*.{test,spec}.ts", "src/**/*.d.ts", "src/index.ts"],
+      provider: 'v8',
+      reporter: ['text-summary', 'lcov'],
+      include: ['src/**/*.ts'],
+      exclude: ['src/**/*.{test,spec}.ts', 'src/**/*.d.ts', 'src/index.ts'],
       // These are tight, not a buffer: the 2026-07-25 state review found all
       // four failing (the earlier "well below current (100% lines)" note was
       // stale by ~2pp). Lines sit a handful of lines above the floor, so a new

@@ -1,12 +1,9 @@
-import { runIdentityRectMorph } from "@/_shared/identity-morph-flip";
-import { isWebKit } from "@/lib/is-webkit";
-import { getNavigationType } from "@/lib/navigation-type";
-import { mainScrollRef } from "@/lib/scroll-container";
-import { supportsViewTransitions } from "@/lib/view-transition-nav";
-import {
-  STEAM_IDENTITY_AVATAR_MORPH_ID,
-  STEAM_IDENTITY_NAME_MORPH_ID,
-} from "./identity-layout";
+import { runIdentityRectMorph } from '@/_shared/identity-morph-flip';
+import { isWebKit } from '@/lib/is-webkit';
+import { getNavigationType } from '@/lib/navigation-type';
+import { mainScrollRef } from '@/lib/scroll-container';
+import { supportsViewTransitions } from '@/lib/view-transition-nav';
+import { STEAM_IDENTITY_AVATAR_MORPH_ID, STEAM_IDENTITY_NAME_MORPH_ID } from './identity-layout';
 
 // Cross-navigation identity morph for the Steam section (M2b of the nav-
 // condensation arc — the Steam parallel of apps/web/src/lol/profile/
@@ -55,16 +52,14 @@ interface MarkedIdentity {
 
 function readMarkedIdentity(): MarkedIdentity {
   return {
-    avatar: document.querySelector<HTMLElement>("[data-identity-avatar]"),
-    name: document.querySelector<HTMLElement>("[data-identity-name]"),
+    avatar: document.querySelector<HTMLElement>('[data-identity-avatar]'),
+    name: document.querySelector<HTMLElement>('[data-identity-name]'),
   };
 }
 
 function setIdentityNames(els: MarkedIdentity, on: boolean): void {
-  if (els.avatar)
-    els.avatar.style.viewTransitionName = on ? STEAM_IDENTITY_AVATAR_MORPH_ID : "";
-  if (els.name)
-    els.name.style.viewTransitionName = on ? STEAM_IDENTITY_NAME_MORPH_ID : "";
+  if (els.avatar) els.avatar.style.viewTransitionName = on ? STEAM_IDENTITY_AVATAR_MORPH_ID : '';
+  if (els.name) els.name.style.viewTransitionName = on ? STEAM_IDENTITY_NAME_MORPH_ID : '';
 }
 
 // Sibling Steam library/$appid → tab navs are list↔detail pairs in the
@@ -73,7 +68,7 @@ function setIdentityNames(els: MarkedIdentity, on: boolean): void {
 // `navigation-type.ts`'s `isSteamLibraryPair` so the rect-FLIP path doesn't
 // depend on the VT-gated `getNavigationType`.
 function isSteamLibraryPair(from: string, to: string): boolean {
-  const inLib = (p: string) => p === "/steam/library" || p.startsWith("/steam/library/");
+  const inLib = (p: string) => p === '/steam/library' || p.startsWith('/steam/library/');
   return inLib(from) && inLib(to);
 }
 
@@ -104,7 +99,7 @@ export function runSteamIdentityMorphNav(opts: SteamIdentityMorphNavOptions): bo
   // classification in `navigation-type.ts` so the rect-FLIP fallback can
   // run on Firefox without depending on `getNavigationType` (which gates
   // itself on VT support and returns false on Firefox).
-  if (!opts.toPathname.startsWith("/steam") || !opts.fromPathname.startsWith("/steam")) {
+  if (!opts.toPathname.startsWith('/steam') || !opts.fromPathname.startsWith('/steam')) {
     return false;
   }
   if (isSteamLibraryPair(opts.fromPathname, opts.toPathname)) return false;
@@ -117,8 +112,7 @@ export function runSteamIdentityMorphNav(opts: SteamIdentityMorphNavOptions): bo
   // hero (any tab → Profile). Strip→strip navs (tab→tab, or compact-Profile→
   // tab) leave the persistent header strip in place — nothing to morph.
   const sourceIsHero =
-    !!source.avatar?.closest("[data-vt-main]") ||
-    !!source.name?.closest("[data-vt-main]");
+    !!source.avatar?.closest('[data-vt-main]') || !!source.name?.closest('[data-vt-main]');
   if (!opts.toIsProfileIndex && !sourceIsHero) return false;
 
   // Capture source rects synchronously — used by the rect-FLIP fallback.
@@ -131,21 +125,18 @@ export function runSteamIdentityMorphNav(opts: SteamIdentityMorphNavOptions): bo
 
   if (start) {
     // VT path.
-    const types = getNavigationType(
-      { pathname: opts.fromPathname },
-      { pathname: opts.toPathname }
-    );
+    const types = getNavigationType({ pathname: opts.fromPathname }, { pathname: opts.toPathname });
     const slideType =
-      Array.isArray(types) && types.includes("slide-left")
-        ? "slide-left"
-        : Array.isArray(types) && types.includes("slide-right")
-          ? "slide-right"
+      Array.isArray(types) && types.includes('slide-left')
+        ? 'slide-left'
+        : Array.isArray(types) && types.includes('slide-right')
+          ? 'slide-right'
           : null;
     if (!slideType) return false;
 
     setIdentityNames(source, true);
     // Drive the section slide ourselves (router VT is opted out on this nav).
-    document.body.dataset.vtShell = "on";
+    document.body.dataset.vtShell = 'on';
     if (mainScrollRef.current) mainScrollRef.current.scrollTop = 0;
 
     const transition = start.call(doc, async () => {
@@ -165,7 +156,7 @@ export function runSteamIdentityMorphNav(opts: SteamIdentityMorphNavOptions): bo
     void Promise.resolve(transition?.finished)
       .catch(() => {})
       .finally(() => {
-        document.body.dataset.vtShell = "off";
+        document.body.dataset.vtShell = 'off';
         setIdentityNames(readMarkedIdentity(), false);
         setIdentityNames(source, false);
       });

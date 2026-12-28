@@ -9,7 +9,7 @@
 // (lifetime) or `excludeBarelyPlayedInWindow` (recency) first; this function
 // trusts what it is handed.
 
-import { selectGenreTags } from "./genre-tags.ts";
+import { selectGenreTags } from './genre-tags.ts';
 
 /** A share resting on fewer games than this describes a game, not a player. */
 export const THIN_GENRE_CARRIERS = 3;
@@ -62,9 +62,7 @@ export type GenreFingerprint = {
   gamesWithoutGenre: number;
 };
 
-export function buildGenreFingerprint(
-  games: Iterable<FingerprintGame>
-): GenreFingerprint {
+export function buildGenreFingerprint(games: Iterable<FingerprintGame>): GenreFingerprint {
   const minutesByGenre = new Map<string, number>();
   const carriersByGenre = new Map<string, FingerprintGame[]>();
   let distributedMinutes = 0;

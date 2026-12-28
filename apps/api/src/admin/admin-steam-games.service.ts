@@ -1,12 +1,8 @@
-import { Injectable } from "@nestjs/common";
-import type {
-  AdminSteamGame,
-  AdminSteamGameList,
-  AdminSteamReviewCount,
-} from "@vyoh/shared";
-import { PrismaService } from "../prisma/prisma.service";
-import { SteamGameCurationService } from "../steam/library/game-curation.service";
-import type { UpdateSteamGameCurationDto } from "./admin-steam-games.dto";
+import { Injectable } from '@nestjs/common';
+import type { AdminSteamGame, AdminSteamGameList, AdminSteamReviewCount } from '@vyoh/shared';
+import { PrismaService } from '../prisma/prisma.service';
+import { SteamGameCurationService } from '../steam/library/game-curation.service';
+import type { UpdateSteamGameCurationDto } from './admin-steam-games.dto';
 
 /** Per-appid facts assembled for `project`; see `resolveFacts`. */
 type GameFacts = {
@@ -28,7 +24,7 @@ type CurationRow = {
 export class AdminSteamGamesService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly curation: SteamGameCurationService
+    private readonly curation: SteamGameCurationService,
   ) {}
 
   async list(): Promise<AdminSteamGameList> {
@@ -37,7 +33,7 @@ export class AdminSteamGamesService {
       // then newest decision first. `nulls: "first"` is load-bearing: Postgres
       // sorts NULLs *last* on an ASC order, so a bare `reviewedAt: "asc"` files
       // exactly the rows that need attention at the bottom of the list.
-      orderBy: [{ reviewedAt: { sort: "asc", nulls: "first" } }, { createdAt: "desc" }],
+      orderBy: [{ reviewedAt: { sort: 'asc', nulls: 'first' } }, { createdAt: 'desc' }],
     });
 
     const facts = await this.resolveFacts(rows);
@@ -59,9 +55,7 @@ export class AdminSteamGamesService {
     const now = new Date();
     const patch = {
       ...(dto.hidden === undefined ? {} : { hiddenAt: dto.hidden ? now : null }),
-      ...(dto.unfeatured === undefined
-        ? {}
-        : { unfeaturedAt: dto.unfeatured ? now : null }),
+      ...(dto.unfeatured === undefined ? {} : { unfeaturedAt: dto.unfeatured ? now : null }),
       ...(dto.reviewed === undefined ? {} : { reviewedAt: dto.reviewed ? now : null }),
       ...(dto.note === undefined ? {} : { note: dto.note }),
     };
@@ -133,7 +127,7 @@ export class AdminSteamGamesService {
       this.prisma.steamPlaytimeSnapshot.findMany({
         where: { appid: { in: appids } },
         select: { appid: true, playtime2WeeksMinutes: true },
-        orderBy: { snapshotDate: "desc" },
+        orderBy: { snapshotDate: 'desc' },
       }),
     ]);
 

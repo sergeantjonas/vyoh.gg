@@ -1,8 +1,8 @@
-import { runeIconUrl } from "@/lol/_shared/assets/champion-icon";
-import { useDDragonVersion } from "@/lol/_shared/patch/use-ddragon-version";
-import { useLolStaticSelect } from "@/lol/_shared/static/use-lol-static";
-import { type LolStaticBundle, stripWikitext } from "@vyoh/shared";
-import { useCallback } from "react";
+import { runeIconUrl } from '@/lol/_shared/assets/champion-icon';
+import { useDDragonVersion } from '@/lol/_shared/patch/use-ddragon-version';
+import { useLolStaticSelect } from '@/lol/_shared/static/use-lol-static';
+import { type LolStaticBundle, stripWikitext } from '@vyoh/shared';
+import { useCallback } from 'react';
 
 export interface PerkInfo {
   iconUrl: string;
@@ -28,7 +28,7 @@ function buildPerksMap(bundle: LolStaticBundle, patch: string): Map<number, Perk
     bundle.perks
       .filter((p) => p.retiredAt == null)
       .map((p) => {
-        const raw = p.descriptionHtml ?? p.descriptionWikitext ?? "";
+        const raw = p.descriptionHtml ?? p.descriptionWikitext ?? '';
         return [
           p.id,
           {
@@ -38,7 +38,7 @@ function buildPerksMap(bundle: LolStaticBundle, patch: string): Map<number, Perk
             path: p.path,
           },
         ];
-      })
+      }),
   );
   byPatch.set(patch, result);
   return result;
@@ -49,9 +49,6 @@ function buildPerksMap(bundle: LolStaticBundle, patch: string): Map<number, Perk
 // out so the live UI never surfaces a defunct keystone (e.g. Phase Rush).
 export function usePerks(): Map<number, PerkInfo> | undefined {
   const patch = useDDragonVersion();
-  const select = useCallback(
-    (bundle: LolStaticBundle) => buildPerksMap(bundle, patch),
-    [patch]
-  );
+  const select = useCallback((bundle: LolStaticBundle) => buildPerksMap(bundle, patch), [patch]);
   return useLolStaticSelect(select).data;
 }

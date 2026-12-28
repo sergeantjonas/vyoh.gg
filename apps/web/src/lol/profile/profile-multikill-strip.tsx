@@ -1,9 +1,9 @@
-import { CountUp } from "@/components/count-up";
-import { HeroLabel, HeroNumber } from "@/components/ui/hero-number";
-import { useAccountFromSlug } from "@/lol/_shared/account/use-account-from-slug";
-import { useNarrativeLifetime } from "@/lol/profile/use-narrative-lifetime";
-import { type Variants, m } from "motion/react";
-import type { ReactNode } from "react";
+import { CountUp } from '@/components/count-up';
+import { HeroLabel, HeroNumber } from '@/components/ui/hero-number';
+import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
+import { useNarrativeLifetime } from '@/lol/profile/use-narrative-lifetime';
+import { type Variants, m } from 'motion/react';
+import type { ReactNode } from 'react';
 
 const container: Variants = {
   hidden: { opacity: 0 },
@@ -12,15 +12,12 @@ const container: Variants = {
 
 const item: Variants = {
   hidden: { opacity: 0, y: 6 },
-  show: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 420, damping: 32 } },
+  show: { opacity: 1, y: 0, transition: { type: 'spring', stiffness: 420, damping: 32 } },
 };
 
 function StatItem({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <m.div
-      variants={item}
-      className="flex flex-1 flex-col items-center gap-1.5 px-4 py-3"
-    >
+    <m.div variants={item} className="flex flex-1 flex-col items-center gap-1.5 px-4 py-3">
       <HeroLabel>{label}</HeroLabel>
       <HeroNumber size="md">{children}</HeroNumber>
     </m.div>

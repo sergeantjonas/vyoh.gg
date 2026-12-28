@@ -1,15 +1,10 @@
-import { FactCard } from "@/steam/_shared/fact-card";
-import { FactCardData } from "@/steam/_shared/fact-card-data";
-import {
-  type BounceRate,
-  bounceRates,
-  bounceShare,
-  describeBounce,
-} from "./bounce-rates";
-import { ExampleGames, StatRow } from "./stat-row";
-import { useSteamPortrait } from "./use-portrait";
+import { FactCard } from '@/steam/_shared/fact-card';
+import { FactCardData } from '@/steam/_shared/fact-card-data';
+import { type BounceRate, bounceRates, bounceShare, describeBounce } from './bounce-rates';
+import { ExampleGames, StatRow } from './stat-row';
+import { useSteamPortrait } from './use-portrait';
 
-const TITLE = "Genres you bounce off";
+const TITLE = 'Genres you bounce off';
 
 export function BounceGenresCard() {
   const query = useSteamPortrait();
@@ -22,9 +17,7 @@ export function BounceGenresCard() {
       errorLabel="The bounce rates are unavailable right now."
       emptyLabel="No genre has been abandoned often enough to call it a pattern."
       emptyPrescription="One dropped game is a true rate and still an anecdote, so a genre needs at least two."
-      isEmpty={(data) =>
-        bounceRates(data.anti.tasted.fingerprint, data.lifetime).length === 0
-      }
+      isEmpty={(data) => bounceRates(data.anti.tasted.fingerprint, data.lifetime).length === 0}
     >
       {({ anti, lifetime }) => {
         const rates = bounceRates(anti.tasted.fingerprint, lifetime);
@@ -38,7 +31,7 @@ export function BounceGenresCard() {
             // every rate below is computed over, matching the sibling cards'
             // count-not-rate indicator.
             metric={anti.tasted.fingerprint.gamesCounted}
-            metricLabel={{ singular: "game", plural: "games" }}
+            metricLabel={{ singular: 'game', plural: 'games' }}
             verdict={`You've opened ${worst.tried} ${worst.tag} games and given up on ${describeBounce(worst)}.`}
             evidence={<BounceList rates={rates} />}
           />
@@ -64,16 +57,13 @@ function BounceList({ rates }: { rates: BounceRate[] }) {
             <>
               <p className="font-medium text-foreground">{rate.tag}</p>
               <p className="mt-1 text-muted-foreground text-xs leading-relaxed">
-                {rate.tried} opened, {rate.bounced} dropped inside the hour —{" "}
-                {Math.round(bounceShare(rate) * 100)}%.{" "}
+                {rate.tried} opened, {rate.bounced} dropped inside the hour —{' '}
+                {Math.round(bounceShare(rate) * 100)}%.{' '}
                 {rate.tried - rate.bounced === 0
-                  ? "None of them stuck."
+                  ? 'None of them stuck.'
                   : `${rate.tried - rate.bounced} stuck.`}
               </p>
-              <ExampleGames
-                examples={rate.dropped}
-                trailing={rate.bounced - rate.dropped.length}
-              />
+              <ExampleGames examples={rate.dropped} trailing={rate.bounced - rate.dropped.length} />
             </>
           }
         />

@@ -1,8 +1,8 @@
 // Baseline: personal — your WR by game-position-within-session.
-import { cn } from "@/lib/utils";
-import { ConclusionCard } from "@/lol/_shared/ui/conclusion-card";
-import { type MatchSummary, excludeRemakes, formatPercent } from "@vyoh/shared";
-import { useMemo } from "react";
+import { cn } from '@/lib/utils';
+import { ConclusionCard } from '@/lol/_shared/ui/conclusion-card';
+import { type MatchSummary, excludeRemakes, formatPercent } from '@vyoh/shared';
+import { useMemo } from 'react';
 
 const SESSION_GAP_MS = 30 * 60 * 1000;
 // Trigger after 3 long sessions instead of 5. Each long session contributes
@@ -23,7 +23,7 @@ interface PositionBucket {
 
 function clusterSessions(matches: MatchSummary[]): MatchSummary[][] {
   const chrono = [...matches].sort(
-    (a, b) => new Date(a.playedAt).getTime() - new Date(b.playedAt).getTime()
+    (a, b) => new Date(a.playedAt).getTime() - new Date(b.playedAt).getTime(),
   );
 
   const sessions: MatchSummary[][] = [];
@@ -63,14 +63,14 @@ function FatigueLine({ buckets }: { buckets: PositionBucket[] }) {
 
   // Build polyline segments, splitting on null (no-data) points
   const segments: string[] = [];
-  let seg = "";
+  let seg = '';
   for (let i = 0; i < n; i++) {
     const y = ys[i];
     if (y === null) {
       if (seg) segments.push(seg);
-      seg = "";
+      seg = '';
     } else {
-      seg += `${seg ? " " : ""}${xs[i]},${y}`;
+      seg += `${seg ? ' ' : ''}${xs[i]},${y}`;
     }
   }
   if (seg) segments.push(seg);
@@ -123,7 +123,7 @@ function FatigueLine({ buckets }: { buckets: PositionBucket[] }) {
       </svg>
       <div className="flex justify-between text-[10px] text-muted-foreground/60">
         {buckets.map((b) => (
-          <span key={b.label} className={cn(b.games === 0 && "opacity-30")}>
+          <span key={b.label} className={cn(b.games === 0 && 'opacity-30')}>
             {b.label}
           </span>
         ))}
@@ -146,10 +146,10 @@ export function TrendSessionFatigue({
     if (longSessions.length < MIN_LONG_SESSIONS) return null;
 
     const buckets: PositionBucket[] = [
-      { label: "G1", wins: 0, games: 0 },
-      { label: "G2", wins: 0, games: 0 },
-      { label: "G3", wins: 0, games: 0 },
-      { label: "G4+", wins: 0, games: 0 },
+      { label: 'G1', wins: 0, games: 0 },
+      { label: 'G2', wins: 0, games: 0 },
+      { label: 'G3', wins: 0, games: 0 },
+      { label: 'G4+', wins: 0, games: 0 },
     ];
 
     for (const session of sessions) {
@@ -198,7 +198,7 @@ export function TrendSessionFatigue({
     ? `Win rate drops to ${g4Pct} from game 4 onward — down from ${g1Pct} at game 1.`
     : `Win rate holds at ${g4Pct} in game 4+ — no clear fatigue pattern.`;
 
-  const prescription = hasFatigue ? "Three-game cap?" : undefined;
+  const prescription = hasFatigue ? 'Three-game cap?' : undefined;
 
   return (
     <ConclusionCard

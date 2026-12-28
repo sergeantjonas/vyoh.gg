@@ -1,9 +1,9 @@
-import { itemIconUrl } from "@/lol/_shared/assets/champion-icon";
-import { useDDragonVersion } from "@/lol/_shared/patch/use-ddragon-version";
-import { toRichDescription } from "@/lol/_shared/static/rich-description";
-import { useLolStaticSelect } from "@/lol/_shared/static/use-lol-static";
-import { type LolStaticBundle, stripWikitext } from "@vyoh/shared";
-import { useCallback } from "react";
+import { itemIconUrl } from '@/lol/_shared/assets/champion-icon';
+import { useDDragonVersion } from '@/lol/_shared/patch/use-ddragon-version';
+import { toRichDescription } from '@/lol/_shared/static/rich-description';
+import { useLolStaticSelect } from '@/lol/_shared/static/use-lol-static';
+import { type LolStaticBundle, stripWikitext } from '@vyoh/shared';
+import { useCallback } from 'react';
 
 export interface Item {
   name: string;
@@ -37,9 +37,7 @@ function buildItemsMap(bundle: LolStaticBundle, patch: string): Map<number, Item
 
   const result = new Map(
     bundle.items.map((it) => {
-      const from = it.recipe
-        .map((r) => Number.parseInt(r, 10))
-        .filter((n) => Number.isFinite(n));
+      const from = it.recipe.map((r) => Number.parseInt(r, 10)).filter((n) => Number.isFinite(n));
       const item: Item = {
         name: it.name,
         iconUrl: itemIconUrl(it.id, patch),
@@ -52,7 +50,7 @@ function buildItemsMap(bundle: LolStaticBundle, patch: string): Map<number, Item
       if (rich) item.descriptionRich = rich;
       if (it.priceTotal != null) item.priceTotal = it.priceTotal;
       return [it.id, item];
-    })
+    }),
   );
   byPatch.set(patch, result);
   return result;
@@ -60,9 +58,6 @@ function buildItemsMap(bundle: LolStaticBundle, patch: string): Map<number, Item
 
 export function useItems() {
   const patch = useDDragonVersion();
-  const select = useCallback(
-    (bundle: LolStaticBundle) => buildItemsMap(bundle, patch),
-    [patch]
-  );
+  const select = useCallback((bundle: LolStaticBundle) => buildItemsMap(bundle, patch), [patch]);
   return useLolStaticSelect(select);
 }

@@ -7,8 +7,8 @@
 //
 // For SVG/canvas charts with no other a11y path (custom heatmaps), this table
 // is the *only* screen-reader surface — keep the cell values plain text.
-import { cn } from "@/lib/utils";
-import type { ReactNode } from "react";
+import { cn } from '@/lib/utils';
+import type { ReactNode } from 'react';
 
 export interface ChartDataColumn<Row> {
   /** Stable identity for the column; also the React key for header/cells. */
@@ -47,7 +47,7 @@ export function ChartDataTable<Row>({
   // 1px width and `display:table` boxes don't honor `overflow:hidden`, so the
   // absolutely-positioned table escapes its clip and paints over the layout.
   return (
-    <div className={cn("sr-only", className)}>
+    <div className={cn('sr-only', className)}>
       <table>
         <caption>{caption}</caption>
         <thead>
@@ -69,7 +69,7 @@ export function ChartDataTable<Row>({
                   </th>
                 ) : (
                   <td key={col.key}>{col.cell(row)}</td>
-                )
+                ),
               )}
             </tr>
           ))}

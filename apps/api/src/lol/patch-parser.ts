@@ -25,9 +25,9 @@
 // Mapping ability names to Q/W/E/R slots requires ddragon champion data
 // and is deferred — UI consumers render the verbatim name.
 
-export type PatchSection = "champion" | "item" | "rune";
+export type PatchSection = 'champion' | 'item' | 'rune';
 
-export type ChangeType = "buff" | "nerf" | "adjustment" | "new_effect" | "removed";
+export type ChangeType = 'buff' | 'nerf' | 'adjustment' | 'new_effect' | 'removed';
 
 export interface ParsedChange {
   section: PatchSection;
@@ -61,8 +61,8 @@ const FLAT_CHANGE_LINE = /^\*+\s+(.+)$/;
 export function parsePatchWikitext(wikitext: string): ParsedChange[] {
   return [
     ...parseChampionSection(wikitext),
-    ...parseFlatAnchoredSection(wikitext, ITEMS_HEADING, ITEM_ANCHOR, "item"),
-    ...parseFlatAnchoredSection(wikitext, RUNES_HEADING, RUNE_ANCHOR, "rune"),
+    ...parseFlatAnchoredSection(wikitext, ITEMS_HEADING, ITEM_ANCHOR, 'item'),
+    ...parseFlatAnchoredSection(wikitext, RUNES_HEADING, RUNE_ANCHOR, 'rune'),
   ];
 }
 
@@ -74,7 +74,7 @@ function parseChampionSection(wikitext: string): ParsedChange[] {
   let currentChampion: string | null = null;
   let currentAbility: string | null = null;
 
-  for (const rawLine of body.split("\n")) {
+  for (const rawLine of body.split('\n')) {
     const line = rawLine.trimEnd();
     if (!line) continue;
 
@@ -93,7 +93,7 @@ function parseChampionSection(wikitext: string): ParsedChange[] {
 
     // A `* `-prefixed line without `{{ai|...}}` marks a base-stats block.
     if (BARE_ABILITY_LINE.test(line)) {
-      currentAbility = "Base";
+      currentAbility = 'Base';
       continue;
     }
 
@@ -104,7 +104,7 @@ function parseChampionSection(wikitext: string): ParsedChange[] {
       const text = stripTemplates(raw);
       if (!text) continue;
       changes.push({
-        section: "champion",
+        section: 'champion',
         subject: currentChampion,
         ability: currentAbility,
         changeText: text,
@@ -122,7 +122,7 @@ function parseFlatAnchoredSection(
   wikitext: string,
   heading: RegExp,
   anchor: RegExp,
-  section: PatchSection
+  section: PatchSection,
 ): ParsedChange[] {
   const body = sliceSection(wikitext, heading);
   if (!body) return [];
@@ -130,7 +130,7 @@ function parseFlatAnchoredSection(
   const changes: ParsedChange[] = [];
   let currentSubject: string | null = null;
 
-  for (const rawLine of body.split("\n")) {
+  for (const rawLine of body.split('\n')) {
     const line = rawLine.trimEnd();
     if (!line) continue;
 
@@ -182,9 +182,9 @@ export function stripTemplates(input: string): string {
   let text = input;
   // Strip [[File:...|...]] and [[Category:...|...]] embeds entirely — they're
   // visual wiki decorators with no game-change information.
-  text = text.replace(/\[\[(?:File|Category):[^\]]*\]\]/gi, "");
+  text = text.replace(/\[\[(?:File|Category):[^\]]*\]\]/gi, '');
   // Resolve [[Target|Display]] → "Display" and [[Target]] → "Target".
-  text = text.replace(/\[\[(?:[^\]|]+\|)?([^\]|]+)\]\]/g, "$1");
+  text = text.replace(/\[\[(?:[^\]|]+\|)?([^\]|]+)\]\]/g, '$1');
   // Cap iterations to avoid pathological loops on malformed input.
   for (let i = 0; i < 50; i++) {
     const innermost = /\{\{([^{}]+)\}\}/;
@@ -192,13 +192,13 @@ export function stripTemplates(input: string): string {
     if (!match || match.index === undefined) break;
     text =
       text.slice(0, match.index) +
-      renderTemplate(match[1] ?? "") +
+      renderTemplate(match[1] ?? '') +
       text.slice(match.index + match[0].length);
   }
   return text
-    .replace(/'''([^']+)'''/g, "$1")
-    .replace(/''([^']+)''/g, "$1")
-    .replace(/\s+/g, " ")
+    .replace(/'''([^']+)'''/g, '$1')
+    .replace(/''([^']+)''/g, '$1')
+    .replace(/\s+/g, ' ')
     .trim();
 }
 
@@ -206,10 +206,10 @@ export function stripTemplates(input: string): string {
 // no further nesting) to its display string per the conventions in
 // docs/working-notes/archive/lol-patch-notes.md.
 function renderTemplate(body: string): string {
-  const parts = body.split("|");
-  const name = (parts[0] ?? "").trim().toLowerCase();
+  const parts = body.split('|');
+  const name = (parts[0] ?? '').trim().toLowerCase();
   const args = parts.slice(1);
-  const first = args[0]?.trim() ?? "";
+  const first = args[0]?.trim() ?? '';
 
   switch (name) {
     // Value/format templates and section anchors all collapse to their
@@ -217,23 +217,23 @@ function renderTemplate(body: string): string {
     // `{{fd|0.6}}` → "0.6", `{{pp|2 to 6}}` → "2 to 6",
     // `{{rd|48%|36%}}` → "48%" (primary tier),
     // `{{ii|Lich Bane}}` → "Lich Bane", `{{tip|fear}}` → "fear".
-    case "ap":
-    case "as":
-    case "sbc":
-    case "ci":
-    case "ai":
-    case "ii":
-    case "ri":
-    case "si":
-    case "g":
-    case "fd":
-    case "pp":
-    case "rd":
-    case "tip":
+    case 'ap':
+    case 'as':
+    case 'sbc':
+    case 'ci':
+    case 'ai':
+    case 'ii':
+    case 'ri':
+    case 'si':
+    case 'g':
+    case 'fd':
+    case 'pp':
+    case 'rd':
+    case 'tip':
       return first;
     default:
       // Unknown template: prefer joining args (preserves info), else name.
-      return args.length > 0 ? args.map((a) => a.trim()).join(" ") : name;
+      return args.length > 0 ? args.map((a) => a.trim()).join(' ') : name;
   }
 }
 
@@ -246,19 +246,19 @@ export function parseReleaseDate(wikitext: string): Date | null {
   if (!match?.[1]) return null;
   const raw = stripTemplates(match[1]).trim();
   // Strip ordinal suffixes so "May 13th, 2026" → "May 13, 2026" etc.
-  const normalized = raw.replace(/(\d+)(?:st|nd|rd|th)\b/i, "$1");
+  const normalized = raw.replace(/(\d+)(?:st|nd|rd|th)\b/i, '$1');
   const parsed = new Date(normalized);
   return Number.isNaN(parsed.getTime()) ? null : parsed;
 }
 
 function classify(rawLine: string): ChangeType | null {
-  if (/\{\{sbc\|\s*new effect:?\s*\}\}/i.test(rawLine)) return "new_effect";
-  if (/\{\{sbc\|\s*removed:?\s*\}\}/i.test(rawLine)) return "removed";
-  if (/\{\{sbc\|\s*adjusted:?\s*\}\}/i.test(rawLine)) return "adjustment";
+  if (/\{\{sbc\|\s*new effect:?\s*\}\}/i.test(rawLine)) return 'new_effect';
+  if (/\{\{sbc\|\s*removed:?\s*\}\}/i.test(rawLine)) return 'removed';
+  if (/\{\{sbc\|\s*adjusted:?\s*\}\}/i.test(rawLine)) return 'adjustment';
   // Direction classification only fires on lines without an sbc tag, to
   // avoid mis-labelling mechanic-rewrite lines that happen to contain
   // "increased" or "reduced" in their prose.
-  if (/\bincreased to\b/i.test(rawLine)) return "buff";
-  if (/\breduced to\b/i.test(rawLine)) return "nerf";
+  if (/\bincreased to\b/i.test(rawLine)) return 'buff';
+  if (/\breduced to\b/i.test(rawLine)) return 'nerf';
   return null;
 }

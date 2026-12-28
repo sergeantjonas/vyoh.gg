@@ -1,15 +1,15 @@
-import { HttpError } from "@/lib/http-error";
-import { TOOLTIP_CONTENT_COMPACT } from "@/lib/tooltip";
-import { useMediaQuery } from "@/lib/use-media-query";
-import { cn } from "@/lib/utils";
-import { ChampionSquareIcon } from "@/lol/_shared/assets/champion-square-icon";
-import { useActiveMatch } from "@/lol/matches/active-match-context";
-import * as TooltipPrimitive from "@radix-ui/react-tooltip";
-import { useQuery } from "@tanstack/react-query";
-import type { MatchDetail, ParticipantDetail } from "@vyoh/shared";
-import { type ReactNode, useState } from "react";
+import { HttpError } from '@/lib/http-error';
+import { TOOLTIP_CONTENT_COMPACT } from '@/lib/tooltip';
+import { useMediaQuery } from '@/lib/use-media-query';
+import { cn } from '@/lib/utils';
+import { ChampionSquareIcon } from '@/lol/_shared/assets/champion-square-icon';
+import { useActiveMatch } from '@/lol/matches/active-match-context';
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import { useQuery } from '@tanstack/react-query';
+import type { MatchDetail, ParticipantDetail } from '@vyoh/shared';
+import { type ReactNode, useState } from 'react';
 
-import { API_URL } from "@/lib/api-url";
+import { API_URL } from '@/lib/api-url';
 
 async function fetchDetail(matchId: string): Promise<MatchDetail> {
   const res = await fetch(`${API_URL}/lol/matches/${encodeURIComponent(matchId)}`);
@@ -24,19 +24,19 @@ function PlayerRow({
 }: {
   participant: ParticipantDetail;
   isUser: boolean;
-  teamColor: "blue" | "red";
+  teamColor: 'blue' | 'red';
 }) {
   return (
     <div
       className={cn(
-        "flex items-center gap-1.5 rounded px-1 py-0.5 text-xs leading-none",
+        'flex items-center gap-1.5 rounded px-1 py-0.5 text-xs leading-none',
         isUser
-          ? teamColor === "blue"
-            ? "bg-sky-900/40 font-medium text-sky-100"
-            : "bg-rose-900/40 font-medium text-rose-100"
-          : teamColor === "blue"
-            ? "text-sky-400/75"
-            : "text-rose-400/75"
+          ? teamColor === 'blue'
+            ? 'bg-sky-900/40 font-medium text-sky-100'
+            : 'bg-rose-900/40 font-medium text-rose-100'
+          : teamColor === 'blue'
+            ? 'text-sky-400/75'
+            : 'text-rose-400/75',
       )}
     >
       <ChampionSquareIcon
@@ -79,11 +79,11 @@ export function MatchListRowPopover({
   // Hover is desktop-only; touch devices never trigger the tooltip, so don't
   // mount it. Below the lg breakpoint the side panel doesn't fit horizontally,
   // so flip to a vertical placement.
-  const canHover = useMediaQuery("(hover: hover) and (pointer: fine)");
-  const isWide = useMediaQuery("(min-width: 1024px)");
+  const canHover = useMediaQuery('(hover: hover) and (pointer: fine)');
+  const isWide = useMediaQuery('(min-width: 1024px)');
 
   const { data } = useQuery<MatchDetail>({
-    queryKey: ["lol", "match", matchId],
+    queryKey: ['lol', 'match', matchId],
     queryFn: () => fetchDetail(matchId),
     enabled: fetchEnabled,
     staleTime: Number.POSITIVE_INFINITY,
@@ -119,11 +119,11 @@ export function MatchListRowPopover({
       </TooltipPrimitive.Trigger>
       <TooltipPrimitive.Portal>
         <TooltipPrimitive.Content
-          side={isWide ? "right" : "bottom"}
+          side={isWide ? 'right' : 'bottom'}
           align="center"
           sideOffset={8}
           collisionPadding={12}
-          className={cn(TOOLTIP_CONTENT_COMPACT, "bg-popover/90 p-2")}
+          className={cn(TOOLTIP_CONTENT_COMPACT, 'bg-popover/90 p-2')}
         >
           {!data ? (
             <SkeletonRows />

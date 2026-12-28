@@ -1,13 +1,13 @@
-import { Button } from "@/components/ui/button";
-import { ControlHint } from "@/components/ui/control-hint";
-import { fixedDateFormat } from "@/lib/fixed-date-format";
-import { cn } from "@/lib/utils";
-import { STATUS_TABLE_HEAD_CLASS } from "@/status/status-primitives";
-import { type AdminSteamGame, OWNER_TIME_ZONE } from "@vyoh/shared";
-import { Check, Eye, EyeOff, Star, StarOff, Trash2 } from "lucide-react";
-import { useClearSteamCuration, useUpdateSteamCuration } from "./use-admin-steam-games";
+import { Button } from '@/components/ui/button';
+import { ControlHint } from '@/components/ui/control-hint';
+import { fixedDateFormat } from '@/lib/fixed-date-format';
+import { cn } from '@/lib/utils';
+import { STATUS_TABLE_HEAD_CLASS } from '@/status/status-primitives';
+import { type AdminSteamGame, OWNER_TIME_ZONE } from '@vyoh/shared';
+import { Check, Eye, EyeOff, Star, StarOff, Trash2 } from 'lucide-react';
+import { useClearSteamCuration, useUpdateSteamCuration } from './use-admin-steam-games';
 
-const SINCE_FMT = fixedDateFormat("dd MMM y", OWNER_TIME_ZONE);
+const SINCE_FMT = fixedDateFormat('dd MMM y', OWNER_TIME_ZONE);
 
 /**
  * The curation overlay, one row per curated appid.
@@ -63,22 +63,18 @@ export function CuratedGamesTable({ rows }: { rows: AdminSteamGame[] }) {
                   </span>
                   <span className="ml-2 text-xs text-muted-foreground">{row.appid}</span>
                   {row.note !== null && (
-                    <span className="ml-2 text-xs text-muted-foreground italic">
-                      {row.note}
-                    </span>
+                    <span className="ml-2 text-xs text-muted-foreground italic">{row.note}</span>
                   )}
                 </td>
 
                 <td className="px-2 py-2">
-                  <ControlHint label={hidden ? "Show to visitors" : "Hide from visitors"}>
+                  <ControlHint label={hidden ? 'Show to visitors' : 'Hide from visitors'}>
                     <Button
                       variant="ghost"
                       size="xs"
                       aria-pressed={hidden}
                       aria-label={
-                        hidden
-                          ? "Hidden — show to visitors"
-                          : "Listed — hide from visitors"
+                        hidden ? 'Hidden — show to visitors' : 'Listed — hide from visitors'
                       }
                       disabled={busy}
                       onClick={() =>
@@ -86,8 +82,8 @@ export function CuratedGamesTable({ rows }: { rows: AdminSteamGame[] }) {
                       }
                     >
                       {hidden ? <EyeOff /> : <Eye />}
-                      <span className={cn(!hidden && "text-muted-foreground")}>
-                        {hidden ? "Hidden" : "Listed"}
+                      <span className={cn(!hidden && 'text-muted-foreground')}>
+                        {hidden ? 'Hidden' : 'Listed'}
                       </span>
                     </Button>
                   </ControlHint>
@@ -102,8 +98,8 @@ export function CuratedGamesTable({ rows }: { rows: AdminSteamGame[] }) {
                   <ControlHint
                     label={
                       unfeatured
-                        ? "Allow as a chapter on the landing page"
-                        : "Never feature as a chapter"
+                        ? 'Allow as a chapter on the landing page'
+                        : 'Never feature as a chapter'
                     }
                   >
                     <Button
@@ -112,8 +108,8 @@ export function CuratedGamesTable({ rows }: { rows: AdminSteamGame[] }) {
                       aria-pressed={unfeatured}
                       aria-label={
                         unfeatured
-                          ? "Unfeatured — allow as a chapter"
-                          : "Featurable — never feature as a chapter"
+                          ? 'Unfeatured — allow as a chapter'
+                          : 'Featurable — never feature as a chapter'
                       }
                       disabled={busy}
                       onClick={() =>
@@ -124,8 +120,8 @@ export function CuratedGamesTable({ rows }: { rows: AdminSteamGame[] }) {
                       }
                     >
                       {unfeatured ? <StarOff /> : <Star />}
-                      <span className={cn(!unfeatured && "text-muted-foreground")}>
-                        {unfeatured ? "Unfeatured" : "Featurable"}
+                      <span className={cn(!unfeatured && 'text-muted-foreground')}>
+                        {unfeatured ? 'Unfeatured' : 'Featurable'}
                       </span>
                     </Button>
                   </ControlHint>

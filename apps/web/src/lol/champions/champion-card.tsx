@@ -1,31 +1,25 @@
-import { cn } from "@/lib/utils";
-import { championCardSplashUrl } from "@/lol/_shared/assets/champion-icon";
-import { championTheme } from "@/lol/_shared/assets/champion-theme";
-import { useDDragonVersion } from "@/lol/_shared/patch/use-ddragon-version";
-import { shouldFlipChampion } from "@/lol/champions/champion-direction";
-import { m } from "motion/react";
-import { type CSSProperties, useState } from "react";
+import { cn } from '@/lib/utils';
+import { championCardSplashUrl } from '@/lol/_shared/assets/champion-icon';
+import { championTheme } from '@/lol/_shared/assets/champion-theme';
+import { useDDragonVersion } from '@/lol/_shared/patch/use-ddragon-version';
+import { shouldFlipChampion } from '@/lol/champions/champion-direction';
+import { m } from 'motion/react';
+import { type CSSProperties, useState } from 'react';
 
 // Keyed by champion name so a remounting card (virtualizer reuse, morphEpoch
 // bump) can skip the fade.
 const loadedChampions = new Set<string>();
 
 export const championCardBaseClassName =
-  "themed-card relative isolate flex h-28 items-center gap-4 overflow-hidden rounded-md border pl-3 pr-4 transition-[transform,border-color,box-shadow] duration-300 ease-out";
+  'themed-card relative isolate flex h-28 items-center gap-4 overflow-hidden rounded-md border pl-3 pr-4 transition-[transform,border-color,box-shadow] duration-300 ease-out';
 
 export const championCardClassName = `${championCardBaseClassName} themed-card-interactive group hover:-translate-y-0.5`;
 
 export function championCardStyle(champion: string): CSSProperties {
-  return { "--theme-color": championTheme(champion).dominantHex } as CSSProperties;
+  return { '--theme-color': championTheme(champion).dominantHex } as CSSProperties;
 }
 
-export function ChampionCardChrome({
-  champion,
-  win,
-}: {
-  champion: string;
-  win?: boolean;
-}) {
+export function ChampionCardChrome({ champion, win }: { champion: string; win?: boolean }) {
   const patch = useDDragonVersion();
   const src = championCardSplashUrl(champion, patch);
   // First-paint fade-in keyed by champion name so virtualizer / morphEpoch
@@ -38,7 +32,7 @@ export function ChampionCardChrome({
         // Tinted placeholder behind the strip so a slow-loading card hints
         // at the champion's palette instead of showing empty space.
         style={{
-          backgroundColor: "color-mix(in oklab, var(--theme-color) 18%, transparent)",
+          backgroundColor: 'color-mix(in oklab, var(--theme-color) 18%, transparent)',
         }}
         className="pointer-events-none absolute inset-y-0 left-0 right-1/3 overflow-hidden rounded-l-md"
       >
@@ -52,11 +46,11 @@ export function ChampionCardChrome({
             alt=""
             aria-hidden="true"
             loading="lazy"
-            style={{ objectPosition: "center 30%" }}
+            style={{ objectPosition: 'center 30%' }}
             className={cn(
-              "size-full object-cover transition-opacity duration-300",
-              shouldFlipChampion(champion) && "-scale-x-100",
-              loaded ? "opacity-95 group-hover:opacity-100" : "opacity-0"
+              'size-full object-cover transition-opacity duration-300',
+              shouldFlipChampion(champion) && '-scale-x-100',
+              loaded ? 'opacity-95 group-hover:opacity-100' : 'opacity-0',
             )}
           />
         </div>
@@ -72,8 +66,8 @@ export function ChampionCardChrome({
             ease: [0.16, 1, 0.3, 1],
           }}
           className={cn(
-            "relative h-20 w-1 origin-center rounded-full",
-            win ? "bg-emerald-500" : "bg-red-500"
+            'relative h-20 w-1 origin-center rounded-full',
+            win ? 'bg-emerald-500' : 'bg-red-500',
           )}
         />
       )}

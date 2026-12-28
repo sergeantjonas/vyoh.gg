@@ -1,12 +1,12 @@
 // Baseline: personal — this champion's WR by patch (your games only); verdict compares latest two patches.
-import { TOOLTIP_CONTENT_COMPACT } from "@/lib/tooltip";
-import { useHydratedSync } from "@/lib/use-hydrated";
-import { cn } from "@/lib/utils";
-import * as TooltipPrimitive from "@radix-ui/react-tooltip";
-import { type MatchSummary, excludeRemakes } from "@vyoh/shared";
-import { m } from "motion/react";
-import { useMemo } from "react";
-import { groupByPatch } from "../_shared/patch/patch-version";
+import { TOOLTIP_CONTENT_COMPACT } from '@/lib/tooltip';
+import { useHydratedSync } from '@/lib/use-hydrated';
+import { cn } from '@/lib/utils';
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import { type MatchSummary, excludeRemakes } from '@vyoh/shared';
+import { m } from 'motion/react';
+import { useMemo } from 'react';
+import { groupByPatch } from '../_shared/patch/patch-version';
 
 interface PatchStat {
   patch: string;
@@ -43,8 +43,8 @@ function patchVerdict(stats: readonly PatchStat[]): string | null {
   const delta = current.winRate - previous.winRate;
   const direction =
     Math.abs(delta) < 0.05
-      ? "matching last patch"
-      : `${delta > 0 ? "+" : "−"}${Math.round(Math.abs(delta) * 100)}% from ${previous.patch}`;
+      ? 'matching last patch'
+      : `${delta > 0 ? '+' : '−'}${Math.round(Math.abs(delta) * 100)}% from ${previous.patch}`;
   return `This patch (${current.patch}): ${current.wins}-${current.losses}, ${direction}.`;
 }
 
@@ -82,16 +82,12 @@ export function ChampionPatchHistory({
     <m.div
       initial={hydrated ? { y: 6 } : false}
       animate={{ y: 0 }}
-      transition={{ type: "spring", stiffness: 380, damping: 30, delay: 0.07 }}
+      transition={{ type: 'spring', stiffness: 380, damping: 30, delay: 0.07 }}
       className="flex flex-col gap-2"
     >
       <div className="flex items-baseline justify-between gap-3">
-        <div className="text-xs uppercase tracking-wide text-muted-foreground">
-          Per-patch
-        </div>
-        {verdict && (
-          <div className="truncate text-xs text-muted-foreground">{verdict}</div>
-        )}
+        <div className="text-xs uppercase tracking-wide text-muted-foreground">Per-patch</div>
+        {verdict && <div className="truncate text-xs text-muted-foreground">{verdict}</div>}
       </div>
       <div className="flex gap-1.5">
         {visible.map((p) => {
@@ -103,29 +99,29 @@ export function ChampionPatchHistory({
               <TooltipPrimitive.Trigger asChild>
                 <div
                   className={cn(
-                    "flex flex-1 cursor-default flex-col gap-1 rounded-lg border bg-card/60 px-3 py-2 backdrop-blur-sm transition-colors",
+                    'flex flex-1 cursor-default flex-col gap-1 rounded-lg border bg-card/60 px-3 py-2 backdrop-blur-sm transition-colors',
                     // Active-state emphasis stays within the frosted family —
                     // bumping body opacity from /60 → /80 (not swapping to
                     // solid) so the row reads as "one row of glass with one
                     // heavier glass" rather than "glass row with one solid
                     // breaking the recipe". See "one level of glass" in
                     // docs/repo-conventions.md.
-                    isCurrent && "border-foreground/25 bg-card/80"
+                    isCurrent && 'border-foreground/25 bg-card/80',
                   )}
                   aria-label={`Patch ${p.patch}: ${p.wins}-${p.losses} (${wrText} WR)`}
                 >
                   <div
                     className={cn(
-                      "text-xs tabular-nums",
-                      isCurrent ? "text-foreground" : "text-muted-foreground"
+                      'text-xs tabular-nums',
+                      isCurrent ? 'text-foreground' : 'text-muted-foreground',
                     )}
                   >
                     {p.patch}
                   </div>
                   <div
                     className={cn(
-                      "text-sm font-semibold tabular-nums",
-                      p.winRate >= 0.5 ? "text-emerald-400" : "text-red-400"
+                      'text-sm font-semibold tabular-nums',
+                      p.winRate >= 0.5 ? 'text-emerald-400' : 'text-red-400',
                     )}
                   >
                     {wrText}
@@ -140,10 +136,10 @@ export function ChampionPatchHistory({
                   side="top"
                   sideOffset={6}
                   collisionPadding={8}
-                  className={cn(TOOLTIP_CONTENT_COMPACT, "px-3 py-2")}
+                  className={cn(TOOLTIP_CONTENT_COMPACT, 'px-3 py-2')}
                 >
-                  Patch {p.patch} on {championName}: {games}{" "}
-                  {games === 1 ? "game" : "games"} · {wrText} WR
+                  Patch {p.patch} on {championName}: {games} {games === 1 ? 'game' : 'games'} ·{' '}
+                  {wrText} WR
                 </TooltipPrimitive.Content>
               </TooltipPrimitive.Portal>
             </TooltipPrimitive.Root>

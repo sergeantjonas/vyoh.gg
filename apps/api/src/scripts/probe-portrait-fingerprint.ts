@@ -13,9 +13,9 @@
 //   node dist/src/scripts/probe-portrait-fingerprint.js
 //   node dist/src/scripts/probe-portrait-fingerprint.js --floor 120 --rank-limit 8
 
-import "dotenv/config";
-import { NestFactory } from "@nestjs/core";
-import { NO_CURATION } from "@vyoh/shared";
+import 'dotenv/config';
+import { NestFactory } from '@nestjs/core';
+import { NO_CURATION } from '@vyoh/shared';
 import {
   COMPLETIONIST_PLAYTIME_MINUTES,
   GENRE_TAG_RANK_LIMIT,
@@ -24,10 +24,10 @@ import {
   isSteamGameAppType,
   isUmbrellaGenreTag,
   selectGenreTags,
-} from "@vyoh/shared";
-import { AppModule } from "../app.module";
-import { PrismaService } from "../prisma/prisma.service";
-import { SteamPortraitService } from "../steam/portrait/portrait.service";
+} from '@vyoh/shared';
+import { AppModule } from '../app.module';
+import { PrismaService } from '../prisma/prisma.service';
+import { SteamPortraitService } from '../steam/portrait/portrait.service';
 
 function numericFlag(name: string, fallback: number): number {
   const index = process.argv.indexOf(`--${name}`);
@@ -36,8 +36,8 @@ function numericFlag(name: string, fallback: number): number {
   return Number.isFinite(parsed) ? parsed : fallback;
 }
 
-const floor = numericFlag("floor", MEANINGFUL_PLAYTIME_MINUTES);
-const rankLimit = numericFlag("rank-limit", GENRE_TAG_RANK_LIMIT);
+const floor = numericFlag('floor', MEANINGFUL_PLAYTIME_MINUTES);
+const rankLimit = numericFlag('rank-limit', GENRE_TAG_RANK_LIMIT);
 
 const hours = (minutes: number) => Math.round(minutes / 60);
 const pct = (part: number, whole: number) => (whole === 0 ? 0 : (part / whole) * 100);
@@ -52,7 +52,7 @@ type Game = {
 
 async function main() {
   const app = await NestFactory.createApplicationContext(AppModule, {
-    logger: ["warn", "error"],
+    logger: ['warn', 'error'],
   });
 
   try {
@@ -64,7 +64,7 @@ async function main() {
         appid: true,
         name: true,
         snapshots: {
-          orderBy: { snapshotDate: "desc" },
+          orderBy: { snapshotDate: 'desc' },
           take: 1,
           select: { playtimeForeverMinutes: true },
         },
@@ -92,9 +92,7 @@ async function main() {
     };
 
     const library: Game[] = owned
-      .filter((game) =>
-        isSteamGameAppType(enrichmentByAppid.get(game.appid)?.appType ?? null)
-      )
+      .filter((game) => isSteamGameAppType(enrichmentByAppid.get(game.appid)?.appType ?? null))
       .map((game) => {
         const tags = (enrichmentByAppid.get(game.appid)?.tagIds ?? []).flatMap((id) => {
           const name = tagName.get(id);
@@ -112,11 +110,11 @@ async function main() {
     // The re-implementation above must agree with the shipped helper at the
     // default limit, or the probe is tuning something the app doesn't run.
     for (const game of library) {
-      const shipped = selectGenreTags(game.tags).join("|");
-      const local = selectAt(game.tags, GENRE_TAG_RANK_LIMIT).join("|");
+      const shipped = selectGenreTags(game.tags).join('|');
+      const local = selectAt(game.tags, GENRE_TAG_RANK_LIMIT).join('|');
       if (shipped !== local) {
         throw new Error(
-          `probe drifted from selectGenreTags on ${game.name}: "${local}" vs "${shipped}"`
+          `probe drifted from selectGenreTags on ${game.name}: "${local}" vs "${shipped}"`,
         );
       }
     }
@@ -129,15 +127,15 @@ async function main() {
 
     console.log(`floor ${floor} min · rank limit ${rankLimit}\n`);
 
-    console.log("── card 6 · library posture ─────────────────────────");
+    console.log('── card 6 · library posture ─────────────────────────');
     console.log(`  owned                ${library.length}`);
     console.log(
-      `  meaningfully played  ${cohort.length}  (${pct(cohort.length, library.length).toFixed(0)}%)`
+      `  meaningfully played  ${cohort.length}  (${pct(cohort.length, library.length).toFixed(0)}%)`,
     );
     console.log(`  tasted               ${tasted.length}`);
     console.log(`  never launched       ${ghosts.length}`);
     console.log(
-      `  hours in cohort      ${hours(cohortMinutes)} of ${hours(totalMinutes)}  (${pct(cohortMinutes, totalMinutes).toFixed(1)}%)`
+      `  hours in cohort      ${hours(cohortMinutes)} of ${hours(totalMinutes)}  (${pct(cohortMinutes, totalMinutes).toFixed(1)}%)`,
     );
 
     // Each game's playtime divides across its matched genres, so the shares
@@ -154,20 +152,20 @@ async function main() {
     const ranked = [...weights.entries()].sort((a, b) => b[1] - a[1]);
     const distributed = [...weights.values()].reduce((sum, m) => sum + m, 0);
 
-    console.log("\n── card 1 · lifetime genre ──────────────────────────");
+    console.log('\n── card 1 · lifetime genre ──────────────────────────');
     for (const [genre, minutes] of ranked.slice(0, 12)) {
       const carriers = gamesPerGenre.get(genre) ?? 0;
       console.log(
-        `  ${pct(minutes, distributed).toFixed(1).padStart(5)}%  ${hours(minutes).toString().padStart(4)}h  ${genre}  (${carriers} game${carriers === 1 ? "" : "s"})`
+        `  ${pct(minutes, distributed).toFixed(1).padStart(5)}%  ${hours(minutes).toString().padStart(4)}h  ${genre}  (${carriers} game${carriers === 1 ? '' : 's'})`,
       );
     }
     const top3 = ranked.slice(0, 3);
     const top3Share = pct(
       top3.reduce((sum, [, m]) => sum + m, 0),
-      distributed
+      distributed,
     );
     console.log(
-      `\n  would read: "${top3Share.toFixed(0)}% of your ${hours(distributed)} hours sit in ${top3.map(([g]) => g).join(", ")}."`
+      `\n  would read: "${top3Share.toFixed(0)}% of your ${hours(distributed)} hours sit in ${top3.map(([g]) => g).join(', ')}."`,
     );
 
     // A genre carried by one game is a fact about that game, not about the
@@ -175,7 +173,7 @@ async function main() {
     const thin = top3.filter(([genre]) => (gamesPerGenre.get(genre) ?? 0) < 3);
     if (thin.length > 0) {
       console.log(
-        `  ⚠ thin: ${thin.map(([g]) => `${g} rests on ${gamesPerGenre.get(g)} game(s)`).join("; ")}`
+        `  ⚠ thin: ${thin.map(([g]) => `${g} rests on ${gamesPerGenre.get(g)} game(s)`).join('; ')}`,
       );
     }
 
@@ -185,30 +183,30 @@ async function main() {
       console.log(`    · ${game.name} — ${game.tags.length} tags, none allowlisted`);
     }
 
-    console.log("\n── card 3 · completionist floor ─────────────────────");
+    console.log('\n── card 3 · completionist floor ─────────────────────');
     const deep = cohort.filter((game) => game.minutes >= COMPLETIONIST_PLAYTIME_MINUTES);
     console.log(
-      `  ${deep.length} games past ${COMPLETIONIST_PLAYTIME_MINUTES / 60}h — before the schema filter`
+      `  ${deep.length} games past ${COMPLETIONIST_PLAYTIME_MINUTES / 60}h — before the schema filter`,
     );
 
-    console.log("\n── cards 7 and 9 · the anti-portrait ────────────────");
+    console.log('\n── cards 7 and 9 · the anti-portrait ────────────────');
     const tastedMinutes = tasted.reduce((sum, game) => sum + game.minutes, 0);
     console.log(
-      `  tasted tier: ${tasted.length} games, ${hours(tastedMinutes)}h total, median ${median(tasted.map((g) => g.minutes))} min each`
+      `  tasted tier: ${tasted.length} games, ${hours(tastedMinutes)}h total, median ${median(tasted.map((g) => g.minutes))} min each`,
     );
     for (const game of [...tasted].sort((a, b) => a.minutes - b.minutes).slice(0, 5)) {
       console.log(`    · ${game.name} — ${game.minutes} min`);
     }
 
-    console.log("\n── how the fingerprint reads the heaviest games ─────");
+    console.log('\n── how the fingerprint reads the heaviest games ─────');
     for (const game of [...cohort].sort((a, b) => b.minutes - a.minutes).slice(0, 12)) {
       console.log(
-        `  ${hours(game.minutes).toString().padStart(4)}h  ${game.name} → ${game.genres.join(", ") || "—"}`
+        `  ${hours(game.minutes).toString().padStart(4)}h  ${game.name} → ${game.genres.join(', ') || '—'}`,
       );
     }
 
-    console.log("\n── rank-limit sweep ─────────────────────────────────");
-    console.log("  the joke tags drop out where the top three stops moving");
+    console.log('\n── rank-limit sweep ─────────────────────────────────');
+    console.log('  the joke tags drop out where the top three stops moving');
     for (const limit of [6, 8, 10, 12, 14, 20]) {
       const swept = new Map<string, number>();
       let blindAt = 0;
@@ -224,7 +222,7 @@ async function main() {
       }
       const top = [...swept.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3);
       console.log(
-        `  ${limit.toString().padStart(2)}  blind ${blindAt}  ${top.map(([g]) => g).join(", ")}`
+        `  ${limit.toString().padStart(2)}  blind ${blindAt}  ${top.map(([g]) => g).join(', ')}`,
       );
     }
 
@@ -241,66 +239,64 @@ async function main() {
     const portrait = await app.get(SteamPortraitService).getPortrait(NO_CURATION);
     const elapsedMs = performance.now() - startedAt;
 
-    console.log("\n── GET /api/steam/portrait ──────────────────────────");
+    console.log('\n── GET /api/steam/portrait ──────────────────────────');
     console.log(
-      `  synced ${portrait.lastSyncedAt ?? "never"} · computed in ${elapsedMs.toFixed(0)} ms · ${JSON.stringify(portrait).length} B`
+      `  synced ${portrait.lastSyncedAt ?? 'never'} · computed in ${elapsedMs.toFixed(0)} ms · ${JSON.stringify(portrait).length} B`,
     );
     console.log(
-      `  posture  ${portrait.posture.meaningfulCount} meaningful · ${portrait.posture.tastedCount} tasted · ${portrait.posture.ghostCount} ghosts of ${portrait.posture.ownedCount} owned`
+      `  posture  ${portrait.posture.meaningfulCount} meaningful · ${portrait.posture.tastedCount} tasted · ${portrait.posture.ghostCount} ghosts of ${portrait.posture.ownedCount} owned`,
     );
     console.log(
-      `  lifetime ${portrait.lifetime.gamesCounted} games · ${hours(portrait.lifetime.distributedMinutes)}h · ${portrait.lifetime.gamesWithoutGenre} without genre`
+      `  lifetime ${portrait.lifetime.gamesCounted} games · ${hours(portrait.lifetime.distributedMinutes)}h · ${portrait.lifetime.gamesWithoutGenre} without genre`,
     );
     for (const genre of portrait.lifetime.genres.slice(0, 5)) {
       console.log(
-        `    ${(genre.share * 100).toFixed(1).padStart(5)}%  ${genre.tag}  (${genre.gameCount})`
+        `    ${(genre.share * 100).toFixed(1).padStart(5)}%  ${genre.tag}  (${genre.gameCount})`,
       );
     }
     const { completion } = portrait;
     console.log(
-      `  finish   ${completion.finishedCount} finished · ${completion.perfectCount} at 100% · median ${(completion.medianCompletion * 100).toFixed(0)}% across ${completion.cohortCount} games`
+      `  finish   ${completion.finishedCount} finished · ${completion.perfectCount} at 100% · median ${(completion.medianCompletion * 100).toFixed(0)}% across ${completion.cohortCount} games`,
     );
     if (portrait.recent === null) {
-      console.log("  recent   none — a delta needs two snapshot dates");
+      console.log('  recent   none — a delta needs two snapshot dates');
     } else {
       console.log(
-        `  recent   ${portrait.recent.window.days}d since ${portrait.recent.window.since.slice(0, 10)} · ${portrait.recent.fingerprint.gamesCounted} games · ${hours(portrait.recent.fingerprint.distributedMinutes)}h`
+        `  recent   ${portrait.recent.window.days}d since ${portrait.recent.window.since.slice(0, 10)} · ${portrait.recent.fingerprint.gamesCounted} games · ${hours(portrait.recent.fingerprint.distributedMinutes)}h`,
       );
       for (const genre of portrait.recent.fingerprint.genres.slice(0, 5)) {
         console.log(
-          `    ${(genre.share * 100).toFixed(1).padStart(5)}%  ${genre.tag}  (${genre.gameCount})`
+          `    ${(genre.share * 100).toFixed(1).padStart(5)}%  ${genre.tag}  (${genre.gameCount})`,
         );
       }
     }
 
     const { anti } = portrait;
     console.log(
-      `  tasted   ${anti.tasted.count} games · ${anti.tasted.totalMinutes} min · median ${anti.tasted.medianMinutes} min`
+      `  tasted   ${anti.tasted.count} games · ${anti.tasted.totalMinutes} min · median ${anti.tasted.medianMinutes} min`,
     );
     for (const game of anti.tasted.quickest) {
       console.log(`    ${String(game.minutes).padStart(5)} min  ${game.name}`);
     }
     // Ranked by carriers, not minutes: inside a cohort capped at 59 minutes
     // the minute spread is noise, and "tried 8, bounced off 7" is a count.
-    const bounced = [...anti.tasted.fingerprint.genres].sort(
-      (a, b) => b.gameCount - a.gameCount
-    );
+    const bounced = [...anti.tasted.fingerprint.genres].sort((a, b) => b.gameCount - a.gameCount);
     for (const genre of bounced.slice(0, 5)) {
       const tried = portrait.lifetime.genres.find((g) => g.tag === genre.tag);
       console.log(
-        `    bounced ${genre.gameCount} of ${genre.gameCount + (tried?.gameCount ?? 0)}  ${genre.tag}`
+        `    bounced ${genre.gameCount} of ${genre.gameCount + (tried?.gameCount ?? 0)}  ${genre.tag}`,
       );
     }
     console.log(
-      `  one-ach  ${anti.singleAchievement.games.length} games · ${anti.singleAchievement.withAnyUnlock} with any unlock of ${anti.singleAchievement.withSchema} with a schema`
+      `  one-ach  ${anti.singleAchievement.games.length} games · ${anti.singleAchievement.withAnyUnlock} with any unlock of ${anti.singleAchievement.withSchema} with a schema`,
     );
     for (const game of anti.singleAchievement.games.slice(0, 5)) {
       console.log(`    ${String(game.minutes).padStart(5)} min  ${game.name}`);
     }
     console.log(
       anti.coldest === null
-        ? "  coldest  none — no played game carries a plausible last-played date"
-        : `  coldest  ${anti.coldest.name} · last launched ${anti.coldest.lastPlayed.slice(0, 10)} · ${anti.coldest.minutes} min in it`
+        ? '  coldest  none — no played game carries a plausible last-played date'
+        : `  coldest  ${anti.coldest.name} · last launched ${anti.coldest.lastPlayed.slice(0, 10)} · ${anti.coldest.minutes} min in it`,
     );
   } finally {
     await app.close();
@@ -314,9 +310,7 @@ function median(values: number[]): number {
   const lower = sorted[mid - 1];
   const upper = sorted[mid];
   if (upper === undefined) return 0;
-  return sorted.length % 2 === 0 && lower !== undefined
-    ? Math.round((lower + upper) / 2)
-    : upper;
+  return sorted.length % 2 === 0 && lower !== undefined ? Math.round((lower + upper) / 2) : upper;
 }
 
 main().catch((err) => {

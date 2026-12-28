@@ -1,8 +1,8 @@
-import { ConclusionCard } from "@/lol/_shared/ui/conclusion-card";
+import { ConclusionCard } from '@/lol/_shared/ui/conclusion-card';
 // Baseline: personal — your WR after a win vs your WR after a loss.
-import { computeHabitsStats } from "@/lol/profile/use-habits-stats";
-import { type MatchSummary, excludeRemakes } from "@vyoh/shared";
-import { useMemo } from "react";
+import { computeHabitsStats } from '@/lol/profile/use-habits-stats';
+import { type MatchSummary, excludeRemakes } from '@vyoh/shared';
+import { useMemo } from 'react';
 
 const MIN_SAMPLE = 5;
 
@@ -30,9 +30,7 @@ function SplitBar({
               style={{ width: `${pWin}%` }}
             />
           </div>
-          <span className="w-8 tabular-nums text-right text-muted-foreground">
-            {pWin}%
-          </span>
+          <span className="w-8 tabular-nums text-right text-muted-foreground">{pWin}%</span>
         </div>
       </div>
       <div className="flex items-center gap-2">
@@ -44,9 +42,7 @@ function SplitBar({
               style={{ width: `${pLoss}%` }}
             />
           </div>
-          <span className="w-8 tabular-nums text-right text-muted-foreground">
-            {pLoss}%
-          </span>
+          <span className="w-8 tabular-nums text-right text-muted-foreground">{pLoss}%</span>
         </div>
       </div>
       <div className="flex gap-4 text-[10px] text-muted-foreground/60">
@@ -108,12 +104,12 @@ export function TrendTiltIndicator({
 
   const verdict =
     Math.abs(diffPp) < 1
-      ? "Win rate is stable regardless of your last result."
+      ? 'Win rate is stable regardless of your last result.'
       : diffPp > 0
         ? `Win rate drops ${diffPp}% after a loss.`
         : `Win rate drops ${Math.abs(diffPp)}% after a win — fresh sessions help.`;
 
-  const prescription = diffPp >= 8 ? "Consider stepping away after a loss." : undefined;
+  const prescription = diffPp >= 8 ? 'Consider stepping away after a loss.' : undefined;
 
   return (
     <ConclusionCard

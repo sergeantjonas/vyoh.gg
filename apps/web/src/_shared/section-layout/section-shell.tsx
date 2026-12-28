@@ -1,17 +1,17 @@
-import { mainScrollRef } from "@/lib/scroll-container";
-import { useMediaQuery } from "@/lib/use-media-query";
-import { cn } from "@/lib/utils";
-import { useReducedMotion } from "motion/react";
-import { type ReactNode, type Ref, useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { mainScrollRef } from '@/lib/scroll-container';
+import { useMediaQuery } from '@/lib/use-media-query';
+import { cn } from '@/lib/utils';
+import { useReducedMotion } from 'motion/react';
+import { type ReactNode, type Ref, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   SectionLiveChip,
   type SectionLiveTab,
   type SectionTab,
   SectionTabRow,
   SectionTabsDropdown,
-} from "./section-nav";
-import { SectionShellProvider } from "./section-shell-context";
+} from './section-nav';
+import { SectionShellProvider } from './section-shell-context';
 
 type SectionShellProps = {
   identity: ReactNode;
@@ -75,7 +75,7 @@ export function SectionShell({
   leading,
   actions,
   tabs = [],
-  tabIndicatorId = "section-tab-indicator",
+  tabIndicatorId = 'section-tab-indicator',
   live,
   pathname,
   heroOwnsIdentity = false,
@@ -100,9 +100,9 @@ export function SectionShell({
 
   const setHeaderRef = (el: HTMLElement | null) => {
     internalHeaderRef.current = el;
-    if (typeof externalHeaderRef === "function") {
+    if (typeof externalHeaderRef === 'function') {
       externalHeaderRef(el);
-    } else if (externalHeaderRef && "current" in externalHeaderRef) {
+    } else if (externalHeaderRef && 'current' in externalHeaderRef) {
       (externalHeaderRef as { current: HTMLElement | null }).current = el;
     }
   };
@@ -116,7 +116,7 @@ export function SectionShell({
   // covered by the effect below.
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   useEffect(() => {
-    setSlot(document.getElementById("section-header-slot"));
+    setSlot(document.getElementById('section-header-slot'));
   }, []);
 
   // Re-runs when `slot` flips from null to the slot element — that's the
@@ -138,16 +138,16 @@ export function SectionShell({
     ro.observe(el);
     // Window resize can shift main's top edge (nav reflows at a different
     // breakpoint) without the header element itself resizing.
-    window.addEventListener("resize", update);
+    window.addEventListener('resize', update);
     return () => {
       ro.disconnect();
-      window.removeEventListener("resize", update);
+      window.removeEventListener('resize', update);
     };
   }, [slot]);
 
   // Below 640px a hero route keeps the dropdown on row 1 in both states (see
   // `heroOwnsIdentity`), so the identity that morphs in has to fit beside it.
-  const wideStrip = useMediaQuery("(min-width: 640px)");
+  const wideStrip = useMediaQuery('(min-width: 640px)');
   const avatarOnly = heroOwnsIdentity && !wideStrip;
 
   // Two scroll-driven states with different thresholds. `compact` hands the
@@ -166,8 +166,8 @@ export function SectionShell({
       setBandOpaque(top > 16);
       setCompact((prev) => (prev ? top >= 8 : top > 96));
     };
-    scrollEl.addEventListener("scroll", onScroll, { passive: true });
-    return () => scrollEl.removeEventListener("scroll", onScroll);
+    scrollEl.addEventListener('scroll', onScroll, { passive: true });
+    return () => scrollEl.removeEventListener('scroll', onScroll);
   }, []);
 
   // Sync the scroll-driven states to the current scrollTop on every route
@@ -230,8 +230,8 @@ export function SectionShell({
         <div className="flex min-h-10 flex-wrap items-center gap-x-3 gap-y-3.5">
           <div
             className={cn(
-              "order-1 flex min-w-0 shrink items-center",
-              heroOwnsIdentity && "min-h-10 max-[639px]:min-w-10"
+              'order-1 flex min-w-0 shrink items-center',
+              heroOwnsIdentity && 'min-h-10 max-[639px]:min-w-10',
             )}
           >
             {identity}
@@ -251,11 +251,11 @@ export function SectionShell({
                 onLive={live?.active ?? false}
                 className={cn(
                   // 640px+ is unchanged: dropdown inline on row 1.
-                  "min-[640px]:order-3 min-[640px]:basis-0 min-[640px]:grow min-[880px]:hidden",
+                  'min-[640px]:order-3 min-[640px]:basis-0 min-[640px]:grow min-[880px]:hidden',
                   // <640px: on a hero route the dropdown shares row 1 in both
                   // `compact` states (see `heroOwnsIdentity`). Any other route
                   // gives it its own row 2 so the identity has row 1 to itself.
-                  heroOwnsIdentity ? "order-3 basis-0 grow" : "order-last basis-full"
+                  heroOwnsIdentity ? 'order-3 basis-0 grow' : 'order-last basis-full',
                 )}
               />
             </>

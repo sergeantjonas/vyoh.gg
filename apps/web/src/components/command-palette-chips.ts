@@ -1,4 +1,4 @@
-import type { ParsedMatchQuery, ParsedSteamLibraryQuery } from "@vyoh/shared";
+import type { ParsedMatchQuery, ParsedSteamLibraryQuery } from '@vyoh/shared';
 
 export type ChipDescriptor = {
   key: string;
@@ -16,7 +16,7 @@ function dropExact(input: string, lcToken: string): string {
     .split(/\s+/)
     .filter(Boolean)
     .filter((t) => t.toLowerCase() !== lcToken)
-    .join(" ");
+    .join(' ');
 }
 
 function dropPrefix(input: string, prefix: string): string {
@@ -24,7 +24,7 @@ function dropPrefix(input: string, prefix: string): string {
     .split(/\s+/)
     .filter(Boolean)
     .filter((t) => !t.toLowerCase().startsWith(prefix))
-    .join(" ");
+    .join(' ');
 }
 
 function lastTailWithPrefix(input: string, prefix: string): string | null {
@@ -55,11 +55,11 @@ export function buildChips(input: string, parsed: ParsedMatchQuery): ChipDescrip
       remove: (i) => dropExact(i, `vs:${v}`),
     });
   }
-  if (parsed.outcome === "win") {
-    chips.push({ key: "wins", label: "wins", remove: (i) => dropExact(i, "wins") });
+  if (parsed.outcome === 'win') {
+    chips.push({ key: 'wins', label: 'wins', remove: (i) => dropExact(i, 'wins') });
   }
-  if (parsed.outcome === "loss") {
-    chips.push({ key: "losses", label: "losses", remove: (i) => dropExact(i, "losses") });
+  if (parsed.outcome === 'loss') {
+    chips.push({ key: 'losses', label: 'losses', remove: (i) => dropExact(i, 'losses') });
   }
   for (const q of parsed.queues) {
     chips.push({
@@ -90,33 +90,33 @@ export function buildChips(input: string, parsed: ParsedMatchQuery): ChipDescrip
     });
   }
   if (parsed.since) {
-    const tail = lastTailWithPrefix(input, "since:");
+    const tail = lastTailWithPrefix(input, 'since:');
     chips.push({
-      key: "since",
-      label: `since: ${tail ?? ""}`,
-      remove: (i) => dropPrefix(i, "since:"),
+      key: 'since',
+      label: `since: ${tail ?? ''}`,
+      remove: (i) => dropPrefix(i, 'since:'),
     });
   }
   if (parsed.until) {
-    const tail = lastTailWithPrefix(input, "until:");
+    const tail = lastTailWithPrefix(input, 'until:');
     chips.push({
-      key: "until",
-      label: `until: ${tail ?? ""}`,
-      remove: (i) => dropPrefix(i, "until:"),
+      key: 'until',
+      label: `until: ${tail ?? ''}`,
+      remove: (i) => dropPrefix(i, 'until:'),
     });
   }
   if (parsed.kdaGt !== null) {
     chips.push({
-      key: "kda>",
+      key: 'kda>',
       label: `kda > ${parsed.kdaGt}`,
-      remove: (i) => dropPrefix(i, "kda>"),
+      remove: (i) => dropPrefix(i, 'kda>'),
     });
   }
   if (parsed.kdaLt !== null) {
     chips.push({
-      key: "kda<",
+      key: 'kda<',
       label: `kda < ${parsed.kdaLt}`,
-      remove: (i) => dropPrefix(i, "kda<"),
+      remove: (i) => dropPrefix(i, 'kda<'),
     });
   }
 

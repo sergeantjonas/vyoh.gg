@@ -3,10 +3,10 @@ import {
   type ExecutionContext,
   Injectable,
   UnauthorizedException,
-} from "@nestjs/common";
-import type { Request } from "express";
-import { AuthService } from "./auth.service";
-import { SESSION_COOKIE, parseCookieHeader } from "./cookies";
+} from '@nestjs/common';
+import type { Request } from 'express';
+import { AuthService } from './auth.service';
+import { SESSION_COOKIE, parseCookieHeader } from './cookies';
 
 /**
  * Gate a route on holding a live owner session.
@@ -26,7 +26,7 @@ export class OwnerGuard implements CanActivate {
     const token = parseCookieHeader(request.headers.cookie)[SESSION_COOKIE];
 
     const owner = await this.auth.resolveOwner(token, new Date());
-    if (owner === null) throw new UnauthorizedException("Owner session required");
+    if (owner === null) throw new UnauthorizedException('Owner session required');
 
     return true;
   }

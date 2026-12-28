@@ -1,4 +1,4 @@
-import { createContext, useContext } from "react";
+import { createContext, useContext } from 'react';
 
 type SectionShellState = {
   compact: boolean;
@@ -27,7 +27,7 @@ export function useHeaderDockPx(): number | undefined {
 export function useSectionShellState(): SectionShellState {
   const ctx = useContext(SectionShellContext);
   if (!ctx) {
-    throw new Error("useSectionShellState must be used inside a <SectionShell>");
+    throw new Error('useSectionShellState must be used inside a <SectionShell>');
   }
   return ctx;
 }

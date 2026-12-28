@@ -1,20 +1,20 @@
-import { TOOLTIP_CONTENT_RICH } from "@/lib/tooltip";
-import * as TooltipPrimitive from "@radix-ui/react-tooltip";
-import { m, useReducedMotion } from "motion/react";
+import { TOOLTIP_CONTENT_RICH } from '@/lib/tooltip';
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import { m, useReducedMotion } from 'motion/react';
 
 const R = 5;
 
-const LABEL: Record<"empty" | "partial" | "full", string> = {
-  empty: "Small sample — directional only",
-  partial: "Moderate sample",
-  full: "Confident estimate",
+const LABEL: Record<'empty' | 'partial' | 'full', string> = {
+  empty: 'Small sample — directional only',
+  partial: 'Moderate sample',
+  full: 'Confident estimate',
 };
 
 export function SampleSizeBadge({ count }: { count: number }) {
   const reduced = useReducedMotion();
-  const level: "empty" | "partial" | "full" =
-    count < 10 ? "empty" : count < 30 ? "partial" : "full";
-  const pathLength = level === "empty" ? 0 : level === "partial" ? 0.5 : 1;
+  const level: 'empty' | 'partial' | 'full' =
+    count < 10 ? 'empty' : count < 30 ? 'partial' : 'full';
+  const pathLength = level === 'empty' ? 0 : level === 'partial' ? 0.5 : 1;
 
   return (
     <TooltipPrimitive.Root>
@@ -45,7 +45,7 @@ export function SampleSizeBadge({ count }: { count: number }) {
             />
           </svg>
           <span>
-            {count} {count === 1 ? "game" : "games"}
+            {count} {count === 1 ? 'game' : 'games'}
           </span>
         </span>
       </TooltipPrimitive.Trigger>

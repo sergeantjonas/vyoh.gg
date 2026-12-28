@@ -1,8 +1,8 @@
-import { join } from "node:path";
-import { Injectable, Logger } from "@nestjs/common";
-import * as ort from "onnxruntime-node";
-import sharp from "sharp";
-import { runBackgroundImageWork } from "../../img/image-work";
+import { join } from 'node:path';
+import { Injectable, Logger } from '@nestjs/common';
+import * as ort from 'onnxruntime-node';
+import sharp from 'sharp';
+import { runBackgroundImageWork } from '../../img/image-work';
 
 // Ultraface-RFB-320 — vendored in `models/` beside this file, and copied to
 // `dist` by the build like the fonts of `src/og`.
@@ -15,7 +15,7 @@ import { runBackgroundImageWork } from "../../img/image-work";
 // catch inverted compositions (Stellar Blade's EVE), pick the rotation
 // with the highest single score, and convert that rotation's bbox center
 // back to source-space coordinates.
-const MODEL_PATH = join(__dirname, "models", "ultraface-rfb-320.onnx");
+const MODEL_PATH = join(__dirname, 'models', 'ultraface-rfb-320.onnx');
 const MODEL_INPUT_WIDTH = 320;
 const MODEL_INPUT_HEIGHT = 240;
 
@@ -134,15 +134,12 @@ export class FaceDetectionService {
     let best: DetectedFace | null = null;
     for (const rotation of ROTATIONS) {
       const result = await runBackgroundImageWork(async () =>
-        session.run({ input: await preprocess(bytes, rotation) })
+        session.run({ input: await preprocess(bytes, rotation) }),
       );
       const scoresTensor = result.scores;
       const boxesTensor = result.boxes;
       if (!scoresTensor || !boxesTensor) continue;
-      const det = topDetection(
-        scoresTensor.data as Float32Array,
-        boxesTensor.data as Float32Array
-      );
+      const det = topDetection(scoresTensor.data as Float32Array, boxesTensor.data as Float32Array);
       if (det === null) continue;
       const sourceCenter = unrotateCenter(det.cx, det.cy, rotation);
       if (rotation !== 0 && isInEdgeGuard(sourceCenter)) continue;
@@ -157,11 +154,10 @@ export class FaceDetectionService {
         best = candidate;
       }
     }
-    const chosen =
-      zeroDeg !== null && zeroDeg.score >= PREFER_ZERO_DEG_THRESHOLD ? zeroDeg : best;
+    const chosen = zeroDeg !== null && zeroDeg.score >= PREFER_ZERO_DEG_THRESHOLD ? zeroDeg : best;
     if (chosen !== null) {
       this.logger.debug?.(
-        `face at (${chosen.centerXPct.toFixed(1)}%, ${chosen.centerYPct.toFixed(1)}%) score=${chosen.score.toFixed(3)} rotation=${chosen.rotation}°`
+        `face at (${chosen.centerXPct.toFixed(1)}%, ${chosen.centerYPct.toFixed(1)}%) score=${chosen.score.toFixed(3)} rotation=${chosen.rotation}°`,
       );
     }
     return chosen;
@@ -187,7 +183,7 @@ async function preprocess(bytes: Buffer, rotation: Rotation): Promise<ort.Tensor
     .resize({ width: PREPROCESS_INTERMEDIATE_WIDTH })
     .toBuffer();
   const { data } = await sharp(intermediate)
-    .resize(MODEL_INPUT_WIDTH, MODEL_INPUT_HEIGHT, { fit: "fill" })
+    .resize(MODEL_INPUT_WIDTH, MODEL_INPUT_HEIGHT, { fit: 'fill' })
     .removeAlpha()
     .raw()
     .toBuffer({ resolveWithObject: true });
@@ -199,7 +195,7 @@ async function preprocess(bytes: Buffer, rotation: Rotation): Promise<ort.Tensor
     out[planeSize + i] = ((data[src + 1] ?? INPUT_MEAN) - INPUT_MEAN) / INPUT_SCALE;
     out[2 * planeSize + i] = ((data[src + 2] ?? INPUT_MEAN) - INPUT_MEAN) / INPUT_SCALE;
   }
-  return new ort.Tensor("float32", out, [1, 3, MODEL_INPUT_HEIGHT, MODEL_INPUT_WIDTH]);
+  return new ort.Tensor('float32', out, [1, 3, MODEL_INPUT_HEIGHT, MODEL_INPUT_WIDTH]);
 }
 
 // Parse the top-scoring face from Ultraface output tensors.
@@ -207,7 +203,7 @@ async function preprocess(bytes: Buffer, rotation: Rotation): Promise<ort.Tensor
 // normalized 0-1. Returns null when no face exceeds the threshold.
 function topDetection(
   scores: Float32Array,
-  boxes: Float32Array
+  boxes: Float32Array,
 ): { cx: number; cy: number; score: number } | null {
   let bestScore = SCORE_THRESHOLD;
   let bestX1 = 0;
@@ -258,11 +254,7 @@ export function isInEdgeGuard(center: { x: number; y: number }): boolean {
 // rotates clockwise; the inverse mapping is straightforward in unit-square
 // terms (no aspect-ratio dependency because we stay normalized). Exported
 // for test coverage so the math is verified independently of the runtime.
-export function unrotateCenter(
-  x: number,
-  y: number,
-  rotation: Rotation
-): { x: number; y: number } {
+export function unrotateCenter(x: number, y: number, rotation: Rotation): { x: number; y: number } {
   switch (rotation) {
     case 0:
       return { x, y };

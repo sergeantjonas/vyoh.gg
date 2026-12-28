@@ -1,5 +1,5 @@
-import { cleanup } from "@testing-library/react";
-import { afterEach, beforeEach, vi } from "vitest";
+import { cleanup } from '@testing-library/react';
+import { afterEach, beforeEach, vi } from 'vitest';
 
 // Every test starts with a `fetch` that refuses to reach the network and
 // records the attempt. A test that triggers a real request fails in `afterEach`
@@ -37,11 +37,11 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   if (unmockedFetches.length > 0) {
-    const urls = [...new Set(unmockedFetches)].join("\n  ");
+    const urls = [...new Set(unmockedFetches)].join('\n  ');
     const count = unmockedFetches.length;
     unmockedFetches = [];
     throw new Error(
-      `This test made ${count} unmocked fetch call(s):\n  ${urls}\n\nStub fetch rather than letting it reach the network: mockFetchRoutes() from lol/_shared/static/mock-lol-static covers the common case, mockFetchRoutes({ "/some/path": body }) when the response matters. Tests must not depend on a running dev server.`
+      `This test made ${count} unmocked fetch call(s):\n  ${urls}\n\nStub fetch rather than letting it reach the network: mockFetchRoutes() from lol/_shared/static/mock-lol-static covers the common case, mockFetchRoutes({ "/some/path": body }) when the response matters. Tests must not depend on a running dev server.`,
     );
   }
 });

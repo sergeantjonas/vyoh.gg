@@ -6,7 +6,7 @@ import {
   Param,
   ParseIntPipe,
   Query,
-} from "@nestjs/common";
+} from '@nestjs/common';
 import type {
   GameUnlockTimeline,
   SteamChronotype,
@@ -29,34 +29,34 @@ import type {
   SteamUpcoming,
   SteamWishlist,
   SteamWishlistHeroMeta,
-} from "@vyoh/shared";
-import { isHiddenGame } from "@vyoh/shared";
-import { ViewerIsOwner, WithViewer } from "../auth/viewer";
-import { BoundedIntPipe, COUNT_PIPE, LIMIT_PIPE } from "../bounded-int.pipe";
+} from '@vyoh/shared';
+import { isHiddenGame } from '@vyoh/shared';
+import { ViewerIsOwner, WithViewer } from '../auth/viewer';
+import { BoundedIntPipe, COUNT_PIPE, LIMIT_PIPE } from '../bounded-int.pipe';
 import {
   RAREST_UNLOCKS_DEFAULT_LIMIT,
   RECENT_UNLOCKS_DEFAULT_LIMIT,
   SteamAchievementsService,
-} from "./achievements/achievements.service";
-import { SteamTagService } from "./enrichment/tag.service";
-import { SteamGameCurationService } from "./library/game-curation.service";
-import { SteamGameRecapService } from "./library/game-recap.service";
-import { SteamOwnedGamesService } from "./library/owned-games.service";
-import { SteamPortraitService } from "./portrait/portrait.service";
-import { SteamPlayerStateService } from "./presence/player-state.service";
+} from './achievements/achievements.service';
+import { SteamTagService } from './enrichment/tag.service';
+import { SteamGameCurationService } from './library/game-curation.service';
+import { SteamGameRecapService } from './library/game-recap.service';
+import { SteamOwnedGamesService } from './library/owned-games.service';
+import { SteamPortraitService } from './portrait/portrait.service';
+import { SteamPlayerStateService } from './presence/player-state.service';
 import {
   SESSIONS_DEFAULT_WEEKS,
   SESSIONS_MAX_WEEKS,
   SteamSessionsService,
-} from "./presence/sessions.service";
-import { SteamChronotypeService } from "./presence/steam-chronotype.service";
-import { SteamService } from "./steam.service";
-import { SteamUpcomingService } from "./store/upcoming.service";
-import { SteamWishlistHeroService } from "./store/wishlist-hero.service";
+} from './presence/sessions.service';
+import { SteamChronotypeService } from './presence/steam-chronotype.service';
+import { SteamService } from './steam.service';
+import { SteamUpcomingService } from './store/upcoming.service';
+import { SteamWishlistHeroService } from './store/wishlist-hero.service';
 
-const WEEKS_PIPE = new BoundedIntPipe("weeks", 1, SESSIONS_MAX_WEEKS);
+const WEEKS_PIPE = new BoundedIntPipe('weeks', 1, SESSIONS_MAX_WEEKS);
 
-@Controller("steam")
+@Controller('steam')
 export class SteamController {
   constructor(
     private readonly steam: SteamService,
@@ -70,10 +70,10 @@ export class SteamController {
     private readonly upcoming: SteamUpcomingService,
     private readonly portrait: SteamPortraitService,
     private readonly sessions: SteamSessionsService,
-    private readonly curation: SteamGameCurationService
+    private readonly curation: SteamGameCurationService,
   ) {}
 
-  @Get("summary")
+  @Get('summary')
   async getSummary(): Promise<SteamSummary> {
     return this.steam.getOwnerSummary();
   }
@@ -82,17 +82,17 @@ export class SteamController {
   // poller. Distinct from `/summary` (which makes a live call + fetches
   // equipped cosmetics): this is the path frontend surfaces poll on a
   // 30–60s stale-time to drive "Now playing" without amplifying Steam load.
-  @Get("player-state")
+  @Get('player-state')
   @WithViewer()
   async getPlayerState(@ViewerIsOwner() isOwner: boolean): Promise<SteamPlayerState> {
     const state = await this.playerState.getPlayerState(
-      await this.curation.getCurationFor(isOwner)
+      await this.curation.getCurationFor(isOwner),
     );
     if (!state) {
       // Boot backfill should close this gap immediately — a 404 here means
       // the table is genuinely empty (fresh DB, poller hasn't finished its
       // first call). Frontend renders nothing while it waits.
-      throw new NotFoundException("Steam player state not yet populated.");
+      throw new NotFoundException('Steam player state not yet populated.');
     }
     return state;
   }
@@ -107,7 +107,7 @@ export class SteamController {
    * question. Routes that emit only numbers are deliberately untouched: hidden
    * games still count toward totals, anonymously.
    */
-  @Get("wishlist")
+  @Get('wishlist')
   @WithViewer()
   async getWishlist(@ViewerIsOwner() isOwner: boolean): Promise<SteamWishlist> {
     return this.steam.getOwnerWishlist(await this.curation.getCurationFor(isOwner));
@@ -118,7 +118,7 @@ export class SteamController {
   // from /wishlist rather than a flag on it, because the two answer different
   // questions — this one is "what is coming", that one is "what am I watching",
   // and only the first has to survive a purchase.
-  @Get("upcoming")
+  @Get('upcoming')
   @WithViewer()
   async getUpcoming(@ViewerIsOwner() isOwner: boolean): Promise<SteamUpcoming> {
     return this.upcoming.getUpcoming(await this.curation.getCurationFor(isOwner));
@@ -134,51 +134,48 @@ export class SteamController {
   // A hidden appid is outside the upcoming set as far as the membership guard is
   // concerned, so this 404s for a visitor exactly as it would for an appid the
   // owner never wishlisted — the two are indistinguishable from outside.
-  @Get("wishlist/:appid/hero-meta")
+  @Get('wishlist/:appid/hero-meta')
   @WithViewer()
   async getWishlistHeroMeta(
-    @Param("appid", ParseIntPipe) appid: number,
-    @ViewerIsOwner() isOwner: boolean
+    @Param('appid', ParseIntPipe) appid: number,
+    @ViewerIsOwner() isOwner: boolean,
   ): Promise<SteamWishlistHeroMeta> {
-    return this.wishlistHero.getHeroMeta(
-      appid,
-      await this.curation.getCurationFor(isOwner)
-    );
+    return this.wishlistHero.getHeroMeta(appid, await this.curation.getCurationFor(isOwner));
   }
 
-  @Get("library-summary")
+  @Get('library-summary')
   async getLibrarySummary(): Promise<SteamLibrarySummary> {
     return this.ownedGames.getLibrarySummary();
   }
 
-  @Get("platform-mix")
+  @Get('platform-mix')
   async getPlatformMix(): Promise<SteamPlatformMix> {
     return this.ownedGames.getPlatformMix();
   }
 
-  @Get("portrait")
+  @Get('portrait')
   @WithViewer()
   async getPortrait(@ViewerIsOwner() isOwner: boolean): Promise<SteamPortrait> {
     return this.portrait.getPortrait(await this.curation.getCurationFor(isOwner));
   }
 
-  @Get("sessions")
+  @Get('sessions')
   @WithViewer()
   async getSessions(
-    @Query("weeks", new DefaultValuePipe(SESSIONS_DEFAULT_WEEKS), WEEKS_PIPE)
+    @Query('weeks', new DefaultValuePipe(SESSIONS_DEFAULT_WEEKS), WEEKS_PIPE)
     weeks: number,
-    @ViewerIsOwner() isOwner: boolean
+    @ViewerIsOwner() isOwner: boolean,
   ): Promise<SteamSessions> {
     return this.sessions.getSessions(weeks, await this.curation.getCurationFor(isOwner));
   }
 
-  @Get("owned-games")
+  @Get('owned-games')
   @WithViewer()
   async getOwnedGames(@ViewerIsOwner() isOwner: boolean): Promise<SteamOwnedGames> {
     return this.ownedGames.getOwnedGames(await this.curation.getCurationFor(isOwner));
   }
 
-  @Get("tags")
+  @Get('tags')
   async getTags(): Promise<SteamTagCatalog> {
     return this.tags.getCatalog();
   }
@@ -206,15 +203,15 @@ export class SteamController {
   // the game panel server-renders from. Gated in the service rather than by
   // `assertVisible`, because the lookup already has to consult the curation to
   // answer; the outcome is the same 404 for an unowned or hidden appid.
-  @Get("game/:appid")
+  @Get('game/:appid')
   @WithViewer()
   async getOwnedGame(
-    @Param("appid", ParseIntPipe) appid: number,
-    @ViewerIsOwner() isOwner: boolean
+    @Param('appid', ParseIntPipe) appid: number,
+    @ViewerIsOwner() isOwner: boolean,
   ): Promise<SteamOwnedGame> {
     const game = await this.ownedGames.getOwnedGame(
       appid,
-      await this.curation.getCurationFor(isOwner)
+      await this.curation.getCurationFor(isOwner),
     );
     if (game === null) {
       throw new NotFoundException(`Steam app ${appid} is not in the tracked library.`);
@@ -222,11 +219,11 @@ export class SteamController {
     return game;
   }
 
-  @Get("game/:appid/achievements")
+  @Get('game/:appid/achievements')
   @WithViewer()
   async getGameAchievements(
-    @Param("appid", ParseIntPipe) appid: number,
-    @ViewerIsOwner() isOwner: boolean
+    @Param('appid', ParseIntPipe) appid: number,
+    @ViewerIsOwner() isOwner: boolean,
   ): Promise<SteamGameAchievements> {
     await this.assertVisible(appid, isOwner);
     return this.achievements.getGameAchievements(appid);
@@ -235,11 +232,11 @@ export class SteamController {
   // Per-app BBCode body for the game-detail "About this game" block. Carved
   // out from the bulk owned-games payload because each game's description is
   // 2-8KB; bulk-shipping 200+ games would inflate the list response.
-  @Get("game/:appid/description")
+  @Get('game/:appid/description')
   @WithViewer()
   async getGameDescription(
-    @Param("appid", ParseIntPipe) appid: number,
-    @ViewerIsOwner() isOwner: boolean
+    @Param('appid', ParseIntPipe) appid: number,
+    @ViewerIsOwner() isOwner: boolean,
   ): Promise<SteamGameDescription> {
     await this.assertVisible(appid, isOwner);
     return this.ownedGames.getGameDescription(appid);
@@ -249,43 +246,37 @@ export class SteamController {
   // the library-tile hovercard rotation. Both buckets returned; renderers
   // pick which to surface (all-ages default; mature gated behind an
   // owner-opt-in toggle when the auth model lands).
-  @Get("game/:appid/screenshots")
+  @Get('game/:appid/screenshots')
   @WithViewer()
   async getGameScreenshots(
-    @Param("appid", ParseIntPipe) appid: number,
-    @ViewerIsOwner() isOwner: boolean
+    @Param('appid', ParseIntPipe) appid: number,
+    @ViewerIsOwner() isOwner: boolean,
   ): Promise<SteamGameScreenshots> {
     await this.assertVisible(appid, isOwner);
     return this.ownedGames.getGameScreenshots(appid);
   }
 
-  @Get("achievements/recent")
+  @Get('achievements/recent')
   @WithViewer()
   async getRecentUnlocks(
-    @Query("limit", new DefaultValuePipe(RECENT_UNLOCKS_DEFAULT_LIMIT), LIMIT_PIPE)
+    @Query('limit', new DefaultValuePipe(RECENT_UNLOCKS_DEFAULT_LIMIT), LIMIT_PIPE)
     limit: number,
-    @ViewerIsOwner() isOwner: boolean
+    @ViewerIsOwner() isOwner: boolean,
   ): Promise<SteamRecentUnlocks> {
-    return this.achievements.getRecentUnlocks(
-      limit,
-      await this.curation.getCurationFor(isOwner)
-    );
+    return this.achievements.getRecentUnlocks(limit, await this.curation.getCurationFor(isOwner));
   }
 
   // Cross-game rarest unlocks — top-N by ascending global rarity, library-
   // wide. Shares the SteamRecentUnlocks shape with /achievements/recent;
   // distinct route since the sort is different and the caps differ.
-  @Get("achievements/rarest")
+  @Get('achievements/rarest')
   @WithViewer()
   async getCrossGameRarest(
-    @Query("limit", new DefaultValuePipe(RAREST_UNLOCKS_DEFAULT_LIMIT), LIMIT_PIPE)
+    @Query('limit', new DefaultValuePipe(RAREST_UNLOCKS_DEFAULT_LIMIT), LIMIT_PIPE)
     limit: number,
-    @ViewerIsOwner() isOwner: boolean
+    @ViewerIsOwner() isOwner: boolean,
   ): Promise<SteamRecentUnlocks> {
-    return this.achievements.getCrossGameRarest(
-      limit,
-      await this.curation.getCurationFor(isOwner)
-    );
+    return this.achievements.getCrossGameRarest(limit, await this.curation.getCurationFor(isOwner));
   }
 
   // Per-game completion totals across the whole library. Drives the
@@ -293,34 +284,28 @@ export class SteamController {
   // games) and the 100%'d hall (filter total === unlocked > 0). One trip
   // to the DB on the request — backed by two grouped queries joined in
   // service code; no per-game N+1.
-  @Get("achievements/library-completion")
+  @Get('achievements/library-completion')
   @WithViewer()
-  async getLibraryCompletion(
-    @ViewerIsOwner() isOwner: boolean
-  ): Promise<SteamLibraryCompletion> {
-    return this.achievements.getLibraryCompletion(
-      await this.curation.getCurationFor(isOwner)
-    );
+  async getLibraryCompletion(@ViewerIsOwner() isOwner: boolean): Promise<SteamLibraryCompletion> {
+    return this.achievements.getLibraryCompletion(await this.curation.getCurationFor(isOwner));
   }
 
   // "Nearest 100%" planner — started-but-unfinished games ranked by the
   // estimated effort left, scored in `@vyoh/shared`. Whole eligible list,
   // already sorted; the surfaces cap what they show.
-  @Get("achievements/completion-candidates")
+  @Get('achievements/completion-candidates')
   @WithViewer()
   async getCompletionCandidates(
-    @ViewerIsOwner() isOwner: boolean
+    @ViewerIsOwner() isOwner: boolean,
   ): Promise<SteamCompletionCandidates> {
-    return this.achievements.getCompletionCandidates(
-      await this.curation.getCurationFor(isOwner)
-    );
+    return this.achievements.getCompletionCandidates(await this.curation.getCurationFor(isOwner));
   }
 
-  @Get("game/:appid/unlock-timeline")
+  @Get('game/:appid/unlock-timeline')
   @WithViewer()
   async getUnlockTimeline(
-    @Param("appid", ParseIntPipe) appid: number,
-    @ViewerIsOwner() isOwner: boolean
+    @Param('appid', ParseIntPipe) appid: number,
+    @ViewerIsOwner() isOwner: boolean,
   ): Promise<GameUnlockTimeline> {
     await this.assertVisible(appid, isOwner);
     return this.achievements.getUnlockTimeline(appid);
@@ -330,21 +315,18 @@ export class SteamController {
   // screenshots into the slim shape consumed by the Steam subject chapter.
   // Throws NotFound when the appid isn't in the tracked library (vs returning
   // a zero-state, which would mask a config mistake as honest empty-state).
-  @Get("game/:appid/recap")
+  @Get('game/:appid/recap')
   @WithViewer()
   async getGameRecap(
-    @Param("appid", ParseIntPipe) appid: number,
-    @ViewerIsOwner() isOwner: boolean
+    @Param('appid', ParseIntPipe) appid: number,
+    @ViewerIsOwner() isOwner: boolean,
   ): Promise<SteamGameRecap> {
-    return this.gameRecap.getGameRecap(
-      appid,
-      await this.curation.getCurationFor(isOwner)
-    );
+    return this.gameRecap.getGameRecap(appid, await this.curation.getCurationFor(isOwner));
   }
 
-  @Get("chronotype")
+  @Get('chronotype')
   async getChronotype(
-    @Query("count", new DefaultValuePipe(500), COUNT_PIPE) count: number
+    @Query('count', new DefaultValuePipe(500), COUNT_PIPE) count: number,
   ): Promise<SteamChronotype> {
     return this.chronotype.getChronotype(count);
   }

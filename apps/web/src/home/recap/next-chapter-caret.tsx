@@ -1,9 +1,9 @@
-import { useReducedMotion } from "motion/react";
-import { useCallback, useEffect, useState } from "react";
+import { useReducedMotion } from 'motion/react';
+import { useCallback, useEffect, useState } from 'react';
 
-import { mainScrollRef } from "@/lib/scroll-container";
+import { mainScrollRef } from '@/lib/scroll-container';
 
-import { SHADOW_LABEL } from "./chapter-shadows";
+import { SHADOW_LABEL } from './chapter-shadows';
 
 /**
  * Floating "advance to next chapter" affordance. Renders at viewport bottom
@@ -59,13 +59,11 @@ export function NextChapterCaret() {
   const [next, setNext] = useState<NextChapter | null>(null);
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
+    if (typeof window === 'undefined') return;
 
     function compute() {
       const main = mainScrollRef.current;
-      const chapters = Array.from(
-        document.querySelectorAll<HTMLElement>("[data-recap-chapter]")
-      );
+      const chapters = Array.from(document.querySelectorAll<HTMLElement>('[data-recap-chapter]'));
       if (chapters.length === 0) {
         setNext(null);
         return;
@@ -82,8 +80,8 @@ export function NextChapterCaret() {
       const clientHeight = main?.clientHeight;
       const scrollHeight = main?.scrollHeight;
       if (
-        typeof clientHeight === "number" &&
-        typeof scrollHeight === "number" &&
+        typeof clientHeight === 'number' &&
+        typeof scrollHeight === 'number' &&
         rootScroll + clientHeight >= scrollHeight - 4
       ) {
         setNext(null);
@@ -95,7 +93,7 @@ export function NextChapterCaret() {
         if (elTop > rootScroll + SKIP_PAST_PX) {
           candidate = {
             top: elTop,
-            label: el.dataset.chapterLabel ?? "Next",
+            label: el.dataset.chapterLabel ?? 'Next',
           };
           break;
         }
@@ -118,8 +116,8 @@ export function NextChapterCaret() {
 
     compute();
     const scrollTarget = mainScrollRef.current ?? window;
-    scrollTarget.addEventListener("scroll", compute, { passive: true });
-    window.addEventListener("resize", compute, { passive: true });
+    scrollTarget.addEventListener('scroll', compute, { passive: true });
+    window.addEventListener('resize', compute, { passive: true });
     // MutationObserver catches the two async-mount cases that initial
     // compute + scroll/resize miss:
     //   1. AhriChapter mounts after usePrimaryAccount resolves (chapter
@@ -135,11 +133,11 @@ export function NextChapterCaret() {
       subtree: true,
       childList: true,
       attributes: true,
-      attributeFilter: ["data-chapter-label", "data-recap-chapter"],
+      attributeFilter: ['data-chapter-label', 'data-recap-chapter'],
     });
     return () => {
-      scrollTarget.removeEventListener("scroll", compute);
-      window.removeEventListener("resize", compute);
+      scrollTarget.removeEventListener('scroll', compute);
+      window.removeEventListener('resize', compute);
       observer.disconnect();
     };
   }, []);
@@ -149,7 +147,7 @@ export function NextChapterCaret() {
     if (!main || !next) return;
     main.scrollTo({
       top: next.top,
-      behavior: reducedMotion ? "auto" : "smooth",
+      behavior: reducedMotion ? 'auto' : 'smooth',
     });
   }, [next, reducedMotion]);
 
@@ -185,8 +183,7 @@ export function NextChapterCaret() {
         role="presentation"
         focusable={false}
         style={{
-          filter:
-            "drop-shadow(0 1px 0 rgba(0,0,0,0.9)) drop-shadow(0 1px 4px rgba(0,0,0,0.55))",
+          filter: 'drop-shadow(0 1px 0 rgba(0,0,0,0.9)) drop-shadow(0 1px 4px rgba(0,0,0,0.55))',
         }}
       >
         <path d="M6 9l6 6 6-6" />

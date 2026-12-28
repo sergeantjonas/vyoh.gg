@@ -1,7 +1,7 @@
-import { type ChartDataColumn, ChartDataTable } from "@/components/chart-data-table";
-import { fixedDateFormat } from "@/lib/fixed-date-format";
-import { TOOLTIP_CONTENT_COMPACT } from "@/lib/tooltip";
-import * as TooltipPrimitive from "@radix-ui/react-tooltip";
+import { type ChartDataColumn, ChartDataTable } from '@/components/chart-data-table';
+import { fixedDateFormat } from '@/lib/fixed-date-format';
+import { TOOLTIP_CONTENT_COMPACT } from '@/lib/tooltip';
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
 import {
   type DayStripCell,
   type DayStripSession,
@@ -12,8 +12,8 @@ import {
   dayStripPeakMinutes,
   formatHoursMinutes,
   localDay,
-} from "@vyoh/shared";
-import { useMemo } from "react";
+} from '@vyoh/shared';
+import { useMemo } from 'react';
 
 // The landing card's miniature of the sessions route's strip: one bar per
 // owner-local day over a trailing window, unlock ticks under it, the day the
@@ -26,7 +26,7 @@ import { useMemo } from "react";
 // with a taller sibling, so the slack has to land somewhere; a fixed-height
 // chart would just move the hole under itself.
 
-const DAY_LABEL = fixedDateFormat("d MMM", "UTC");
+const DAY_LABEL = fixedDateFormat('d MMM', 'UTC');
 
 /** Below this the bars are noise rather than a rhythm, and the strip is not drawn. */
 const MIN_ACTIVE_DAYS = 2;
@@ -43,23 +43,19 @@ function labelFor(day: string): string {
 function cellTitle(cell: DayStripCell): string {
   // The games, not just the total: the bar's two tones say "this game and
   // something else", and the tooltip is where "something else" gets its name.
-  const games = cell.byGame
-    .map((g) => `${g.name} ${formatHoursMinutes(g.minutes)}`)
-    .join(", ");
+  const games = cell.byGame.map((g) => `${g.name} ${formatHoursMinutes(g.minutes)}`).join(', ');
   const unlocks =
-    cell.unlockCount > 0
-      ? ` · ${cell.unlockCount} unlock${cell.unlockCount === 1 ? "" : "s"}`
-      : "";
+    cell.unlockCount > 0 ? ` · ${cell.unlockCount} unlock${cell.unlockCount === 1 ? '' : 's'}` : '';
   return `${labelFor(cell.day)} · ${games}${unlocks}`;
 }
 
 const TABLE_COLUMNS: ChartDataColumn<DayStripCell>[] = [
-  { key: "day", header: "Day", cell: (c) => labelFor(c.day) },
-  { key: "minutes", header: "Played", cell: (c) => formatHoursMinutes(c.minutes) },
+  { key: 'day', header: 'Day', cell: (c) => labelFor(c.day) },
+  { key: 'minutes', header: 'Played', cell: (c) => formatHoursMinutes(c.minutes) },
   // The two tones are the only visual carrier of which game a bar was, so the
   // table names them — colour alone never states a fact here.
-  { key: "games", header: "Games", cell: (c) => c.byGame.map((g) => g.name).join(", ") },
-  { key: "unlocks", header: "Unlocks", cell: (c) => c.unlockCount },
+  { key: 'games', header: 'Games', cell: (c) => c.byGame.map((g) => g.name).join(', ') },
+  { key: 'unlocks', header: 'Unlocks', cell: (c) => c.unlockCount },
 ];
 
 function DayBar({
@@ -74,9 +70,7 @@ function DayBar({
   subjectAppid: number | undefined;
 }) {
   const played = cell.minutes > 0;
-  const height = played
-    ? Math.max(MIN_BAR_PERCENT, Math.round((cell.minutes / peak) * 100))
-    : 0;
+  const height = played ? Math.max(MIN_BAR_PERCENT, Math.round((cell.minutes / peak) * 100)) : 0;
   // Two tones, not a hue per game: the headline names one game, so the only
   // distinction the bar has to carry is that game against everything else. A
   // categorical palette here would need validating for a set that changes
@@ -90,7 +84,7 @@ function DayBar({
       <div className="relative flex h-full items-end">
         {played ? (
           <div
-            className={`flex w-full flex-col justify-end overflow-hidden rounded-[2px] ${ringed ? "ring-1 ring-foreground/40" : ""}`}
+            className={`flex w-full flex-col justify-end overflow-hidden rounded-[2px] ${ringed ? 'ring-1 ring-foreground/40' : ''}`}
             style={{ height: `${height}%` }}
           >
             {/* One percentage, two heights derived from it — rounding each
@@ -99,10 +93,7 @@ function DayBar({
               className="w-full bg-muted-foreground/30"
               style={{ height: `${100 - subjectPercent}%` }}
             />
-            <div
-              className="w-full bg-theme-strong/70"
-              style={{ height: `${subjectPercent}%` }}
-            />
+            <div className="w-full bg-theme-strong/70" style={{ height: `${subjectPercent}%` }} />
           </div>
         ) : (
           // A played day and a silent one must not look like the same
@@ -112,7 +103,7 @@ function DayBar({
       </div>
       <div
         aria-hidden="true"
-        className={`mx-auto size-1 rounded-full ${cell.unlockCount > 0 ? "bg-foreground/45" : "bg-transparent"}`}
+        className={`mx-auto size-1 rounded-full ${cell.unlockCount > 0 ? 'bg-foreground/45' : 'bg-transparent'}`}
       />
     </div>
   );
@@ -122,11 +113,7 @@ function DayBar({
     <TooltipPrimitive.Root>
       <TooltipPrimitive.Trigger asChild>{bar}</TooltipPrimitive.Trigger>
       <TooltipPrimitive.Portal>
-        <TooltipPrimitive.Content
-          side="top"
-          sideOffset={4}
-          className={TOOLTIP_CONTENT_COMPACT}
-        >
+        <TooltipPrimitive.Content side="top" sideOffset={4} className={TOOLTIP_CONTENT_COMPACT}>
           {cellTitle(cell)}
         </TooltipPrimitive.Content>
       </TooltipPrimitive.Portal>
@@ -219,24 +206,21 @@ export function SessionDayStrip({
         ))}
       </div>
       <div className="flex items-center justify-between gap-2 text-[10px] text-muted-foreground/60 leading-none">
-        <span className="shrink-0">{first ? labelFor(first.day) : ""}</span>
+        <span className="shrink-0">{first ? labelFor(first.day) : ''}</span>
         {subject && otherGames > 0 && (
           <span className="flex min-w-0 items-center gap-1.5">
-            <span
-              aria-hidden="true"
-              className="size-1.5 rounded-[1px] bg-theme-strong/70"
-            />
+            <span aria-hidden="true" className="size-1.5 rounded-[1px] bg-theme-strong/70" />
             <span className="truncate">{subject.name}</span>
             <span
               aria-hidden="true"
               className="ml-1 size-1.5 rounded-[1px] bg-muted-foreground/30"
             />
             <span className="shrink-0">
-              {otherGames === 1 ? "1 other game" : `${otherGames} other games`}
+              {otherGames === 1 ? '1 other game' : `${otherGames} other games`}
             </span>
           </span>
         )}
-        <span className="shrink-0">{last ? labelFor(last.day) : ""}</span>
+        <span className="shrink-0">{last ? labelFor(last.day) : ''}</span>
       </div>
       <ChartDataTable
         caption={`Minutes played per day over the last ${days} days — days with any play`}

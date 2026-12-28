@@ -15,11 +15,11 @@
 // it silently in a refactor.
 
 /** Cartesian grid lines. */
-export const CHART_GRID = "var(--border)";
+export const CHART_GRID = 'var(--border)';
 /** Axis tick label fill. */
-export const CHART_AXIS = "var(--muted-foreground)";
+export const CHART_AXIS = 'var(--muted-foreground)';
 /** Hover cursor / crosshair stroke. */
-export const CHART_CURSOR = "var(--border)";
+export const CHART_CURSOR = 'var(--border)';
 /** Primary metric series — "your" trajectory line / dots / hero polygon. Follows
  *  the project's per-entity accent cascade via `--theme-fg` (the contrast-locked
  *  tier of `--theme-color`: dark theme forces lightness ≥ 0.74, so every subject
@@ -29,14 +29,14 @@ export const CHART_CURSOR = "var(--border)";
  *  has a legible blue global default, so this never resolves to a neutral token.
  *  NB: do NOT point this at `--accent`; that's shadcn-reserved for neutral hover
  *  surfaces and is unset on LoL routes (see accent-color-system.md). */
-export const CHART_SERIES = "var(--theme-fg, #34d399)";
+export const CHART_SERIES = 'var(--theme-fg, #34d399)';
 /** Fitted/secondary reference series (trend lines, baselines). */
-export const CHART_TREND = "#a78bfa";
+export const CHART_TREND = '#a78bfa';
 /** Semantic positive: wins, gold lead, upward streaks. */
-export const CHART_POSITIVE = "#34d399";
+export const CHART_POSITIVE = '#34d399';
 /** Semantic negative: losses, deficits, downward streaks. */
-export const CHART_NEGATIVE = "#fb7185";
+export const CHART_NEGATIVE = '#fb7185';
 /** Riot's side colours for team-vs-team comparisons (blue side / red side).
  *  Not the win/loss pair: a side is neither positive nor negative. */
-export const CHART_TEAM_BLUE = "hsl(220 80% 60%)";
-export const CHART_TEAM_RED = "hsl(0 80% 60%)";
+export const CHART_TEAM_BLUE = 'hsl(220 80% 60%)';
+export const CHART_TEAM_RED = 'hsl(0 80% 60%)';

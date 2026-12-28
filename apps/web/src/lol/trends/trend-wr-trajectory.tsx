@@ -1,7 +1,7 @@
 // Baseline: personal — rolling WR within the current window compared to your prior window's mean.
-import { ConclusionCard } from "@/lol/_shared/ui/conclusion-card";
-import { type MatchSummary, excludeRemakes } from "@vyoh/shared";
-import { useMemo } from "react";
+import { ConclusionCard } from '@/lol/_shared/ui/conclusion-card';
+import { type MatchSummary, excludeRemakes } from '@vyoh/shared';
+import { useMemo } from 'react';
 
 const MIN_CURRENT = 20;
 const WINDOW = 5;
@@ -17,18 +17,12 @@ function rollingWr(matches: MatchSummary[], window: number): number[] {
   return points;
 }
 
-function WrSparkline({
-  points,
-  previousMean,
-}: {
-  points: number[];
-  previousMean: number | null;
-}) {
+function WrSparkline({ points, previousMean }: { points: number[]; previousMean: number | null }) {
   if (points.length < 2) return null;
   const n = points.length;
   const xs = points.map((_, i) => (i / (n - 1)) * SVG_W);
   const ys = points.map((p) => SVG_H - p * SVG_H);
-  const polyline = xs.map((x, i) => `${x},${ys[i]}`).join(" ");
+  const polyline = xs.map((x, i) => `${x},${ys[i]}`).join(' ');
   const refY = previousMean !== null ? SVG_H - previousMean * SVG_H : null;
 
   return (
@@ -96,12 +90,9 @@ export function TrendWrTrajectory({
 
     const prevPlayed = excludeRemakes(previous);
     const previousMean =
-      prevPlayed.length > 0
-        ? prevPlayed.filter((m) => m.win).length / prevPlayed.length
-        : null;
+      prevPlayed.length > 0 ? prevPlayed.filter((m) => m.win).length / prevPlayed.length : null;
 
-    const deltaPp =
-      previousMean !== null ? Math.round((currentWr - previousMean) * 100) : null;
+    const deltaPp = previousMean !== null ? Math.round((currentWr - previousMean) * 100) : null;
 
     return { points, currentWr, previousMean, deltaPp, sampleSize: played.length };
   }, [current, previous]);
@@ -132,9 +123,7 @@ export function TrendWrTrajectory({
   }
 
   const prescription =
-    deltaPp !== null && deltaPp <= -8
-      ? "Take a break or change up your champion pool."
-      : undefined;
+    deltaPp !== null && deltaPp <= -8 ? 'Take a break or change up your champion pool.' : undefined;
 
   return (
     <ConclusionCard

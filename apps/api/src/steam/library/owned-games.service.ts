@@ -1,4 +1,4 @@
-import { Injectable, Logger, NotFoundException } from "@nestjs/common";
+import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import type {
   SteamCurationSets,
   SteamGameRating,
@@ -11,17 +11,17 @@ import type {
   SteamPlatformMix,
   SteamReviewSummary,
   SteamScreenshotEntry,
-} from "@vyoh/shared";
-import { OWNER_TIME_ZONE, excludeHiddenGames, isHiddenGame } from "@vyoh/shared";
-import { PrismaService } from "../../prisma/prisma.service";
-import { SteamAchievementSchemaService } from "../achievements/achievement-schema.service";
-import { SteamGlobalRarityService } from "../achievements/global-rarity.service";
-import { SteamPlayerUnlocksService } from "../achievements/player-unlocks.service";
-import { SteamClientService } from "../client/steam-client.service";
-import { STEAM_OWNER_ID } from "../client/steam.config";
-import type { SteamOwnedGameRaw } from "../client/types";
-import { SteamEnrichmentService } from "../enrichment/enrichment.service";
-import { SteamGameCurationService } from "./game-curation.service";
+} from '@vyoh/shared';
+import { OWNER_TIME_ZONE, excludeHiddenGames, isHiddenGame } from '@vyoh/shared';
+import { PrismaService } from '../../prisma/prisma.service';
+import { SteamAchievementSchemaService } from '../achievements/achievement-schema.service';
+import { SteamGlobalRarityService } from '../achievements/global-rarity.service';
+import { SteamPlayerUnlocksService } from '../achievements/player-unlocks.service';
+import { SteamClientService } from '../client/steam-client.service';
+import { STEAM_OWNER_ID } from '../client/steam.config';
+import type { SteamOwnedGameRaw } from '../client/types';
+import { SteamEnrichmentService } from '../enrichment/enrichment.service';
+import { SteamGameCurationService } from './game-curation.service';
 
 export interface OwnedGamesDiff {
   added: number[];
@@ -35,7 +35,7 @@ export interface OwnedGamesDiff {
 // syncOwnedGames stays a thin shell over this + four upserts.
 export function diffOwnedGames(
   current: SteamOwnedGameRaw[],
-  previous: Array<{ appid: number; removedAt: Date | null }>
+  previous: Array<{ appid: number; removedAt: Date | null }>,
 ): OwnedGamesDiff {
   const currentSet = new Set(current.map((g) => g.appid));
   const previousMap = new Map(previous.map((p) => [p.appid, p.removedAt]));
@@ -70,11 +70,11 @@ export function diffOwnedGames(
 // normalizes the time part either way, but constructing it this way keeps
 // dev-side reads in Europe/Brussels from drifting a day around DST seams.
 function localDateBucket(now: Date, timeZone: string): Date {
-  const fmt = new Intl.DateTimeFormat("en-CA", {
+  const fmt = new Intl.DateTimeFormat('en-CA', {
     timeZone,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
   });
   const ymd = fmt.format(now);
   return new Date(`${ymd}T00:00:00Z`);
@@ -87,7 +87,7 @@ function localDateBucket(now: Date, timeZone: string): Date {
 // snapshot produces an empty series (no prior baseline to subtract from).
 // Exported for unit testing.
 export function buildRecentPlaytimeSeries(
-  rows: ReadonlyArray<{ appid: number; playtimeForeverMinutes: number }>
+  rows: ReadonlyArray<{ appid: number; playtimeForeverMinutes: number }>,
 ): Map<number, number[]> {
   const out = new Map<number, number[]>();
   let currentAppid: number | null = null;
@@ -135,7 +135,7 @@ const ABOUT_HTML_EMPTY_TTL_MS = 24 * 60 * 60 * 1000;
 
 function isAboutHtmlFresh(html: string, fetchedAt: Date | null, now: Date): boolean {
   if (fetchedAt === null) return false;
-  const ttl = html === "" ? ABOUT_HTML_EMPTY_TTL_MS : ABOUT_HTML_TTL_MS;
+  const ttl = html === '' ? ABOUT_HTML_EMPTY_TTL_MS : ABOUT_HTML_TTL_MS;
   return now.getTime() - fetchedAt.getTime() < ttl;
 }
 
@@ -150,7 +150,7 @@ export class SteamOwnedGamesService {
     private readonly achievementSchema: SteamAchievementSchemaService,
     private readonly playerUnlocks: SteamPlayerUnlocksService,
     private readonly globalRarity: SteamGlobalRarityService,
-    private readonly curation: SteamGameCurationService
+    private readonly curation: SteamGameCurationService,
   ) {}
 
   async syncOwnedGames(now: Date = new Date()): Promise<OwnedGamesDiff> {
@@ -251,7 +251,7 @@ export class SteamOwnedGamesService {
 
     const duration = Date.now() - start;
     this.logger.log(
-      `synced ${games.length} games (added=${diff.added.length} reappeared=${diff.reappeared.length} removed=${diff.removed.length}) in ${duration}ms`
+      `synced ${games.length} games (added=${diff.added.length} reappeared=${diff.reappeared.length} removed=${diff.removed.length}) in ${duration}ms`,
     );
 
     // Enrich newly-added titles so their hashed-asset paths are available
@@ -270,9 +270,7 @@ export class SteamOwnedGamesService {
       try {
         await this.achievementSchema.refreshSchemas(diff.added);
       } catch (err) {
-        this.logger.warn(
-          `achievement-schema bootstrap of newly-added apps failed: ${err}`
-        );
+        this.logger.warn(`achievement-schema bootstrap of newly-added apps failed: ${err}`);
       }
       // Pull initial unlocks for newly-added games that turned out to have an
       // achievement schema. Must run after the schema bootstrap above — the
@@ -315,7 +313,7 @@ export class SteamOwnedGamesService {
 
     const latest = await this.prisma.steamPlaytimeSnapshot.findFirst({
       select: { snapshotDate: true },
-      orderBy: { snapshotDate: "desc" },
+      orderBy: { snapshotDate: 'desc' },
     });
 
     if (latest === null) {
@@ -354,7 +352,7 @@ export class SteamOwnedGamesService {
   async getPlatformMix(): Promise<SteamPlatformMix> {
     const latest = await this.prisma.steamPlaytimeSnapshot.findFirst({
       select: { snapshotDate: true },
-      orderBy: { snapshotDate: "desc" },
+      orderBy: { snapshotDate: 'desc' },
     });
 
     if (latest === null) {
@@ -386,10 +384,10 @@ export class SteamOwnedGamesService {
     const totalMinutes = windowsMinutes + macMinutes + linuxMinutes + deckMinutes;
 
     const entries: Array<[SteamPlatform, number]> = [
-      ["windows", windowsMinutes],
-      ["mac", macMinutes],
-      ["linux", linuxMinutes],
-      ["deck", deckMinutes],
+      ['windows', windowsMinutes],
+      ['mac', macMinutes],
+      ['linux', linuxMinutes],
+      ['deck', deckMinutes],
     ];
     const dominantPlatform =
       totalMinutes === 0 ? null : entries.reduce((a, b) => (b[1] > a[1] ? b : a))[0];
@@ -418,7 +416,7 @@ export class SteamOwnedGamesService {
   async getOwnedGames(curation: SteamCurationSets): Promise<SteamOwnedGames> {
     const latest = await this.prisma.steamPlaytimeSnapshot.findFirst({
       select: { snapshotDate: true },
-      orderBy: { snapshotDate: "desc" },
+      orderBy: { snapshotDate: 'desc' },
     });
 
     if (latest === null) {
@@ -428,7 +426,7 @@ export class SteamOwnedGamesService {
     const snapshots = await this.prisma.steamPlaytimeSnapshot.findMany({
       where: { snapshotDate: latest.snapshotDate, game: { removedAt: null } },
       select: SNAPSHOT_ROW_SELECT,
-      orderBy: { playtimeForeverMinutes: "desc" },
+      orderBy: { playtimeForeverMinutes: 'desc' },
     });
 
     // Ahead of the enrichment and sparkline queries below, not after: filtering
@@ -452,14 +450,11 @@ export class SteamOwnedGamesService {
   // repo-conventions-web.md, so a cold arrival on `/steam/library/$appid` needs
   // the row on its own. A hidden game answers null for every viewer the
   // curation hides it from — the same disappearance as falling out of the list.
-  async getOwnedGame(
-    appid: number,
-    curation: SteamCurationSets
-  ): Promise<SteamOwnedGame | null> {
+  async getOwnedGame(appid: number, curation: SteamCurationSets): Promise<SteamOwnedGame | null> {
     if (isHiddenGame(appid, curation)) return null;
     const latest = await this.prisma.steamPlaytimeSnapshot.findFirst({
       select: { snapshotDate: true },
-      orderBy: { snapshotDate: "desc" },
+      orderBy: { snapshotDate: 'desc' },
     });
     if (latest === null) return null;
     const row = await this.prisma.steamPlaytimeSnapshot.findFirst({
@@ -476,7 +471,7 @@ export class SteamOwnedGamesService {
   // as per-field nulls and the image helpers fall back to legacy CDN paths.
   private async projectRows(
     rows: readonly SnapshotRow[],
-    snapshotDate: Date
+    snapshotDate: Date,
   ): Promise<SteamOwnedGame[]> {
     const appids = rows.map((r) => r.appid);
     // 30-day playtime sparkline series — fetch every snapshot in the window
@@ -495,7 +490,7 @@ export class SteamOwnedGamesService {
         appid: true,
         playtimeForeverMinutes: true,
       },
-      orderBy: [{ appid: "asc" }, { snapshotDate: "asc" }],
+      orderBy: [{ appid: 'asc' }, { snapshotDate: 'asc' }],
     });
     const recentByAppid = buildRecentPlaytimeSeries(recentRows);
     const enrichments = await this.prisma.steamGameEnrichment.findMany({
@@ -570,11 +565,8 @@ export class SteamOwnedGamesService {
         // writes the SteamReviewSummary shape (or JsonNull), so cast at the
         // boundary rather than runtime-validating every row.
         reviewSummary:
-          e?.reviewSummary != null
-            ? (e.reviewSummary as unknown as SteamReviewSummary)
-            : null,
-        gameRating:
-          e?.gameRating != null ? (e.gameRating as unknown as SteamGameRating) : null,
+          e?.reviewSummary != null ? (e.reviewSummary as unknown as SteamReviewSummary) : null,
+        gameRating: e?.gameRating != null ? (e.gameRating as unknown as SteamGameRating) : null,
         publisherNames: e?.publisherNames ?? [],
         developerNames: e?.developerNames ?? [],
         franchiseNames: e?.franchiseNames ?? [],
@@ -591,8 +583,7 @@ export class SteamOwnedGamesService {
         // index-signature contract), same convention as reviewSummary
         // and gameRating above. Prisma DB null and JSON null both
         // collapse to TS null at the row.trailers field.
-        trailers:
-          e?.trailers != null ? (e.trailers as unknown as SteamGameTrailer[]) : null,
+        trailers: e?.trailers != null ? (e.trailers as unknown as SteamGameTrailer[]) : null,
         recentPlaytimeMinutes: recentByAppid.get(r.appid) ?? [],
         // Prisma's `@db.Date` column comes back as a JS Date pinned to UTC
         // midnight. Date-only ISO string keeps the wire shape compact and
@@ -621,7 +612,7 @@ export class SteamOwnedGamesService {
   // column had, leaving it untouched so the next view retries.
   async getGameDescription(
     appid: number,
-    now: Date = new Date()
+    now: Date = new Date(),
   ): Promise<{ appid: number; bbcode: string | null; html: string | null }> {
     const row = await this.prisma.steamGameEnrichment.findUnique({
       where: { appid },
@@ -633,10 +624,7 @@ export class SteamOwnedGamesService {
     });
     const bbcode = row?.fullDescriptionBbcode ?? null;
     const cached = row?.aboutTheGameHtml ?? null;
-    if (
-      cached != null &&
-      isAboutHtmlFresh(cached, row?.aboutTheGameHtmlFetchedAt ?? null, now)
-    ) {
+    if (cached != null && isAboutHtmlFresh(cached, row?.aboutTheGameHtmlFetchedAt ?? null, now)) {
       return { appid, bbcode, html: cached };
     }
 
@@ -660,7 +648,7 @@ export class SteamOwnedGamesService {
       // `null` from upstream = delisted/private, persisted as `""` so the
       // short empty TTL paces the retries instead of every view paying one.
       const fetched = await this.client.getAboutTheGameHtml(appid);
-      html = fetched || cached || "";
+      html = fetched || cached || '';
       await this.prisma.steamGameEnrichment.update({
         where: { appid },
         data: { aboutTheGameHtml: html, aboutTheGameHtmlFetchedAt: now },

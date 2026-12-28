@@ -10,20 +10,20 @@
 // looks year-shaped (>= 20), pass it through unchanged.
 
 export function truncatePatch(gameVersion: string): string {
-  if (!gameVersion) return "";
-  const parts = gameVersion.split(".");
-  if (parts.length < 2) return "";
+  if (!gameVersion) return '';
+  const parts = gameVersion.split('.');
+  if (parts.length < 2) return '';
   const [rawMajor, minor] = parts;
-  if (!rawMajor || !minor) return "";
+  if (!rawMajor || !minor) return '';
   const majorNum = Number(rawMajor);
-  if (!Number.isFinite(majorNum)) return "";
+  if (!Number.isFinite(majorNum)) return '';
   const displayMajor = majorNum >= 20 ? majorNum : majorNum + 10;
   return `${displayMajor}.${minor}`;
 }
 
 export function comparePatches(a: string, b: string): number {
-  const [aMaj = 0, aMin = 0] = a.split(".").map(Number);
-  const [bMaj = 0, bMin = 0] = b.split(".").map(Number);
+  const [aMaj = 0, aMin = 0] = a.split('.').map(Number);
+  const [bMaj = 0, bMin = 0] = b.split('.').map(Number);
   if (aMaj !== bMaj) return aMaj - bMaj;
   return aMin - bMin;
 }
@@ -38,7 +38,7 @@ export interface PatchBucket<T> {
 // default is "" for un-backfilled rows.
 export function groupByPatch<T>(
   items: readonly T[],
-  getVersion: (item: T) => string
+  getVersion: (item: T) => string,
 ): PatchBucket<T>[] {
   const map = new Map<string, T[]>();
   for (const item of items) {
@@ -74,7 +74,7 @@ export interface PatchBoundary {
 export function findPatchBoundaries<T>(
   chronologicalItems: readonly T[],
   getVersion: (item: T) => string,
-  getTimestamp: (item: T) => number
+  getTimestamp: (item: T) => number,
 ): PatchBoundary[] {
   const boundaries: PatchBoundary[] = [];
   for (let i = 1; i < chronologicalItems.length; i++) {

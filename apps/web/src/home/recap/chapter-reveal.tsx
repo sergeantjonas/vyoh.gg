@@ -1,6 +1,6 @@
-import { usePrefersReducedMotion } from "@/lib/use-prefers-reduced-motion";
-import { type Transition, m } from "motion/react";
-import type { ReactNode } from "react";
+import { usePrefersReducedMotion } from '@/lib/use-prefers-reduced-motion';
+import { type Transition, m } from 'motion/react';
+import type { ReactNode } from 'react';
 
 // Same ease the landing hero uses for its editorial entrance reveal — keeps
 // the chapter's "hero" tier (masthead + lede) on the same motion language
@@ -93,7 +93,7 @@ export function ChapterReveal({
   // landing hero uses; the lighter fade+rise sticks with easeOut.
   const transition: Transition = {
     duration,
-    ease: blur !== undefined ? HERO_EASE : "easeOut",
+    ease: blur !== undefined ? HERO_EASE : 'easeOut',
     delay,
   };
 
@@ -109,15 +109,14 @@ export function ChapterReveal({
   }
   if (blur !== undefined) {
     initial.filter = `blur(${blur}px)`;
-    visible.filter = "blur(0px)";
+    visible.filter = 'blur(0px)';
   }
 
   // Hint the compositor when any transform-heavy property is in play —
   // the directional/scale/blur combos all benefit from a promoted layer.
   // Motion clears `will-change` after the animation completes per the
   // recap arc's perf budget.
-  const needsWillChange =
-    slideX !== undefined || scale !== undefined || blur !== undefined;
+  const needsWillChange = slideX !== undefined || scale !== undefined || blur !== undefined;
 
   return (
     <m.div
@@ -128,8 +127,7 @@ export function ChapterReveal({
       {...(needsWillChange
         ? {
             style: {
-              willChange:
-                blur !== undefined ? "transform, opacity, filter" : "transform, opacity",
+              willChange: blur !== undefined ? 'transform, opacity, filter' : 'transform, opacity',
             },
           }
         : {})}

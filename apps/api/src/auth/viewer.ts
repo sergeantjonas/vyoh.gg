@@ -7,10 +7,10 @@ import {
   UseGuards,
   applyDecorators,
   createParamDecorator,
-} from "@nestjs/common";
-import type { Request } from "express";
-import { AuthService } from "./auth.service";
-import { SESSION_COOKIE, parseCookieHeader } from "./cookies";
+} from '@nestjs/common';
+import type { Request } from 'express';
+import { AuthService } from './auth.service';
+import { SESSION_COOKIE, parseCookieHeader } from './cookies';
 
 /**
  * How the guard hands its answer to the param decorator. A param decorator
@@ -49,7 +49,7 @@ export class ViewerGuard implements CanActivate {
       this.logger.warn(
         `Viewer resolution failed, serving the public projection: ${
           error instanceof Error ? error.message : String(error)
-        }`
+        }`,
       );
     }
 
@@ -67,7 +67,7 @@ export class ViewerGuard implements CanActivate {
  */
 export const ViewerIsOwner = createParamDecorator(
   (_data: unknown, context: ExecutionContext): boolean =>
-    context.switchToHttp().getRequest<ViewerRequest>().viewerIsOwner === true
+    context.switchToHttp().getRequest<ViewerRequest>().viewerIsOwner === true,
 );
 
 /**
@@ -84,8 +84,5 @@ export const ViewerIsOwner = createParamDecorator(
  * header is here so that stays true when the caching layer changes.
  */
 export function WithViewer() {
-  return applyDecorators(
-    UseGuards(ViewerGuard),
-    Header("Cache-Control", "private, no-cache")
-  );
+  return applyDecorators(UseGuards(ViewerGuard), Header('Cache-Control', 'private, no-cache'));
 }

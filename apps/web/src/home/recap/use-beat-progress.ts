@@ -1,5 +1,5 @@
-import { type MotionValue, useMotionValue, useTransform } from "motion/react";
-import { createContext, useContext } from "react";
+import { type MotionValue, useMotionValue, useTransform } from 'motion/react';
+import { createContext, useContext } from 'react';
 
 /**
  * Per-beat scroll ranges, expressed as chapter-progress fractions [0..1].
@@ -37,9 +37,7 @@ export type ChapterMultiBeatContextValue = {
   reducedMotion: boolean;
 };
 
-export const ChapterMultiBeatContext = createContext<ChapterMultiBeatContextValue | null>(
-  null
-);
+export const ChapterMultiBeatContext = createContext<ChapterMultiBeatContextValue | null>(null);
 
 /**
  * Derive per-beat enter/dwell/exit ranges from the chapter's piecewise
@@ -165,17 +163,13 @@ export function useBeatProgress(beatIndex: number): BeatProgress {
   // its dwell end-state by mapping the entire [0,1] source range to a
   // single constant. This keeps hooks unconditional while producing
   // motionless output.
-  const enterStops: [number, number] = reducedMotion
-    ? [0, 1]
-    : [range.enterStart, enterEnd];
+  const enterStops: [number, number] = reducedMotion ? [0, 1] : [range.enterStart, enterEnd];
   const enterValues: [number, number] = reducedMotion ? [1, 1] : [0, 1];
   const enterProgress = useTransform(source, enterStops, enterValues, {
     clamp: true,
   });
 
-  const dwellStops: [number, number] = reducedMotion
-    ? [0, 1]
-    : [range.dwellStart, range.dwellEnd];
+  const dwellStops: [number, number] = reducedMotion ? [0, 1] : [range.dwellStart, range.dwellEnd];
   const dwellValues: [number, number] = reducedMotion ? [0.5, 0.5] : [0, 1];
   const dwellProgress = useTransform(source, dwellStops, dwellValues, {
     clamp: true,

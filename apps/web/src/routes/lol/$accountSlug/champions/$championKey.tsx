@@ -1,65 +1,59 @@
-import { CvSection } from "@/_shared/cv-section";
-import { SlidePanel } from "@/_shared/slide-panel";
-import { CountUp } from "@/components/count-up";
-import { EmptyChampionIllustration, EmptyState } from "@/components/empty-state";
-import { ChartBoundary } from "@/components/error-boundary";
-import { PersonalRecord } from "@/components/personal-record";
-import { HeroLabel, HeroNumber } from "@/components/ui/hero-number";
-import { SectionTitle } from "@/components/ui/section-title";
-import { Sparkline } from "@/components/ui/sparkline";
-import { meQueryOptions } from "@/identity/use-me";
-import { CHART_NEGATIVE, CHART_POSITIVE } from "@/lib/chart-palette";
-import { routeMeta } from "@/lib/route-meta";
-import { toastError, toastSuccess } from "@/lib/toast";
-import { TOOLTIP_CONTENT_COMPACT, TOOLTIP_CONTENT_RICH } from "@/lib/tooltip";
-import { useHydratedSync } from "@/lib/use-hydrated";
-import { useThemeColor } from "@/lib/use-theme-color";
-import { cn } from "@/lib/utils";
-import { findAccountBySlug } from "@/lol/_shared/account/find-account-by-slug";
-import { useAccountFromSlug } from "@/lol/_shared/account/use-account-from-slug";
-import { useHeroScrolledPast } from "@/lol/_shared/analytics/use-hero-scrolled-past";
-import {
-  championClassIconUrl,
-  championHdSplashUrl,
-} from "@/lol/_shared/assets/champion-icon";
-import { ChampionSquareIcon } from "@/lol/_shared/assets/champion-square-icon";
-import { championTheme } from "@/lol/_shared/assets/champion-theme";
-import { ItemIcon } from "@/lol/_shared/assets/item-icon";
-import { ROLE_LABEL, RoleIcon } from "@/lol/_shared/assets/role-icon";
-import { DamageProfileRadar } from "@/lol/_shared/damage-profile-radar";
-import { findPatchBoundaries } from "@/lol/_shared/patch/patch-version";
-import { ThisPatchBadge } from "@/lol/_shared/patch/this-patch-badge";
-import { useDDragonVersion } from "@/lol/_shared/patch/use-ddragon-version";
+import { CvSection } from '@/_shared/cv-section';
+import { SlidePanel } from '@/_shared/slide-panel';
+import { CountUp } from '@/components/count-up';
+import { EmptyChampionIllustration, EmptyState } from '@/components/empty-state';
+import { ChartBoundary } from '@/components/error-boundary';
+import { PersonalRecord } from '@/components/personal-record';
+import { HeroLabel, HeroNumber } from '@/components/ui/hero-number';
+import { SectionTitle } from '@/components/ui/section-title';
+import { Sparkline } from '@/components/ui/sparkline';
+import { meQueryOptions } from '@/identity/use-me';
+import { CHART_NEGATIVE, CHART_POSITIVE } from '@/lib/chart-palette';
+import { routeMeta } from '@/lib/route-meta';
+import { toastError, toastSuccess } from '@/lib/toast';
+import { TOOLTIP_CONTENT_COMPACT, TOOLTIP_CONTENT_RICH } from '@/lib/tooltip';
+import { useHydratedSync } from '@/lib/use-hydrated';
+import { useThemeColor } from '@/lib/use-theme-color';
+import { cn } from '@/lib/utils';
+import { findAccountBySlug } from '@/lol/_shared/account/find-account-by-slug';
+import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
+import { useHeroScrolledPast } from '@/lol/_shared/analytics/use-hero-scrolled-past';
+import { championClassIconUrl, championHdSplashUrl } from '@/lol/_shared/assets/champion-icon';
+import { ChampionSquareIcon } from '@/lol/_shared/assets/champion-square-icon';
+import { championTheme } from '@/lol/_shared/assets/champion-theme';
+import { ItemIcon } from '@/lol/_shared/assets/item-icon';
+import { ROLE_LABEL, RoleIcon } from '@/lol/_shared/assets/role-icon';
+import { DamageProfileRadar } from '@/lol/_shared/damage-profile-radar';
+import { findPatchBoundaries } from '@/lol/_shared/patch/patch-version';
+import { ThisPatchBadge } from '@/lol/_shared/patch/this-patch-badge';
+import { useDDragonVersion } from '@/lol/_shared/patch/use-ddragon-version';
 import {
   DEFAULT_SERIOUS_QUEUE_IDS,
   filterToSerious,
   useSeriousQueues,
-} from "@/lol/_shared/serious-queues/serious-queues";
-import { ChampionStickyStrip } from "@/lol/_shared/ui/champion-sticky-strip";
-import { WinRateBar } from "@/lol/_shared/ui/win-rate-bar";
-import { useActiveChampion } from "@/lol/champions/active-champion-context";
-import { ChampionBuildPath } from "@/lol/champions/champion-build-path";
-import { ChampionCardChrome } from "@/lol/champions/champion-card";
-import { ChampionHero } from "@/lol/champions/champion-hero";
-import { ChampionLanePhase } from "@/lol/champions/champion-lane-phase";
-import { ChampionMasteryBadge } from "@/lol/champions/champion-mastery-badge";
-import { ChampionPatchHistory } from "@/lol/champions/champion-patch-history";
-import { ChampionPositionHeatmap } from "@/lol/champions/champion-position-heatmap";
-import { ChampionRuneDiversity } from "@/lol/champions/champion-rune-diversity";
-import { buildPatchDrift } from "@/lol/champions/patch-drift";
-import {
-  championExtrasQueryOptions,
-  useChampionExtras,
-} from "@/lol/champions/use-champion-extras";
-import { useChampionInfo, useChampionName } from "@/lol/champions/use-champions";
-import { buildWeakestMatchup } from "@/lol/champions/weakest-matchup";
-import { useItems } from "@/lol/matches/use-items";
-import { useCachedMatchesWindow } from "@/lol/matches/use-matches";
-import { TrendDeathMatchupHeatmap } from "@/lol/trends/trend-death-matchup-heatmap";
-import { TrendTiltIndicator } from "@/lol/trends/trend-tilt-indicator";
-import { TrendTimeHeatmap } from "@/lol/trends/trend-time-heatmap";
-import * as TooltipPrimitive from "@radix-ui/react-tooltip";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+} from '@/lol/_shared/serious-queues/serious-queues';
+import { ChampionStickyStrip } from '@/lol/_shared/ui/champion-sticky-strip';
+import { WinRateBar } from '@/lol/_shared/ui/win-rate-bar';
+import { useActiveChampion } from '@/lol/champions/active-champion-context';
+import { ChampionBuildPath } from '@/lol/champions/champion-build-path';
+import { ChampionCardChrome } from '@/lol/champions/champion-card';
+import { ChampionHero } from '@/lol/champions/champion-hero';
+import { ChampionLanePhase } from '@/lol/champions/champion-lane-phase';
+import { ChampionMasteryBadge } from '@/lol/champions/champion-mastery-badge';
+import { ChampionPatchHistory } from '@/lol/champions/champion-patch-history';
+import { ChampionPositionHeatmap } from '@/lol/champions/champion-position-heatmap';
+import { ChampionRuneDiversity } from '@/lol/champions/champion-rune-diversity';
+import { buildPatchDrift } from '@/lol/champions/patch-drift';
+import { championExtrasQueryOptions, useChampionExtras } from '@/lol/champions/use-champion-extras';
+import { useChampionInfo, useChampionName } from '@/lol/champions/use-champions';
+import { buildWeakestMatchup } from '@/lol/champions/weakest-matchup';
+import { useItems } from '@/lol/matches/use-items';
+import { useCachedMatchesWindow } from '@/lol/matches/use-matches';
+import { TrendDeathMatchupHeatmap } from '@/lol/trends/trend-death-matchup-heatmap';
+import { TrendTiltIndicator } from '@/lol/trends/trend-tilt-indicator';
+import { TrendTimeHeatmap } from '@/lol/trends/trend-time-heatmap';
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import {
   CHAMPION_DETAIL_WINDOW,
   buildWinRateSeries,
@@ -69,26 +63,19 @@ import {
   formatKda,
   formatPercent,
   formatPlaytimeFromSeconds,
-} from "@vyoh/shared";
-import { Share2 } from "lucide-react";
-import { m } from "motion/react";
-import { useEffect, useMemo, useRef, useState } from "react";
-import {
-  Line,
-  LineChart,
-  ReferenceLine,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-} from "recharts";
+} from '@vyoh/shared';
+import { Share2 } from 'lucide-react';
+import { m } from 'motion/react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis } from 'recharts';
 
 // API origin for the per-route OG image endpoint. Now imported rather than
 // re-declared: `lib/api-url` has no imports of its own, so head() keeps the
 // leaf dependency graph the local copy was protecting. The public base is the
 // right one here — a crawler resolves og:image from outside the box.
-import { API_PUBLIC_URL } from "@/lib/api-url";
+import { API_PUBLIC_URL } from '@/lib/api-url';
 
-export const Route = createFileRoute("/lol/$accountSlug/champions/$championKey")({
+export const Route = createFileRoute('/lol/$accountSlug/champions/$championKey')({
   component: ChampionDetailPage,
   // Server only. The body is derived from the 2000-match window, which at
   // 361 kB (182 kB for the main champion alone) the priming rule in
@@ -109,9 +96,7 @@ export const Route = createFileRoute("/lol/$accountSlug/champions/$championKey")
       const account = findAccountBySlug(me.lol, params.accountSlug);
       if (!account) return;
       return queryClient
-        .ensureQueryData(
-          championExtrasQueryOptions(account, params.championKey, SERVER_QUEUE_IDS)
-        )
+        .ensureQueryData(championExtrasQueryOptions(account, params.championKey, SERVER_QUEUE_IDS))
         .then(() => undefined);
     });
   },
@@ -123,7 +108,7 @@ export const Route = createFileRoute("/lol/$accountSlug/champions/$championKey")
       title: `${params.championKey} · ${params.accountSlug} · vyoh.gg`,
       description: `Champion detail for ${params.championKey} on vyoh.gg`,
       ogImage: `${API_PUBLIC_URL}/og/champion/${params.championKey}.png`,
-      ogType: "article",
+      ogType: 'article',
     }),
 });
 
@@ -149,21 +134,17 @@ function DeltaTile({
     <m.div
       initial={hydrated ? { y: 6 } : false}
       animate={{ y: 0 }}
-      transition={{ type: "spring", stiffness: 380, damping: 30 }}
+      transition={{ type: 'spring', stiffness: 380, damping: 30 }}
       className="flex flex-1 flex-col gap-1 rounded-lg border bg-card/60 p-4 backdrop-blur-sm"
     >
       <HeroLabel>{label}</HeroLabel>
       <HeroNumber
         size="md"
         className={cn(
-          isZero
-            ? "text-muted-foreground"
-            : positive
-              ? "text-emerald-400"
-              : "text-red-400"
+          isZero ? 'text-muted-foreground' : positive ? 'text-emerald-400' : 'text-red-400',
         )}
       >
-        {isZero ? "—" : `${positive ? "+" : ""}${format(value)}`}
+        {isZero ? '—' : `${positive ? '+' : ''}${format(value)}`}
       </HeroNumber>
       <div className="text-xs text-muted-foreground">vs. your average</div>
     </m.div>
@@ -200,7 +181,7 @@ function ChampionDetailPage() {
   const { data } = useCachedMatchesWindow(account, CHAMPION_DETAIL_WINDOW);
   const matches = useMemo(
     () => (data ? filterToSerious(data.matches, ids) : undefined),
-    [data, ids]
+    [data, ids],
   );
   const championName = useChampionName();
   // SplashProvider splash claim intentionally NOT made from the panel — that
@@ -244,18 +225,12 @@ function ChampionDetailPage() {
   // same window filtered to the same queues.
   const windowDetail = useMemo(
     () => (matches ? computeChampionDetail(championKey, matches) : null),
-    [championKey, matches]
+    [championKey, matches],
   );
-  const windowOverall = useMemo(
-    () => (matches ? computeTrendSummary(matches) : null),
-    [matches]
-  );
+  const windowOverall = useMemo(() => (matches ? computeTrendSummary(matches) : null), [matches]);
   const detail = matches ? windowDetail : (extras.data?.detail ?? null);
   const overall = matches ? windowOverall : (extras.data?.overall ?? null);
-  const series = useMemo(
-    () => (detail ? buildWinRateSeries(detail.matchHistory) : []),
-    [detail]
-  );
+  const series = useMemo(() => (detail ? buildWinRateSeries(detail.matchHistory) : []), [detail]);
   // detail.matchHistory is already chronological; mirror the same sort here so
   // gameIndex from boundaries lines up with the sparkline's `game` x-axis.
   const championPatchBoundaries = useMemo(() => {
@@ -267,30 +242,29 @@ function ChampionDetailPage() {
     return findPatchBoundaries(
       chrono,
       (m) => m.gameVersion,
-      (m) => new Date(m.playedAt).getTime()
+      (m) => new Date(m.playedAt).getTime(),
     );
   }, [matches, championKey]);
 
-  const [matchupSort, setMatchupSort] = useState<"games" | "best" | "hardest">("games");
+  const [matchupSort, setMatchupSort] = useState<'games' | 'best' | 'hardest'>('games');
   const [matchupsExpanded, setMatchupsExpanded] = useState(false);
 
   const sortedMatchups = useMemo(() => {
     if (!extras.data) return [];
     const list = [...extras.data.matchups];
-    if (matchupSort === "best") list.sort((a, b) => b.wins / b.games - a.wins / a.games);
-    else if (matchupSort === "hardest")
-      list.sort((a, b) => a.wins / a.games - b.wins / b.games);
+    if (matchupSort === 'best') list.sort((a, b) => b.wins / b.games - a.wins / a.games);
+    else if (matchupSort === 'hardest') list.sort((a, b) => a.wins / a.games - b.wins / b.games);
     return list;
   }, [extras.data, matchupSort]);
 
   const weakestMatchup = useMemo(
     () => (extras.data ? buildWeakestMatchup(extras.data.matchups) : null),
-    [extras.data]
+    [extras.data],
   );
 
   const patchDrift = useMemo(
     () => (matches ? buildPatchDrift(matches, detail?.champion ?? championKey) : null),
-    [matches, detail?.champion, championKey]
+    [matches, detail?.champion, championKey],
   );
 
   // See match-panel comment — useHeroScrolledPast runs above the panel's
@@ -305,9 +279,7 @@ function ChampionDetailPage() {
   // Captured at first paint — if `activeChampion === alias` at mount, the
   // user clicked this row from the list (handler set it pre-navigate). Cold
   // deep-link / refresh skips the slide so the panel just appears.
-  const skipSlideInRef = useRef(
-    activeChampion?.toLowerCase() !== championKey.toLowerCase()
-  );
+  const skipSlideInRef = useRef(activeChampion?.toLowerCase() !== championKey.toLowerCase());
 
   // Cold arrival: write activeChampion from the URL so the list (mounted by
   // the parent layout) can decorate the matching row as the morph target.
@@ -327,12 +299,12 @@ function ChampionDetailPage() {
     }
     clipboard
       .writeText(url)
-      .then(() => toastSuccess("Link copied to clipboard"))
+      .then(() => toastSuccess('Link copied to clipboard'))
       .catch(() => toastError("Couldn't copy link"));
   };
 
   const handleClose = () => {
-    navigate({ to: "/lol/$accountSlug/champions", params: { accountSlug } });
+    navigate({ to: '/lol/$accountSlug/champions', params: { accountSlug } });
   };
 
   const panelTitle = `${championName(championKey)} · champion detail`;
@@ -361,10 +333,8 @@ function ChampionDetailPage() {
   // available yet so the alias is still resolvable.
   const aliasForFilter = detail?.champion ?? championKey;
   const champMatches = useMemo(
-    () =>
-      matches?.filter((m) => m.champion.toLowerCase() === aliasForFilter.toLowerCase()) ??
-      [],
-    [matches, aliasForFilter]
+    () => matches?.filter((m) => m.champion.toLowerCase() === aliasForFilter.toLowerCase()) ?? [],
+    [matches, aliasForFilter],
   );
 
   if (!detail) {
@@ -404,7 +374,7 @@ function ChampionDetailPage() {
           label: r.charAt(0).toUpperCase() + r.slice(1),
         }));
   const subclassLabels = (info?.modernSubclasses ?? []).map(
-    (s) => s.charAt(0).toUpperCase() + s.slice(1)
+    (s) => s.charAt(0).toUpperCase() + s.slice(1),
   );
 
   return (
@@ -423,8 +393,8 @@ function ChampionDetailPage() {
             <span className="text-sm font-medium">{championName(alias)}</span>
             <span
               className={cn(
-                "text-xs tabular-nums",
-                detail.winRate >= 0.5 ? "text-emerald-400" : "text-red-400"
+                'text-xs tabular-nums',
+                detail.winRate >= 0.5 ? 'text-emerald-400' : 'text-red-400',
               )}
             >
               {Math.round(detail.winRate * 100)}% WR
@@ -441,7 +411,7 @@ function ChampionDetailPage() {
         <div ref={heroRef}>
           <m.div
             animate={{ opacity: stripVisible ? 0 : 1, y: stripVisible ? -8 : 0 }}
-            transition={{ duration: 0.25, ease: "easeOut" }}
+            transition={{ duration: 0.25, ease: 'easeOut' }}
           >
             <ChampionHero alias={alias}>
               <ChampionCardChrome champion={alias} />
@@ -478,18 +448,12 @@ function ChampionDetailPage() {
                       buildLabel="Last build"
                     />
                   )}
-                  <ChampionMasteryBadge
-                    accountSlug={accountSlug}
-                    championKey={championKey}
-                  />
+                  <ChampionMasteryBadge accountSlug={accountSlug} championKey={championKey} />
                 </div>
                 {parentClassChips.length > 0 && (
                   <div className="relative mt-0.5 flex items-center gap-2 text-xs text-muted-foreground/70">
                     {parentClassChips.map(({ slug, label }) => (
-                      <span
-                        key={`class:${slug}`}
-                        className="inline-flex items-center gap-1"
-                      >
+                      <span key={`class:${slug}`} className="inline-flex items-center gap-1">
                         <img
                           src={championClassIconUrl(slug)}
                           alt=""
@@ -502,23 +466,19 @@ function ChampionDetailPage() {
                     ))}
                     {subclassLabels.length > 0 && (
                       <span className="text-muted-foreground/50">
-                        · {subclassLabels.join(" · ")}
+                        · {subclassLabels.join(' · ')}
                       </span>
                     )}
                   </div>
                 )}
                 <div className="relative mt-0.5 flex gap-3 text-sm text-muted-foreground">
                   <span>
-                    <CountUp to={detail.games} /> {detail.games === 1 ? "game" : "games"}
+                    <CountUp to={detail.games} /> {detail.games === 1 ? 'game' : 'games'}
                   </span>
                   <span>·</span>
                   <span>{formatPlaytimeFromSeconds(detail.totalDurationSec)}</span>
                   <span>·</span>
-                  <span
-                    className={
-                      detail.winRate >= 0.5 ? "text-emerald-400" : "text-red-400"
-                    }
-                  >
+                  <span className={detail.winRate >= 0.5 ? 'text-emerald-400' : 'text-red-400'}>
                     <CountUp to={Math.round(detail.winRate * 100)} />% WR
                   </span>
                   <span>·</span>
@@ -529,7 +489,7 @@ function ChampionDetailPage() {
                       direction="higher-better"
                     >
                       <CountUp to={detail.avgKda} decimals={2} />
-                    </PersonalRecord>{" "}
+                    </PersonalRecord>{' '}
                     KDA
                   </span>
                 </div>
@@ -556,14 +516,14 @@ function ChampionDetailPage() {
           <m.div
             initial={hydrated ? { y: 6 } : false}
             animate={{ y: 0 }}
-            transition={{ type: "spring", stiffness: 380, damping: 30 }}
+            transition={{ type: 'spring', stiffness: 380, damping: 30 }}
             className="flex gap-4"
           >
             {(
               [
-                ["K", detail.avgKills, "kills"],
-                ["D", detail.avgDeaths, "deaths"],
-                ["A", detail.avgAssists, "assists"],
+                ['K', detail.avgKills, 'kills'],
+                ['D', detail.avgDeaths, 'deaths'],
+                ['A', detail.avgAssists, 'assists'],
               ] as const
             ).map(([label, val, key]) => {
               // Last 10 games for this stat — matchHistory is oldest first.
@@ -588,12 +548,8 @@ function ChampionDetailPage() {
                       tooltip={
                         <div className="flex flex-col gap-0.5">
                           <span className="font-medium capitalize">{key} per game</span>
-                          <span className="text-muted-foreground">
-                            last {trend.length} games
-                          </span>
-                          <span className="font-mono tabular-nums">
-                            {trend.join(" · ")}
-                          </span>
+                          <span className="text-muted-foreground">last {trend.length} games</span>
+                          <span className="font-mono tabular-nums">{trend.join(' · ')}</span>
                         </div>
                       }
                     />
@@ -616,28 +572,20 @@ function ChampionDetailPage() {
             <m.div
               initial={hydrated ? { y: 6 } : false}
               animate={{ y: 0 }}
-              transition={{ type: "spring", stiffness: 380, damping: 30, delay: 0.06 }}
+              transition={{ type: 'spring', stiffness: 380, damping: 30, delay: 0.06 }}
               className="flex flex-col gap-2"
             >
               <SectionTitle>Win rate trend</SectionTitle>
               <div className="h-24 rounded-lg border bg-card/60 px-2 py-3 backdrop-blur-sm">
                 <ChartBoundary>
                   <ResponsiveContainer width="100%" height="100%">
-                    <LineChart
-                      data={series}
-                      aria-label="Win rate trend across recent games"
-                    >
+                    <LineChart data={series} aria-label="Win rate trend across recent games">
                       {/* Hidden numeric x-axis so ReferenceLine x={gameIndex}
                     lands at the right fractional position between games.
                     Without this Recharts uses the array index as the X
                     domain (0-based) and our boundary's 1-based gameIndex
                     falls one game too far right. */}
-                      <XAxis
-                        dataKey="game"
-                        type="number"
-                        domain={["dataMin", "dataMax"]}
-                        hide
-                      />
+                      <XAxis dataKey="game" type="number" domain={['dataMin', 'dataMax']} hide />
                       <ReferenceLine
                         y={0.5}
                         stroke="currentColor"
@@ -654,8 +602,8 @@ function ChampionDetailPage() {
                           ifOverflow="hidden"
                           label={{
                             value: b.toPatch,
-                            position: "insideTopRight",
-                            fill: "var(--muted-foreground)",
+                            position: 'insideTopRight',
+                            fill: 'var(--muted-foreground)',
                             fontSize: 10,
                           }}
                           className="text-muted-foreground"
@@ -693,12 +641,11 @@ function ChampionDetailPage() {
                   Time on this champion
                 </div>
                 <div className="text-sm leading-snug text-foreground/90">
-                  {patchDrift.direction === "up" ? "Up" : "Down"} on patch{" "}
-                  {patchDrift.currentPatch} — {Math.round(patchDrift.currentShare * 100)}%
-                  of your {patchDrift.currentTotalGames} games (vs{" "}
-                  {Math.round(patchDrift.previousShare * 100)}% on{" "}
-                  {patchDrift.previousPatch}
-                  ).{" "}
+                  {patchDrift.direction === 'up' ? 'Up' : 'Down'} on patch {patchDrift.currentPatch}{' '}
+                  — {Math.round(patchDrift.currentShare * 100)}% of your{' '}
+                  {patchDrift.currentTotalGames} games (vs{' '}
+                  {Math.round(patchDrift.previousShare * 100)}% on {patchDrift.previousPatch}
+                  ).{' '}
                   <span className="text-muted-foreground/70">
                     {patchDrift.currentChampGames} games this patch
                   </span>
@@ -711,10 +658,7 @@ function ChampionDetailPage() {
           same dataset (was drifting when the strip self-fetched 2000 matches
           but the page used the bounded count selector). */}
           <CvSection minHeight={140}>
-            <ChampionPatchHistory
-              matches={champMatches}
-              championName={championName(alias)}
-            />
+            <ChampionPatchHistory matches={champMatches} championName={championName(alias)} />
           </CvSection>
 
           {/* Top items */}
@@ -723,7 +667,7 @@ function ChampionDetailPage() {
               <m.div
                 initial={hydrated ? { y: 6 } : false}
                 animate={{ y: 0 }}
-                transition={{ type: "spring", stiffness: 380, damping: 30, delay: 0.08 }}
+                transition={{ type: 'spring', stiffness: 380, damping: 30, delay: 0.08 }}
                 className="flex flex-col gap-2"
               >
                 <SectionTitle>Most built items</SectionTitle>
@@ -746,8 +690,8 @@ function ChampionDetailPage() {
                             )}
                             <div
                               className={cn(
-                                "text-xs font-medium tabular-nums",
-                                wr >= 0.5 ? "text-emerald-400" : "text-red-400"
+                                'text-xs font-medium tabular-nums',
+                                wr >= 0.5 ? 'text-emerald-400' : 'text-red-400',
                               )}
                             >
                               {Math.round(wr * 100)}%
@@ -759,7 +703,7 @@ function ChampionDetailPage() {
                             side="top"
                             sideOffset={6}
                             collisionPadding={8}
-                            className={cn(TOOLTIP_CONTENT_RICH, "max-w-64")}
+                            className={cn(TOOLTIP_CONTENT_RICH, 'max-w-64')}
                           >
                             <div className="flex items-start gap-3">
                               {item && (
@@ -780,7 +724,7 @@ function ChampionDetailPage() {
                                   </div>
                                 ) : null}
                                 <div className="text-xs text-muted-foreground">
-                                  Built in {games} {games === 1 ? "game" : "games"} ·{" "}
+                                  Built in {games} {games === 1 ? 'game' : 'games'} ·{' '}
                                   {Math.round(wr * 100)}% WR
                                 </div>
                               </div>
@@ -801,29 +745,25 @@ function ChampionDetailPage() {
               <m.div
                 initial={hydrated ? { y: 6 } : false}
                 animate={{ y: 0 }}
-                transition={{ type: "spring", stiffness: 380, damping: 30, delay: 0.1 }}
+                transition={{ type: 'spring', stiffness: 380, damping: 30, delay: 0.1 }}
                 className="flex flex-col gap-2"
               >
                 <div className="flex items-center justify-between">
                   <SectionTitle>Matchups</SectionTitle>
                   <div className="flex gap-1">
-                    {(["games", "best", "hardest"] as const).map((s) => (
+                    {(['games', 'best', 'hardest'] as const).map((s) => (
                       <button
                         key={s}
                         type="button"
                         onClick={() => setMatchupSort(s)}
                         className={cn(
-                          "cursor-pointer rounded px-2 py-0.5 text-xs transition-colors",
+                          'cursor-pointer rounded px-2 py-0.5 text-xs transition-colors',
                           matchupSort === s
-                            ? "bg-foreground/10 text-foreground"
-                            : "text-muted-foreground hover:text-foreground"
+                            ? 'bg-foreground/10 text-foreground'
+                            : 'text-muted-foreground hover:text-foreground',
                         )}
                       >
-                        {s === "games"
-                          ? "Most played"
-                          : s === "best"
-                            ? "Best WR"
-                            : "Hardest"}
+                        {s === 'games' ? 'Most played' : s === 'best' ? 'Best WR' : 'Hardest'}
                       </button>
                     ))}
                   </div>
@@ -831,7 +771,7 @@ function ChampionDetailPage() {
                 {weakestMatchup && (
                   <div
                     className={cn(
-                      "flex flex-col gap-1 rounded-lg border px-3 py-2.5 backdrop-blur-sm",
+                      'flex flex-col gap-1 rounded-lg border px-3 py-2.5 backdrop-blur-sm',
                       // Warning emphasis must read MORE prominently than the
                       // neighbouring bg-card/60 matchup grid tiles, not less.
                       // bg-rose-500/10 was too transparent — the splash bled
@@ -840,21 +780,19 @@ function ChampionDetailPage() {
                       // to occlude the backdrop while staying short of a
                       // shouting alert-red.
                       weakestMatchup.deltaPP >= 15
-                        ? "border-rose-500/40 bg-rose-500/20"
-                        : "border-border bg-card/60"
+                        ? 'border-rose-500/40 bg-rose-500/20'
+                        : 'border-border bg-card/60',
                     )}
                   >
                     <div className="text-[10px] uppercase tracking-wide text-muted-foreground/70">
                       Weakest matchup
                     </div>
                     <div className="text-sm leading-snug text-foreground/90">
-                      vs {championName(weakestMatchup.champion)} —{" "}
+                      vs {championName(weakestMatchup.champion)} —{' '}
                       {Math.round(weakestMatchup.wr * 100)}% WR, {weakestMatchup.deltaPP}
-                      pp below your {Math.round(weakestMatchup.baselineWr * 100)}%
-                      baseline on this champion.{" "}
-                      <span className="text-muted-foreground/70">
-                        {weakestMatchup.games} games
-                      </span>
+                      pp below your {Math.round(weakestMatchup.baselineWr * 100)}% baseline on this
+                      champion.{' '}
+                      <span className="text-muted-foreground/70">{weakestMatchup.games} games</span>
                     </div>
                   </div>
                 )}
@@ -881,15 +819,15 @@ function ChampionDetailPage() {
                           </div>
                           <div
                             className={cn(
-                              "text-xs font-semibold tabular-nums",
-                              wr >= 0.5 ? "text-emerald-400" : "text-red-400"
+                              'text-xs font-semibold tabular-nums',
+                              wr >= 0.5 ? 'text-emerald-400' : 'text-red-400',
                             )}
                           >
                             {Math.round(wr * 100)}%
                           </div>
                         </div>
                       );
-                    }
+                    },
                   )}
                 </div>
                 {sortedMatchups.length > 8 && (
@@ -898,9 +836,7 @@ function ChampionDetailPage() {
                     onClick={() => setMatchupsExpanded((v) => !v)}
                     className="cursor-pointer self-center text-xs text-muted-foreground transition-colors hover:text-foreground"
                   >
-                    {matchupsExpanded
-                      ? "Show less"
-                      : `Show all ${sortedMatchups.length} matchups`}
+                    {matchupsExpanded ? 'Show less' : `Show all ${sortedMatchups.length} matchups`}
                   </button>
                 )}
               </m.div>
@@ -913,32 +849,16 @@ function ChampionDetailPage() {
               rule (see docs/repo-conventions.md). The same components
               rendered on the Trends tab page omit the prop and stay bare. */}
           <CvSection minHeight={240}>
-            <ChampionBuildPath
-              accountSlug={accountSlug}
-              championKey={championKey}
-              frosted
-            />
+            <ChampionBuildPath accountSlug={accountSlug} championKey={championKey} frosted />
           </CvSection>
           <CvSection minHeight={200}>
-            <ChampionRuneDiversity
-              accountSlug={accountSlug}
-              championKey={championKey}
-              frosted
-            />
+            <ChampionRuneDiversity accountSlug={accountSlug} championKey={championKey} frosted />
           </CvSection>
           <CvSection minHeight={200}>
-            <ChampionLanePhase
-              accountSlug={accountSlug}
-              championKey={championKey}
-              frosted
-            />
+            <ChampionLanePhase accountSlug={accountSlug} championKey={championKey} frosted />
           </CvSection>
           <CvSection minHeight={340}>
-            <DamageProfileRadar
-              accountSlug={accountSlug}
-              championKey={championKey}
-              frosted
-            />
+            <DamageProfileRadar accountSlug={accountSlug} championKey={championKey} frosted />
           </CvSection>
           {/* Window-derived, so nothing until the window is here: a server render
               has the aggregates but not the matches, and these would otherwise

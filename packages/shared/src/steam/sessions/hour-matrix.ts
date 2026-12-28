@@ -39,11 +39,11 @@ const SLOT_FORMATTERS = new Map<string, Intl.DateTimeFormat>();
 function slotFormatter(timeZone: string): Intl.DateTimeFormat {
   let fmt = SLOT_FORMATTERS.get(timeZone);
   if (!fmt) {
-    fmt = new Intl.DateTimeFormat("en-GB", {
+    fmt = new Intl.DateTimeFormat('en-GB', {
       timeZone,
-      weekday: "short",
-      hour: "2-digit",
-      hourCycle: "h23",
+      weekday: 'short',
+      hour: '2-digit',
+      hourCycle: 'h23',
     });
     SLOT_FORMATTERS.set(timeZone, fmt);
   }
@@ -56,15 +56,15 @@ export function localSlot(at: Date, timeZone: string): LocalSlot {
   let weekday = 0;
   let hour = 0;
   for (const p of parts) {
-    if (p.type === "weekday") weekday = WEEKDAY_INDEX[p.value] ?? 0;
-    else if (p.type === "hour") hour = Number.parseInt(p.value, 10) || 0;
+    if (p.type === 'weekday') weekday = WEEKDAY_INDEX[p.value] ?? 0;
+    else if (p.type === 'hour') hour = Number.parseInt(p.value, 10) || 0;
   }
   return { weekday, hour };
 }
 
 export function emptyHourMatrix(): number[][] {
   return Array.from({ length: HOUR_MATRIX_DAYS }, () =>
-    Array.from({ length: HOUR_MATRIX_HOURS }, () => 0)
+    Array.from({ length: HOUR_MATRIX_HOURS }, () => 0),
   );
 }
 
@@ -73,10 +73,7 @@ export interface MatrixInterval {
   endedAt: Date;
 }
 
-export function buildHourMatrix(
-  sessions: readonly MatrixInterval[],
-  timeZone: string
-): number[][] {
+export function buildHourMatrix(sessions: readonly MatrixInterval[], timeZone: string): number[][] {
   const matrix = emptyHourMatrix();
   for (const s of sessions) {
     const end = s.endedAt.getTime();
@@ -113,7 +110,7 @@ export function hourMatrixFilledCells(matrix: readonly (readonly number[])[]): n
  */
 export function hourMatrixCellRank(
   matrix: readonly (readonly number[])[],
-  slot: LocalSlot
+  slot: LocalSlot,
 ): number {
   const value = matrix[slot.weekday]?.[slot.hour] ?? 0;
   let better = 0;

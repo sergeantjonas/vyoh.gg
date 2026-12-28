@@ -1,21 +1,21 @@
-import { SectionTitle } from "@/components/ui/section-title";
+import { SectionTitle } from '@/components/ui/section-title';
 import {
   type NearestEntry,
   joinNearestEntries,
   privateGamesSentence,
-} from "@/steam/_shared/nearest-entries";
-import { formatRarityPercentEditorial } from "@/steam/_shared/rarity-percent";
-import { useCompletionCandidates } from "@/steam/use-completion-candidates";
-import { useSteamOwnedGames } from "@/steam/use-owned-games";
-import { Link } from "@tanstack/react-router";
-import type { SteamCompletionCandidate } from "@vyoh/shared";
-import { useMemo } from "react";
+} from '@/steam/_shared/nearest-entries';
+import { formatRarityPercentEditorial } from '@/steam/_shared/rarity-percent';
+import { useCompletionCandidates } from '@/steam/use-completion-candidates';
+import { useSteamOwnedGames } from '@/steam/use-owned-games';
+import { Link } from '@tanstack/react-router';
+import type { SteamCompletionCandidate } from '@vyoh/shared';
+import { useMemo } from 'react';
 
 // The average and the blocker come from the locked achievements that have
 // been polled, so the caption speaks about "them" rather than the full count.
 // One rated achievement (or a flat spread) has no separate blocker to name.
 function rarityCaption(entry: SteamCompletionCandidate): string {
-  if (entry.remainingAvgPercent === null) return "rarity not polled yet";
+  if (entry.remainingAvgPercent === null) return 'rarity not polled yet';
   const avg = formatRarityPercentEditorial(entry.remainingAvgPercent);
   if (
     entry.remainingMinPercent === null ||
@@ -43,10 +43,7 @@ export function NearestHundred() {
   // the per-game panel carries that message, the ranking has nothing to rank.
   if (entries.length === 0) return null;
 
-  const privateGames = privateGamesSentence(
-    candidates.data.privateAppids,
-    owned.data.games
-  );
+  const privateGames = privateGamesSentence(candidates.data.privateAppids, owned.data.games);
 
   return (
     <section className="flex flex-col gap-3">
@@ -66,8 +63,8 @@ export function NearestHundred() {
       </ol>
       {privateGames !== null && (
         <p className="text-xs text-muted-foreground/70">
-          Not ranked: {privateGames}. Steam keeps their achievement stats private, so what
-          is left is unknowable.
+          Not ranked: {privateGames}. Steam keeps their achievement stats private, so what is left
+          is unknowable.
         </p>
       )}
     </section>
@@ -111,10 +108,7 @@ function NearestRow({ entry, rank }: { entry: NearestEntry; rank: number }) {
             </p>
           </div>
           <div className="flex items-center gap-3">
-            <div
-              aria-hidden
-              className="h-1 flex-1 overflow-hidden rounded-full bg-muted/40"
-            >
+            <div aria-hidden className="h-1 flex-1 overflow-hidden rounded-full bg-muted/40">
               <div
                 className="h-full rounded-full bg-foreground/60 transition-[width] duration-700 ease-out"
                 style={{ width: `${Math.round(progress * 100)}%` }}

@@ -1,25 +1,25 @@
-import { Link } from "@tanstack/react-router";
+import { Link } from '@tanstack/react-router';
 import type {
   SteamAchievementClusterStats,
   SteamFirstTimeStats,
   SteamLaunchDriftStats,
   SteamMomentChapterDescriptor,
   SteamSessionMomentStats,
-} from "@vyoh/shared";
-import { OWNER_TIME_ZONE, formatPlaytime, formatReleaseDateChip } from "@vyoh/shared";
-import { Award, Clock, Sparkles, TrendingUp } from "lucide-react";
-import type { ReactNode } from "react";
-import { useMemo } from "react";
+} from '@vyoh/shared';
+import { OWNER_TIME_ZONE, formatPlaytime, formatReleaseDateChip } from '@vyoh/shared';
+import { Award, Clock, Sparkles, TrendingUp } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { useMemo } from 'react';
 
-import { Sparkline } from "@/components/ui/sparkline";
-import { firstSentence } from "@/home/_shared/first-sentence";
-import { formatRarityPercentEditorial } from "@/steam/_shared/rarity-percent";
-import { steamLibraryLogoUrl } from "@/steam/_shared/steam-image";
-import { clockOf, headlineFor } from "@/steam/sessions/session-copy";
-import { useSteamGameRecap } from "@/steam/use-steam-game-recap";
+import { Sparkline } from '@/components/ui/sparkline';
+import { firstSentence } from '@/home/_shared/first-sentence';
+import { formatRarityPercentEditorial } from '@/steam/_shared/rarity-percent';
+import { steamLibraryLogoUrl } from '@/steam/_shared/steam-image';
+import { clockOf, headlineFor } from '@/steam/sessions/session-copy';
+import { useSteamGameRecap } from '@/steam/use-steam-game-recap';
 
-import { ChapterDetail, ChapterOpener } from "./chapter-bands";
-import { ChapterReveal } from "./chapter-reveal";
+import { ChapterDetail, ChapterOpener } from './chapter-bands';
+import { ChapterReveal } from './chapter-reveal';
 import {
   OUTLINE_ACCENT_CURVE,
   SHADOW_ACCENT,
@@ -27,10 +27,10 @@ import {
   SHADOW_LABEL,
   SHADOW_MASTHEAD,
   STROKE_ACCENT,
-} from "./chapter-shadows";
-import { momentAccentClass } from "./moment-accent";
+} from './chapter-shadows';
+import { momentAccentClass } from './moment-accent';
 
-type MomentType = SteamMomentChapterDescriptor["momentType"];
+type MomentType = SteamMomentChapterDescriptor['momentType'];
 
 interface MomentCopy {
   eyebrow: string;
@@ -51,18 +51,12 @@ interface MomentCopy {
  *  `text-foreground/95` colour so per-momentType accent tints (R-7h.1) flow
  *  through every Accent call site. Matches the LoL moment chapter's Accent
  *  so both moment kinds read as one editorial family. */
-function Accent({
-  children,
-  className,
-}: {
-  children: ReactNode;
-  className?: string;
-}) {
+function Accent({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <span
-      className={`font-medium italic ${className ?? "text-foreground/95"}`}
+      className={`font-medium italic ${className ?? 'text-foreground/95'}`}
       style={{
-        paintOrder: "stroke",
+        paintOrder: 'stroke',
         WebkitTextStroke: STROKE_ACCENT,
         textShadow: SHADOW_ACCENT,
       }}
@@ -89,11 +83,10 @@ function momentCopy(args: {
   session: SteamSessionMomentStats | null;
   accentClass: string;
 }): MomentCopy {
-  const { momentType, name, firstTime, cluster, launchDrift, session, accentClass } =
-    args;
-  if (momentType === "STEAM_SESSION") {
+  const { momentType, name, firstTime, cluster, launchDrift, session, accentClass } = args;
+  if (momentType === 'STEAM_SESSION') {
     return {
-      eyebrow: "One evening on",
+      eyebrow: 'One evening on',
       mastheadText: name,
       // A clock, because this moment is about how long and when rather than
       // what was earned; the other three Steam glyphs are all about unlocks.
@@ -104,15 +97,15 @@ function momentCopy(args: {
           strokeWidth={1.5}
         />
       ),
-      chapterLabel: "Session",
+      chapterLabel: 'Session',
       ariaLabel: `A notable session on ${name}`,
       body: sessionBody({ session, name, accentClass }),
     };
   }
-  if (momentType === "FIRST_TIME_GAME") {
+  if (momentType === 'FIRST_TIME_GAME') {
     const playLine = firstTime ? formatPlaytime(firstTime.windowPlayMinutes) : null;
     return {
-      eyebrow: "First time on",
+      eyebrow: 'First time on',
       mastheadText: name,
       // Sparkles glyph reads as "freshness / brand-new" without competing
       // with the hero backdrop. Sized to match the masthead text-6xl;
@@ -126,14 +119,14 @@ function momentCopy(args: {
           strokeWidth={1.5}
         />
       ),
-      chapterLabel: "First time",
+      chapterLabel: 'First time',
       ariaLabel: `First time playing ${name}`,
       body: firstTimeBody({ firstTime, playLine, accentClass }),
     };
   }
-  if (momentType === "LAUNCH_RARITY_DRIFT") {
+  if (momentType === 'LAUNCH_RARITY_DRIFT') {
     return {
-      eyebrow: "Early on",
+      eyebrow: 'Early on',
       mastheadText: name,
       // TrendingUp is the curve the beat is about, stated as a glyph before
       // the sparkline lands in the receipt — the same "read the shape first"
@@ -145,7 +138,7 @@ function momentCopy(args: {
           strokeWidth={1.5}
         />
       ),
-      chapterLabel: "Early",
+      chapterLabel: 'Early',
       ariaLabel: `Early achievements on ${name}`,
       body: launchDriftBody({ launchDrift, accentClass }),
     };
@@ -156,7 +149,7 @@ function momentCopy(args: {
   // binge. `unlockCount` and `spanHours` drive the prose; the receipt
   // strip below carries the unlock-name list.
   return {
-    eyebrow: "Recent run on",
+    eyebrow: 'Recent run on',
     mastheadText: name,
     // Award glyph evokes "achievement run" without committing to a specific
     // unlock-icon grid (which would require an extra schema fetch). R-7h
@@ -169,17 +162,17 @@ function momentCopy(args: {
         strokeWidth={1.5}
       />
     ),
-    chapterLabel: "Recent run",
+    chapterLabel: 'Recent run',
     ariaLabel: `Recent achievement run on ${name}`,
     body: clusterBody({ cluster, accentClass }),
   };
 }
 
-const SESSION_DAY = new Intl.DateTimeFormat("en-GB", {
+const SESSION_DAY = new Intl.DateTimeFormat('en-GB', {
   timeZone: OWNER_TIME_ZONE,
-  weekday: "long",
-  day: "numeric",
-  month: "long",
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
 });
 
 /**
@@ -214,11 +207,11 @@ function sessionBody({
       // array, so the descriptor carries a count and no rows.
       unlocks: [],
     },
-    "implicit"
+    'implicit',
   );
   return (
     <>
-      <A>{headline.masthead}</A> on {SESSION_DAY.format(new Date(session.startedAt))},{" "}
+      <A>{headline.masthead}</A> on {SESSION_DAY.format(new Date(session.startedAt))},{' '}
       {clockOf(session.startedAt)} to {clockOf(session.endedAt)}. {headline.sentence}
     </>
   );
@@ -268,8 +261,7 @@ function firstTimeBody({
   if (sameDay) {
     return playLine ? (
       <>
-        Picked it up <A>{playedLabel}</A> and dove right in — already <A>{playLine}</A>{" "}
-        in.
+        Picked it up <A>{playedLabel}</A> and dove right in — already <A>{playLine}</A> in.
       </>
     ) : (
       <>
@@ -280,7 +272,7 @@ function firstTimeBody({
   if (longGap) {
     return playLine ? (
       <>
-        Sat in the library for a while; first launched it <A>{playedLabel}</A> — already{" "}
+        Sat in the library for a while; first launched it <A>{playedLabel}</A> — already{' '}
         <A>{playLine}</A> in.
       </>
     ) : (
@@ -293,8 +285,7 @@ function firstTimeBody({
   // dormancy. "Added Mon, first played Thu" frames it as a real beat.
   return playLine ? (
     <>
-      Added <A>{addedLabel}</A>, first launched <A>{playedLabel}</A> — already{" "}
-      <A>{playLine}</A> in.
+      Added <A>{addedLabel}</A>, first launched <A>{playedLabel}</A> — already <A>{playLine}</A> in.
     </>
   ) : (
     <>
@@ -341,15 +332,13 @@ function clusterBody({
   if (halfDay) {
     return (
       <>
-        Made an afternoon of it — {countSpan} in{" "}
-        <A>{formatSpanHours(cluster.spanHours)}</A>.
+        Made an afternoon of it — {countSpan} in <A>{formatSpanHours(cluster.spanHours)}</A>.
       </>
     );
   }
   return (
     <>
-      Binged it across the day — {countSpan} over{" "}
-      <A>{formatSpanHours(cluster.spanHours)}</A>.
+      Binged it across the day — {countSpan} over <A>{formatSpanHours(cluster.spanHours)}</A>.
     </>
   );
 }
@@ -376,9 +365,9 @@ function launchDriftBody({
   const { headline } = launchDrift;
   return (
     <>
-      <A>{headline.displayName}</A> was{" "}
-      <A>{formatRarityPercentEditorial(headline.percentAtUnlock)}</A> when you earned it.
-      It's <A>{formatRarityPercentEditorial(headline.percentNow)}</A> today.
+      <A>{headline.displayName}</A> was{' '}
+      <A>{formatRarityPercentEditorial(headline.percentAtUnlock)}</A> when you earned it. It's{' '}
+      <A>{formatRarityPercentEditorial(headline.percentNow)}</A> today.
     </>
   );
 }
@@ -408,26 +397,26 @@ function driftCurveLabel(stats: SteamLaunchDriftStats): string {
  *  duration. */
 function formatSpanHours(spanHours: number): string {
   if (spanHours < 1) return `${Math.max(1, Math.round(spanHours * 60))}m`;
-  return `${spanHours.toFixed(1).replace(/\.0$/, "")}h`;
+  return `${spanHours.toFixed(1).replace(/\.0$/, '')}h`;
 }
 
 /** "May 27"-shaped short date. Uses en-US locale for the abbreviated month
  *  name; the day is bare (no leading zero) to match editorial register. */
 function formatShortDate(iso: string): string {
   const d = new Date(iso);
-  if (!Number.isFinite(d.getTime())) return "";
-  return d.toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
+  if (!Number.isFinite(d.getTime())) return '';
+  return d.toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
     timeZone: OWNER_TIME_ZONE,
   });
 }
 
 function formatDaysSince(daysSince: number): string {
-  if (daysSince === 0) return "today";
-  if (daysSince === 1) return "yesterday";
+  if (daysSince === 0) return 'today';
+  if (daysSince === 1) return 'yesterday';
   if (daysSince < 7) return `${daysSince} days ago`;
-  if (daysSince < 14) return "last week";
+  if (daysSince < 14) return 'last week';
   if (daysSince < 30) return `${Math.round(daysSince / 7)} weeks ago`;
   return `${Math.round(daysSince / 30)} months ago`;
 }
@@ -475,7 +464,7 @@ export interface SteamMomentBeatProps {
  */
 function entranceForType(momentType: MomentType) {
   switch (momentType) {
-    case "FIRST_TIME_GAME":
+    case 'FIRST_TIME_GAME':
       return {
         mastheadBlur: 20,
         mastheadRise: 26,
@@ -485,7 +474,7 @@ function entranceForType(momentType: MomentType) {
         bodyDelay: 0.6,
         receiptDelay: 0.78,
       };
-    case "ACHIEVEMENT_CLUSTER":
+    case 'ACHIEVEMENT_CLUSTER':
       return {
         mastheadBlur: 16,
         mastheadRise: 22,
@@ -494,7 +483,7 @@ function entranceForType(momentType: MomentType) {
         bodyDelay: 0.7,
         receiptDelay: 0.95,
       };
-    case "LAUNCH_RARITY_DRIFT":
+    case 'LAUNCH_RARITY_DRIFT':
       return {
         mastheadBlur: 16,
         mastheadRise: 22,
@@ -533,10 +522,7 @@ export function SteamMomentBeat({
   // tagline + release chip.
   const recapQuery = useSteamGameRecap(appid);
   const recap = recapQuery.data;
-  const tagline = useMemo(
-    () => firstSentence(recap?.shortDescription),
-    [recap?.shortDescription]
-  );
+  const tagline = useMemo(() => firstSentence(recap?.shortDescription), [recap?.shortDescription]);
   const accentClass = momentAccentClass(momentType);
   const copy = momentCopy({
     momentType,
@@ -551,7 +537,7 @@ export function SteamMomentBeat({
   const entrance = entranceForType(momentType);
   const releaseChip = useMemo(
     () => formatReleaseDateChip(recap?.releaseDate ?? null),
-    [recap?.releaseDate]
+    [recap?.releaseDate],
   );
   const avgSessionMinutes =
     firstTime && firstTime.sessionCount > 0
@@ -566,7 +552,7 @@ export function SteamMomentBeat({
             <span
               className={accentClass}
               style={{
-                paintOrder: "stroke",
+                paintOrder: 'stroke',
                 WebkitTextStroke: STROKE_ACCENT,
                 textShadow: SHADOW_ACCENT,
               }}
@@ -605,9 +591,7 @@ export function SteamMomentBeat({
           duration={entrance.mastheadDuration}
           blur={entrance.mastheadBlur}
           rise={entrance.mastheadRise}
-          {...(entrance.mastheadScale !== undefined
-            ? { scale: entrance.mastheadScale }
-            : {})}
+          {...(entrance.mastheadScale !== undefined ? { scale: entrance.mastheadScale } : {})}
         >
           <Link
             to="/steam/library/$appid"
@@ -638,7 +622,7 @@ export function SteamMomentBeat({
                   className="max-h-[10dvh] w-auto max-w-full object-contain sm:max-h-[14dvh]"
                   style={{
                     filter:
-                      "drop-shadow(0 1px 0 rgba(0,0,0,0.9)) drop-shadow(0 0 6px rgba(0,0,0,0.85)) drop-shadow(0 2px 16px rgba(0,0,0,0.6))",
+                      'drop-shadow(0 1px 0 rgba(0,0,0,0.9)) drop-shadow(0 0 6px rgba(0,0,0,0.85)) drop-shadow(0 2px 16px rgba(0,0,0,0.6))',
                   }}
                 />
               ) : (
@@ -707,7 +691,7 @@ export function SteamMomentBeat({
                     style={{ textShadow: SHADOW_BODY }}
                   >
                     {firstTime.sessionCount === 1
-                      ? "1 session"
+                      ? '1 session'
                       : `${firstTime.sessionCount} sessions`}
                   </span>
                 </>
@@ -785,7 +769,7 @@ export function SteamMomentBeat({
                   className="max-w-prose text-sm italic text-foreground/70"
                   style={{ textShadow: SHADOW_BODY }}
                 >
-                  {cluster.unlockNames.join(" · ")}
+                  {cluster.unlockNames.join(' · ')}
                   {cluster.unlockCount > cluster.unlockNames.length
                     ? ` · and ${cluster.unlockCount - cluster.unlockNames.length} more`
                     : null}
@@ -807,9 +791,9 @@ export function SteamMomentBeat({
                   className="text-2xl font-semibold tabular-nums text-foreground sm:text-3xl"
                   style={{ textShadow: SHADOW_MASTHEAD }}
                 >
-                  {formatRarityPercentEditorial(launchDrift.headline.percentAtUnlock)}{" "}
+                  {formatRarityPercentEditorial(launchDrift.headline.percentAtUnlock)}{' '}
                   <span aria-hidden="true">→</span>
-                  <span className="sr-only">to</span>{" "}
+                  <span className="sr-only">to</span>{' '}
                   {formatRarityPercentEditorial(launchDrift.headline.percentNow)}
                 </span>
                 <span
@@ -823,9 +807,9 @@ export function SteamMomentBeat({
                   className="text-sm tabular-nums text-foreground/80"
                   style={{ textShadow: SHADOW_BODY }}
                 >
-                  {launchDrift.observationCount} readings over{" "}
+                  {launchDrift.observationCount} readings over{' '}
                   {driftSpanDays(launchDrift) === 1
-                    ? "1 day"
+                    ? '1 day'
                     : `${driftSpanDays(launchDrift)} days`}
                 </span>
               </div>
@@ -851,9 +835,9 @@ export function SteamMomentBeat({
                 {launchDrift.receipt
                   .map(
                     (r) =>
-                      `${r.displayName} ${formatRarityPercentEditorial(r.percentAtUnlock)} → ${formatRarityPercentEditorial(r.percentNow)}`
+                      `${r.displayName} ${formatRarityPercentEditorial(r.percentAtUnlock)} → ${formatRarityPercentEditorial(r.percentNow)}`,
                   )
-                  .join(" · ")}
+                  .join(' · ')}
                 {launchDrift.bracketedUnlockCount > launchDrift.receipt.length
                   ? ` · and ${launchDrift.bracketedUnlockCount - launchDrift.receipt.length} more earned early`
                   : null}

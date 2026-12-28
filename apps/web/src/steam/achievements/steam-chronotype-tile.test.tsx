@@ -1,11 +1,11 @@
-import { useSteamChronotype } from "@/steam/use-steam-chronotype";
-import * as TooltipPrimitive from "@radix-ui/react-tooltip";
-import { render, screen } from "@testing-library/react";
-import type { SteamChronotypeHour } from "@vyoh/shared";
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { SteamChronotypeTile } from "./steam-chronotype-tile";
+import { useSteamChronotype } from '@/steam/use-steam-chronotype';
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import { render, screen } from '@testing-library/react';
+import type { SteamChronotypeHour } from '@vyoh/shared';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { SteamChronotypeTile } from './steam-chronotype-tile';
 
-vi.mock("@/steam/use-steam-chronotype", () => ({
+vi.mock('@/steam/use-steam-chronotype', () => ({
   useSteamChronotype: vi.fn(),
 }));
 
@@ -27,7 +27,7 @@ function renderTile() {
   return render(
     <TooltipPrimitive.Provider>
       <SteamChronotypeTile />
-    </TooltipPrimitive.Provider>
+    </TooltipPrimitive.Provider>,
   );
 }
 
@@ -35,30 +35,30 @@ afterEach(() => {
   vi.mocked(useSteamChronotype).mockReset();
 });
 
-describe("SteamChronotypeTile", () => {
-  it("renders the loading verdict while the query is pending", () => {
+describe('SteamChronotypeTile', () => {
+  it('renders the loading verdict while the query is pending', () => {
     mockChrono({ isPending: true });
     renderTile();
-    expect(screen.getByText("Loading unlock distribution…")).toBeTruthy();
+    expect(screen.getByText('Loading unlock distribution…')).toBeTruthy();
   });
 
-  it("renders the empty verdict when no data is returned", () => {
+  it('renders the empty verdict when no data is returned', () => {
     mockChrono({});
     renderTile();
-    expect(screen.getByText("No unlock data available.")).toBeTruthy();
+    expect(screen.getByText('No unlock data available.')).toBeTruthy();
   });
 
-  it("renders the full tile with title and timezone footer", () => {
+  it('renders the full tile with title and timezone footer', () => {
     mockChrono({
       data: {
         hours: hours(Array.from({ length: 24 }, (_, h) => (h === 22 ? 5 : 1))),
         totalCount: 28,
-        timeZone: "Europe/Brussels",
+        timeZone: 'Europe/Brussels',
       },
     });
     renderTile();
-    expect(screen.getByText("Chronotype")).toBeTruthy();
-    expect(screen.getByText("When I unlock achievements.")).toBeTruthy();
+    expect(screen.getByText('Chronotype')).toBeTruthy();
+    expect(screen.getByText('When I unlock achievements.')).toBeTruthy();
     expect(screen.getByText(/Hours in Brussels · last 28 unlocks/)).toBeTruthy();
   });
 
@@ -67,7 +67,7 @@ describe("SteamChronotypeTile", () => {
       data: {
         hours: hours(Array.from({ length: 24 }, () => 0)),
         totalCount: 0,
-        timeZone: "UTC",
+        timeZone: 'UTC',
       },
     });
     renderTile();

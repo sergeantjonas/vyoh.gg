@@ -1,10 +1,10 @@
-import { RelativeTime } from "@/lib/relative-time";
-import { steamLibraryLogoUrl } from "@/steam/_shared/steam-image";
-import { useSteamLibrarySummary } from "@/steam/use-library-summary";
-import { useSteamOwnedGames } from "@/steam/use-owned-games";
-import { formatPlaytime, isSteamGameAppType } from "@vyoh/shared";
-import { m, useReducedMotion } from "motion/react";
-import { useMemo, useState } from "react";
+import { RelativeTime } from '@/lib/relative-time';
+import { steamLibraryLogoUrl } from '@/steam/_shared/steam-image';
+import { useSteamLibrarySummary } from '@/steam/use-library-summary';
+import { useSteamOwnedGames } from '@/steam/use-owned-games';
+import { formatPlaytime, isSteamGameAppType } from '@vyoh/shared';
+import { m, useReducedMotion } from 'motion/react';
+import { useMemo, useState } from 'react';
 
 // Per-appid optical-center corrections for wordmark IMGs rendered in this
 // band. The proxy trims transparent padding faithfully, which means
@@ -150,9 +150,7 @@ function MostPlayedCell({
           />
         )}
       </div>
-      <span className="truncate font-medium text-foreground/60 text-xs tabular-nums">
-        {hours}
-      </span>
+      <span className="truncate font-medium text-foreground/60 text-xs tabular-nums">{hours}</span>
       <span className="truncate font-medium text-[11px] text-muted-foreground uppercase tracking-[0.16em]">
         Most played
       </span>
@@ -163,13 +161,7 @@ function MostPlayedCell({
 // Library-played cell — a two-tone progress bar (played fill vs backlog track)
 // with the played/owned count above and the percentage + backlog count below.
 // The bar fill animates in on mount (collapses to static under reduced motion).
-function LibraryPlayedCell({
-  played,
-  owned,
-}: {
-  played: number;
-  owned: number;
-}) {
+function LibraryPlayedCell({ played, owned }: { played: number; owned: number }) {
   const reduced = useReducedMotion();
   const pct = owned > 0 ? Math.round((played / owned) * 100) : 0;
   const backlog = Math.max(0, owned - played);
@@ -182,19 +174,16 @@ function LibraryPlayedCell({
       {/* Decorative — the played/owned count and "{pct}% · {backlog} in
           backlog" text below carry the value for screen readers, so the bar
           itself is aria-hidden rather than a focusable progressbar widget. */}
-      <div
-        aria-hidden
-        className="h-1.5 w-full overflow-hidden rounded-full bg-foreground/10"
-      >
+      <div aria-hidden className="h-1.5 w-full overflow-hidden rounded-full bg-foreground/10">
         <m.div
           initial={reduced ? false : { width: 0 }}
           animate={{ width: `${pct}%` }}
-          transition={reduced ? { duration: 0 } : { duration: 0.7, ease: "easeOut" }}
+          transition={reduced ? { duration: 0 } : { duration: 0.7, ease: 'easeOut' }}
           className="h-full rounded-full bg-foreground/85"
         />
       </div>
       <span className="truncate font-medium text-[11px] text-muted-foreground uppercase tracking-[0.16em]">
-        {pct}% · {backlog.toLocaleString("en-US")} in backlog
+        {pct}% · {backlog.toLocaleString('en-US')} in backlog
       </span>
     </div>
   );
@@ -219,11 +208,11 @@ export function SteamStatBand({ compact = false }: { compact?: boolean }) {
 
   const totalMinutes = useMemo(
     () => owned?.games?.reduce((sum, g) => sum + g.playtimeForeverMinutes, 0) ?? null,
-    [owned]
+    [owned],
   );
   const recentMinutes = useMemo(
     () => owned?.games?.reduce((sum, g) => sum + (g.playtime2WeeksMinutes ?? 0), 0) ?? 0,
-    [owned]
+    [owned],
   );
   const topGame = owned?.games?.[0] ?? null;
   // Most recently launched game, preferring one distinct from topGame so the
@@ -241,7 +230,7 @@ export function SteamStatBand({ compact = false }: { compact?: boolean }) {
           // biome-ignore lint/style/noNonNullAssertion: filtered above
           new Date(b.rtimeLastPlayedAt!).getTime() -
           // biome-ignore lint/style/noNonNullAssertion: filtered above
-          new Date(a.rtimeLastPlayedAt!).getTime()
+          new Date(a.rtimeLastPlayedAt!).getTime(),
       );
     if (played.length === 0) return null;
     const distinct = played.find((g) => g.appid !== topGame?.appid);

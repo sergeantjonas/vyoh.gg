@@ -1,12 +1,12 @@
-import { useAccountFromSlug } from "@/lol/_shared/account/use-account-from-slug";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { renderHook, waitFor } from "@testing-library/react";
-import type { LolAccount } from "@vyoh/shared";
-import type { ReactNode } from "react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { useOnThisDay } from "./use-on-this-day";
+import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { renderHook, waitFor } from '@testing-library/react';
+import type { LolAccount } from '@vyoh/shared';
+import type { ReactNode } from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { useOnThisDay } from './use-on-this-day';
 
-vi.mock("@/lol/_shared/account/use-account-from-slug", () => ({
+vi.mock('@/lol/_shared/account/use-account-from-slug', () => ({
   useAccountFromSlug: vi.fn(),
 }));
 
@@ -18,14 +18,14 @@ function makeWrapper() {
 }
 
 const account: LolAccount = {
-  region: "euw1",
-  gameName: "Vyoh",
-  tagLine: "Ahri",
-  slug: "ahri",
+  region: 'euw1',
+  gameName: 'Vyoh',
+  tagLine: 'Ahri',
+  slug: 'ahri',
 };
 
 beforeEach(() => {
-  vi.stubGlobal("fetch", vi.fn());
+  vi.stubGlobal('fetch', vi.fn());
 });
 
 afterEach(() => {
@@ -33,11 +33,11 @@ afterEach(() => {
   vi.mocked(useAccountFromSlug).mockReset();
 });
 
-describe("useOnThisDay", () => {
-  it("does not fetch when no account resolves from the slug", () => {
+describe('useOnThisDay', () => {
+  it('does not fetch when no account resolves from the slug', () => {
     vi.mocked(useAccountFromSlug).mockReturnValue(undefined);
-    const { result } = renderHook(() => useOnThisDay("ahri"), { wrapper: makeWrapper() });
-    expect(result.current.fetchStatus).toBe("idle");
+    const { result } = renderHook(() => useOnThisDay('ahri'), { wrapper: makeWrapper() });
+    expect(result.current.fetchStatus).toBe('idle');
     expect(result.current.isError).toBe(false);
     expect(vi.mocked(fetch).mock.calls.length).toBe(0);
   });
@@ -45,14 +45,12 @@ describe("useOnThisDay", () => {
   it("requests the account's on-this-day URL without a session cookie", async () => {
     vi.mocked(useAccountFromSlug).mockReturnValue(account);
     vi.mocked(fetch).mockResolvedValue(
-      new Response(JSON.stringify({ years: [] }), { status: 200 })
+      new Response(JSON.stringify({ years: [] }), { status: 200 }),
     );
-    const { result } = renderHook(() => useOnThisDay("ahri"), { wrapper: makeWrapper() });
+    const { result } = renderHook(() => useOnThisDay('ahri'), { wrapper: makeWrapper() });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     const [url, init] = vi.mocked(fetch).mock.calls[0] ?? [];
-    expect(String(url)).toBe(
-      "http://localhost:2010/lol/summoners/euw1/Vyoh/Ahri/on-this-day"
-    );
+    expect(String(url)).toBe('http://localhost:2010/lol/summoners/euw1/Vyoh/Ahri/on-this-day');
     expect(init).toBeUndefined();
   });
 });

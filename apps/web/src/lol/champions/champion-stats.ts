@@ -1,12 +1,12 @@
-import { type RolePosition, isRolePosition } from "@/lol/_shared/assets/role-icon";
+import { type RolePosition, isRolePosition } from '@/lol/_shared/assets/role-icon';
 import {
   type ChampionRoleSplit,
   type ChampionStats,
   type MatchSummary,
   excludeRemakes,
-} from "@vyoh/shared";
+} from '@vyoh/shared';
 
-export type { ChampionRoleSplit, ChampionStats } from "@vyoh/shared";
+export type { ChampionRoleSplit, ChampionStats } from '@vyoh/shared';
 
 const RECENT_WINDOW = 10;
 
@@ -14,9 +14,7 @@ const RECENT_WINDOW = 10;
 // champion, chronological. Sort desc by playedAt, slice the window, reverse to
 // oldest-first, then accumulate. Mirrors `buildWinRateSeries` in
 // champion-detail-stats.ts but bounded so the per-row sparkline stays legible.
-function buildRecentWinRates(
-  timeline: Array<{ playedAt: string; win: boolean }>
-): number[] {
+function buildRecentWinRates(timeline: Array<{ playedAt: string; win: boolean }>): number[] {
   const recent = [...timeline]
     .sort((a, b) => new Date(b.playedAt).getTime() - new Date(a.playedAt).getTime())
     .slice(0, RECENT_WINDOW)
@@ -91,7 +89,7 @@ export function aggregateChampionStats(matches: MatchSummary[]): ChampionStats[]
     const losses = games - wins;
     // `roles` is non-empty here: champ is only created when a match with a
     // valid teamPosition lands, which seeds at least one role accum.
-    const dominantRole = roles[0]?.position ?? "MIDDLE";
+    const dominantRole = roles[0]?.position ?? 'MIDDLE';
     const avgKda =
       champ.totalDeaths === 0
         ? champ.totalKills + champ.totalAssists

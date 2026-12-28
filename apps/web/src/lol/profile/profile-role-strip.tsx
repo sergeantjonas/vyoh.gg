@@ -1,14 +1,14 @@
-import { SectionTitle } from "@/components/ui/section-title";
+import { SectionTitle } from '@/components/ui/section-title';
 import {
   ROLE_LABEL,
   ROLE_ORDER,
   RoleIcon,
   type RolePosition,
   isRolePosition,
-} from "@/lol/_shared/assets/role-icon";
-import { useSeriousMatches } from "@/lol/_shared/serious-queues/serious-queues";
-import { type MatchSummary, excludeRemakes, formatPercent } from "@vyoh/shared";
-import { useMemo } from "react";
+} from '@/lol/_shared/assets/role-icon';
+import { useSeriousMatches } from '@/lol/_shared/serious-queues/serious-queues';
+import { type MatchSummary, excludeRemakes, formatPercent } from '@vyoh/shared';
+import { useMemo } from 'react';
 
 const ARAM_HEAVY_RATIO = 0.9;
 
@@ -60,13 +60,11 @@ function Slot({ slot, anyPlayed }: { slot: RoleSlot; anyPlayed: boolean }) {
     <div className="flex flex-col items-center gap-1 px-1">
       <RoleIcon
         position={slot.position}
-        className={muted ? "size-6 opacity-25" : "size-6 opacity-95"}
+        className={muted ? 'size-6 opacity-25' : 'size-6 opacity-95'}
       />
       <span
         className={
-          muted
-            ? "text-[10px] text-muted-foreground/40"
-            : "text-[10px] text-muted-foreground"
+          muted ? 'text-[10px] text-muted-foreground/40' : 'text-[10px] text-muted-foreground'
         }
       >
         {ROLE_LABEL[slot.position]}
@@ -80,9 +78,7 @@ function Slot({ slot, anyPlayed }: { slot: RoleSlot; anyPlayed: boolean }) {
         </span>
       )}
       {!muted && slot.games >= 3 && (
-        <span className="text-[10px] tabular-nums text-muted-foreground/60">
-          {wrPct} WR
-        </span>
+        <span className="text-[10px] tabular-nums text-muted-foreground/60">{wrPct} WR</span>
       )}
     </div>
   );
@@ -103,9 +99,7 @@ export function ProfileRoleStrip() {
     <section className="flex flex-col gap-2">
       <SectionTitle>Roles</SectionTitle>
       {heavyAram ? (
-        <p className="text-xs text-muted-foreground/70">
-          Mostly ARAM — role data limited.
-        </p>
+        <p className="text-xs text-muted-foreground/70">Mostly ARAM — role data limited.</p>
       ) : null}
       <div className="grid grid-cols-5 gap-1 rounded-lg border bg-card/60 px-2 py-3 backdrop-blur-sm">
         {slots.map((slot) => (

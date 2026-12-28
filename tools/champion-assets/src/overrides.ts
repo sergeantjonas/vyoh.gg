@@ -17,7 +17,7 @@
 // To add a champion: alias is the Riot key (PascalCase, e.g. "MonkeyKing"
 // for Wukong, "KaiSa" for Kai'Sa — case matches `champion-summary.json`).
 export const CHAMPION_COLOR_OVERRIDES: Record<string, string> = {
-  Ahri: "#c8233e",
-  Lux: "#e6b840",
-  Soraka: "#9b8be3",
+  Ahri: '#c8233e',
+  Lux: '#e6b840',
+  Soraka: '#9b8be3',
 };

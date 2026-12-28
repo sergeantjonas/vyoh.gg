@@ -1,8 +1,8 @@
-import { summonerSpellIconUrl } from "@/lol/_shared/assets/champion-icon";
-import { useDDragonVersion } from "@/lol/_shared/patch/use-ddragon-version";
-import { useLolStaticSelect } from "@/lol/_shared/static/use-lol-static";
-import { type LolStaticBundle, stripWikitext } from "@vyoh/shared";
-import { useCallback } from "react";
+import { summonerSpellIconUrl } from '@/lol/_shared/assets/champion-icon';
+import { useDDragonVersion } from '@/lol/_shared/patch/use-ddragon-version';
+import { useLolStaticSelect } from '@/lol/_shared/static/use-lol-static';
+import { type LolStaticBundle, stripWikitext } from '@vyoh/shared';
+import { useCallback } from 'react';
 
 export interface SummonerSpellInfo {
   iconUrl: string;
@@ -10,14 +10,11 @@ export interface SummonerSpellInfo {
   description: string;
 }
 
-const spellsCache = new WeakMap<
-  LolStaticBundle,
-  Map<string, Map<number, SummonerSpellInfo>>
->();
+const spellsCache = new WeakMap<LolStaticBundle, Map<string, Map<number, SummonerSpellInfo>>>();
 
 function buildSummonerSpellsMap(
   bundle: LolStaticBundle,
-  patch: string
+  patch: string,
 ): Map<number, SummonerSpellInfo> {
   let byPatch = spellsCache.get(bundle);
   if (!byPatch) {
@@ -31,7 +28,7 @@ function buildSummonerSpellsMap(
     bundle.summonerSpells
       .filter((s) => s.retiredAt == null)
       .map((s) => {
-        const raw = s.descriptionHtml ?? s.descriptionWikitext ?? "";
+        const raw = s.descriptionHtml ?? s.descriptionWikitext ?? '';
         return [
           s.id,
           {
@@ -40,7 +37,7 @@ function buildSummonerSpellsMap(
             description: stripWikitext(raw),
           },
         ];
-      })
+      }),
   );
   byPatch.set(patch, result);
   return result;
@@ -52,7 +49,7 @@ export function useSummonerSpells(): Map<number, SummonerSpellInfo> | undefined 
   const patch = useDDragonVersion();
   const select = useCallback(
     (bundle: LolStaticBundle) => buildSummonerSpellsMap(bundle, patch),
-    [patch]
+    [patch],
   );
   return useLolStaticSelect(select).data;
 }

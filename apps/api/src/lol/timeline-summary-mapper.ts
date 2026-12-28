@@ -1,4 +1,4 @@
-import type { RiotMatchTimeline } from "../riot/types";
+import type { RiotMatchTimeline } from '../riot/types';
 
 export interface TimelineSummaryMetrics {
   csAt10: number;
@@ -37,10 +37,7 @@ const ZERO: TimelineSummaryMetrics = {
 
 // Resolve the user's participantId (1-10) from either info.participants
 // (when present) or the metadata participants order (always present).
-export function resolveParticipantId(
-  timeline: RiotMatchTimeline,
-  puuid: string
-): number | null {
+export function resolveParticipantId(timeline: RiotMatchTimeline, puuid: string): number | null {
   const fromInfo = timeline.info.participants?.find((p) => p.puuid === puuid);
   if (fromInfo) return fromInfo.participantId;
   const idx = timeline.metadata.participants.indexOf(puuid);
@@ -54,8 +51,8 @@ export function resolveParticipantId(
 // match ended before that minute (remakes, fast surrenders).
 export function frameAtMinute(
   timeline: RiotMatchTimeline,
-  minute: number
-): RiotMatchTimeline["info"]["frames"][number] | null {
+  minute: number,
+): RiotMatchTimeline['info']['frames'][number] | null {
   const targetMs = minute * 60_000;
   for (const frame of timeline.info.frames) {
     if (frame.timestamp >= targetMs) return frame;
@@ -65,7 +62,7 @@ export function frameAtMinute(
 
 export function riotTimelineToSummaryMetrics(
   timeline: RiotMatchTimeline,
-  puuid: string
+  puuid: string,
 ): TimelineSummaryMetrics {
   const participantId = resolveParticipantId(timeline, puuid);
   if (participantId === null) return ZERO;
@@ -78,9 +75,8 @@ export function riotTimelineToSummaryMetrics(
   const me10 = f10?.participantFrames[idStr];
   const me15 = f15?.participantFrames[idStr];
 
-  const csOf = (
-    pf: { minionsKilled?: number; jungleMinionsKilled?: number } | undefined
-  ) => (pf ? (pf.minionsKilled ?? 0) + (pf.jungleMinionsKilled ?? 0) : 0);
+  const csOf = (pf: { minionsKilled?: number; jungleMinionsKilled?: number } | undefined) =>
+    pf ? (pf.minionsKilled ?? 0) + (pf.jungleMinionsKilled ?? 0) : 0;
 
   const csAt10 = csOf(me10);
   const csAt15 = csOf(me15);
@@ -136,7 +132,7 @@ export function riotTimelineToSummaryMetrics(
   const killYs: number[] = [];
   for (const frame of timeline.info.frames) {
     for (const event of frame.events) {
-      if (event.type !== "CHAMPION_KILL" || !event.position) continue;
+      if (event.type !== 'CHAMPION_KILL' || !event.position) continue;
       const ts = Math.round(event.timestamp / 1000);
       const { x, y } = event.position;
       if (event.victimId === participantId) {

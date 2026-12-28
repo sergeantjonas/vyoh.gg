@@ -3,23 +3,23 @@ import {
   type SyncJobStatus,
   relativeTimeAgo,
   syncJobHealth,
-} from "@vyoh/shared";
-import type { ReactNode } from "react";
-import { Badge, STATUS_ROW_CLASS, StatusCard } from "./status-primitives";
+} from '@vyoh/shared';
+import type { ReactNode } from 'react';
+import { Badge, STATUS_ROW_CLASS, StatusCard } from './status-primitives';
 
 const HEALTH_LABEL: Record<SyncJobHealth, string> = {
-  running: "running",
-  ok: "ok",
-  error: "failed",
-  pending: "pending",
+  running: 'running',
+  ok: 'ok',
+  error: 'failed',
+  pending: 'pending',
 };
 
 const HEALTH_TONE = {
-  running: "active",
-  ok: "ok",
-  error: "bad",
-  pending: "muted",
-} as const satisfies Record<SyncJobHealth, "ok" | "active" | "muted" | "bad">;
+  running: 'active',
+  ok: 'ok',
+  error: 'bad',
+  pending: 'muted',
+} as const satisfies Record<SyncJobHealth, 'ok' | 'active' | 'muted' | 'bad'>;
 
 export function SyncJobsCard({
   title,
@@ -37,7 +37,7 @@ export function SyncJobsCard({
    */
   renderAction?: (job: SyncJobStatus) => ReactNode;
 }) {
-  const failing = jobs.filter((job) => syncJobHealth(job) === "error").length;
+  const failing = jobs.filter((job) => syncJobHealth(job) === 'error').length;
 
   return (
     <StatusCard
@@ -69,21 +69,19 @@ function SyncJobRow({ job, action }: { job: SyncJobStatus; action?: ReactNode })
       <span className="flex items-center gap-2">
         <span className="font-medium text-foreground">{job.label}</span>
         <span className="font-mono text-[10px] text-muted-foreground">
-          {job.cron ?? "on demand"}
+          {job.cron ?? 'on demand'}
         </span>
       </span>
       <span className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-muted-foreground">
         {lastRun ? (
           <>
-            {health === "error" ? (
+            {health === 'error' ? (
               // Rendered in full rather than truncated behind a hover hint. A
               // poller error is routinely longer than a row, and hiding it
               // costs every keyboard and screen-reader visitor the only detail
               // the row carries. A broken job is rare enough to be worth the
               // extra line it takes.
-              <span className="text-destructive">
-                error: {lastRun.error ?? "unknown"}
-              </span>
+              <span className="text-destructive">error: {lastRun.error ?? 'unknown'}</span>
             ) : (
               <span>last ok</span>
             )}

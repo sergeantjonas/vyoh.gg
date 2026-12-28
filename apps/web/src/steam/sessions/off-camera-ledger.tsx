@@ -1,19 +1,19 @@
-import { fixedDateFormat } from "@/lib/fixed-date-format";
-import { FactCard } from "@/steam/_shared/fact-card";
-import { FactCardData } from "@/steam/_shared/fact-card-data";
-import { steamAchievementIconUrl } from "@/steam/_shared/steam-image";
-import { Link } from "@tanstack/react-router";
-import { OWNER_TIME_ZONE, type SteamOffCameraUnlockGroup } from "@vyoh/shared";
-import { useSteamSessions } from "./use-sessions";
+import { fixedDateFormat } from '@/lib/fixed-date-format';
+import { FactCard } from '@/steam/_shared/fact-card';
+import { FactCardData } from '@/steam/_shared/fact-card-data';
+import { steamAchievementIconUrl } from '@/steam/_shared/steam-image';
+import { Link } from '@tanstack/react-router';
+import { OWNER_TIME_ZONE, type SteamOffCameraUnlockGroup } from '@vyoh/shared';
+import { useSteamSessions } from './use-sessions';
 
-const TITLE = "Off camera";
+const TITLE = 'Off camera';
 const ROWS_SHOWN = 6;
 
-const DAY = fixedDateFormat("EEE d MMM", OWNER_TIME_ZONE);
+const DAY = fixedDateFormat('EEE d MMM', OWNER_TIME_ZONE);
 
 /** `YYYY-MM-DD` as an owner-local day, formatted without a timezone shift. */
 function dayLabel(day: string): string {
-  const [y, m, d] = day.split("-").map(Number);
+  const [y, m, d] = day.split('-').map(Number);
   return DAY.format(new Date(Date.UTC(y ?? 1970, (m ?? 1) - 1, d ?? 1, 12)));
 }
 
@@ -41,8 +41,8 @@ export function OffCameraLedger() {
           <FactCard
             title={TITLE}
             metric={total}
-            metricLabel={{ singular: "unlock", plural: "unlocks" }}
-            verdict={`${total} ${total === 1 ? "unlock" : "unlocks"} across ${days} ${days === 1 ? "day" : "days"} and ${games} ${games === 1 ? "game" : "games"} landed while the api was not watching.`}
+            metricLabel={{ singular: 'unlock', plural: 'unlocks' }}
+            verdict={`${total} ${total === 1 ? 'unlock' : 'unlocks'} across ${days} ${days === 1 ? 'day' : 'days'} and ${games} ${games === 1 ? 'game' : 'games'} landed while the api was not watching.`}
             prescription="Sessions are recorded only while the api runs, so this is play the log has no row for."
             evidence={<Ledger groups={offCamera} />}
           />
@@ -67,8 +67,7 @@ function Ledger({ groups }: { groups: SteamOffCameraUnlockGroup[] }) {
   const shown = groups.slice(0, ROWS_SHOWN);
   const restDays = new Set(groups.slice(ROWS_SHOWN).map((g) => g.day)).size;
   const totals = new Map<number, number>();
-  for (const g of groups)
-    totals.set(g.game.appid, (totals.get(g.game.appid) ?? 0) + g.count);
+  for (const g of groups) totals.set(g.game.appid, (totals.get(g.game.appid) ?? 0) + g.count);
   return (
     <div className="flex flex-col gap-3">
       {byGame(shown).map((rows) => {
@@ -86,7 +85,7 @@ function Ledger({ groups }: { groups: SteamOffCameraUnlockGroup[] }) {
                 {game.name}
               </Link>
               <span className="shrink-0 text-muted-foreground/70 text-xs tabular-nums">
-                {count} {count === 1 ? "unlock" : "unlocks"}
+                {count} {count === 1 ? 'unlock' : 'unlocks'}
               </span>
             </header>
             <ul className="flex flex-col gap-1">
@@ -99,7 +98,7 @@ function Ledger({ groups }: { groups: SteamOffCameraUnlockGroup[] }) {
       })}
       {restDays > 0 && (
         <p className="text-muted-foreground/70 text-xs">
-          and {restDays} more {restDays === 1 ? "day" : "days"}
+          and {restDays} more {restDays === 1 ? 'day' : 'days'}
         </p>
       )}
     </div>
@@ -123,16 +122,12 @@ function LedgerRow({ group }: { group: SteamOffCameraUnlockGroup }) {
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="flex items-baseline justify-between gap-3">
-          <span className="text-muted-foreground tabular-nums">
-            {dayLabel(group.day)}
-          </span>
-          <span className="shrink-0 text-muted-foreground/70 tabular-nums">
-            {group.count}
-          </span>
+          <span className="text-muted-foreground tabular-nums">{dayLabel(group.day)}</span>
+          <span className="shrink-0 text-muted-foreground/70 tabular-nums">{group.count}</span>
         </span>
         <span className="truncate text-muted-foreground/70">
-          {group.sample.map((u) => u.displayName).join(", ")}
-          {more > 0 ? ` and ${more} more` : ""}
+          {group.sample.map((u) => u.displayName).join(', ')}
+          {more > 0 ? ` and ${more} more` : ''}
         </span>
       </span>
     </li>

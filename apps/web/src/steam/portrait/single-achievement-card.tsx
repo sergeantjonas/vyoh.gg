@@ -1,12 +1,12 @@
-import { FactCard } from "@/steam/_shared/fact-card";
-import { FactCardData } from "@/steam/_shared/fact-card-data";
-import { Link } from "@tanstack/react-router";
-import type { SteamPortraitGameRef } from "@vyoh/shared";
-import { formatHoursMinutes } from "@vyoh/shared";
+import { FactCard } from '@/steam/_shared/fact-card';
+import { FactCardData } from '@/steam/_shared/fact-card-data';
+import { Link } from '@tanstack/react-router';
+import type { SteamPortraitGameRef } from '@vyoh/shared';
+import { formatHoursMinutes } from '@vyoh/shared';
 
-import { useSteamPortrait } from "./use-portrait";
+import { useSteamPortrait } from './use-portrait';
 
-const TITLE = "Single-achievement club";
+const TITLE = 'Single-achievement club';
 
 export function SingleAchievementCard() {
   const query = useSteamPortrait();
@@ -27,8 +27,8 @@ export function SingleAchievementCard() {
           <FactCard
             title={TITLE}
             metric={games.length}
-            metricLabel={{ singular: "game", plural: "games" }}
-            verdict={`${games.length} ${games.length === 1 ? "game is" : "games are"} sitting on exactly one unlocked achievement.`}
+            metricLabel={{ singular: 'game', plural: 'games' }}
+            verdict={`${games.length} ${games.length === 1 ? 'game is' : 'games are'} sitting on exactly one unlocked achievement.`}
             prescription={`${withAnyUnlock} of the ${withSchema} games that ship achievements have earned any at all.`}
             evidence={<ClubList games={games} />}
           />

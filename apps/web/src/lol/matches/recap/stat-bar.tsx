@@ -1,6 +1,6 @@
-import { cn } from "@/lib/utils";
-import { m, useReducedMotion } from "motion/react";
-import type { ComponentType } from "react";
+import { cn } from '@/lib/utils';
+import { m, useReducedMotion } from 'motion/react';
+import type { ComponentType } from 'react';
 
 export function StatBar({
   Icon,
@@ -26,8 +26,8 @@ export function StatBar({
     <div className="flex items-center gap-1.5">
       <span
         className={cn(
-          "flex w-10 items-center gap-1 font-mono text-[10px] uppercase tracking-wider",
-          labelClassName
+          'flex w-10 items-center gap-1 font-mono text-[10px] uppercase tracking-wider',
+          labelClassName,
         )}
       >
         <Icon className="size-3" aria-hidden="true" />
@@ -35,14 +35,12 @@ export function StatBar({
       </span>
       <div className="relative h-1 w-20 overflow-hidden rounded-full bg-muted/40">
         <m.div
-          className={cn("absolute inset-y-0 left-0 w-full rounded-full", fillClassName)}
-          style={{ transformOrigin: "left" }}
+          className={cn('absolute inset-y-0 left-0 w-full rounded-full', fillClassName)}
+          style={{ transformOrigin: 'left' }}
           initial={{ scaleX: skip ? target : 0 }}
           animate={{ scaleX: target }}
           transition={
-            skip
-              ? { duration: 0 }
-              : { type: "spring", stiffness: 220, damping: 28, delay: 0.18 }
+            skip ? { duration: 0 } : { type: 'spring', stiffness: 220, damping: 28, delay: 0.18 }
           }
         />
       </div>

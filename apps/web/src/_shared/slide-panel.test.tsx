@@ -1,10 +1,10 @@
-import { SectionShellProvider } from "@/_shared/section-layout/section-shell-context";
-import { SlidePanel } from "@/_shared/slide-panel";
-import { render, screen } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
-import { configureAxe } from "jest-axe";
-import type { ReactNode } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { SectionShellProvider } from '@/_shared/section-layout/section-shell-context';
+import { SlidePanel } from '@/_shared/slide-panel';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { configureAxe } from 'jest-axe';
+import type { ReactNode } from 'react';
+import { describe, expect, it, vi } from 'vitest';
 
 function wrap(ui: ReactNode) {
   return render(ui);
@@ -15,56 +15,56 @@ function wrap(ui: ReactNode) {
 // happy-dom.
 const axe = configureAxe({
   rules: {
-    "color-contrast": { enabled: false },
-    "aria-hidden-focus": { enabled: false },
+    'color-contrast': { enabled: false },
+    'aria-hidden-focus': { enabled: false },
   },
 });
 
-describe("SlidePanel", () => {
-  it("renders children inside the open panel with an accessible title", () => {
+describe('SlidePanel', () => {
+  it('renders children inside the open panel with an accessible title', () => {
     wrap(
       <SlidePanel open onClose={vi.fn()} title="Sample panel">
         <p>Panel body content</p>
-      </SlidePanel>
+      </SlidePanel>,
     );
-    expect(screen.getByText("Panel body content")).toBeTruthy();
+    expect(screen.getByText('Panel body content')).toBeTruthy();
     // The Radix DialogTitle is sr-only but present in the accessibility tree.
-    expect(screen.getByText("Sample panel")).toBeTruthy();
+    expect(screen.getByText('Sample panel')).toBeTruthy();
   });
 
-  it("does not render content when open is false", () => {
+  it('does not render content when open is false', () => {
     wrap(
       <SlidePanel open={false} onClose={vi.fn()} title="Sample panel">
         <p>Hidden body</p>
-      </SlidePanel>
+      </SlidePanel>,
     );
-    expect(screen.queryByText("Hidden body")).toBeNull();
+    expect(screen.queryByText('Hidden body')).toBeNull();
   });
 
-  it("calls onClose when the close button is clicked", async () => {
+  it('calls onClose when the close button is clicked', async () => {
     const onClose = vi.fn();
     wrap(
       <SlidePanel open onClose={onClose} title="Sample panel">
         <p>body</p>
-      </SlidePanel>
+      </SlidePanel>,
     );
-    const closeBtn = screen.getByRole("button", { name: /close panel/i });
+    const closeBtn = screen.getByRole('button', { name: /close panel/i });
     await userEvent.click(closeBtn);
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it("calls onClose when the user presses Escape", async () => {
+  it('calls onClose when the user presses Escape', async () => {
     const onClose = vi.fn();
     wrap(
       <SlidePanel open onClose={onClose} title="Sample panel">
         <p>body</p>
-      </SlidePanel>
+      </SlidePanel>,
     );
-    await userEvent.keyboard("{Escape}");
+    await userEvent.keyboard('{Escape}');
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it("renders the header slot before the close button", () => {
+  it('renders the header slot before the close button', () => {
     wrap(
       <SlidePanel
         open
@@ -77,13 +77,13 @@ describe("SlidePanel", () => {
         }
       >
         <p>body</p>
-      </SlidePanel>
+      </SlidePanel>,
     );
-    expect(screen.getByRole("button", { name: /share link/i })).toBeTruthy();
-    expect(screen.getByRole("button", { name: /close panel/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /share link/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /close panel/i })).toBeTruthy();
   });
 
-  it("portals the panel out of its parent once hydrated", () => {
+  it('portals the panel out of its parent once hydrated', () => {
     // The other half of PanelLayer's contract — ssr-hydration.test.tsx pins
     // that the panel renders in place for the server render and the one that
     // hydrates it, and this pins that it does not stay there. Rendering in
@@ -93,10 +93,10 @@ describe("SlidePanel", () => {
     const { container } = wrap(
       <SlidePanel open onClose={vi.fn()} title="Sample panel">
         <p>Panel body content</p>
-      </SlidePanel>
+      </SlidePanel>,
     );
-    expect(screen.getByText("Panel body content")).toBeTruthy();
-    expect(container.textContent).not.toContain("Panel body content");
+    expect(screen.getByText('Panel body content')).toBeTruthy();
+    expect(container.textContent).not.toContain('Panel body content');
   });
 
   it("docks under the section's declared header height until the measured one exists", () => {
@@ -109,31 +109,31 @@ describe("SlidePanel", () => {
         <SlidePanel open onClose={vi.fn()} title="Sample panel">
           <p>Panel body content</p>
         </SlidePanel>
-      </SectionShellProvider>
+      </SectionShellProvider>,
     );
-    const panel = screen.getByRole("dialog");
-    expect(panel.style.getPropertyValue("--account-header-h-fallback")).toBe("128px");
+    const panel = screen.getByRole('dialog');
+    expect(panel.style.getPropertyValue('--account-header-h-fallback')).toBe('128px');
     expect(panel.className).toContain(
-      "top-[var(--account-header-h,var(--account-header-h-fallback,0px))]"
+      'top-[var(--account-header-h,var(--account-header-h-fallback,0px))]',
     );
   });
 
-  it("carries no dock fallback outside a section shell", () => {
+  it('carries no dock fallback outside a section shell', () => {
     wrap(
       <SlidePanel open onClose={vi.fn()} title="Sample panel">
         <p>Panel body content</p>
-      </SlidePanel>
+      </SlidePanel>,
     );
-    expect(
-      screen.getByRole("dialog").style.getPropertyValue("--account-header-h-fallback")
-    ).toBe("");
+    expect(screen.getByRole('dialog').style.getPropertyValue('--account-header-h-fallback')).toBe(
+      '',
+    );
   });
 
-  it("has no axe violations when open", async () => {
+  it('has no axe violations when open', async () => {
     wrap(
       <SlidePanel open onClose={vi.fn()} title="Sample panel">
         <p>body</p>
-      </SlidePanel>
+      </SlidePanel>,
     );
     const results = await axe(document.body);
     expect(results.violations).toHaveLength(0);

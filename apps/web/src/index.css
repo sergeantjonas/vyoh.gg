@@ -634,11 +634,13 @@ p {
     /* Tint the ambient page gradient with the route's --theme-color so the
        background reads as part of the current entity (champion/match accent).
        Falls back to the default declared in :root for un-themed routes. */
-    background: radial-gradient(
+    background:
+      radial-gradient(
         ellipse 80% 55% at 50% -10%,
         color-mix(in oklch, var(--theme-color) 8%, transparent),
         transparent 70%
-      ), var(--background);
+      ),
+      var(--background);
     background-attachment: fixed;
     min-height: 100dvh;
   }

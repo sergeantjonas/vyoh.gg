@@ -7,7 +7,7 @@
 // "centralise domain invariants" convention. Nothing here calls Steam; the
 // numbers come from the daily owned-games and playtime-snapshot pollers.
 
-import { Injectable } from "@nestjs/common";
+import { Injectable } from '@nestjs/common';
 import type {
   CompletionSummary,
   GenreFingerprint,
@@ -19,7 +19,7 @@ import type {
   SteamPortraitGameRef,
   SteamPortraitRecent,
   SteamPortraitSuggestion,
-} from "@vyoh/shared";
+} from '@vyoh/shared';
 import {
   PORTRAIT_RECENT_WINDOW_DAYS,
   buildGenreFingerprint,
@@ -39,8 +39,8 @@ import {
   summariseCompletion,
   summariseEngagement,
   summariseTasted,
-} from "@vyoh/shared";
-import { PrismaService } from "../../prisma/prisma.service";
+} from '@vyoh/shared';
+import { PrismaService } from '../../prisma/prisma.service';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -107,19 +107,13 @@ type PortraitGame = {
  * a date the poller actually wrote, so a missing baseline row means the game
  * was not owned yet, not that the poller skipped a day.
  */
-export function pickBaselineDate(
-  ascendingDates: Date[],
-  windowDays: number
-): Date | null {
+export function pickBaselineDate(ascendingDates: Date[], windowDays: number): Date | null {
   const latest = ascendingDates.at(-1);
   const oldest = ascendingDates.at(0);
-  if (latest === undefined || oldest === undefined || ascendingDates.length < 2)
-    return null;
+  if (latest === undefined || oldest === undefined || ascendingDates.length < 2) return null;
 
   const target = latest.getTime() - windowDays * DAY_MS;
-  const onOrBeforeTarget = ascendingDates
-    .filter((date) => date.getTime() <= target)
-    .at(-1);
+  const onOrBeforeTarget = ascendingDates.filter((date) => date.getTime() <= target).at(-1);
   const baseline = onOrBeforeTarget ?? oldest;
   return baseline.getTime() === latest.getTime() ? null : baseline;
 }
@@ -131,8 +125,8 @@ export class SteamPortraitService {
   async getPortrait(curation: SteamCurationSets): Promise<SteamPortrait> {
     const dates = await this.prisma.steamPlaytimeSnapshot.findMany({
       select: { snapshotDate: true },
-      distinct: ["snapshotDate"],
-      orderBy: { snapshotDate: "asc" },
+      distinct: ['snapshotDate'],
+      orderBy: { snapshotDate: 'asc' },
     });
 
     const latestDate = dates.at(-1)?.snapshotDate;
@@ -157,13 +151,13 @@ export class SteamPortraitService {
 
     const baselineDate = pickBaselineDate(
       dates.map((row) => row.snapshotDate),
-      PORTRAIT_RECENT_WINDOW_DAYS
+      PORTRAIT_RECENT_WINDOW_DAYS,
     );
     const games = await this.loadGames(latestDate, baselineDate);
     const cohort = excludeBarelyTouched(games);
     const summary = summariseEngagement(games);
     const lifetime = buildGenreFingerprint(
-      cohort.map((game) => fingerprintInput(game, game.playtimeForeverMinutes))
+      cohort.map((game) => fingerprintInput(game, game.playtimeForeverMinutes)),
     );
 
     // The portrait splits cleanly along the line this feature cares about.
@@ -208,38 +202,34 @@ export class SteamPortraitService {
    * excluded here rather than downstream — owning a benchmark says nothing
    * about what kind of player someone is, and its tags would say it loudly.
    */
-  private async loadGames(
-    latestDate: Date,
-    baselineDate: Date | null
-  ): Promise<PortraitGame[]> {
+  private async loadGames(latestDate: Date, baselineDate: Date | null): Promise<PortraitGame[]> {
     const dates = baselineDate === null ? [latestDate] : [latestDate, baselineDate];
 
-    const [owned, snapshots, enrichment, catalog, sessions, schemas, unlocks] =
-      await Promise.all([
-        this.prisma.steamOwnedGame.findMany({
-          where: { removedAt: null },
-          select: { appid: true, name: true, rtimeLastPlayed: true },
-        }),
-        this.prisma.steamPlaytimeSnapshot.findMany({
-          where: { snapshotDate: { in: dates }, game: { removedAt: null } },
-          select: { appid: true, snapshotDate: true, playtimeForeverMinutes: true },
-        }),
-        this.prisma.steamGameEnrichment.findMany({
-          select: { appid: true, appType: true, tagIds: true, releaseDate: true },
-        }),
-        this.prisma.steamTag.findMany({ select: { id: true, name: true } }),
-        this.prisma.steamPlaySession.findMany({
-          select: { appid: true, startedAt: true, endedAt: true },
-        }),
-        this.prisma.steamGameAchievement.groupBy({
-          by: ["appid"],
-          _count: { apiName: true },
-        }),
-        this.prisma.steamPlayerUnlock.groupBy({
-          by: ["appid"],
-          _count: { apiName: true },
-        }),
-      ]);
+    const [owned, snapshots, enrichment, catalog, sessions, schemas, unlocks] = await Promise.all([
+      this.prisma.steamOwnedGame.findMany({
+        where: { removedAt: null },
+        select: { appid: true, name: true, rtimeLastPlayed: true },
+      }),
+      this.prisma.steamPlaytimeSnapshot.findMany({
+        where: { snapshotDate: { in: dates }, game: { removedAt: null } },
+        select: { appid: true, snapshotDate: true, playtimeForeverMinutes: true },
+      }),
+      this.prisma.steamGameEnrichment.findMany({
+        select: { appid: true, appType: true, tagIds: true, releaseDate: true },
+      }),
+      this.prisma.steamTag.findMany({ select: { id: true, name: true } }),
+      this.prisma.steamPlaySession.findMany({
+        select: { appid: true, startedAt: true, endedAt: true },
+      }),
+      this.prisma.steamGameAchievement.groupBy({
+        by: ['appid'],
+        _count: { apiName: true },
+      }),
+      this.prisma.steamPlayerUnlock.groupBy({
+        by: ['appid'],
+        _count: { apiName: true },
+      }),
+    ]);
 
     const tagName = new Map(catalog.map((tag) => [tag.id, tag.name]));
     const enrichmentByAppid = new Map(enrichment.map((row) => [row.appid, row]));
@@ -247,9 +237,7 @@ export class SteamPortraitService {
     const baselineMinutes = new Map<number, number>();
     for (const row of snapshots) {
       const target =
-        row.snapshotDate.getTime() === latestDate.getTime()
-          ? latestMinutes
-          : baselineMinutes;
+        row.snapshotDate.getTime() === latestDate.getTime() ? latestMinutes : baselineMinutes;
       target.set(row.appid, row.playtimeForeverMinutes);
     }
 
@@ -313,10 +301,7 @@ function suggestion(scored: ScoredCandidate): SteamPortraitSuggestion {
  * recommend a single recent purchase back at itself. Swap the argument once the
  * window holds a shape worth matching — nothing else here changes.
  */
-function buildBacklog(
-  games: PortraitGame[],
-  lifetime: GenreFingerprint
-): SteamPortraitBacklog {
+function buildBacklog(games: PortraitGame[], lifetime: GenreFingerprint): SteamPortraitBacklog {
   // "Ancient" counts back from the newest release the library holds, not from
   // the clock: this value ships to the browser and is re-read at hydration.
   const referenceYear = games.reduce<number | null>((newest, game) => {
@@ -329,7 +314,7 @@ function buildBacklog(
   const candidates = selectBacklogCandidates(games);
   const pick = selectPickUpNext(candidates, context);
   const sleeping = selectSleepingGenre(candidates, context, pick?.candidate.appid);
-  const regret = selectHighestRegret(selectEngagementCohort(games, "tasted"), context);
+  const regret = selectHighestRegret(selectEngagementCohort(games, 'tasted'), context);
 
   return {
     pick: pick === null ? null : suggestion(pick),
@@ -355,7 +340,7 @@ function buildBacklog(
 // caller passes them; identity and tags always come off the game.
 function fingerprintInput(
   game: PortraitGame,
-  minutes: number
+  minutes: number,
 ): { appid: number; name: string; minutes: number; tags: string[] } {
   return { appid: game.appid, name: game.name, minutes, tags: game.tags };
 }
@@ -367,7 +352,7 @@ function fingerprintInput(
  * kept.
  */
 function buildAnti(games: PortraitGame[], cohort: PortraitGame[]): SteamPortraitAnti {
-  const tasted = selectEngagementCohort(games, "tasted");
+  const tasted = selectEngagementCohort(games, 'tasted');
   const withSchema = games.filter((game) => game.total > 0);
   const coldest = selectColdest(cohort);
 
@@ -379,7 +364,7 @@ function buildAnti(games: PortraitGame[], cohort: PortraitGame[]): SteamPortrait
       // cohort capped at 59 minutes is close to unweighted. The card reads
       // `gameCount` for exactly that reason.
       fingerprint: buildGenreFingerprint(
-        tasted.map((game) => fingerprintInput(game, game.playtimeForeverMinutes))
+        tasted.map((game) => fingerprintInput(game, game.playtimeForeverMinutes)),
       ),
     },
     singleAchievement: {
@@ -399,7 +384,7 @@ function buildAnti(games: PortraitGame[], cohort: PortraitGame[]): SteamPortrait
 function buildRecent(
   games: PortraitGame[],
   baselineDate: Date,
-  latestDate: Date
+  latestDate: Date,
 ): SteamPortraitRecent {
   const recent = excludeBarelyPlayedInWindow(games);
   return {
@@ -411,7 +396,7 @@ function buildRecent(
     // Weighted by in-window minutes, not lifetime — otherwise a 400-hour game
     // played for an hour last week outranks the thing actually being played.
     fingerprint: buildGenreFingerprint(
-      recent.map((game) => fingerprintInput(game, game.windowMinutes))
+      recent.map((game) => fingerprintInput(game, game.windowMinutes)),
     ),
   };
 }

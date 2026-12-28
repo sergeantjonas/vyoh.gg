@@ -1,8 +1,8 @@
-import { HttpError } from "@/lib/http-error";
-import { useQuery } from "@tanstack/react-query";
-import type { HomeSessionLengths } from "@vyoh/shared";
+import { HttpError } from '@/lib/http-error';
+import { useQuery } from '@tanstack/react-query';
+import type { HomeSessionLengths } from '@vyoh/shared';
 
-import { API_URL } from "@/lib/api-url";
+import { API_URL } from '@/lib/api-url';
 
 async function fetchHomeSessionLengths(): Promise<HomeSessionLengths> {
   const res = await fetch(`${API_URL}/home/session-lengths`);
@@ -10,7 +10,7 @@ async function fetchHomeSessionLengths(): Promise<HomeSessionLengths> {
     let message = `HTTP ${res.status}`;
     try {
       const body = (await res.json()) as { message?: string };
-      if (typeof body?.message === "string") message = body.message;
+      if (typeof body?.message === 'string') message = body.message;
     } catch {
       // not JSON — keep fallback
     }
@@ -21,7 +21,7 @@ async function fetchHomeSessionLengths(): Promise<HomeSessionLengths> {
 
 export function useHomeSessionLengths() {
   return useQuery({
-    queryKey: ["home", "session-lengths"],
+    queryKey: ['home', 'session-lengths'],
     queryFn: fetchHomeSessionLengths,
     staleTime: 30 * 60 * 1_000,
   });

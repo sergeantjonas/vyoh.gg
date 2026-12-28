@@ -12,17 +12,17 @@ import {
   RiftHeraldIcon,
   TowerIcon,
   VoidGrubIcon,
-} from "@/components/game-icons";
-import { DialogContent, DialogTitle } from "@/components/ui/dialog";
-import { cn } from "@/lib/utils";
-import { mapIconUrl } from "@/lol/_shared/assets/champion-icon";
-import { useChampionName } from "@/lol/champions/use-champions";
-import { useMatchTimeline } from "@/lol/matches/use-match-timeline";
-import * as DialogPrimitive from "@radix-ui/react-dialog";
-import * as TooltipPrimitive from "@radix-ui/react-tooltip";
-import { formatGameTime } from "@vyoh/shared";
-import type { ParticipantDetail } from "@vyoh/shared";
-import { m, useReducedMotion } from "motion/react";
+} from '@/components/game-icons';
+import { DialogContent, DialogTitle } from '@/components/ui/dialog';
+import { cn } from '@/lib/utils';
+import { mapIconUrl } from '@/lol/_shared/assets/champion-icon';
+import { useChampionName } from '@/lol/champions/use-champions';
+import { useMatchTimeline } from '@/lol/matches/use-match-timeline';
+import * as DialogPrimitive from '@radix-ui/react-dialog';
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import { formatGameTime } from '@vyoh/shared';
+import type { ParticipantDetail } from '@vyoh/shared';
+import { m, useReducedMotion } from 'motion/react';
 import {
   type CSSProperties,
   type ComponentType,
@@ -32,27 +32,12 @@ import {
   useMemo,
   useRef,
   useState,
-} from "react";
-import {
-  Area,
-  AreaChart,
-  Brush,
-  ReferenceLine,
-  ResponsiveContainer,
-  XAxis,
-  YAxis,
-} from "recharts";
+} from 'react';
+import { Area, AreaChart, Brush, ReferenceLine, ResponsiveContainer, XAxis, YAxis } from 'recharts';
 
 const MINIMAP_URL = mapIconUrl(11);
 
-type EventKind =
-  | "kill"
-  | "tower"
-  | "inhibitor"
-  | "dragon"
-  | "herald"
-  | "baron"
-  | "voidgrubs";
+type EventKind = 'kill' | 'tower' | 'inhibitor' | 'dragon' | 'herald' | 'baron' | 'voidgrubs';
 
 interface UnifiedEvent {
   id: string;
@@ -108,42 +93,42 @@ const OBJECTIVE_ICONS: Record<string, ComponentType<{ className?: string }>> = {
 };
 
 function classifyObjective(type: string): EventKind {
-  if (type === "TOWER") return "tower";
-  if (type === "INHIBITOR") return "inhibitor";
-  if (type === "BARON_NASHOR") return "baron";
-  if (type === "RIFT_HERALD") return "herald";
-  if (type === "HORDE") return "voidgrubs";
-  return "dragon";
+  if (type === 'TOWER') return 'tower';
+  if (type === 'INHIBITOR') return 'inhibitor';
+  if (type === 'BARON_NASHOR') return 'baron';
+  if (type === 'RIFT_HERALD') return 'herald';
+  if (type === 'HORDE') return 'voidgrubs';
+  return 'dragon';
 }
 
 function objectiveLabel(type: string): string {
   switch (type) {
-    case "DRAGON_FIRE":
-      return "Fire Drake";
-    case "DRAGON_OCEAN":
-      return "Ocean Drake";
-    case "DRAGON_MOUNTAIN":
-      return "Mountain Drake";
-    case "DRAGON_CLOUD":
-      return "Cloud Drake";
-    case "DRAGON_HEXTECH":
-      return "Hextech Drake";
-    case "DRAGON_CHEMTECH":
-      return "Chemtech Drake";
-    case "DRAGON_ELDER":
-      return "Elder Dragon";
-    case "BARON_NASHOR":
-      return "Baron Nashor";
-    case "RIFT_HERALD":
-      return "Rift Herald";
-    case "HORDE":
-      return "Void Grubs";
-    case "INHIBITOR":
-      return "Inhibitor";
-    case "TOWER":
-      return "Tower";
+    case 'DRAGON_FIRE':
+      return 'Fire Drake';
+    case 'DRAGON_OCEAN':
+      return 'Ocean Drake';
+    case 'DRAGON_MOUNTAIN':
+      return 'Mountain Drake';
+    case 'DRAGON_CLOUD':
+      return 'Cloud Drake';
+    case 'DRAGON_HEXTECH':
+      return 'Hextech Drake';
+    case 'DRAGON_CHEMTECH':
+      return 'Chemtech Drake';
+    case 'DRAGON_ELDER':
+      return 'Elder Dragon';
+    case 'BARON_NASHOR':
+      return 'Baron Nashor';
+    case 'RIFT_HERALD':
+      return 'Rift Herald';
+    case 'HORDE':
+      return 'Void Grubs';
+    case 'INHIBITOR':
+      return 'Inhibitor';
+    case 'TOWER':
+      return 'Tower';
     default:
-      return type.replace(/_/g, " ");
+      return type.replace(/_/g, ' ');
   }
 }
 
@@ -171,7 +156,7 @@ function BrushTraveller(props: BrushTravellerProps) {
   const w = props.width ?? 10;
   const h = props.height ?? 22;
   return (
-    <g style={{ cursor: "ew-resize" }}>
+    <g style={{ cursor: 'ew-resize' }}>
       <rect
         x={x}
         y={y - 2}
@@ -209,7 +194,7 @@ function GoldLeadBrush({
 
   const startIndex = Math.max(
     0,
-    data.findIndex((d) => d.minute >= startMin)
+    data.findIndex((d) => d.minute >= startMin),
   );
   const lastByMinute = [...data].reverse().find((d) => d.minute <= endMin);
   const endIndex = lastByMinute ? data.indexOf(lastByMinute) : data.length - 1;
@@ -235,18 +220,13 @@ function GoldLeadBrush({
           <XAxis
             dataKey="minute"
             tickFormatter={(v: number) => `${v}m`}
-            tick={{ fill: "var(--muted-foreground)", fontSize: 10 }}
+            tick={{ fill: 'var(--muted-foreground)', fontSize: 10 }}
             axisLine={false}
             tickLine={false}
             height={0}
           />
           <YAxis hide domain={[-maxAbs, maxAbs]} />
-          <ReferenceLine
-            y={0}
-            stroke="var(--foreground)"
-            strokeOpacity={0.2}
-            strokeWidth={1}
-          />
+          <ReferenceLine y={0} stroke="var(--foreground)" strokeOpacity={0.2} strokeWidth={1} />
           <Area
             type="monotone"
             dataKey="lead"
@@ -304,11 +284,11 @@ function MapDot({
 }) {
   if (!event.position) return null;
   const isBlue = event.teamId === 100;
-  const baseFill = isBlue ? "#60a5fa" : "#f87171";
+  const baseFill = isBlue ? '#60a5fa' : '#f87171';
 
-  if (event.kind === "kill") {
+  if (event.kind === 'kill') {
     const r = isMyEvent ? 240 : isMyDeath ? 200 : 160;
-    const fill = isMyDeath ? "white" : baseFill;
+    const fill = isMyDeath ? 'white' : baseFill;
     const opacity = dim ? 0.18 : isMyEvent ? 0.95 : isMyDeath ? 0.7 : 0.8;
     return (
       <m.circle
@@ -316,7 +296,7 @@ function MapDot({
         cy={15000 - event.position.y}
         r={isSelected ? r * 1.55 : r}
         fill={fill}
-        stroke={isSelected ? "white" : "none"}
+        stroke={isSelected ? 'white' : 'none'}
         strokeWidth={isSelected ? 90 : 0}
         initial={reduced ? { opacity, scale: 1 } : { opacity: 0, scale: 0 }}
         animate={{ opacity, scale: 1 }}
@@ -324,20 +304,20 @@ function MapDot({
           reduced
             ? { duration: 0 }
             : {
-                type: "spring",
+                type: 'spring',
                 stiffness: 320,
                 damping: 22,
                 delay: staggerDelay,
               }
         }
         onClick={onClick}
-        style={{ cursor: "pointer" }}
+        style={{ cursor: 'pointer' }}
       />
     );
   }
 
   // Objective / building — square for buildings, ringed circle for monsters
-  const isBuilding = event.kind === "tower" || event.kind === "inhibitor";
+  const isBuilding = event.kind === 'tower' || event.kind === 'inhibitor';
   const size = isBuilding ? 320 : 380;
   const opacity = dim ? 0.25 : 0.9;
   if (isBuilding) {
@@ -348,7 +328,7 @@ function MapDot({
         width={isSelected ? size * 1.3 : size}
         height={isSelected ? size * 1.3 : size}
         fill={baseFill}
-        stroke={isSelected ? "white" : "rgba(0,0,0,0.4)"}
+        stroke={isSelected ? 'white' : 'rgba(0,0,0,0.4)'}
         strokeWidth={isSelected ? 60 : 30}
         rx={40}
         initial={reduced ? { opacity, scale: 1 } : { opacity: 0, scale: 0 }}
@@ -357,14 +337,14 @@ function MapDot({
           reduced
             ? { duration: 0 }
             : {
-                type: "spring",
+                type: 'spring',
                 stiffness: 320,
                 damping: 22,
                 delay: staggerDelay,
               }
         }
         onClick={onClick}
-        style={{ cursor: "pointer", transformOrigin: "center" }}
+        style={{ cursor: 'pointer', transformOrigin: 'center' }}
       />
     );
   }
@@ -374,15 +354,13 @@ function MapDot({
       cy={15000 - event.position.y}
       r={isSelected ? size * 0.7 : size / 2}
       fill={baseFill}
-      stroke={isSelected ? "white" : "rgba(255,255,255,0.45)"}
+      stroke={isSelected ? 'white' : 'rgba(255,255,255,0.45)'}
       strokeWidth={isSelected ? 60 : 30}
       initial={reduced ? { opacity, scale: 1 } : { opacity: 0, scale: 0 }}
       animate={{ opacity, scale: 1 }}
-      transition={
-        reduced ? { duration: 0 } : { type: "spring", stiffness: 320, damping: 22 }
-      }
+      transition={reduced ? { duration: 0 } : { type: 'spring', stiffness: 320, damping: 22 }}
       onClick={onClick}
-      style={{ cursor: "pointer" }}
+      style={{ cursor: 'pointer' }}
     />
   );
 }
@@ -409,21 +387,19 @@ function FeedRow({
   feedRef: (el: HTMLLIElement | null) => void;
 }) {
   const teamColor =
-    event.teamId === 100
-      ? "text-blue-300 border-blue-400/30"
-      : "text-red-300 border-red-400/30";
+    event.teamId === 100 ? 'text-blue-300 border-blue-400/30' : 'text-red-300 border-red-400/30';
 
   let inner: ReactNode;
 
-  if (event.kind === "kill") {
+  if (event.kind === 'kill') {
     const killerName =
       event.killerId !== undefined
         ? (championByPid.get(event.killerId) ?? `P${event.killerId}`)
-        : "Unknown";
+        : 'Unknown';
     const victimName =
       event.victimId !== undefined
         ? (championByPid.get(event.victimId) ?? `P${event.victimId}`)
-        : "Unknown";
+        : 'Unknown';
     const assistNames = (event.assistIds ?? [])
       .map((id) => championByPid.get(id) ?? `P${id}`)
       .filter(Boolean);
@@ -432,28 +408,24 @@ function FeedRow({
         <KillsIcon className="size-3 shrink-0 self-center text-muted-foreground" />
         <span
           className={cn(
-            "font-medium",
-            isMyEvent && "text-foreground",
-            isMyDeath && "text-foreground"
+            'font-medium',
+            isMyEvent && 'text-foreground',
+            isMyDeath && 'text-foreground',
           )}
         >
           {killerName}
         </span>
         <span className="text-muted-foreground/60">killed</span>
-        <span className={cn(isMyDeath ? "text-foreground" : "font-medium")}>
-          {victimName}
-        </span>
+        <span className={cn(isMyDeath ? 'text-foreground' : 'font-medium')}>{victimName}</span>
         {assistNames.length > 0 && (
-          <span className="truncate text-muted-foreground/60">
-            ({assistNames.join(", ")})
-          </span>
+          <span className="truncate text-muted-foreground/60">({assistNames.join(', ')})</span>
         )}
       </span>
     );
   } else {
-    const objType = event.objectiveType ?? "";
+    const objType = event.objectiveType ?? '';
     const Icon = OBJECTIVE_ICONS[objType];
-    const teamName = event.teamId === 100 ? "Blue" : "Red";
+    const teamName = event.teamId === 100 ? 'Blue' : 'Red';
     inner = (
       <span className="flex items-baseline gap-1.5 truncate">
         {Icon && <Icon className="size-3.5 shrink-0 self-center" />}
@@ -464,16 +436,16 @@ function FeedRow({
   }
 
   return (
-    <li ref={feedRef} className={cn(dim && "opacity-30")}>
+    <li ref={feedRef} className={cn(dim && 'opacity-30')}>
       <button
         type="button"
         onClick={onClick}
         className={cn(
-          "flex w-full cursor-pointer items-center gap-2 rounded border px-2 py-1.5 text-left text-xs transition-colors",
+          'flex w-full cursor-pointer items-center gap-2 rounded border px-2 py-1.5 text-left text-xs transition-colors',
           teamColor,
           isSelected
-            ? "border-foreground/40 bg-foreground/[0.05]"
-            : "border-transparent hover:bg-foreground/[0.03]"
+            ? 'border-foreground/40 bg-foreground/[0.05]'
+            : 'border-transparent hover:bg-foreground/[0.03]',
         )}
       >
         <span className="w-10 shrink-0 font-mono text-[10px] tabular-nums text-muted-foreground/70">
@@ -501,10 +473,10 @@ function FilterChip({
       type="button"
       onClick={onClick}
       className={cn(
-        "cursor-pointer rounded-full border px-2.5 py-0.5 text-[11px] transition-colors",
+        'cursor-pointer rounded-full border px-2.5 py-0.5 text-[11px] transition-colors',
         active
-          ? "border-foreground/30 bg-foreground/10 text-foreground"
-          : "border-transparent bg-muted/30 text-muted-foreground/70 hover:bg-muted/50"
+          ? 'border-foreground/30 bg-foreground/10 text-foreground'
+          : 'border-transparent bg-muted/30 text-muted-foreground/70 hover:bg-muted/50',
       )}
     >
       {children}
@@ -556,7 +528,7 @@ export default function MatchMapOverlay({
   }, [open, totalMin]);
 
   const myParticipantId = timeline.data?.participants.find(
-    (p) => p.puuid === myPuuid
+    (p) => p.puuid === myPuuid,
   )?.participantId;
 
   // Store the *display* name (e.g. "Wukong", "Jarvan IV") rather than the raw
@@ -579,7 +551,7 @@ export default function MatchMapOverlay({
       if (!k) continue;
       list.push({
         id: `kill:${i}`,
-        kind: "kill",
+        kind: 'kill',
         ts: k.ts,
         position: k.position,
         teamId: k.killerId <= 5 ? 100 : 200,
@@ -628,21 +600,15 @@ export default function MatchMapOverlay({
 
   const roamPathD = useMemo(() => {
     if (myPath.length < 2) return null;
-    return myPath.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x} ${p.y}`).join(" ");
+    return myPath.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ');
   }, [myPath]);
 
   const goldData = useMemo<GoldPoint[]>(() => {
     if (!timeline.data || myParticipantId === undefined) return [];
     const myTeamId = myParticipantId <= 5 ? 100 : 200;
     return timeline.data.frames.map((frame) => {
-      const blue = BLUE_IDS.reduce(
-        (sum, id) => sum + (frame.perParticipant[id]?.gold ?? 0),
-        0
-      );
-      const red = RED_IDS.reduce(
-        (sum, id) => sum + (frame.perParticipant[id]?.gold ?? 0),
-        0
-      );
+      const blue = BLUE_IDS.reduce((sum, id) => sum + (frame.perParticipant[id]?.gold ?? 0), 0);
+      const red = RED_IDS.reduce((sum, id) => sum + (frame.perParticipant[id]?.gold ?? 0), 0);
       const myGold = myTeamId === 100 ? blue : red;
       const theirGold = myTeamId === 100 ? red : blue;
       return { minute: Math.round(frame.ts / 60_000), lead: myGold - theirGold };
@@ -651,36 +617,33 @@ export default function MatchMapOverlay({
 
   const passesFilter = useCallback(
     (event: UnifiedEvent): boolean => {
-      if (event.kind === "kill") {
+      if (event.kind === 'kill') {
         if (!filters.kills) return false;
         if (filters.yourKillsOnly && event.killerId !== myParticipantId) return false;
         if (filters.yourDeathsOnly && event.victimId !== myParticipantId) return false;
       } else {
         // Filtering objectives never excludes by yourKills/yourDeaths
         if (filters.yourKillsOnly || filters.yourDeathsOnly) return false;
-        if (event.kind === "tower" && !filters.towers) return false;
-        if (event.kind === "inhibitor" && !filters.inhibitors) return false;
-        if (event.kind === "dragon" && !filters.dragons) return false;
-        if (event.kind === "herald" && !filters.heralds) return false;
-        if (event.kind === "baron" && !filters.barons) return false;
-        if (event.kind === "voidgrubs" && !filters.voidgrubs) return false;
+        if (event.kind === 'tower' && !filters.towers) return false;
+        if (event.kind === 'inhibitor' && !filters.inhibitors) return false;
+        if (event.kind === 'dragon' && !filters.dragons) return false;
+        if (event.kind === 'herald' && !filters.heralds) return false;
+        if (event.kind === 'baron' && !filters.barons) return false;
+        if (event.kind === 'voidgrubs' && !filters.voidgrubs) return false;
       }
       return true;
     },
-    [filters, myParticipantId]
+    [filters, myParticipantId],
   );
 
-  const visibleEvents = useMemo(
-    () => events.filter(passesFilter),
-    [events, passesFilter]
-  );
+  const visibleEvents = useMemo(() => events.filter(passesFilter), [events, passesFilter]);
 
   const isInWindow = useCallback(
     (ts: number) => {
       const minute = ts / 60_000;
       return minute >= brushStartMin && minute <= brushEndMin;
     },
-    [brushStartMin, brushEndMin]
+    [brushStartMin, brushEndMin],
   );
 
   const toggleSelection = useCallback((eventId: string) => {
@@ -693,14 +656,13 @@ export default function MatchMapOverlay({
     const el = feedRefs.current.get(selectedId);
     if (el) {
       el.scrollIntoView({
-        behavior: reduced ? "auto" : "smooth",
-        block: "center",
+        behavior: reduced ? 'auto' : 'smooth',
+        block: 'center',
       });
     }
   }, [selectedId, reduced]);
 
-  const toggle = (key: keyof FilterState) =>
-    setFilters((f) => ({ ...f, [key]: !f[key] }));
+  const toggle = (key: keyof FilterState) => setFilters((f) => ({ ...f, [key]: !f[key] }));
 
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
@@ -709,25 +671,25 @@ export default function MatchMapOverlay({
 
         {/* Filter row */}
         <div className="flex flex-wrap items-center gap-1.5 pr-12">
-          <FilterChip active={filters.kills} onClick={() => toggle("kills")}>
+          <FilterChip active={filters.kills} onClick={() => toggle('kills')}>
             Kills
           </FilterChip>
-          <FilterChip active={filters.towers} onClick={() => toggle("towers")}>
+          <FilterChip active={filters.towers} onClick={() => toggle('towers')}>
             Towers
           </FilterChip>
-          <FilterChip active={filters.inhibitors} onClick={() => toggle("inhibitors")}>
+          <FilterChip active={filters.inhibitors} onClick={() => toggle('inhibitors')}>
             Inhibitors
           </FilterChip>
-          <FilterChip active={filters.dragons} onClick={() => toggle("dragons")}>
+          <FilterChip active={filters.dragons} onClick={() => toggle('dragons')}>
             Dragons
           </FilterChip>
-          <FilterChip active={filters.heralds} onClick={() => toggle("heralds")}>
+          <FilterChip active={filters.heralds} onClick={() => toggle('heralds')}>
             Heralds
           </FilterChip>
-          <FilterChip active={filters.barons} onClick={() => toggle("barons")}>
+          <FilterChip active={filters.barons} onClick={() => toggle('barons')}>
             Barons
           </FilterChip>
-          <FilterChip active={filters.voidgrubs} onClick={() => toggle("voidgrubs")}>
+          <FilterChip active={filters.voidgrubs} onClick={() => toggle('voidgrubs')}>
             Void Grubs
           </FilterChip>
           {myParticipantId !== undefined && (
@@ -814,7 +776,7 @@ export default function MatchMapOverlay({
                         style={
                           {
                             offsetPath: `path("${roamPathD}")`,
-                            "--roam-duration": `${Math.min(16, Math.max(7, myPath.length * 0.6)).toFixed(1)}s`,
+                            '--roam-duration': `${Math.min(16, Math.max(7, myPath.length * 0.6)).toFixed(1)}s`,
                           } as CSSProperties
                         }
                       />
@@ -826,16 +788,9 @@ export default function MatchMapOverlay({
                     key={event.id}
                     event={event}
                     isSelected={selectedId === event.id}
-                    isMyEvent={
-                      event.kind === "kill" && event.killerId === myParticipantId
-                    }
-                    isMyDeath={
-                      event.kind === "kill" && event.victimId === myParticipantId
-                    }
-                    dim={
-                      !isInWindow(event.ts) ||
-                      (selectedId !== null && selectedId !== event.id)
-                    }
+                    isMyEvent={event.kind === 'kill' && event.killerId === myParticipantId}
+                    isMyDeath={event.kind === 'kill' && event.victimId === myParticipantId}
+                    dim={!isInWindow(event.ts) || (selectedId !== null && selectedId !== event.id)}
                     onClick={() => toggleSelection(event.id)}
                     reduced={reduced ?? false}
                     staggerDelay={0.18 + (i / Math.max(visibleEvents.length, 1)) * 0.6}
@@ -851,7 +806,7 @@ export default function MatchMapOverlay({
                   onClick={() => setPlayCount((c) => c + 1)}
                   className="absolute left-2 top-2 z-10 cursor-pointer rounded-full border border-foreground/20 bg-background/70 px-2.5 py-1 text-[11px] text-foreground/80 backdrop-blur-sm transition-colors hover:bg-background/90"
                 >
-                  {playCount === 0 ? "Trace my route" : "Replay route"}
+                  {playCount === 0 ? 'Trace my route' : 'Replay route'}
                 </button>
               )}
             </div>
@@ -874,12 +829,8 @@ export default function MatchMapOverlay({
                     event={event}
                     championByPid={championByPid}
                     isSelected={selectedId === event.id}
-                    isMyEvent={
-                      event.kind === "kill" && event.killerId === myParticipantId
-                    }
-                    isMyDeath={
-                      event.kind === "kill" && event.victimId === myParticipantId
-                    }
+                    isMyEvent={event.kind === 'kill' && event.killerId === myParticipantId}
+                    isMyDeath={event.kind === 'kill' && event.victimId === myParticipantId}
                     dim={!isInWindow(event.ts)}
                     onClick={() => toggleSelection(event.id)}
                     feedRef={(el) => {

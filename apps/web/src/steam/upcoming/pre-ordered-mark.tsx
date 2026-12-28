@@ -1,4 +1,4 @@
-import { cn } from "@/lib/utils";
+import { cn } from '@/lib/utils';
 
 // Provenance mark for a title that is already bought. The Upcoming view mixes
 // two provenances — wishlisted and pre-ordered — and without a mark the mixed
@@ -13,8 +13,8 @@ export function PreOrderedMark({ className }: { className?: string | undefined }
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-full bg-black/70 px-1.5 py-0.5 font-semibold text-[0.5rem] text-white/90 uppercase tracking-[0.12em]",
-        className
+        'inline-flex items-center gap-1 rounded-full bg-black/70 px-1.5 py-0.5 font-semibold text-[0.5rem] text-white/90 uppercase tracking-[0.12em]',
+        className,
       )}
     >
       {/* Decorative — the word carries the meaning, and a check glyph read by a

@@ -1,13 +1,9 @@
-import { ownerRequest } from "@/lib/owner-request";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type {
-  AdminSteamGame,
-  AdminSteamGameList,
-  AdminSteamReviewCount,
-} from "@vyoh/shared";
+import { ownerRequest } from '@/lib/owner-request';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { AdminSteamGame, AdminSteamGameList, AdminSteamReviewCount } from '@vyoh/shared';
 
-export const adminSteamGamesQueryKey = ["admin", "steam-games"] as const;
-export const adminSteamReviewCountQueryKey = ["admin", "steam-games", "review"] as const;
+export const adminSteamGamesQueryKey = ['admin', 'steam-games'] as const;
+export const adminSteamReviewCountQueryKey = ['admin', 'steam-games', 'review'] as const;
 
 /**
  * The curation overlay, owner-only on reads as well as writes — an enumeration
@@ -18,7 +14,7 @@ export const adminSteamReviewCountQueryKey = ["admin", "steam-games", "review"] 
 export function useAdminSteamGames(enabled: boolean) {
   return useQuery({
     queryKey: adminSteamGamesQueryKey,
-    queryFn: () => ownerRequest<AdminSteamGameList>("GET", "/admin/steam-games"),
+    queryFn: () => ownerRequest<AdminSteamGameList>('GET', '/admin/steam-games'),
     enabled,
     staleTime: 30_000,
   });
@@ -28,8 +24,7 @@ export function useAdminSteamGames(enabled: boolean) {
 export function useSteamReviewCount(enabled: boolean) {
   return useQuery({
     queryKey: adminSteamReviewCountQueryKey,
-    queryFn: () =>
-      ownerRequest<AdminSteamReviewCount>("GET", "/admin/steam-games/review-count"),
+    queryFn: () => ownerRequest<AdminSteamReviewCount>('GET', '/admin/steam-games/review-count'),
     enabled,
     staleTime: 60_000,
   });
@@ -49,7 +44,7 @@ function useInvalidateCuration() {
   const queryClient = useQueryClient();
   return () =>
     Promise.all([
-      queryClient.invalidateQueries({ queryKey: ["steam"] }),
+      queryClient.invalidateQueries({ queryKey: ['steam'] }),
       queryClient.invalidateQueries({ queryKey: adminSteamGamesQueryKey }),
     ]);
 }
@@ -70,7 +65,7 @@ export function useUpdateSteamCuration() {
   const invalidate = useInvalidateCuration();
   return useMutation<AdminSteamGame, Error, UpdateSteamCurationInput>({
     mutationFn: ({ appid, patch }) =>
-      ownerRequest<AdminSteamGame>("PATCH", `/admin/steam-games/${appid}`, patch),
+      ownerRequest<AdminSteamGame>('PATCH', `/admin/steam-games/${appid}`, patch),
     onSuccess: invalidate,
   });
 }
@@ -83,7 +78,7 @@ export function useUpdateSteamCuration() {
 export function useClearSteamCuration() {
   const invalidate = useInvalidateCuration();
   return useMutation<void, Error, number>({
-    mutationFn: (appid) => ownerRequest<void>("DELETE", `/admin/steam-games/${appid}`),
+    mutationFn: (appid) => ownerRequest<void>('DELETE', `/admin/steam-games/${appid}`),
     onSuccess: invalidate,
   });
 }

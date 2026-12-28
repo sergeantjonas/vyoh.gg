@@ -13,7 +13,7 @@
 // point: a strip that omitted them would compress a fortnight of silence into
 // nothing and read as continuous play.
 
-import { type BeatSession, excludeBlipSessions } from "./beats.ts";
+import { type BeatSession, excludeBlipSessions } from './beats.ts';
 
 const HOUR_MS = 60 * 60 * 1000;
 const MINUTE_MS = 60 * 1000;
@@ -54,11 +54,11 @@ const DAY_FORMATTERS = new Map<string, Intl.DateTimeFormat>();
 function dayFormatter(timeZone: string): Intl.DateTimeFormat {
   let fmt = DAY_FORMATTERS.get(timeZone);
   if (!fmt) {
-    fmt = new Intl.DateTimeFormat("en-CA", {
+    fmt = new Intl.DateTimeFormat('en-CA', {
       timeZone,
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit",
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
     });
     DAY_FORMATTERS.set(timeZone, fmt);
   }
@@ -79,7 +79,7 @@ export function buildDayStrip(
   sessions: readonly DayStripSession[],
   timeZone: string,
   days: number,
-  through: Date
+  through: Date,
 ): DayStripCell[] {
   const cells = new Map<string, DayStripCell>();
   const order: string[] = [];

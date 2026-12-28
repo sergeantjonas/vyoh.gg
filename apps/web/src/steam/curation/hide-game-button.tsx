@@ -1,8 +1,8 @@
-import { useUpdateSteamCuration } from "@/admin/use-admin-steam-games";
-import { ControlHint } from "@/components/ui/control-hint";
-import { cn } from "@/lib/utils";
-import { Eye, EyeOff, Loader2 } from "lucide-react";
-import { useGameCuration } from "./use-game-curation";
+import { useUpdateSteamCuration } from '@/admin/use-admin-steam-games';
+import { ControlHint } from '@/components/ui/control-hint';
+import { cn } from '@/lib/utils';
+import { Eye, EyeOff, Loader2 } from 'lucide-react';
+import { useGameCuration } from './use-game-curation';
 
 /**
  * The owner's hide toggle for one game, in the place they noticed the game.
@@ -46,7 +46,7 @@ export function HideGameButton({
   if (!isOwner) return null;
 
   const busy = update.isPending || isPending;
-  const label = hidden ? "Visible to visitors again" : "Hide from visitors";
+  const label = hidden ? 'Visible to visitors again' : 'Hide from visitors';
   const Icon = hidden ? EyeOff : Eye;
 
   return (
@@ -77,12 +77,12 @@ export function HideGameButton({
         aria-pressed={hidden}
         aria-label={label}
         className={cn(
-          "inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-xs font-medium transition-colors",
-          "disabled:opacity-60",
+          'inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-xs font-medium transition-colors',
+          'disabled:opacity-60',
           hidden
-            ? "border-amber-400/40 bg-amber-400/10 text-amber-200/90 hover:bg-amber-400/20"
-            : "border-foreground/15 bg-foreground/5 text-foreground/85 hover:bg-foreground/10",
-          needsReview && "border-dashed"
+            ? 'border-amber-400/40 bg-amber-400/10 text-amber-200/90 hover:bg-amber-400/20'
+            : 'border-foreground/15 bg-foreground/5 text-foreground/85 hover:bg-foreground/10',
+          needsReview && 'border-dashed',
         )}
       >
         {busy ? (
@@ -90,7 +90,7 @@ export function HideGameButton({
         ) : (
           <Icon aria-hidden="true" className="size-3.5" />
         )}
-        {!compact && <span>{hidden ? "Hidden" : "Hide"}</span>}
+        {!compact && <span>{hidden ? 'Hidden' : 'Hide'}</span>}
       </button>
     </ControlHint>
   );

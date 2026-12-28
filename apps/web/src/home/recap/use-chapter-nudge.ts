@@ -1,6 +1,6 @@
-import { type RefObject, useEffect, useState } from "react";
+import { type RefObject, useEffect, useState } from 'react';
 
-import { mainScrollRef } from "@/lib/scroll-container";
+import { mainScrollRef } from '@/lib/scroll-container';
 
 /**
  * Threshold (0–1) at which the chapter's reveal cascade fires, expressed as
@@ -58,13 +58,13 @@ type Options = {
  */
 export function useChapterNudge(
   ref: RefObject<HTMLElement | null>,
-  options: Options = {}
+  options: Options = {},
 ): boolean {
   const triggerRatio = options.triggerRatio ?? DEFAULT_TRIGGER_RATIO;
   const [nudged, setNudged] = useState(false);
 
   useEffect(() => {
-    if (typeof IntersectionObserver === "undefined") {
+    if (typeof IntersectionObserver === 'undefined') {
       setNudged(true);
       return;
     }
@@ -87,11 +87,7 @@ export function useChapterNudge(
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (
-            entry.isIntersecting &&
-            entry.intersectionRatio >= observerThreshold &&
-            !triggered
-          ) {
+          if (entry.isIntersecting && entry.intersectionRatio >= observerThreshold && !triggered) {
             triggered = true;
             settleTimer = setTimeout(() => setNudged(true), SETTLE_MS);
             observer.disconnect();
@@ -99,7 +95,7 @@ export function useChapterNudge(
           }
         }
       },
-      { root: main ?? null, threshold: observerThreshold }
+      { root: main ?? null, threshold: observerThreshold },
     );
     observer.observe(el);
     return () => {

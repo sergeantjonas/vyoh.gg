@@ -10,7 +10,7 @@
 // functional subpath — so we only run it after the feature-detect proves it's
 // needed. The bare entry would auto-apply on import, defeating the lazy path.
 
-type AnchorPositioningSupport = "native" | "polyfill" | "unavailable";
+type AnchorPositioningSupport = 'native' | 'polyfill' | 'unavailable';
 
 let resultPromise: Promise<AnchorPositioningSupport> | null = null;
 
@@ -18,15 +18,15 @@ export function ensureAnchorPositioning(): Promise<AnchorPositioningSupport> {
   if (resultPromise) return resultPromise;
 
   resultPromise = (async () => {
-    if (typeof CSS !== "undefined" && CSS.supports?.("anchor-name", "--x")) {
-      return "native";
+    if (typeof CSS !== 'undefined' && CSS.supports?.('anchor-name', '--x')) {
+      return 'native';
     }
     try {
-      const mod = await import("@oddbird/css-anchor-positioning/fn");
+      const mod = await import('@oddbird/css-anchor-positioning/fn');
       await mod.default();
-      return "polyfill";
+      return 'polyfill';
     } catch {
-      return "unavailable";
+      return 'unavailable';
     }
   })();
 

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState } from 'react';
 
 const MINUTE_MS = 60 * 1000;
 
@@ -18,12 +18,9 @@ function minutesBetween(sinceIso: string | null, untilMs: number): number {
 // disagree by up to a minute across hydration. The response's own timestamp
 // is the same on both sides, so the document and the hydrating render agree,
 // and the effect takes over from the real clock once mounted.
-export function useElapsedMinutes(
-  sinceIso: string | null,
-  asOfIso: string | null
-): number {
+export function useElapsedMinutes(sinceIso: string | null, asOfIso: string | null): number {
   const [minutes, setMinutes] = useState(() =>
-    minutesBetween(sinceIso, asOfIso ? new Date(asOfIso).getTime() : Date.now())
+    minutesBetween(sinceIso, asOfIso ? new Date(asOfIso).getTime() : Date.now()),
   );
 
   useEffect(() => {

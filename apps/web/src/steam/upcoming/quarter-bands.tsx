@@ -1,7 +1,7 @@
-import { formatWishlistReleaseLabel } from "@/steam/wishlist/format";
-import { BandHeader } from "./band-header";
-import type { QuarterBand } from "./bucketing";
-import { ReleaseCapsule } from "./release-capsule";
+import { formatWishlistReleaseLabel } from '@/steam/wishlist/format';
+import { BandHeader } from './band-header';
+import type { QuarterBand } from './bucketing';
+import { ReleaseCapsule } from './release-capsule';
 
 // Month- and quarter-precise titles beyond the calendar window, one bare band
 // per (year, quarter), chronological. Denser capsule grid than the calendar —

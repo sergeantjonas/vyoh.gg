@@ -1,12 +1,12 @@
-import { Injectable } from "@nestjs/common";
+import { Injectable } from '@nestjs/common';
 import type {
   HomeSessionLengths,
   HomeSessionLengthsBucket,
   SessionLengthBucketLabel,
-} from "@vyoh/shared";
-import { excludeBlipSessions, sessionDurationMinutes } from "@vyoh/shared";
-import { IdentityService } from "../identity/identity.service";
-import { PrismaService } from "../prisma/prisma.service";
+} from '@vyoh/shared';
+import { excludeBlipSessions, sessionDurationMinutes } from '@vyoh/shared';
+import { IdentityService } from '../identity/identity.service';
+import { PrismaService } from '../prisma/prisma.service';
 
 const STITCH_GAP_MINUTES = 30;
 const MS_PER_MINUTE = 60_000;
@@ -31,11 +31,11 @@ interface BucketSpec {
 }
 
 const BUCKET_SPECS: BucketSpec[] = [
-  { label: "<30m", minMinutes: 0, maxMinutes: 30 },
-  { label: "30m–1h", minMinutes: 30, maxMinutes: 60 },
-  { label: "1h–2h", minMinutes: 60, maxMinutes: 120 },
-  { label: "2h–4h", minMinutes: 120, maxMinutes: 240 },
-  { label: "4h+", minMinutes: 240, maxMinutes: Number.POSITIVE_INFINITY },
+  { label: '<30m', minMinutes: 0, maxMinutes: 30 },
+  { label: '30m–1h', minMinutes: 30, maxMinutes: 60 },
+  { label: '1h–2h', minMinutes: 60, maxMinutes: 120 },
+  { label: '2h–4h', minMinutes: 120, maxMinutes: 240 },
+  { label: '4h+', minMinutes: 240, maxMinutes: Number.POSITIVE_INFINITY },
 ];
 
 /**
@@ -51,7 +51,7 @@ const BUCKET_SPECS: BucketSpec[] = [
  */
 export function stitchLolSessions(
   matches: LolSessionMatch[],
-  gapMinutes: number
+  gapMinutes: number,
 ): StitchedSession[] {
   const sorted = matches
     .filter((m) => m.durationSec > 0)
@@ -93,14 +93,14 @@ export function stitchLolSessions(
 
 function bucketIndexFor(minutes: number): number {
   const found = BUCKET_SPECS.findIndex(
-    (spec) => minutes >= spec.minMinutes && minutes < spec.maxMinutes
+    (spec) => minutes >= spec.minMinutes && minutes < spec.maxMinutes,
   );
   return found === -1 ? BUCKET_SPECS.length - 1 : found;
 }
 
 export function histogramSessionLengths(
   lolMinutes: number[],
-  steamMinutes: number[]
+  steamMinutes: number[],
 ): HomeSessionLengthsBucket[] {
   const buckets: HomeSessionLengthsBucket[] = BUCKET_SPECS.map((spec) => ({
     label: spec.label,
@@ -124,7 +124,7 @@ export function histogramSessionLengths(
 export class HomeSessionLengthsService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly identity: IdentityService
+    private readonly identity: IdentityService,
   ) {}
 
   async getSessionLengths(): Promise<HomeSessionLengths> {

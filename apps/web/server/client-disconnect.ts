@@ -28,13 +28,13 @@ type MaybeExceptionEvent = {
 
 export function isClientDisconnect(event: MaybeExceptionEvent): boolean {
   const values = event.exception?.values ?? [];
-  if (values.some((entry) => RENDER_ABORT.test(entry.value ?? ""))) return true;
+  if (values.some((entry) => RENDER_ABORT.test(entry.value ?? ''))) return true;
   // The outermost error only, which Sentry lists last: `linkedErrors` appends
   // each `cause`, and a failure that merely wraps a premature close is not one.
   const elapsedMs = event.extra?.elapsedMs;
   return (
-    values.at(-1)?.value === "Premature close" &&
-    typeof elapsedMs === "number" &&
+    values.at(-1)?.value === 'Premature close' &&
+    typeof elapsedMs === 'number' &&
     elapsedMs < UPSTREAM_READ_TIMEOUT_MS
   );
 }

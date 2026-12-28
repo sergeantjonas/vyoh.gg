@@ -30,20 +30,18 @@
 // docs/working-notes/cross-cutting/perf-baseline.md; don't restate them here,
 // because `__BUILD_TIME__` / `__BUILD_COMMIT__` (vite.config.ts) are baked in
 // and shift the byte count on every build.
-const { readFileSync } = require("node:fs");
-const { join } = require("node:path");
+const { readFileSync } = require('node:fs');
+const { join } = require('node:path');
 
-const CLIENT_DIST = join(__dirname, "dist", "client");
+const CLIENT_DIST = join(__dirname, 'dist', 'client');
 
 function initialJsPaths() {
   let manifest;
   try {
-    manifest = JSON.parse(
-      readFileSync(join(CLIENT_DIST, ".vite", "manifest.json"), "utf8")
-    );
+    manifest = JSON.parse(readFileSync(join(CLIENT_DIST, '.vite', 'manifest.json'), 'utf8'));
   } catch {
     throw new Error(
-      "size-limit: dist/client/.vite/manifest.json not found — run `pnpm --filter @vyoh/web build` first. (It needs `build.manifest: true` in vite.config.ts.)"
+      'size-limit: dist/client/.vite/manifest.json not found — run `pnpm --filter @vyoh/web build` first. (It needs `build.manifest: true` in vite.config.ts.)',
     );
   }
 
@@ -56,7 +54,7 @@ function initialJsPaths() {
   // more than one means the build shape changed and this needs rethinking.
   if (entries.length !== 1) {
     throw new Error(
-      `size-limit: expected exactly 1 client entry chunk in the manifest, found ${entries.length}. The build shape probably changed; update the walk above.`
+      `size-limit: expected exactly 1 client entry chunk in the manifest, found ${entries.length}. The build shape probably changed; update the walk above.`,
     );
   }
 
@@ -100,20 +98,20 @@ module.exports = [
     // serializer plugins sit in the root graph; no app module moved in or out
     // of the initial set. A security floor, not a feature, so the ceiling moves
     // and headroom returns to ~3 %.
-    name: "initial JS (entry + static imports)",
+    name: 'initial JS (entry + static imports)',
     path: initialJsPaths(),
-    limit: "272 kB",
+    limit: '272 kB',
     gzip: true,
   },
   {
-    name: "recharts chunk (lazy)",
-    path: "dist/client/assets/CategoricalChart-*.js",
+    name: 'recharts chunk (lazy)',
+    path: 'dist/client/assets/CategoricalChart-*.js',
     // Close to what it is, because a second copy of d3 is 14 kB.
     //
     // 75 kB → 83 kB on 2026-12-28: recharts 3.11 makes the chunk 78.4 kB, where
     // 3.10 made it 70.2. Nearly all of it is recharts itself: themes, fills and
     // more options for text.
-    limit: "83 kB",
+    limit: '83 kB',
     gzip: true,
   },
 ];

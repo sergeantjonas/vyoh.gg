@@ -1,6 +1,6 @@
-import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
-import { PrismaService } from "../prisma/prisma.service";
-import { FETCH_TIMEOUT_MS, type TranscodeParams, UpstreamError } from "./upstream";
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { PrismaService } from '../prisma/prisma.service';
+import { FETCH_TIMEOUT_MS, type TranscodeParams, UpstreamError } from './upstream';
 import {
   wikiAbilityIconUrl,
   wikiAttackIconUrl,
@@ -19,24 +19,24 @@ import {
   wikiRoleIconUrl,
   wikiSummonerSpellIconUrl,
   wikiWardIconUrl,
-} from "./wiki-url-helpers";
+} from './wiki-url-helpers';
 
-const CDRAGON_CDN = "https://cdn.communitydragon.org/latest";
+const CDRAGON_CDN = 'https://cdn.communitydragon.org/latest';
 const CDRAGON_GAME_DATA =
-  "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default";
+  'https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default';
 const CDRAGON_STATIC_ASSETS =
-  "https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-static-assets/global/default";
+  'https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-static-assets/global/default';
 const CDRAGON_MATCH_HISTORY =
-  "https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-match-history/global/default";
-const DDRAGON_CDN = "https://ddragon.leagueoflegends.com/cdn";
+  'https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-match-history/global/default';
+const DDRAGON_CDN = 'https://ddragon.leagueoflegends.com/cdn';
 
 // CDragon's minimap PNGs live under `game/assets/maps/info/map{N}/` but the
 // filename differs per map. Probed against `/info/map12/` directly; if Riot
 // adds a new map and we don't ship a mapping yet, the fallback skips and the
 // wiki primary is the only upstream.
 const CDRAGON_MINIMAP_FILENAME: Record<number, string> = {
-  11: "2dlevelminimap_npe_1.png",
-  12: "2dlevelminimap.png",
+  11: '2dlevelminimap_npe_1.png',
+  12: '2dlevelminimap.png',
 };
 function cdragonMinimapUrl(mapId: number): string | null {
   const filename = CDRAGON_MINIMAP_FILENAME[mapId];
@@ -99,7 +99,7 @@ async function fetchIdPathMap(url: string): Promise<Map<number, string>> {
   try {
     const res = await fetch(url, {
       signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
-      redirect: "manual",
+      redirect: 'manual',
     });
     if (!res.ok) throw new UpstreamError(url, `HTTP ${res.status}`);
     const raw = (await res.json()) as CDragonItem[];
@@ -111,12 +111,10 @@ async function fetchIdPathMap(url: string): Promise<Map<number, string>> {
 }
 
 function gameDataUrlFromIconPath(iconPath: string): string {
-  return `${CDRAGON_GAME_DATA}${iconPath
-    .replace("/lol-game-data/assets/", "/")
-    .toLowerCase()}`;
+  return `${CDRAGON_GAME_DATA}${iconPath.replace('/lol-game-data/assets/', '/').toLowerCase()}`;
 }
 
-const SWARM_PREFIX = "Strawberry_";
+const SWARM_PREFIX = 'Strawberry_';
 function normalizeChampionAlias(alias: string): string {
   return alias.startsWith(SWARM_PREFIX) ? alias.slice(SWARM_PREFIX.length) : alias;
 }
@@ -139,30 +137,24 @@ const SAFE_PATCH = /^[A-Za-z0-9._-]{1,32}$/;
 
 function assertSafeAlias(alias: string): void {
   if (!SAFE_ALIAS.test(alias)) {
-    throw new BadRequestException("Invalid champion alias");
+    throw new BadRequestException('Invalid champion alias');
   }
 }
 
 function assertSafePatch(patch: string): void {
   // The charset admits `..` on its own (dots are legal in a version), so the
   // traversal sequence is rejected explicitly rather than by the class.
-  if (!SAFE_PATCH.test(patch) || patch.includes("..")) {
-    throw new BadRequestException("Invalid patch version");
+  if (!SAFE_PATCH.test(patch) || patch.includes('..')) {
+    throw new BadRequestException('Invalid patch version');
   }
 }
 
-export type ChampionVariant = "square" | "card" | "backdrop" | "splash" | "hd";
+export type ChampionVariant = 'square' | 'card' | 'backdrop' | 'splash' | 'hd';
 
-export const UI_ICON_NAMES = ["gold", "minion", "ward", "attack"] as const;
+export const UI_ICON_NAMES = ['gold', 'minion', 'ward', 'attack'] as const;
 export type UiIconName = (typeof UI_ICON_NAMES)[number];
 
-export const ROLE_POSITION_SLUGS = [
-  "top",
-  "jungle",
-  "middle",
-  "bottom",
-  "utility",
-] as const;
+export const ROLE_POSITION_SLUGS = ['top', 'jungle', 'middle', 'bottom', 'utility'] as const;
 export type RolePositionSlug = (typeof ROLE_POSITION_SLUGS)[number];
 
 // Champion-class slugs — lowercase DDragon `tags` values. The modern wiki
@@ -172,13 +164,13 @@ export type RolePositionSlug = (typeof ROLE_POSITION_SLUGS)[number];
 // as a parent class and Controller replaced Support. Specialist is the
 // 7th modern class with no DDragon equivalent and only resolves on wiki.
 export const CHAMPION_CLASS_SLUGS = [
-  "fighter",
-  "mage",
-  "marksman",
-  "tank",
-  "slayer",
-  "controller",
-  "specialist",
+  'fighter',
+  'mage',
+  'marksman',
+  'tank',
+  'slayer',
+  'controller',
+  'specialist',
 ] as const;
 export type ChampionClassSlug = (typeof CHAMPION_CLASS_SLUGS)[number];
 
@@ -187,17 +179,17 @@ export type ChampionClassSlug = (typeof CHAMPION_CLASS_SLUGS)[number];
 // `UNRANKED` is not a Riot tier but both upstreams serve an emblem for it and
 // the profile hero requests it, so it belongs in the set.
 export const RANK_TIER_SLUGS = [
-  "IRON",
-  "BRONZE",
-  "SILVER",
-  "GOLD",
-  "PLATINUM",
-  "EMERALD",
-  "DIAMOND",
-  "MASTER",
-  "GRANDMASTER",
-  "CHALLENGER",
-  "UNRANKED",
+  'IRON',
+  'BRONZE',
+  'SILVER',
+  'GOLD',
+  'PLATINUM',
+  'EMERALD',
+  'DIAMOND',
+  'MASTER',
+  'GRANDMASTER',
+  'CHALLENGER',
+  'UNRANKED',
 ] as const;
 export type RankTierSlug = (typeof RANK_TIER_SLUGS)[number];
 
@@ -206,12 +198,12 @@ export type RankTierSlug = (typeof RANK_TIER_SLUGS)[number];
 // to its closest legacy CDragon bucket for the proxy fallback; Specialist
 // is wiki-only because CDragon never had an equivalent.
 const MODERN_CLASS_TO_LEGACY_CDRAGON: Record<ChampionClassSlug, string | null> = {
-  fighter: "fighter",
-  mage: "mage",
-  marksman: "marksman",
-  tank: "tank",
-  slayer: "assassin",
-  controller: "support",
+  fighter: 'fighter',
+  mage: 'mage',
+  marksman: 'marksman',
+  tank: 'tank',
+  slayer: 'assassin',
+  controller: 'support',
   specialist: null,
 };
 
@@ -226,9 +218,7 @@ export interface Resolved {
 @Injectable()
 export class LolImageService {
   private readonly perkPaths = new IdPathManifest(`${CDRAGON_GAME_DATA}/v1/perks.json`);
-  private readonly spellPaths = new IdPathManifest(
-    `${CDRAGON_GAME_DATA}/v1/summoner-spells.json`
-  );
+  private readonly spellPaths = new IdPathManifest(`${CDRAGON_GAME_DATA}/v1/summoner-spells.json`);
   private profileIconTitles: Map<number, string> | null = null;
   private profileIconTitlesPending: Promise<Map<number, string>> | null = null;
   private championDisplayNames: Map<string, string> | null = null;
@@ -247,7 +237,7 @@ export class LolImageService {
     const slug = normalizeChampionAlias(alias).toLowerCase();
     const cdragonSquare = `${CDRAGON_CDN}/champion/${slug}/square`;
     switch (variant) {
-      case "square": {
+      case 'square': {
         // Wiki primary (`OriginalSquare` — the saturated launch art) with
         // CDragon as a resilience fallback (CDragon serves the desaturated
         // client variant — visually drifted, but better than a blank tile
@@ -263,7 +253,7 @@ export class LolImageService {
         // small-tile lists (match rows, champion table) just downscale it.
         return { urls, params: { width: 128, quality: 85 } };
       }
-      case "card": {
+      case 'card': {
         // Wiki-primary (`OriginalCentered.jpg`) with CDragon `/centered` as
         // resilience fallback. Wiki ships the same Riot-source centered crop
         // — byte-identical for the champions spot-checked, framing preserved
@@ -276,7 +266,7 @@ export class LolImageService {
           : [cdragonCentered];
         return { urls, params: { width: 500, quality: 90 } };
       }
-      case "backdrop": {
+      case 'backdrop': {
         const displayName = await this.lookupDisplayName(alias);
         const cdragonCentered = `${CDRAGON_CDN}/champion/${slug}/splash-art/centered`;
         const urls = displayName
@@ -284,7 +274,7 @@ export class LolImageService {
           : [cdragonCentered];
         return { urls, params: { width: 600, quality: 80, blur: 1 } };
       }
-      case "splash": {
+      case 'splash': {
         // Sharp, full-width centered splash for the profile hero — same
         // upstream as `backdrop`, but high-res and unblurred. `backdrop` is
         // the low-res blurred ambient wash; `splash` is that same subject
@@ -297,7 +287,7 @@ export class LolImageService {
           : [cdragonCentered];
         return { urls, params: { width: 1280, quality: 85 } };
       }
-      case "hd": {
+      case 'hd': {
         // Full-bleed HD splash for recap chapter backdrops — wiki's
         // `{Name}_OriginalSkin_HD.jpg` at 1920px. Distinct from `splash`
         // (1280px in-game centered crop) because chapter backdrops render
@@ -358,7 +348,7 @@ export class LolImageService {
     const ddragonUrl = `${DDRAGON_CDN}/${patch}/img/item/${itemId}.png`;
     const names = await this.loadItemIconNames();
     const name = names.get(itemId);
-    const urls = name ? [wikiEntryIconUrl(name, "item"), ddragonUrl] : [ddragonUrl];
+    const urls = name ? [wikiEntryIconUrl(name, 'item'), ddragonUrl] : [ddragonUrl];
     return { urls, params: { width: 64, quality: 85 } };
   }
 
@@ -393,7 +383,7 @@ export class LolImageService {
     championId: number,
     slot: string,
     abilityIndex: number,
-    patch: string
+    patch: string,
   ): Promise<Resolved> {
     assertSafePatch(patch);
     // `slug` and `slot` come off the Prisma row rather than the request, so
@@ -403,15 +393,13 @@ export class LolImageService {
       include: { champion: { select: { name: true, alias: true } } },
     });
     if (!row) {
-      throw new NotFoundException(
-        `unknown ability ${championId}/${slot}/${abilityIndex}`
-      );
+      throw new NotFoundException(`unknown ability ${championId}/${slot}/${abilityIndex}`);
     }
     const slug = normalizeChampionAlias(row.champion.alias).toLowerCase();
     const cdragonUrl = `${CDRAGON_CDN}/champion/${slug}/ability-icon/${slot.toLowerCase()}`;
     const urls: string[] = [wikiAbilityIconUrl(row.champion.name, row.name), cdragonUrl];
     if (row.ddragonImageFile) {
-      const segment = slot === "Passive" ? "passive" : "spell";
+      const segment = slot === 'Passive' ? 'passive' : 'spell';
       urls.push(`${DDRAGON_CDN}/${patch}/img/${segment}/${row.ddragonImageFile}`);
     }
     return { urls, params: { width: 40, quality: 85 } };
@@ -484,15 +472,15 @@ export class LolImageService {
   // no CDragon image equivalent.
   uiIcon(name: UiIconName): Resolved {
     switch (name) {
-      case "gold":
+      case 'gold':
         return {
           urls: [
             wikiGoldIconUrl(),
-            "https://raw.communitydragon.org/latest/game/assets/ux/floatingtext/goldicon.png",
+            'https://raw.communitydragon.org/latest/game/assets/ux/floatingtext/goldicon.png',
           ],
           params: { width: 64, quality: 85 },
         };
-      case "minion":
+      case 'minion':
         // CDragon's `icon_minions.png` is a vertical 1:2 sprite — Sharp crops
         // the upper half before resizing so the fallback renders as a single
         // CS icon instead of two stacked copies.
@@ -500,12 +488,12 @@ export class LolImageService {
           urls: [wikiMinionIconUrl(), `${CDRAGON_MATCH_HISTORY}/icon_minions.png`],
           params: { width: 64, quality: 85, extractTopHalf: true },
         };
-      case "attack":
+      case 'attack':
         return {
           urls: [wikiAttackIconUrl(), `${CDRAGON_MATCH_HISTORY}/kills.png`],
           params: { width: 64, quality: 85 },
         };
-      case "ward":
+      case 'ward':
         // Single-upstream intentionally — the historical implementation used
         // a hand-rolled SVG (game-icons.net CC BY 3.0), never CDragon.
         return { urls: [wikiWardIconUrl()], params: { width: 64, quality: 85 } };
@@ -525,7 +513,7 @@ export class LolImageService {
     const cdragonUrl = gameDataUrlFromIconPath(iconPath);
     const names = await this.loadPerkIconNames();
     const name = names.get(keystoneId);
-    const urls = name ? [wikiEntryIconUrl(name, "rune"), cdragonUrl] : [cdragonUrl];
+    const urls = name ? [wikiEntryIconUrl(name, 'rune'), cdragonUrl] : [cdragonUrl];
     return { urls, params: { width: 40, quality: 85 } };
   }
 
@@ -579,7 +567,7 @@ export class LolImageService {
       .findMany({ select: { id: true, iconWikiName: true } })
       .then((rows) => {
         const map = new Map(
-          rows.flatMap((r) => (r.iconWikiName ? [[r.id, r.iconWikiName] as const] : []))
+          rows.flatMap((r) => (r.iconWikiName ? [[r.id, r.iconWikiName] as const] : [])),
         );
         this.itemIconNames = map;
         return map;
@@ -598,7 +586,7 @@ export class LolImageService {
       .findMany({ select: { id: true, iconWikiName: true } })
       .then((rows) => {
         const map = new Map(
-          rows.flatMap((r) => (r.iconWikiName ? [[r.id, r.iconWikiName] as const] : []))
+          rows.flatMap((r) => (r.iconWikiName ? [[r.id, r.iconWikiName] as const] : [])),
         );
         this.perkIconNames = map;
         return map;
@@ -617,7 +605,7 @@ export class LolImageService {
       .findMany({ select: { id: true, iconWikiName: true } })
       .then((rows) => {
         const map = new Map(
-          rows.flatMap((r) => (r.iconWikiName ? [[r.id, r.iconWikiName] as const] : []))
+          rows.flatMap((r) => (r.iconWikiName ? [[r.id, r.iconWikiName] as const] : [])),
         );
         this.spellIconNames = map;
         return map;

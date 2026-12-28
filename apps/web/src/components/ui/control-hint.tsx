@@ -1,7 +1,7 @@
-import { TOOLTIP_CONTENT_COMPACT } from "@/lib/tooltip";
-import { cn } from "@/lib/utils";
-import * as TooltipPrimitive from "@radix-ui/react-tooltip";
-import type { ReactNode } from "react";
+import { TOOLTIP_CONTENT_COMPACT } from '@/lib/tooltip';
+import { cn } from '@/lib/utils';
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import type { ReactNode } from 'react';
 
 /**
  * Compact tooltip shell for a control whose icon doesn't say enough on its own —
@@ -13,12 +13,12 @@ import type { ReactNode } from "react";
  */
 export function ControlHint({
   label,
-  side = "top",
+  side = 'top',
   className,
   children,
 }: {
   label: string;
-  side?: "top" | "bottom";
+  side?: 'top' | 'bottom';
   /**
    * Layout classes for the trigger span.
    *
@@ -34,14 +34,10 @@ export function ControlHint({
   return (
     <TooltipPrimitive.Root>
       <TooltipPrimitive.Trigger asChild>
-        <span className={cn("inline-flex", className)}>{children}</span>
+        <span className={cn('inline-flex', className)}>{children}</span>
       </TooltipPrimitive.Trigger>
       <TooltipPrimitive.Portal>
-        <TooltipPrimitive.Content
-          side={side}
-          sideOffset={4}
-          className={TOOLTIP_CONTENT_COMPACT}
-        >
+        <TooltipPrimitive.Content side={side} sideOffset={4} className={TOOLTIP_CONTENT_COMPACT}>
           {label}
         </TooltipPrimitive.Content>
       </TooltipPrimitive.Portal>

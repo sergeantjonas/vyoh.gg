@@ -1,23 +1,23 @@
-import { render, screen } from "@testing-library/react";
-import type { MatchSummary } from "@vyoh/shared";
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { CommandPalettePreviewMatch } from "./command-palette-preview-match";
+import { render, screen } from '@testing-library/react';
+import type { MatchSummary } from '@vyoh/shared';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { CommandPalettePreviewMatch } from './command-palette-preview-match';
 
-vi.mock("@/lol/_shared/assets/champion-square-icon", () => ({
+vi.mock('@/lol/_shared/assets/champion-square-icon', () => ({
   ChampionSquareIcon: ({ championName }: { championName: string }) => (
     <span data-testid={`champ-icon-${championName}`} />
   ),
 }));
 
-vi.mock("@/lol/champions/use-champions", () => ({
-  useChampionName: () => (alias: string) => (alias === "JarvanIV" ? "Jarvan IV" : alias),
+vi.mock('@/lol/champions/use-champions', () => ({
+  useChampionName: () => (alias: string) => (alias === 'JarvanIV' ? 'Jarvan IV' : alias),
 }));
 
 function buildMatch(overrides: Partial<MatchSummary> = {}): MatchSummary {
   return {
-    matchId: "EUW1_1234",
+    matchId: 'EUW1_1234',
     queueId: 420,
-    champion: "Jinx",
+    champion: 'Jinx',
     kills: 8,
     deaths: 4,
     assists: 12,
@@ -25,8 +25,8 @@ function buildMatch(overrides: Partial<MatchSummary> = {}): MatchSummary {
     durationSec: 1860,
     playedAt: new Date().toISOString(),
     remake: false,
-    teamPosition: "BOTTOM",
-    gameVersion: "14.10",
+    teamPosition: 'BOTTOM',
+    gameVersion: '14.10',
     visionScore: 30,
     damageShare: 0.32,
     firstBloodKill: false,
@@ -51,40 +51,36 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe("CommandPalettePreviewMatch", () => {
+describe('CommandPalettePreviewMatch', () => {
   it("renders KDA, queue, duration, and the champion's display name", () => {
-    render(<CommandPalettePreviewMatch match={buildMatch({ champion: "JarvanIV" })} />);
-    const preview = screen.getByTestId("command-palette-preview");
-    expect(preview.textContent).toContain("Jarvan IV");
-    expect(preview.textContent).toContain("Ranked Solo");
-    expect(preview.textContent).toContain("8/4/12");
-    expect(preview.textContent).toContain("31m 00s");
+    render(<CommandPalettePreviewMatch match={buildMatch({ champion: 'JarvanIV' })} />);
+    const preview = screen.getByTestId('command-palette-preview');
+    expect(preview.textContent).toContain('Jarvan IV');
+    expect(preview.textContent).toContain('Ranked Solo');
+    expect(preview.textContent).toContain('8/4/12');
+    expect(preview.textContent).toContain('31m 00s');
   });
 
-  it("shows a Win chip for wins", () => {
+  it('shows a Win chip for wins', () => {
     render(<CommandPalettePreviewMatch match={buildMatch({ win: true })} />);
-    expect(screen.getByTestId("match-outcome").textContent).toBe("Win");
+    expect(screen.getByTestId('match-outcome').textContent).toBe('Win');
   });
 
-  it("shows a Loss chip for losses", () => {
+  it('shows a Loss chip for losses', () => {
     render(<CommandPalettePreviewMatch match={buildMatch({ win: false })} />);
-    expect(screen.getByTestId("match-outcome").textContent).toBe("Loss");
+    expect(screen.getByTestId('match-outcome').textContent).toBe('Loss');
   });
 
-  it("renders KDA as kills+assists when there are no deaths (perfect game)", () => {
-    render(
-      <CommandPalettePreviewMatch
-        match={buildMatch({ kills: 10, deaths: 0, assists: 5 })}
-      />
-    );
-    const preview = screen.getByTestId("command-palette-preview");
-    expect(preview.textContent).toContain("15.00 KDA");
+  it('renders KDA as kills+assists when there are no deaths (perfect game)', () => {
+    render(<CommandPalettePreviewMatch match={buildMatch({ kills: 10, deaths: 0, assists: 5 })} />);
+    const preview = screen.getByTestId('command-palette-preview');
+    expect(preview.textContent).toContain('15.00 KDA');
   });
 
-  it("tags preview with type for dispatch identification", () => {
+  it('tags preview with type for dispatch identification', () => {
     render(<CommandPalettePreviewMatch match={buildMatch()} />);
-    expect(
-      screen.getByTestId("command-palette-preview").getAttribute("data-preview-type")
-    ).toBe("match");
+    expect(screen.getByTestId('command-palette-preview').getAttribute('data-preview-type')).toBe(
+      'match',
+    );
   });
 });

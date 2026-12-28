@@ -1,17 +1,17 @@
 // Baseline: personal — your deaths bucketed by lane opponent; no external comparison.
-import { type ChartDataColumn, ChartDataTable } from "@/components/chart-data-table";
-import { TOOLTIP_CONTENT_COMPACT } from "@/lib/tooltip";
-import { cn } from "@/lib/utils";
-import { championSquareIconUrl } from "@/lol/_shared/assets/champion-icon";
-import { useDDragonVersion } from "@/lol/_shared/patch/use-ddragon-version";
-import { ConclusionCard } from "@/lol/_shared/ui/conclusion-card";
-import { useChampionName } from "@/lol/champions/use-champions";
-import * as TooltipPrimitive from "@radix-ui/react-tooltip";
-import { Group } from "@visx/group";
-import { ParentSize } from "@visx/responsive";
-import { scaleBand, scaleLinear } from "@visx/scale";
-import { type MatchSummary, excludeRemakes } from "@vyoh/shared";
-import { useMemo } from "react";
+import { type ChartDataColumn, ChartDataTable } from '@/components/chart-data-table';
+import { TOOLTIP_CONTENT_COMPACT } from '@/lib/tooltip';
+import { cn } from '@/lib/utils';
+import { championSquareIconUrl } from '@/lol/_shared/assets/champion-icon';
+import { useDDragonVersion } from '@/lol/_shared/patch/use-ddragon-version';
+import { ConclusionCard } from '@/lol/_shared/ui/conclusion-card';
+import { useChampionName } from '@/lol/champions/use-champions';
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import { Group } from '@visx/group';
+import { ParentSize } from '@visx/responsive';
+import { scaleBand, scaleLinear } from '@visx/scale';
+import { type MatchSummary, excludeRemakes } from '@vyoh/shared';
+import { useMemo } from 'react';
 
 const MIN_MATCHES = 5;
 const MIN_MATCHUP_GAMES = 1;
@@ -24,7 +24,7 @@ const ICON_COL_W = 96;
 const HEADER_H = 18;
 const ROW_H = 28;
 
-const TOOLTIP_CLASS = cn(TOOLTIP_CONTENT_COMPACT, "max-w-xs");
+const TOOLTIP_CLASS = cn(TOOLTIP_CONTENT_COMPACT, 'max-w-xs');
 
 // The row label column is ICON_COL_W wide; longer display names get clipped.
 function truncateLabel(name: string): string {
@@ -68,9 +68,7 @@ function buildRows(matches: readonly MatchSummary[]): MatchupRow[] {
       row.totalDeaths++;
     }
   }
-  const rows = [...map.values()].filter(
-    (r) => r.games >= MIN_MATCHUP_GAMES && r.totalDeaths >= 1
-  );
+  const rows = [...map.values()].filter((r) => r.games >= MIN_MATCHUP_GAMES && r.totalDeaths >= 1);
   rows.sort((a, b) => b.games - a.games || b.totalDeaths - a.totalDeaths);
   return rows.slice(0, MAX_ROWS);
 }
@@ -116,7 +114,7 @@ function Heatmap({ rows, maxValue }: { rows: MatchupRow[]; maxValue: number }) {
 
         const colorScale = scaleLinear<string>({
           domain: [0, Math.max(1, maxValue)],
-          range: ["rgba(244, 63, 94, 0.06)", "rgba(244, 63, 94, 0.85)"],
+          range: ['rgba(244, 63, 94, 0.06)', 'rgba(244, 63, 94, 0.85)'],
         });
 
         return (
@@ -186,10 +184,7 @@ function Heatmap({ rows, maxValue }: { rows: MatchupRow[]; maxValue: number }) {
                   const h = yScale.bandwidth();
                   const isEmpty = value === 0;
                   return (
-                    <TooltipPrimitive.Root
-                      key={`${row.championName}-${i}`}
-                      delayDuration={80}
-                    >
+                    <TooltipPrimitive.Root key={`${row.championName}-${i}`} delayDuration={80}>
                       <TooltipPrimitive.Trigger asChild>
                         <rect
                           x={x}
@@ -198,13 +193,11 @@ function Heatmap({ rows, maxValue }: { rows: MatchupRow[]; maxValue: number }) {
                           height={h}
                           rx={2}
                           ry={2}
-                          fill={isEmpty ? "transparent" : colorScale(value)}
-                          stroke={
-                            isEmpty ? "var(--color-border)" : "rgba(244, 63, 94, 0.2)"
-                          }
+                          fill={isEmpty ? 'transparent' : colorScale(value)}
+                          stroke={isEmpty ? 'var(--color-border)' : 'rgba(244, 63, 94, 0.2)'}
                           strokeOpacity={isEmpty ? 0.4 : 1}
                           strokeWidth={0.5}
-                          style={{ cursor: "default" }}
+                          style={{ cursor: 'default' }}
                         />
                       </TooltipPrimitive.Trigger>
                       <TooltipPrimitive.Portal>
@@ -213,19 +206,16 @@ function Heatmap({ rows, maxValue }: { rows: MatchupRow[]; maxValue: number }) {
                           sideOffset={4}
                           className={TOOLTIP_CLASS}
                         >
-                          <span className="font-medium">
-                            {championName(row.championName)}
-                          </span>
+                          <span className="font-medium">{championName(row.championName)}</span>
                           <span className="text-muted-foreground">
-                            {" · "}
-                            {bucketLabel(i)} min · {value}{" "}
-                            {value === 1 ? "death" : "deaths"}
+                            {' · '}
+                            {bucketLabel(i)} min · {value} {value === 1 ? 'death' : 'deaths'}
                           </span>
                         </TooltipPrimitive.Content>
                       </TooltipPrimitive.Portal>
                     </TooltipPrimitive.Root>
                   );
-                })
+                }),
               )}
             </Group>
           </svg>
@@ -251,14 +241,14 @@ export function TrendDeathMatchupHeatmap({
   // sr-only fallback for the SVG heatmap — the only screen-reader surface for
   // this custom viz. Columns: opponent, games, per-bucket death counts, total.
   const tableColumns: ChartDataColumn<MatchupRow>[] = [
-    { key: "opp", header: "Lane opponent", cell: (r) => championName(r.championName) },
-    { key: "games", header: "Games", cell: (r) => r.games },
+    { key: 'opp', header: 'Lane opponent', cell: (r) => championName(r.championName) },
+    { key: 'games', header: 'Games', cell: (r) => r.games },
     ...Array.from({ length: BUCKETS }, (_, i) => ({
       key: `b${i}`,
       header: `${bucketLabel(i)} min`,
       cell: (r: MatchupRow) => r.bins[i] ?? 0,
     })),
-    { key: "total", header: "Total deaths", cell: (r) => r.totalDeaths },
+    { key: 'total', header: 'Total deaths', cell: (r) => r.totalDeaths },
   ];
 
   if (stats.matchesWithProjection < MIN_MATCHES || stats.rows.length < 3) {
@@ -277,14 +267,14 @@ export function TrendDeathMatchupHeatmap({
   const peakRowDeaths = peakRow.totalDeaths;
   const peakBucketIdx = peakRow.bins.reduce(
     (best, value, i, arr) => ((arr[best] ?? 0) >= value ? best : i),
-    0
+    0,
   );
   const peakBucketLabel = bucketLabel(peakBucketIdx);
 
   const verdict =
     peakRowDeaths >= 4
       ? `Hardest matchup: ${championName(peakRow.championName)} — ${peakRowDeaths} deaths across ${peakRow.games} games, clustered around minutes ${peakBucketLabel}.`
-      : "Deaths spread evenly across your matchups — no single opponent dominates the heatmap.";
+      : 'Deaths spread evenly across your matchups — no single opponent dominates the heatmap.';
 
   return (
     <ConclusionCard

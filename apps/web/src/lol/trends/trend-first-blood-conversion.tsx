@@ -1,7 +1,7 @@
 // Baseline: personal — your first-blood-game WR vs your overall WR (NOT a role-population baseline).
-import { ConclusionCard } from "@/lol/_shared/ui/conclusion-card";
-import { type MatchSummary, excludeRemakes, formatPercent } from "@vyoh/shared";
-import { useMemo } from "react";
+import { ConclusionCard } from '@/lol/_shared/ui/conclusion-card';
+import { type MatchSummary, excludeRemakes, formatPercent } from '@vyoh/shared';
+import { useMemo } from 'react';
 
 const MIN_SAMPLE = 5;
 
@@ -30,9 +30,7 @@ function ConversionBars({
               style={{ width: fbPct }}
             />
           </div>
-          <span className="w-8 tabular-nums text-right text-muted-foreground">
-            {fbPct}
-          </span>
+          <span className="w-8 tabular-nums text-right text-muted-foreground">{fbPct}</span>
         </div>
       </div>
       <div className="flex items-center gap-2">
@@ -44,9 +42,7 @@ function ConversionBars({
               style={{ width: overallPct }}
             />
           </div>
-          <span className="w-8 tabular-nums text-right text-muted-foreground">
-            {overallPct}
-          </span>
+          <span className="w-8 tabular-nums text-right text-muted-foreground">{overallPct}</span>
         </div>
       </div>
       <div className="flex gap-4 text-[10px] text-muted-foreground/60">

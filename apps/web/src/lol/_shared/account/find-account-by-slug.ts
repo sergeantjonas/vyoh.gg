@@ -1,4 +1,4 @@
-import type { LolAccount } from "@vyoh/shared";
+import type { LolAccount } from '@vyoh/shared';
 
 // Slug → account, shared by the component hook and the route loaders that
 // server-render LoL pages. Both have to agree on the match rule: a loader that
@@ -7,7 +7,7 @@ import type { LolAccount } from "@vyoh/shared";
 // document that already had the data.
 export function findAccountBySlug(
   accounts: readonly LolAccount[] | undefined,
-  slug: string
+  slug: string,
 ): LolAccount | undefined {
   return accounts?.find((a) => a.slug.toLowerCase() === slug.toLowerCase());
 }

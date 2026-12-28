@@ -82,20 +82,20 @@ export function analysePhase(trace: TraceFile, window: PhaseWindow): PhaseMetric
 
   for (const event of events) {
     if (!eventInWindow(event, window)) continue;
-    const name = event.name ?? "";
+    const name = event.name ?? '';
 
-    if (name === "Paint" || name === "RasterTask") {
+    if (name === 'Paint' || name === 'RasterTask') {
       const layerId = pickLayerId(event);
       if (layerId !== undefined) seenLayers.add(layerId);
     }
-    if (name === "Paint") paintEvents += 1;
-    if (name === "Layer::PushPropertiesTo") layerPushPropertiesEvents += 1;
-    if (name === "DroppedFrame" || name === "PartialDroppedFrame") {
+    if (name === 'Paint') paintEvents += 1;
+    if (name === 'Layer::PushPropertiesTo') layerPushPropertiesEvents += 1;
+    if (name === 'DroppedFrame' || name === 'PartialDroppedFrame') {
       droppedFrames += 1;
     }
-    if (name === "RasterTask") rasterTaskTotalUs += event.dur ?? 0;
-    if (name === "Commit") commits += 1;
-    if (name === "RunTask" && (event.dur ?? 0) > 50_000) longTasks += 1;
+    if (name === 'RasterTask') rasterTaskTotalUs += event.dur ?? 0;
+    if (name === 'Commit') commits += 1;
+    if (name === 'RunTask' && (event.dur ?? 0) > 50_000) longTasks += 1;
   }
 
   return {

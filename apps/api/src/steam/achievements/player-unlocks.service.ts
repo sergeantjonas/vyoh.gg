@@ -1,11 +1,11 @@
-import { Injectable, Logger } from "@nestjs/common";
-import { PrismaService } from "../../prisma/prisma.service";
+import { Injectable, Logger } from '@nestjs/common';
+import { PrismaService } from '../../prisma/prisma.service';
 import {
   SteamClientService,
   type SteamPlayerAchievementsResult,
-} from "../client/steam-client.service";
-import { STEAM_OWNER_ID } from "../client/steam.config";
-import { SteamAchievementSchemaService } from "./achievement-schema.service";
+} from '../client/steam-client.service';
+import { STEAM_OWNER_ID } from '../client/steam.config';
+import { SteamAchievementSchemaService } from './achievement-schema.service';
 
 export interface UnlocksSyncResult {
   checked: number;
@@ -23,7 +23,7 @@ export class SteamPlayerUnlocksService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly client: SteamClientService,
-    private readonly schemas: SteamAchievementSchemaService
+    private readonly schemas: SteamAchievementSchemaService,
   ) {}
 
   // Fetches GetPlayerAchievements for each appid (one Steam call per game —
@@ -72,8 +72,7 @@ export class SteamPlayerUnlocksService {
   }
 
   async syncUnlocks(appids: number[]): Promise<UnlocksSyncResult> {
-    if (appids.length === 0)
-      return { checked: 0, newUnlocks: 0, privateOnSteam: 0, failed: 0 };
+    if (appids.length === 0) return { checked: 0, newUnlocks: 0, privateOnSteam: 0, failed: 0 };
     const start = Date.now();
     let checked = 0;
     let newUnlocks = 0;
@@ -95,7 +94,7 @@ export class SteamPlayerUnlocksService {
       try {
         const now = new Date();
 
-        if (result.status === "private") {
+        if (result.status === 'private') {
           await this.prisma.steamGameAchievementMeta.update({
             where: { appid },
             data: { lastUnlocksCheckedAt: now },
@@ -110,7 +109,7 @@ export class SteamPlayerUnlocksService {
           continue;
         }
 
-        if (result.status === "ok" && result.achievements.length > 0) {
+        if (result.status === 'ok' && result.achievements.length > 0) {
           const unlocked = result.achievements
             .filter((a) => a.achieved === 1 && a.unlocktime > 0)
             .map((a) => ({
@@ -123,12 +122,12 @@ export class SteamPlayerUnlocksService {
           // the game's other new unlocks would wait on the schema with it.
           const known = await this.schemas.knownApiNames(
             appid,
-            unlocked.map((u) => u.apiName)
+            unlocked.map((u) => u.apiName),
           );
           const tracked = unlocked.filter((u) => known.has(u.apiName));
           if (tracked.length < unlocked.length) {
             this.logger.warn(
-              `unlocks appid=${appid}: skipped ${unlocked.length - tracked.length} unlock(s) the stored schema has not seen yet`
+              `unlocks appid=${appid}: skipped ${unlocked.length - tracked.length} unlock(s) the stored schema has not seen yet`,
             );
           }
           if (tracked.length > 0) {
@@ -154,7 +153,7 @@ export class SteamPlayerUnlocksService {
 
     const duration = Date.now() - start;
     this.logger.log(
-      `checked unlocks for ${checked}/${appids.length} apps (new=${newUnlocks}, private=${privateOnSteam}, failed=${failed}) in ${duration}ms`
+      `checked unlocks for ${checked}/${appids.length} apps (new=${newUnlocks}, private=${privateOnSteam}, failed=${failed}) in ${duration}ms`,
     );
     return { checked, newUnlocks, privateOnSteam, failed };
   }

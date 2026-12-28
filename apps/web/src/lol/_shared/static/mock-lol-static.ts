@@ -1,5 +1,5 @@
-import type { LolStaticBundle } from "@vyoh/shared";
-import { vi } from "vitest";
+import type { LolStaticBundle } from '@vyoh/shared';
+import { vi } from 'vitest';
 
 export const EMPTY_LOL_STATIC: LolStaticBundle = {
   patchVersion: null,
@@ -31,10 +31,8 @@ export const EMPTY_LOL_STATIC: LolStaticBundle = {
 export function mockFetchRoutes(routes: Record<string, unknown> = {}): void {
   vi.mocked(fetch).mockImplementation((input) => {
     const url = String(input);
-    if (url.endsWith("/lol/patches/ddragon-version")) {
-      return Promise.resolve(
-        new Response(JSON.stringify({ version: "15.1.1" }), { status: 200 })
-      );
+    if (url.endsWith('/lol/patches/ddragon-version')) {
+      return Promise.resolve(new Response(JSON.stringify({ version: '15.1.1' }), { status: 200 }));
     }
     for (const [fragment, body] of Object.entries(routes)) {
       if (url.includes(fragment)) {
@@ -52,16 +50,14 @@ export function mockLolStaticFetch(bundle: Partial<LolStaticBundle>): void {
   const full: LolStaticBundle = { ...EMPTY_LOL_STATIC, ...bundle };
   vi.mocked(fetch).mockImplementation((input) => {
     const url = String(input);
-    if (url.endsWith("/lol/static")) {
+    if (url.endsWith('/lol/static')) {
       return Promise.resolve(new Response(JSON.stringify(full), { status: 200 }));
     }
     // `useDDragonVersion` fetches the version on its own (independent of
     // the bundle) — return a stable stub so callers that read the patch
     // segment for image URLs see a deterministic value in tests.
-    if (url.endsWith("/lol/patches/ddragon-version")) {
-      return Promise.resolve(
-        new Response(JSON.stringify({ version: "15.1.1" }), { status: 200 })
-      );
+    if (url.endsWith('/lol/patches/ddragon-version')) {
+      return Promise.resolve(new Response(JSON.stringify({ version: '15.1.1' }), { status: 200 }));
     }
     return Promise.reject(new Error(`unexpected url ${url}`));
   });

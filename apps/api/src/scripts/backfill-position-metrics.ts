@@ -7,19 +7,19 @@
 // Lives under src/ so SWC emits decorator metadata for Nest DI (mirrors the
 // pattern in backfill-timeline-metrics.ts).
 
-import "dotenv/config";
-import { Logger } from "@nestjs/common";
-import { NestFactory } from "@nestjs/core";
-import { AppModule } from "../app.module";
-import { LolService } from "../lol/lol.service";
-import { riotTimelineToSummaryMetrics } from "../lol/timeline-summary-mapper";
-import { PrismaService } from "../prisma/prisma.service";
-import type { RiotMatchTimeline } from "../riot/types";
+import 'dotenv/config';
+import { Logger } from '@nestjs/common';
+import { NestFactory } from '@nestjs/core';
+import { AppModule } from '../app.module';
+import { LolService } from '../lol/lol.service';
+import { riotTimelineToSummaryMetrics } from '../lol/timeline-summary-mapper';
+import { PrismaService } from '../prisma/prisma.service';
+import type { RiotMatchTimeline } from '../riot/types';
 
 async function main() {
-  const logger = new Logger("BackfillPositionMetrics");
+  const logger = new Logger('BackfillPositionMetrics');
   const app = await NestFactory.createApplicationContext(AppModule, {
-    logger: ["log", "warn", "error"],
+    logger: ['log', 'warn', 'error'],
   });
 
   try {
@@ -37,7 +37,7 @@ async function main() {
     });
 
     logger.log(
-      `Found ${targets.length} matches with empty deathXs — attempting to project positions from cached timelines.`
+      `Found ${targets.length} matches with empty deathXs — attempting to project positions from cached timelines.`,
     );
 
     let updated = 0;

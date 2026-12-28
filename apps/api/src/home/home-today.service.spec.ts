@@ -1,7 +1,7 @@
-import { describe, expect, it, vi } from "vitest";
-import type { IdentityService } from "../identity/identity.service";
-import type { PrismaService } from "../prisma/prisma.service";
-import { HomeTodayService } from "./home-today.service";
+import { describe, expect, it, vi } from 'vitest';
+import type { IdentityService } from '../identity/identity.service';
+import type { PrismaService } from '../prisma/prisma.service';
+import { HomeTodayService } from './home-today.service';
 
 interface MatchRow {
   kills: number;
@@ -29,7 +29,7 @@ function makeService(opts: {
     steamPlayerUnlock: { count: vi.fn().mockResolvedValue(opts.unlockCount ?? 0) },
   } as unknown as PrismaService;
   const identity = {
-    getOwnerPuuids: vi.fn().mockResolvedValue(opts.ownerPuuids ?? ["P_owner"]),
+    getOwnerPuuids: vi.fn().mockResolvedValue(opts.ownerPuuids ?? ['P_owner']),
   } as unknown as IdentityService;
   return {
     service: new HomeTodayService(prisma, identity),
@@ -38,8 +38,8 @@ function makeService(opts: {
   };
 }
 
-describe("HomeTodayService.getToday", () => {
-  it("returns zero stats when nothing happened in the window", async () => {
+describe('HomeTodayService.getToday', () => {
+  it('returns zero stats when nothing happened in the window', async () => {
     const { service } = makeService({});
     const result = await service.getToday();
     expect(result.lolMatches).toBe(0);
@@ -50,10 +50,10 @@ describe("HomeTodayService.getToday", () => {
     expect(result.assists).toBe(0);
     expect(result.steamMinutes).toBe(0);
     expect(result.achievementUnlocks).toBe(0);
-    expect(result.timeZone).toBe("Europe/Brussels");
+    expect(result.timeZone).toBe('Europe/Brussels');
   });
 
-  it("aggregates KDA and win/loss across matches", async () => {
+  it('aggregates KDA and win/loss across matches', async () => {
     const { service } = makeService({
       matches: [
         { kills: 6, deaths: 3, assists: 9, win: true },
@@ -72,23 +72,23 @@ describe("HomeTodayService.getToday", () => {
     expect(result.achievementUnlocks).toBe(4);
   });
 
-  it("filters matches to owner-resolved puuids and the rolling-24h window", async () => {
-    const { service, prisma } = makeService({ ownerPuuids: ["P_A", "P_B"] });
+  it('filters matches to owner-resolved puuids and the rolling-24h window', async () => {
+    const { service, prisma } = makeService({ ownerPuuids: ['P_A', 'P_B'] });
     await service.getToday();
     expect(prisma.match.findMany).toHaveBeenCalledWith(
       expect.objectContaining({
         where: expect.objectContaining({
           remake: false,
-          puuid: { in: ["P_A", "P_B"] },
+          puuid: { in: ['P_A', 'P_B'] },
           playedAt: expect.objectContaining({ gte: expect.any(Date) }),
         }),
-      })
+      }),
     );
   });
 
-  it("counts a live session but not one under the two-minute floor", async () => {
+  it('counts a live session but not one under the two-minute floor', async () => {
     // Midday Brussels, so both rows sit inside today rather than straddling it.
-    const now = new Date("2026-06-02T10:00:00Z");
+    const now = new Date('2026-06-02T10:00:00Z');
     vi.useFakeTimers({ now });
     try {
       const minutesAgo = (m: number) => new Date(now.getTime() - m * 60_000);
@@ -105,7 +105,7 @@ describe("HomeTodayService.getToday", () => {
     }
   });
 
-  it("counts unlocks inside the rolling-24h window", async () => {
+  it('counts unlocks inside the rolling-24h window', async () => {
     const { service, prisma } = makeService({ unlockCount: 7 });
     const result = await service.getToday();
     expect(result.achievementUnlocks).toBe(7);
@@ -114,7 +114,7 @@ describe("HomeTodayService.getToday", () => {
         where: expect.objectContaining({
           unlockedAt: expect.objectContaining({ gte: expect.any(Date) }),
         }),
-      })
+      }),
     );
   });
 });

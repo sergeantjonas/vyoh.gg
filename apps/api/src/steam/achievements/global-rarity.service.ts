@@ -1,7 +1,7 @@
-import { Injectable, Logger } from "@nestjs/common";
-import { PrismaService } from "../../prisma/prisma.service";
-import { SteamClientService } from "../client/steam-client.service";
-import { SteamAchievementSchemaService } from "./achievement-schema.service";
+import { Injectable, Logger } from '@nestjs/common';
+import { PrismaService } from '../../prisma/prisma.service';
+import { SteamClientService } from '../client/steam-client.service';
+import { SteamAchievementSchemaService } from './achievement-schema.service';
 
 export interface RaritySyncResult {
   checked: number;
@@ -27,7 +27,7 @@ export class SteamGlobalRarityService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly client: SteamClientService,
-    private readonly schemas: SteamAchievementSchemaService
+    private readonly schemas: SteamAchievementSchemaService,
   ) {}
 
   // Fetches GetGlobalAchievementPercentagesForApp for each appid (one Steam
@@ -56,9 +56,7 @@ export class SteamGlobalRarityService {
     let failed = 0;
 
     for (const appid of appids) {
-      let percentages: Awaited<
-        ReturnType<SteamClientService["getGlobalAchievementPercentages"]>
-      >;
+      let percentages: Awaited<ReturnType<SteamClientService['getGlobalAchievementPercentages']>>;
       try {
         percentages = await this.client.getGlobalAchievementPercentages(appid);
       } catch (err) {
@@ -76,12 +74,12 @@ export class SteamGlobalRarityService {
         // schema caught up instead of writing the rows it can.
         const known = await this.schemas.knownApiNames(
           appid,
-          percentages.map((p) => p.name)
+          percentages.map((p) => p.name),
         );
         const tracked = percentages.filter((p) => known.has(p.name));
         if (tracked.length < percentages.length) {
           this.logger.warn(
-            `global-rarity appid=${appid}: skipped ${percentages.length - tracked.length} achievement(s) the stored schema has not seen yet`
+            `global-rarity appid=${appid}: skipped ${percentages.length - tracked.length} achievement(s) the stored schema has not seen yet`,
           );
         }
 
@@ -102,7 +100,7 @@ export class SteamGlobalRarityService {
                   where: { appid },
                   select: { apiName: true, percent: true },
                 })
-              ).map((r) => [r.apiName, r.percent])
+              ).map((r) => [r.apiName, r.percent]),
             );
 
             for (const p of tracked) {
@@ -124,7 +122,7 @@ export class SteamGlobalRarityService {
             // An achievement with no previous row counts as moved so its series
             // gets an origin rather than starting at its first change.
             const moved = tracked.filter((p) =>
-              movedAtSteamPrecision(previous.get(p.name), p.percent)
+              movedAtSteamPrecision(previous.get(p.name), p.percent),
             );
             if (moved.length > 0) {
               await tx.steamAchievementRarityHistory.createMany({
@@ -156,7 +154,7 @@ export class SteamGlobalRarityService {
 
     const duration = Date.now() - start;
     this.logger.log(
-      `refreshed rarity for ${checked}/${appids.length} apps (rows=${rowsWritten}, history=${historyRowsAppended}, failed=${failed}) in ${duration}ms`
+      `refreshed rarity for ${checked}/${appids.length} apps (rows=${rowsWritten}, history=${historyRowsAppended}, failed=${failed}) in ${duration}ms`,
     );
     return { checked, rowsWritten, historyRowsAppended, failed };
   }

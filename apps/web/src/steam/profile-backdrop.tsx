@@ -1,9 +1,9 @@
-import { BACKDROP_SHELL_CLASS, BackdropPortal } from "@/_shared/backdrop/backdrop-portal";
-import { useRefCountedClaim } from "@/_shared/backdrop/use-ref-counted-claim";
-import { onRouteTransitionStart } from "@/lib/route-transition-bus";
-import { steamPageBackgroundUrl } from "@/steam/_shared/steam-image";
-import { useSteamSummary } from "@/steam/use-steam-summary";
-import { m, useReducedMotion } from "motion/react";
+import { BACKDROP_SHELL_CLASS, BackdropPortal } from '@/_shared/backdrop/backdrop-portal';
+import { useRefCountedClaim } from '@/_shared/backdrop/use-ref-counted-claim';
+import { onRouteTransitionStart } from '@/lib/route-transition-bus';
+import { steamPageBackgroundUrl } from '@/steam/_shared/steam-image';
+import { useSteamSummary } from '@/steam/use-steam-summary';
+import { m, useReducedMotion } from 'motion/react';
 import {
   type ReactNode,
   createContext,
@@ -12,7 +12,7 @@ import {
   useMemo,
   useRef,
   useState,
-} from "react";
+} from 'react';
 
 export type SteamGameBackdropClaim = {
   appid: number;
@@ -65,9 +65,7 @@ export function SteamProfileBackdrop({ children }: { children: ReactNode }) {
             className={BACKDROP_SHELL_CLASS}
             initial={prefersReducedMotion ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={
-              prefersReducedMotion ? { duration: 0 } : { duration: 0.6, ease: "easeOut" }
-            }
+            transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.6, ease: 'easeOut' }}
           >
             {summary.profileBackgroundVideoUrl && !prefersReducedMotion ? (
               <BackdropVideo
@@ -215,8 +213,8 @@ function BackdropVideo({ src, poster }: { src: string; poster: string }) {
         void video.play().catch(() => {});
       }
     };
-    document.addEventListener("visibilitychange", onVisibilityChange);
-    return () => document.removeEventListener("visibilitychange", onVisibilityChange);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => document.removeEventListener('visibilitychange', onVisibilityChange);
   }, []);
 
   // Pause decoding during a router-level view transition. Steady-state
@@ -273,9 +271,9 @@ const prefetchedBackdrops = new Set<string>();
 export function prefetchSteamGameBackdrop(
   appid: number,
   assetTimestamp: number | null,
-  flipHero?: boolean
+  flipHero?: boolean,
 ): void {
-  if (typeof window === "undefined") return;
+  if (typeof window === 'undefined') return;
   const url = steamPageBackgroundUrl(appid, assetTimestamp, flipHero);
   if (prefetchedBackdrops.has(url)) return;
   prefetchedBackdrops.add(url);
@@ -283,18 +281,14 @@ export function prefetchSteamGameBackdrop(
   // High fetch priority — the bare default treats off-DOM Image preloads as
   // low/medium, which defers the panel chrome backdrop behind less-critical
   // assets. Mirrors the match-row + champion-table HD splash prefetch.
-  img.fetchPriority = "high";
+  img.fetchPriority = 'high';
   img.src = url;
 }
 
-export function useSteamGameBackdrop({
-  appid,
-  assetTimestamp,
-  flipHero,
-}: SteamGameBackdropClaim) {
+export function useSteamGameBackdrop({ appid, assetTimestamp, flipHero }: SteamGameBackdropClaim) {
   const ctx = useContext(SteamBackdropContext);
   if (!ctx) {
-    throw new Error("useSteamGameBackdrop must be used within SteamProfileBackdrop");
+    throw new Error('useSteamGameBackdrop must be used within SteamProfileBackdrop');
   }
 
   useEffect(() => ctx.acquire(), [ctx]);

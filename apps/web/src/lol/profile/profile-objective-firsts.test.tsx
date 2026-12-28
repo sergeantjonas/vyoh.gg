@@ -1,24 +1,24 @@
-import { useAccountFromSlug } from "@/lol/_shared/account/use-account-from-slug";
-import { useObjectiveFirsts } from "@/lol/profile/use-objective-firsts";
-import { render, screen } from "@testing-library/react";
-import type { LolAccount, ObjectiveFirsts } from "@vyoh/shared";
-import { configureAxe } from "jest-axe";
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { ProfileObjectiveFirsts } from "./profile-objective-firsts";
+import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
+import { useObjectiveFirsts } from '@/lol/profile/use-objective-firsts';
+import { render, screen } from '@testing-library/react';
+import type { LolAccount, ObjectiveFirsts } from '@vyoh/shared';
+import { configureAxe } from 'jest-axe';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { ProfileObjectiveFirsts } from './profile-objective-firsts';
 
-vi.mock("@/lol/_shared/account/use-account-from-slug", () => ({
+vi.mock('@/lol/_shared/account/use-account-from-slug', () => ({
   useAccountFromSlug: vi.fn(),
 }));
 
-vi.mock("@/lol/profile/use-objective-firsts", () => ({
+vi.mock('@/lol/profile/use-objective-firsts', () => ({
   useObjectiveFirsts: vi.fn(),
 }));
 
 const account: LolAccount = {
-  region: "euw1",
-  gameName: "Jonas",
-  tagLine: "EUW",
-  slug: "jonas-euw",
+  region: 'euw1',
+  gameName: 'Jonas',
+  tagLine: 'EUW',
+  slug: 'jonas-euw',
 };
 
 function setData(opts: { data?: ObjectiveFirsts | undefined; isPending?: boolean }) {
@@ -38,14 +38,14 @@ afterEach(() => {
   vi.mocked(useObjectiveFirsts).mockReset();
 });
 
-describe("ProfileObjectiveFirsts", () => {
-  it("renders null while pending", () => {
+describe('ProfileObjectiveFirsts', () => {
+  it('renders null while pending', () => {
     setData({ isPending: true, data: undefined });
     const { container } = renderShell();
     expect(container.firstChild).toBeNull();
   });
 
-  it("renders null below the MIN_GAMES sample floor", () => {
+  it('renders null below the MIN_GAMES sample floor', () => {
     setData({
       data: {
         games: 5,
@@ -57,7 +57,7 @@ describe("ProfileObjectiveFirsts", () => {
     expect(container.firstChild).toBeNull();
   });
 
-  it("renders first-blood and first-tower rates with win-when context", () => {
+  it('renders first-blood and first-tower rates with win-when context', () => {
     setData({
       data: {
         games: 20,
@@ -66,15 +66,15 @@ describe("ProfileObjectiveFirsts", () => {
       },
     });
     renderShell();
-    expect(screen.getByText("First Blood")).toBeTruthy();
-    expect(screen.getByText("First Tower")).toBeTruthy();
-    expect(screen.getByText("40")).toBeTruthy();
-    expect(screen.getByText("60")).toBeTruthy();
-    expect(screen.getByText("63% win when you do")).toBeTruthy();
-    expect(screen.getByText("75% win when you do")).toBeTruthy();
+    expect(screen.getByText('First Blood')).toBeTruthy();
+    expect(screen.getByText('First Tower')).toBeTruthy();
+    expect(screen.getByText('40')).toBeTruthy();
+    expect(screen.getByText('60')).toBeTruthy();
+    expect(screen.getByText('63% win when you do')).toBeTruthy();
+    expect(screen.getByText('75% win when you do')).toBeTruthy();
   });
 
-  it("shows an em dash when an objective never happened", () => {
+  it('shows an em dash when an objective never happened', () => {
     setData({
       data: {
         games: 15,
@@ -83,10 +83,10 @@ describe("ProfileObjectiveFirsts", () => {
       },
     });
     renderShell();
-    expect(screen.getByText("—")).toBeTruthy();
+    expect(screen.getByText('—')).toBeTruthy();
   });
 
-  it("has no axe violations", async () => {
+  it('has no axe violations', async () => {
     setData({
       data: {
         games: 20,
@@ -96,8 +96,8 @@ describe("ProfileObjectiveFirsts", () => {
     });
     const axe = configureAxe({
       rules: {
-        "color-contrast": { enabled: false },
-        "aria-hidden-focus": { enabled: false },
+        'color-contrast': { enabled: false },
+        'aria-hidden-focus': { enabled: false },
       },
     });
     const { container } = renderShell();

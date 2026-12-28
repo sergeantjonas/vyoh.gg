@@ -1,20 +1,16 @@
-import { fixedDateFormat } from "@/lib/fixed-date-format";
-import {
-  OWNER_TIME_ZONE,
-  type SteamWishlistItem,
-  classifyReleasePrecision,
-} from "@vyoh/shared";
+import { fixedDateFormat } from '@/lib/fixed-date-format';
+import { OWNER_TIME_ZONE, type SteamWishlistItem, classifyReleasePrecision } from '@vyoh/shared';
 
-const DATE_FORMATTER = fixedDateFormat("d MMM y", OWNER_TIME_ZONE);
+const DATE_FORMATTER = fixedDateFormat('d MMM y', OWNER_TIME_ZONE);
 
 // Release-date labels format the placeholder timestamp in UTC, matching the
 // precision classifier — a Steam "Aug 3" placeholder must read as Aug 3, never
 // shift a day under a tz offset (see classifyReleasePrecision).
-const RELEASE_DAY_FORMATTER = new Intl.DateTimeFormat("en-US", {
-  month: "short",
-  day: "numeric",
-  year: "numeric",
-  timeZone: "UTC",
+const RELEASE_DAY_FORMATTER = new Intl.DateTimeFormat('en-US', {
+  month: 'short',
+  day: 'numeric',
+  year: 'numeric',
+  timeZone: 'UTC',
 });
 
 export function formatWishlistDateAdded(epochSeconds: number): string {
@@ -24,7 +20,7 @@ export function formatWishlistDateAdded(epochSeconds: number): string {
 // Takes the release fields rather than a whole item, so the wishlist list and the
 // upcoming surface — which carry different shapes — both format through one path.
 export function formatWishlistReleaseLabel(
-  item: Pick<SteamWishlistItem, "releaseDate" | "comingSoon">
+  item: Pick<SteamWishlistItem, 'releaseDate' | 'comingSoon'>,
 ): string | null {
   const precision = classifyReleasePrecision(item);
 
@@ -34,13 +30,13 @@ export function formatWishlistReleaseLabel(
       ? `Released ${new Date(item.releaseDate * 1_000).getUTCFullYear()}`
       : null;
   }
-  if (precision === "tba" || item.releaseDate === null) return "Coming soon";
+  if (precision === 'tba' || item.releaseDate === null) return 'Coming soon';
 
   const date = new Date(item.releaseDate * 1_000);
   switch (precision) {
-    case "year":
+    case 'year':
       return `Coming ${date.getUTCFullYear()}`;
-    case "quarter":
+    case 'quarter':
       return `Coming Q${Math.floor(date.getUTCMonth() / 3) + 1} ${date.getUTCFullYear()}`;
     default:
       // `day` (and `month` until a placeholder shape surfaces) renders the

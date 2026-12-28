@@ -1,10 +1,10 @@
-import { Controller, Get, type MessageEvent, Post, Sse, UseGuards } from "@nestjs/common";
+import { Controller, Get, type MessageEvent, Post, Sse, UseGuards } from '@nestjs/common';
 import type {
   StatusSnapshot,
   SyncJobTriggerResult,
   SyncStatus,
   SyncTriggerResult,
-} from "@vyoh/shared";
+} from '@vyoh/shared';
 import {
   type Observable,
   from,
@@ -14,18 +14,18 @@ import {
   shareReplay,
   startWith,
   switchMap,
-} from "rxjs";
-import { OwnerGuard } from "../auth/owner.guard";
-import { MatchEventsService } from "../lol/match-events.service";
-import { MatchSyncService } from "../lol/match-sync.service";
-import { PatchService } from "../lol/patch.service";
-import { RateLimiterService } from "../riot/rate-limiter.service";
-import { SyncJobRegistry } from "../sync-jobs/sync-job-registry.service";
+} from 'rxjs';
+import { OwnerGuard } from '../auth/owner.guard';
+import { MatchEventsService } from '../lol/match-events.service';
+import { MatchSyncService } from '../lol/match-sync.service';
+import { PatchService } from '../lol/patch.service';
+import { RateLimiterService } from '../riot/rate-limiter.service';
+import { SyncJobRegistry } from '../sync-jobs/sync-job-registry.service';
 
 const SSE_HEARTBEAT_MS = 30_000;
 const SSE_SNAPSHOT_INTERVAL_MS = 2_000;
 
-@Controller("status")
+@Controller('status')
 export class StatusController {
   // Built once and shared, not per subscriber. RxJS observables are cold, so
   // the previous shape — constructing the interval inside the handler — gave
@@ -47,21 +47,19 @@ export class StatusController {
     private readonly matchSync: MatchSyncService,
     private readonly events: MatchEventsService,
     private readonly syncJobs: SyncJobRegistry,
-    private readonly patches: PatchService
+    private readonly patches: PatchService,
   ) {
     const snapshots: Observable<MessageEvent> = interval(SSE_SNAPSHOT_INTERVAL_MS).pipe(
       startWith(0),
       switchMap(() => from(this.snapshot())),
-      map((data) => ({ type: "snapshot", data }))
+      map((data) => ({ type: 'snapshot', data })),
     );
 
     const heartbeat: Observable<MessageEvent> = interval(SSE_HEARTBEAT_MS).pipe(
-      map(() => ({ type: "heartbeat", data: {} satisfies object }))
+      map(() => ({ type: 'heartbeat', data: {} satisfies object })),
     );
 
-    this.shared$ = merge(snapshots, heartbeat).pipe(
-      shareReplay({ bufferSize: 1, refCount: true })
-    );
+    this.shared$ = merge(snapshots, heartbeat).pipe(shareReplay({ bufferSize: 1, refCount: true }));
   }
 
   @Get()
@@ -77,19 +75,19 @@ export class StatusController {
   // public. Each carries its own `@UseGuards` rather than one decorator on the
   // class, because a class-level guard would also close `@Get()` and the SSE
   // stream, and the status dashboard is meant to be readable by anyone.
-  @Post("sync")
+  @Post('sync')
   @UseGuards(OwnerGuard)
   triggerSync(): SyncTriggerResult {
     return this.matchSync.triggerNow();
   }
 
-  @Post("sync/pause")
+  @Post('sync/pause')
   @UseGuards(OwnerGuard)
   pauseSync(): SyncStatus {
     return this.matchSync.setEnabled(false);
   }
 
-  @Post("sync/resume")
+  @Post('sync/resume')
   @UseGuards(OwnerGuard)
   resumeSync(): SyncStatus {
     return this.matchSync.setEnabled(true);
@@ -98,7 +96,7 @@ export class StatusController {
   // Granular against the match-sync trigger above: patch notes are a different
   // upstream on a different schedule, and the reason to force one is a patch
   // that just went live rather than a match that is missing.
-  @Post("sync/patches")
+  @Post('sync/patches')
   @UseGuards(OwnerGuard)
   triggerPatchSync(): SyncJobTriggerResult {
     return this.patches.triggerSync();
@@ -108,13 +106,13 @@ export class StatusController {
   // - "snapshot" every 2 s (reservoir + counts shift quickly under load)
   // - "tick" when a sync tick completes (rare event, ~every 5 min)
   // - "heartbeat" every 30 s so idle proxies don't drop the connection
-  @Sse("stream")
+  @Sse('stream')
   stream(): Observable<MessageEvent> {
     // Ticks stay per-subscriber: `forSyncTick()` is already a multicast Subject,
     // so subscribing costs an observer entry rather than a timer or a query.
     const ticks: Observable<MessageEvent> = this.events
       .forSyncTick()
-      .pipe(map((tick) => ({ type: "tick", data: tick })));
+      .pipe(map((tick) => ({ type: 'tick', data: tick })));
 
     return merge(this.shared$, ticks);
   }

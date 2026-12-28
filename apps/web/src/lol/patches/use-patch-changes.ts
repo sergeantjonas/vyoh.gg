@@ -1,8 +1,8 @@
-import { HttpError } from "@/lib/http-error";
-import { queryOptions, useQuery } from "@tanstack/react-query";
-import type { PatchChangesResponse } from "@vyoh/shared";
+import { HttpError } from '@/lib/http-error';
+import { queryOptions, useQuery } from '@tanstack/react-query';
+import type { PatchChangesResponse } from '@vyoh/shared';
 
-import { API_URL } from "@/lib/api-url";
+import { API_URL } from '@/lib/api-url';
 
 async function fetchPatchChanges(version: string): Promise<PatchChangesResponse> {
   const url = `${API_URL}/lol/patches/${encodeURIComponent(version)}/changes`;
@@ -11,7 +11,7 @@ async function fetchPatchChanges(version: string): Promise<PatchChangesResponse>
     let message = `HTTP ${res.status}`;
     try {
       const body = (await res.json()) as { message?: string };
-      if (typeof body?.message === "string") message = body.message;
+      if (typeof body?.message === 'string') message = body.message;
     } catch {
       // not JSON — keep fallback
     }
@@ -31,7 +31,7 @@ async function fetchPatchChanges(version: string): Promise<PatchChangesResponse>
 // component still renders its pending branch.
 export function patchChangesQueryOptions(version: string) {
   return queryOptions({
-    queryKey: ["lol", "patches", "changes", version],
+    queryKey: ['lol', 'patches', 'changes', version],
     queryFn: () => fetchPatchChanges(version),
     staleTime: Number.POSITIVE_INFINITY,
   });

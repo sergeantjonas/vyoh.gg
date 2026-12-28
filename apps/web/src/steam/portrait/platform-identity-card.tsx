@@ -1,17 +1,17 @@
-import { FactCard } from "@/steam/_shared/fact-card";
-import { FactCardData } from "@/steam/_shared/fact-card-data";
-import { useSteamPlatformMix } from "@/steam/use-platform-mix";
-import type { SteamPlatform, SteamPlatformMix } from "@vyoh/shared";
-import { formatPercent, formatPlaytime } from "@vyoh/shared";
-import { useSteamPortrait } from "./use-portrait";
+import { FactCard } from '@/steam/_shared/fact-card';
+import { FactCardData } from '@/steam/_shared/fact-card-data';
+import { useSteamPlatformMix } from '@/steam/use-platform-mix';
+import type { SteamPlatform, SteamPlatformMix } from '@vyoh/shared';
+import { formatPercent, formatPlaytime } from '@vyoh/shared';
+import { useSteamPortrait } from './use-portrait';
 
-const TITLE = "Platform";
+const TITLE = 'Platform';
 
 const PLATFORM_LABEL: Record<SteamPlatform, string> = {
-  windows: "Windows",
-  mac: "macOS",
-  linux: "Linux",
-  deck: "Steam Deck",
+  windows: 'Windows',
+  mac: 'macOS',
+  linux: 'Linux',
+  deck: 'Steam Deck',
 };
 
 // Below this the unattributed remainder is rounding, above it the card would
@@ -20,10 +20,10 @@ const COVERAGE_GAP_FLOOR = 0.05;
 
 function minutesByPlatform(mix: SteamPlatformMix): Array<[SteamPlatform, number]> {
   return [
-    ["windows", mix.windowsMinutes],
-    ["mac", mix.macMinutes],
-    ["linux", mix.linuxMinutes],
-    ["deck", mix.deckMinutes],
+    ['windows', mix.windowsMinutes],
+    ['mac', mix.macMinutes],
+    ['linux', mix.linuxMinutes],
+    ['deck', mix.deckMinutes],
   ];
 }
 
@@ -60,13 +60,13 @@ export function PlatformIdentityCard() {
         const coverageNote =
           lifetimeMinutes > 0 && uncovered / lifetimeMinutes > COVERAGE_GAP_FLOOR
             ? ` Steam attributes ${formatPercent(mix.totalMinutes / lifetimeMinutes)} of your lifetime playtime to a platform at all.`
-            : "";
+            : '';
 
         return (
           <FactCard
             title={TITLE}
             metric={others.length + 1}
-            metricLabel={{ singular: "platform", plural: "platforms" }}
+            metricLabel={{ singular: 'platform', plural: 'platforms' }}
             verdict={
               others.length === 0
                 ? `${PLATFORM_LABEL[dominant]}, exclusively.`
@@ -75,7 +75,7 @@ export function PlatformIdentityCard() {
             prescription={
               others.length === 0
                 ? `All ${formatPlaytime(mix.totalMinutes)} of tracked per-OS playtime, on one machine.${coverageNote}`
-                : `Also tracked: ${others.map(([platform, minutes]) => `${PLATFORM_LABEL[platform]} ${formatPercent(minutes / mix.totalMinutes)}`).join(", ")}.${coverageNote}`
+                : `Also tracked: ${others.map(([platform, minutes]) => `${PLATFORM_LABEL[platform]} ${formatPercent(minutes / mix.totalMinutes)}`).join(', ')}.${coverageNote}`
             }
           />
         );

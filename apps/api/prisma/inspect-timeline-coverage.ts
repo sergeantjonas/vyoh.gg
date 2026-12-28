@@ -1,6 +1,6 @@
-import "dotenv/config";
-import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient } from "@prisma/client";
+import 'dotenv/config';
+import { PrismaPg } from '@prisma/adapter-pg';
+import { PrismaClient } from '@prisma/client';
 
 async function main() {
   const prisma = new PrismaClient({
@@ -28,12 +28,11 @@ async function main() {
     ORDER BY s."gameName"
   `;
 
-  console.log("Timeline projection coverage (per account):");
+  console.log('Timeline projection coverage (per account):');
   for (const r of rows) {
-    const pct =
-      Number(r.total) > 0 ? Math.round((Number(r.projected) / Number(r.total)) * 100) : 0;
+    const pct = Number(r.total) > 0 ? Math.round((Number(r.projected) / Number(r.total)) * 100) : 0;
     console.log(
-      `  ${r.gameName.padEnd(20)} total=${r.total}  projected=${r.projected} (${pct}%)  empty=${r.empty}`
+      `  ${r.gameName.padEnd(20)} total=${r.total}  projected=${r.projected} (${pct}%)  empty=${r.empty}`,
     );
   }
 

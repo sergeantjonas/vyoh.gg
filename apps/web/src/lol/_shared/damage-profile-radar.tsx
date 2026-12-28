@@ -1,8 +1,8 @@
-import { CHART_AXIS, CHART_GRID, CHART_SERIES } from "@/lib/chart-palette";
-import { useAccountFromSlug } from "@/lol/_shared/account/use-account-from-slug";
-import { ConclusionCard } from "@/lol/_shared/ui/conclusion-card";
-import { useDamageProfile } from "@/lol/_shared/use-damage-profile";
-import type { DamageProfile } from "@vyoh/shared";
+import { CHART_AXIS, CHART_GRID, CHART_SERIES } from '@/lib/chart-palette';
+import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
+import { ConclusionCard } from '@/lol/_shared/ui/conclusion-card';
+import { useDamageProfile } from '@/lol/_shared/use-damage-profile';
+import type { DamageProfile } from '@vyoh/shared';
 import {
   PolarAngleAxis,
   PolarGrid,
@@ -10,7 +10,7 @@ import {
   Radar,
   RadarChart,
   ResponsiveContainer,
-} from "recharts";
+} from 'recharts';
 
 // Enough games for the share averages to settle. Matches the champion-detail
 // sibling tiles (lane-phase, rune-diversity); the profile-wide scope clears it
@@ -24,12 +24,12 @@ const MIN_GAMES = 5;
 // DamageProfile type doc.
 const AXES = [
   {
-    label: "Damage",
-    noun: "damage to champions",
+    label: 'Damage',
+    noun: 'damage to champions',
     get: (d: DamageProfile) => d.damageShare,
   },
-  { label: "Vision", noun: "vision score", get: (d: DamageProfile) => d.visionShare },
-  { label: "CS", noun: "CS", get: (d: DamageProfile) => d.csShare },
+  { label: 'Vision', noun: 'vision score', get: (d: DamageProfile) => d.visionShare },
+  { label: 'CS', noun: 'CS', get: (d: DamageProfile) => d.csShare },
 ] as const;
 
 const pct = (share: number) => Math.round(share * 100);
@@ -99,12 +99,7 @@ export function DamageProfileRadar({
                   with the data shape. */}
               <PolarGrid stroke={CHART_GRID} strokeOpacity={0.4} />
               <PolarAngleAxis dataKey="axis" tick={{ fontSize: 11, fill: CHART_AXIS }} />
-              <PolarRadiusAxis
-                domain={[0, 2.5]}
-                tickCount={3}
-                tick={false}
-                axisLine={false}
-              />
+              <PolarRadiusAxis domain={[0, 2.5]} tickCount={3} tick={false} axisLine={false} />
               {/* Dashed reference polygon = an even five-way split (the 20% ring). */}
               <Radar
                 dataKey="even"
@@ -130,9 +125,7 @@ export function DamageProfileRadar({
                 <span className="text-[10px] uppercase tracking-wide text-muted-foreground/70">
                   {a.label}
                 </span>
-                <span className="text-sm font-semibold tabular-nums">
-                  {pct(a.get(data))}%
-                </span>
+                <span className="text-sm font-semibold tabular-nums">{pct(a.get(data))}%</span>
               </div>
             ))}
           </div>

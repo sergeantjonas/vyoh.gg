@@ -1,5 +1,5 @@
-import { useActiveScrollContainer } from "@/lib/scroll-container-context";
-import { useEffect, useRef, useState } from "react";
+import { useActiveScrollContainer } from '@/lib/scroll-container-context';
+import { useEffect, useRef, useState } from 'react';
 
 /**
  * Returns `[scrolledPast, refCallback]`. Spread the callback as `ref={...}` on
@@ -19,7 +19,7 @@ export function useHeroScrolledPast(
   // render order and would otherwise resolve `useActiveScrollContainer` to
   // <main>. Undefined / null falls back to the context (and ultimately
   // <main>).
-  explicitScrollEl?: HTMLElement | null
+  explicitScrollEl?: HTMLElement | null,
 ): [boolean, (el: HTMLElement | null) => void] {
   const [scrolledPast, setScrolledPast] = useState(false);
   const [heroEl, setHeroEl] = useState<HTMLElement | null>(null);
@@ -35,12 +35,9 @@ export function useHeroScrolledPast(
       // Prefer the most-local sticky chrome above the hero — when in a detail
       // panel, that's the panel header; on standalone pages, the account
       // header. Falls back to a hard estimate if neither is mounted.
-      const panelHeader = document.querySelector(
-        "[data-panel-header]"
-      ) as HTMLElement | null;
+      const panelHeader = document.querySelector('[data-panel-header]') as HTMLElement | null;
       const referenceEl =
-        panelHeader ??
-        (document.querySelector("[data-account-header]") as HTMLElement | null);
+        panelHeader ?? (document.querySelector('[data-account-header]') as HTMLElement | null);
       const referenceBottom = referenceEl?.getBoundingClientRect().bottom ?? 96;
       const heroRect = heroEl.getBoundingClientRect();
       const heroMid = heroRect.top + heroRect.height / 2;
@@ -58,8 +55,8 @@ export function useHeroScrolledPast(
     // Evaluate once in case the page loaded with the hero already scrolled past.
     onScroll();
 
-    scrollEl.addEventListener("scroll", onScroll, { passive: true });
-    return () => scrollEl.removeEventListener("scroll", onScroll);
+    scrollEl.addEventListener('scroll', onScroll, { passive: true });
+    return () => scrollEl.removeEventListener('scroll', onScroll);
   }, [heroEl, scrollEl]);
 
   return [scrolledPast, setHeroEl];

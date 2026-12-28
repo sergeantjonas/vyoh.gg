@@ -1,15 +1,10 @@
-import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { toastSuccess } from "@/lib/toast";
-import type { AdminLolAccount, AdminPurgePreview } from "@vyoh/shared";
-import { useState } from "react";
-import { useAdminPurgePreview, usePurgeAccount } from "./use-admin-accounts";
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { toastSuccess } from '@/lib/toast';
+import type { AdminLolAccount, AdminPurgePreview } from '@vyoh/shared';
+import { useState } from 'react';
+import { useAdminPurgePreview, usePurgeAccount } from './use-admin-accounts';
 
 /**
  * Rounded hard, and never to more than three significant figures. The number it
@@ -17,7 +12,7 @@ import { useAdminPurgePreview, usePurgeAccount } from "./use-admin-accounts";
  * dress a guess up as a measurement.
  */
 function approxSize(bytes: number): string {
-  if (bytes < 1_000_000) return "under 1 MB";
+  if (bytes < 1_000_000) return 'under 1 MB';
   const mb = bytes / 1_000_000;
   if (mb < 1000) return `~${Math.round(mb)} MB`;
   return `~${(mb / 1000).toFixed(1)} GB`;
@@ -40,15 +35,15 @@ export function PurgeAccountDialog({
   account: AdminLolAccount | null;
   onClose: () => void;
 }) {
-  const [typed, setTyped] = useState("");
+  const [typed, setTyped] = useState('');
   const preview = useAdminPurgePreview(account?.slug ?? null);
   const purge = usePurgeAccount();
 
-  const label = account ? `${account.gameName}#${account.tagLine}` : "";
+  const label = account ? `${account.gameName}#${account.tagLine}` : '';
   const confirmed = account !== null && typed === account.slug;
 
   const close = () => {
-    setTyped("");
+    setTyped('');
     purge.reset();
     onClose();
   };
@@ -58,9 +53,8 @@ export function PurgeAccountDialog({
       <DialogContent className="p-5">
         <DialogTitle>Purge {label}</DialogTitle>
         <DialogDescription>
-          Deletes the account's match history, rank snapshots and cached details. This
-          cannot be undone — re-adding the Riot ID gives you an empty account, not this
-          one.
+          Deletes the account's match history, rank snapshots and cached details. This cannot be
+          undone — re-adding the Riot ID gives you an empty account, not this one.
         </DialogDescription>
 
         {account && (
@@ -79,8 +73,7 @@ export function PurgeAccountDialog({
 
             <label htmlFor="purge-confirm" className="flex flex-col gap-1 text-sm">
               <span>
-                Type <code className="font-medium text-foreground">{account.slug}</code>{" "}
-                to confirm
+                Type <code className="font-medium text-foreground">{account.slug}</code> to confirm
               </span>
               <Input
                 id="purge-confirm"
@@ -115,16 +108,14 @@ export function PurgeAccountDialog({
                     { slug: account.slug, confirm: typed },
                     {
                       onSuccess: (result) => {
-                        void toastSuccess(
-                          `Purged ${label} — ${result.matches} match(es) removed`
-                        );
+                        void toastSuccess(`Purged ${label} — ${result.matches} match(es) removed`);
                         close();
                       },
-                    }
+                    },
                   )
                 }
               >
-                {purge.isPending ? "Purging…" : "Purge everything"}
+                {purge.isPending ? 'Purging…' : 'Purge everything'}
               </Button>
             </div>
           </div>
@@ -150,10 +141,10 @@ function PreviewCounts({ preview }: { preview: AdminPurgePreview }) {
   }
 
   const lines: [string, number][] = [
-    ["Matches", preview.matches],
-    ["Rank snapshots", preview.rankSnapshots],
-    ["Cached match details", preview.detailCacheRows],
-    ["Cached timelines", preview.timelineCacheRows],
+    ['Matches', preview.matches],
+    ['Rank snapshots', preview.rankSnapshots],
+    ['Cached match details', preview.detailCacheRows],
+    ['Cached timelines', preview.timelineCacheRows],
   ];
 
   return (
@@ -162,15 +153,13 @@ function PreviewCounts({ preview }: { preview: AdminPurgePreview }) {
         {lines.map(([name, count]) => (
           <div key={name} className="contents">
             <dt className="text-muted-foreground">{name}</dt>
-            <dd className="text-right font-medium tabular-nums">
-              {count.toLocaleString("en-GB")}
-            </dd>
+            <dd className="text-right font-medium tabular-nums">{count.toLocaleString('en-GB')}</dd>
           </div>
         ))}
       </dl>
       <p className="mt-2 border-t pt-2 text-xs text-muted-foreground">
-        Frees {approxSize(preview.estimatedBytes)}. Cached rows are only counted when no
-        other tracked account played the same game.
+        Frees {approxSize(preview.estimatedBytes)}. Cached rows are only counted when no other
+        tracked account played the same game.
       </p>
     </div>
   );

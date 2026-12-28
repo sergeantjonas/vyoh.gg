@@ -1,30 +1,27 @@
-import { Separator } from "@/components/ui/separator";
-import { ChampionSquareIcon } from "@/lol/_shared/assets/champion-square-icon";
+import { Separator } from '@/components/ui/separator';
+import { ChampionSquareIcon } from '@/lol/_shared/assets/champion-square-icon';
 import {
   useChampionAliasFromName,
   useChampionName,
   useChampions,
-} from "@/lol/champions/use-champions";
-import { useMatchWindow } from "@/lol/matches/match-window-context";
-import { AbilityChangeList } from "@/lol/patches/ability-change-list";
-import { useCurrentPatchChanges } from "@/lol/patches/use-current-patch-changes";
-import { Link } from "@tanstack/react-router";
-import { type MatchSummary, excludeRemakes } from "@vyoh/shared";
-import { X } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+} from '@/lol/champions/use-champions';
+import { useMatchWindow } from '@/lol/matches/match-window-context';
+import { AbilityChangeList } from '@/lol/patches/ability-change-list';
+import { useCurrentPatchChanges } from '@/lol/patches/use-current-patch-changes';
+import { Link } from '@tanstack/react-router';
+import { type MatchSummary, excludeRemakes } from '@vyoh/shared';
+import { X } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
 
 const TOP_N = 5;
 const MAX_LINES_PER_CHAMPION = 6;
-const STORAGE_PREFIX = "vyoh:patch-notice-dismissed:";
+const STORAGE_PREFIX = 'vyoh:patch-notice-dismissed:';
 
 // Pick the user's most-played wiki champion names from the current match
 // window. Riot's internal aliases (e.g. "MonkeyKing", "LeeSin") are
 // resolved to the wiki display name ("Wukong", "Lee Sin") so the API can
 // match against `ChampionPatchChange.championKey` verbatim.
-function topWikiChampions(
-  matches: MatchSummary[],
-  resolve: (alias: string) => string
-): string[] {
+function topWikiChampions(matches: MatchSummary[], resolve: (alias: string) => string): string[] {
   const counts = new Map<string, number>();
   for (const m of excludeRemakes(matches)) {
     counts.set(m.champion, (counts.get(m.champion) ?? 0) + 1);
@@ -36,18 +33,18 @@ function topWikiChampions(
 }
 
 function isDismissed(patchVersion: string): boolean {
-  if (typeof window === "undefined") return false;
+  if (typeof window === 'undefined') return false;
   try {
-    return window.localStorage.getItem(`${STORAGE_PREFIX}${patchVersion}`) === "1";
+    return window.localStorage.getItem(`${STORAGE_PREFIX}${patchVersion}`) === '1';
   } catch {
     return false;
   }
 }
 
 function markDismissed(patchVersion: string): void {
-  if (typeof window === "undefined") return;
+  if (typeof window === 'undefined') return;
   try {
-    window.localStorage.setItem(`${STORAGE_PREFIX}${patchVersion}`, "1");
+    window.localStorage.setItem(`${STORAGE_PREFIX}${patchVersion}`, '1');
   } catch {
     // localStorage may be blocked (private mode, quota); silently ignore —
     // the user will see the callout again next mount.
@@ -128,14 +125,10 @@ export function ProfilePatchNotice({ accountSlug }: { accountSlug: string }) {
           const hiddenCount = group.changes.length - visibleCount;
           return (
             <div key={group.champion}>
-              {data.changes.length > 1 && idx > 0 && (
-                <Separator className="my-3 bg-border/50" />
-              )}
+              {data.changes.length > 1 && idx > 0 && <Separator className="my-3 bg-border/50" />}
               <div className="flex gap-3">
                 <ChampionSquareIcon
-                  championName={
-                    group.championAlias ?? championAliasFromName(group.champion)
-                  }
+                  championName={group.championAlias ?? championAliasFromName(group.champion)}
                   alt={group.champion}
                   className="size-9 shrink-0 rounded-md"
                 />
@@ -154,8 +147,8 @@ export function ProfilePatchNotice({ accountSlug }: { accountSlug: string }) {
                       className="mt-1 cursor-pointer text-xs text-muted-foreground/70 underline-offset-2 transition-colors hover:text-foreground hover:underline"
                     >
                       {isExpanded
-                        ? "Show less"
-                        : `+${hiddenCount} more ${hiddenCount === 1 ? "change" : "changes"}`}
+                        ? 'Show less'
+                        : `+${hiddenCount} more ${hiddenCount === 1 ? 'change' : 'changes'}`}
                     </button>
                   ) : null}
                 </div>

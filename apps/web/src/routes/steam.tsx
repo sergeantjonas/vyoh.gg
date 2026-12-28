@@ -1,35 +1,26 @@
-import { IdentityLink } from "@/_shared/section-layout/identity-link";
-import type { SectionTab } from "@/_shared/section-layout/section-nav";
-import { SectionLiveChip } from "@/_shared/section-layout/section-nav";
-import { SectionShell } from "@/_shared/section-layout/section-shell";
-import { useSectionShellState } from "@/_shared/section-layout/section-shell-context";
-import { NotFound } from "@/components/not-found";
-import { routeMeta } from "@/lib/route-meta";
-import { useScrollResetOnNav } from "@/lib/use-scroll-reset-on-nav";
-import { SteamPreferences } from "@/steam/_shared/steam-preferences";
-import { NewPurchasePrompt } from "@/steam/curation/new-purchase-prompt";
-import { ActiveGameProvider, useActiveGame } from "@/steam/library/active-game-context";
-import { steamLiveTab } from "@/steam/live-tab";
-import { SteamProfileBackdrop } from "@/steam/profile-backdrop";
+import { IdentityLink } from '@/_shared/section-layout/identity-link';
+import type { SectionTab } from '@/_shared/section-layout/section-nav';
+import { SectionLiveChip } from '@/_shared/section-layout/section-nav';
+import { SectionShell } from '@/_shared/section-layout/section-shell';
+import { useSectionShellState } from '@/_shared/section-layout/section-shell-context';
+import { NotFound } from '@/components/not-found';
+import { routeMeta } from '@/lib/route-meta';
+import { useScrollResetOnNav } from '@/lib/use-scroll-reset-on-nav';
+import { SteamPreferences } from '@/steam/_shared/steam-preferences';
+import { NewPurchasePrompt } from '@/steam/curation/new-purchase-prompt';
+import { ActiveGameProvider, useActiveGame } from '@/steam/library/active-game-context';
+import { steamLiveTab } from '@/steam/live-tab';
+import { SteamProfileBackdrop } from '@/steam/profile-backdrop';
 import {
   STEAM_IDENTITY_AVATAR_MORPH_ID,
   STEAM_IDENTITY_NAME_MORPH_ID,
-} from "@/steam/profile/identity-layout";
-import { runSteamIdentityMorphNav } from "@/steam/profile/identity-morph-nav";
-import {
-  STEAM_STRIP_SEGMENTS,
-  type SteamTabSegment,
-  isSteamTabActive,
-} from "@/steam/tabs";
-import { useSteamPlayerState } from "@/steam/use-player-state";
-import { useSafariSlideDirection } from "@/steam/use-safari-slide-direction";
-import { useSteamSummary } from "@/steam/use-steam-summary";
-import {
-  Outlet,
-  createFileRoute,
-  useNavigate,
-  useRouterState,
-} from "@tanstack/react-router";
+} from '@/steam/profile/identity-layout';
+import { runSteamIdentityMorphNav } from '@/steam/profile/identity-morph-nav';
+import { STEAM_STRIP_SEGMENTS, type SteamTabSegment, isSteamTabActive } from '@/steam/tabs';
+import { useSteamPlayerState } from '@/steam/use-player-state';
+import { useSafariSlideDirection } from '@/steam/use-safari-slide-direction';
+import { useSteamSummary } from '@/steam/use-steam-summary';
+import { Outlet, createFileRoute, useNavigate, useRouterState } from '@tanstack/react-router';
 import {
   CalendarClock,
   Clock,
@@ -39,18 +30,18 @@ import {
   ListChecks,
   type LucideIcon,
   Trophy,
-} from "lucide-react";
-import { m, useReducedMotion } from "motion/react";
-import type { MouseEvent } from "react";
-import { useCallback, useEffect } from "react";
+} from 'lucide-react';
+import { m, useReducedMotion } from 'motion/react';
+import type { MouseEvent } from 'react';
+import { useCallback, useEffect } from 'react';
 
-export const Route = createFileRoute("/steam")({
+export const Route = createFileRoute('/steam')({
   component: SteamLayout,
   notFoundComponent: NotFound,
   head: () =>
     routeMeta({
-      title: "Steam · vyoh.gg",
-      description: "Steam library, achievements, and wishlist on vyoh.gg.",
+      title: 'Steam · vyoh.gg',
+      description: 'Steam library, achievements, and wishlist on vyoh.gg.',
     }),
 });
 
@@ -58,20 +49,20 @@ export const Route = createFileRoute("/steam")({
 // added to STEAM_TAB_SEGMENTS without chrome here is a type error rather than
 // a tab the router knows about and the strip never renders.
 const TAB_CHROME = {
-  "": { to: "/steam", label: "Profile", Icon: LayoutDashboard, exact: true },
-  portrait: { to: "/steam/portrait", label: "Portrait", Icon: Fingerprint, exact: false },
-  sessions: { to: "/steam/sessions", label: "Sessions", Icon: Clock, exact: false },
-  library: { to: "/steam/library", label: "Library", Icon: Library, exact: false },
-  wishlist: { to: "/steam/wishlist", label: "Wishlist", Icon: ListChecks, exact: false },
+  '': { to: '/steam', label: 'Profile', Icon: LayoutDashboard, exact: true },
+  portrait: { to: '/steam/portrait', label: 'Portrait', Icon: Fingerprint, exact: false },
+  sessions: { to: '/steam/sessions', label: 'Sessions', Icon: Clock, exact: false },
+  library: { to: '/steam/library', label: 'Library', Icon: Library, exact: false },
+  wishlist: { to: '/steam/wishlist', label: 'Wishlist', Icon: ListChecks, exact: false },
   upcoming: {
-    to: "/steam/upcoming",
-    label: "Upcoming",
+    to: '/steam/upcoming',
+    label: 'Upcoming',
     Icon: CalendarClock,
     exact: false,
   },
   achievements: {
-    to: "/steam/achievements",
-    label: "Achievements",
+    to: '/steam/achievements',
+    label: 'Achievements',
     Icon: Trophy,
     exact: false,
   },
@@ -105,17 +96,16 @@ function SteamLayout() {
     // Panel-aware: both directions (list↔panel + panel↔panel sub-nav) skip
     // the top-reset because the list stays mounted under the panel. Mirrors
     // the LoL matches and champions skip-pairs.
-    { listPath: "/steam/library", detailPrefix: "/steam/library/" },
+    { listPath: '/steam/library', detailPrefix: '/steam/library/' },
   ]);
 
-  const inLibrarySubtree =
-    pathname === "/steam/library" || pathname.startsWith("/steam/library/");
+  const inLibrarySubtree = pathname === '/steam/library' || pathname.startsWith('/steam/library/');
 
   // Publish the section header's bottom y as `--account-header-h` so the
   // detail-panel `SlidePanel` can dock under it (otherwise the panel covers
   // the section tab strip). Same pattern as LoL's `$accountSlug.tsx`.
   const onHeaderRect = useCallback((rect: DOMRect) => {
-    document.documentElement.style.setProperty("--account-header-h", `${rect.bottom}px`);
+    document.documentElement.style.setProperty('--account-header-h', `${rect.bottom}px`);
   }, []);
 
   // Profile↔tab navigations morph the avatar + persona name between the
@@ -146,7 +136,7 @@ function SteamLayout() {
     active: isSteamTabActive(tab, pathname),
     onSelect: morphSelect(tab.to, false),
   }));
-  const profile = TAB_CHROME[""];
+  const profile = TAB_CHROME[''];
   const steamIndexTab: SectionTab = {
     to: profile.to,
     label: profile.label,
@@ -160,7 +150,7 @@ function SteamLayout() {
       <GameListReturnReset inSubtree={inLibrarySubtree} />
       <SteamProfileBackdrop>
         <SectionShell
-          identity={<SteamIdentity onProfileClick={morphSelect("/steam", true)} />}
+          identity={<SteamIdentity onProfileClick={morphSelect('/steam', true)} />}
           // Reset the scroll-driven compact state on every nav (see the
           // SectionShell prop comment for the full why).
           pathname={pathname}
@@ -168,7 +158,7 @@ function SteamLayout() {
           // that owns identity at scroll-top — the strip's identity slot
           // resolves to null there until the user scrolls. Same role as LoL's
           // `isProfileIndex` flag.
-          heroOwnsIdentity={pathname === "/steam" || pathname === "/steam/"}
+          heroOwnsIdentity={pathname === '/steam' || pathname === '/steam/'}
           tabs={steamTabs}
           indexTab={steamIndexTab}
           tabIndicatorId="steam-tab-indicator"
@@ -194,9 +184,9 @@ function SteamLayout() {
             <div
               key={pathname}
               className={
-                safariSlideDir === "left"
-                  ? "safari-slide-in-from-right"
-                  : "safari-slide-in-from-left"
+                safariSlideDir === 'left'
+                  ? 'safari-slide-in-from-right'
+                  : 'safari-slide-in-from-left'
               }
             >
               <Outlet />
@@ -230,7 +220,7 @@ function SteamIdentity({
   const prefersReducedMotion = useReducedMotion();
   const { data: summary } = useSteamSummary();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const isProfileIndex = pathname === "/steam" || pathname === "/steam/";
+  const isProfileIndex = pathname === '/steam' || pathname === '/steam/';
 
   // On the Profile landing the cinematic hero owns the identity until the page
   // scrolls; the strip stays empty so we don't double-render avatar + persona
@@ -251,7 +241,7 @@ function SteamIdentity({
   return (
     <IdentityLink
       to="/steam"
-      label={summary ? `${summary.personaName} — Steam profile` : "Steam profile"}
+      label={summary ? `${summary.personaName} — Steam profile` : 'Steam profile'}
       onClick={onProfileClick}
     >
       {summary ? (

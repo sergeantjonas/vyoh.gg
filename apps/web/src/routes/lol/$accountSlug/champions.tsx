@@ -1,44 +1,41 @@
-import { EmptyMatchesIllustration, EmptyState } from "@/components/empty-state";
-import { routeMeta } from "@/lib/route-meta";
-import { TOOLTIP_CONTENT_COMPACT } from "@/lib/tooltip";
-import { cn } from "@/lib/utils";
-import { withReorderViewTransition } from "@/lib/view-transition-nav";
-import { useAccountFromSlug } from "@/lol/_shared/account/use-account-from-slug";
+import { EmptyMatchesIllustration, EmptyState } from '@/components/empty-state';
+import { routeMeta } from '@/lib/route-meta';
+import { TOOLTIP_CONTENT_COMPACT } from '@/lib/tooltip';
+import { cn } from '@/lib/utils';
+import { withReorderViewTransition } from '@/lib/view-transition-nav';
+import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
 import {
   ROLE_LABEL,
   ROLE_ORDER,
   RoleIcon,
   type RolePosition,
   isRolePosition,
-} from "@/lol/_shared/assets/role-icon";
-import {
-  filterToSerious,
-  useSeriousQueues,
-} from "@/lol/_shared/serious-queues/serious-queues";
-import { ChampionPoolDrift } from "@/lol/champions/champion-pool-drift";
+} from '@/lol/_shared/assets/role-icon';
+import { filterToSerious, useSeriousQueues } from '@/lol/_shared/serious-queues/serious-queues';
+import { ChampionPoolDrift } from '@/lol/champions/champion-pool-drift';
 import {
   CHAMPION_SORT_OPTIONS,
   type ChampionSortOption,
   ChampionSortSelector,
-} from "@/lol/champions/champion-sort-selector";
-import { aggregateChampionStats } from "@/lol/champions/champion-stats";
-import { ChampionTable } from "@/lol/champions/champion-table";
-import { ChampionsSkeleton } from "@/lol/champions/champions-skeleton";
-import { useCachedMatchesWindow } from "@/lol/matches/use-matches";
-import * as TooltipPrimitive from "@radix-ui/react-tooltip";
-import { Outlet, createFileRoute, useNavigate, useSearch } from "@tanstack/react-router";
-import { CHAMPION_DETAIL_WINDOW } from "@vyoh/shared";
-import { useEffect, useMemo, useState } from "react";
+} from '@/lol/champions/champion-sort-selector';
+import { aggregateChampionStats } from '@/lol/champions/champion-stats';
+import { ChampionTable } from '@/lol/champions/champion-table';
+import { ChampionsSkeleton } from '@/lol/champions/champions-skeleton';
+import { useCachedMatchesWindow } from '@/lol/matches/use-matches';
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import { Outlet, createFileRoute, useNavigate, useSearch } from '@tanstack/react-router';
+import { CHAMPION_DETAIL_WINDOW } from '@vyoh/shared';
+import { useEffect, useMemo, useState } from 'react';
 
 interface ChampionsSearch {
   role?: RolePosition;
 }
 
-export const Route = createFileRoute("/lol/$accountSlug/champions")({
+export const Route = createFileRoute('/lol/$accountSlug/champions')({
   component: ChampionsLayout,
   validateSearch: (search: Record<string, unknown>): ChampionsSearch => {
     const raw = search.role;
-    const role = typeof raw === "string" && isRolePosition(raw) ? raw : undefined;
+    const role = typeof raw === 'string' && isRolePosition(raw) ? raw : undefined;
     return role !== undefined ? { role } : {};
   },
   head: ({ params }) =>
@@ -72,8 +69,8 @@ function RoleChipStrip({
                 aria-pressed={active}
                 aria-label={ROLE_LABEL[role]}
                 className={cn(
-                  "cursor-pointer rounded-md p-1 transition-opacity",
-                  active ? "bg-muted opacity-100" : "opacity-50 hover:opacity-100"
+                  'cursor-pointer rounded-md p-1 transition-opacity',
+                  active ? 'bg-muted opacity-100' : 'opacity-50 hover:opacity-100',
                 )}
               >
                 <RoleIcon position={role} className="size-4" />
@@ -120,33 +117,28 @@ function ChampionsLayout() {
     return role ? serious.filter((m) => m.teamPosition === role) : serious;
   }, [data, ids, role]);
 
-  const stats = useMemo(
-    () => (matches ? aggregateChampionStats(matches) : undefined),
-    [matches]
-  );
+  const stats = useMemo(() => (matches ? aggregateChampionStats(matches) : undefined), [matches]);
   const [sort, setSort] = useState<ChampionSortOption>(CHAMPION_SORT_OPTIONS[0].value);
 
   const setRole = (next: RolePosition | undefined) =>
     withReorderViewTransition(() =>
       navigate({
-        to: ".",
+        to: '.',
         search: (prev) => {
           const { role: _, ...rest } = prev;
           return next !== undefined ? { ...rest, role: next } : rest;
         },
-      })
+      }),
     );
 
   return (
     <div className="flex flex-col gap-3">
-      {matches && matches.length > 0 && (
-        <ChampionPoolDrift matches={matches} role={role} />
-      )}
+      {matches && matches.length > 0 && <ChampionPoolDrift matches={matches} role={role} />}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-sm font-medium text-muted-foreground">
           {matches
             ? `Aggregated over your last ${matches.length} games`
-            : "Loading champion stats…"}
+            : 'Loading champion stats…'}
         </h2>
         <div className="flex flex-wrap items-center gap-2">
           <RoleChipStrip value={role} onChange={setRole} />

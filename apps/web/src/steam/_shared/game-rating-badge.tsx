@@ -1,7 +1,7 @@
-import { TOOLTIP_CONTENT_COMPACT } from "@/lib/tooltip";
-import { cn } from "@/lib/utils";
-import * as TooltipPrimitive from "@radix-ui/react-tooltip";
-import type { SteamGameRating } from "@vyoh/shared";
+import { TOOLTIP_CONTENT_COMPACT } from '@/lib/tooltip';
+import { cn } from '@/lib/utils';
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import type { SteamGameRating } from '@vyoh/shared';
 
 // Editorial-only chip for the storefront age-rating block (ESRB / PEGI /
 // USK / …). A null rating is meaningful upstream (AO-rated titles skip ESRB
@@ -26,7 +26,7 @@ export function GameRatingBadge({
   // renders as a body name with no value next to it. Drop the chip rather
   // than render a half-filled badge.
   if (!rating.type || !rating.rating) return null;
-  const ageSuffix = rating.requiredAge > 0 ? ` · Ages ${rating.requiredAge}+` : "";
+  const ageSuffix = rating.requiredAge > 0 ? ` · Ages ${rating.requiredAge}+` : '';
   const descriptors = rating.descriptors;
   const hasDescriptors = descriptors.length > 0;
   return (
@@ -35,11 +35,11 @@ export function GameRatingBadge({
         <button
           type="button"
           aria-label={`${rating.type} ${rating.rating} rating${ageSuffix}${
-            hasDescriptors ? `, descriptors: ${descriptors.join(", ")}` : ""
+            hasDescriptors ? `, descriptors: ${descriptors.join(', ')}` : ''
           }`}
           className={cn(
-            "inline-flex cursor-help items-center gap-1.5 rounded-md border border-foreground/15 bg-foreground/5 px-2 py-1 text-xs font-semibold tracking-wide text-foreground/85 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none",
-            className
+            'inline-flex cursor-help items-center gap-1.5 rounded-md border border-foreground/15 bg-foreground/5 px-2 py-1 text-xs font-semibold tracking-wide text-foreground/85 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none',
+            className,
           )}
         >
           <span className="uppercase opacity-70">{rating.type}</span>
@@ -55,7 +55,7 @@ export function GameRatingBadge({
         <TooltipPrimitive.Content
           side="bottom"
           sideOffset={6}
-          className={cn(TOOLTIP_CONTENT_COMPACT, "max-w-xs bg-popover/90 px-2.5 py-2")}
+          className={cn(TOOLTIP_CONTENT_COMPACT, 'max-w-xs bg-popover/90 px-2.5 py-2')}
         >
           <p className="font-semibold">
             {rating.type} {rating.rating}

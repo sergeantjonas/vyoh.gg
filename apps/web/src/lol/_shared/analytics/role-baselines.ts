@@ -6,9 +6,9 @@
 // "is the user above or below the typical role floor?" without claiming
 // statistical authority. Numbers are rounded to readable values.
 
-import { type MatchSummary, excludeRemakes } from "@vyoh/shared";
+import { type MatchSummary, excludeRemakes } from '@vyoh/shared';
 
-export type Role = "TOP" | "JUNGLE" | "MIDDLE" | "BOTTOM" | "UTILITY";
+export type Role = 'TOP' | 'JUNGLE' | 'MIDDLE' | 'BOTTOM' | 'UTILITY';
 
 // Damage share = participant's totalDamageDealtToChampions divided by their
 // team's total. Sums to ~110% across roles because lanes overlap on damage
@@ -45,20 +45,20 @@ export const ROLE_CS_AT_10: Record<Role, number> = {
 };
 
 export const ROLE_LABEL: Record<Role, string> = {
-  TOP: "Top",
-  JUNGLE: "Jungle",
-  MIDDLE: "Middle",
-  BOTTOM: "Bottom",
-  UTILITY: "Support",
+  TOP: 'Top',
+  JUNGLE: 'Jungle',
+  MIDDLE: 'Middle',
+  BOTTOM: 'Bottom',
+  UTILITY: 'Support',
 };
 
 export function isRole(value: string): value is Role {
   return (
-    value === "TOP" ||
-    value === "JUNGLE" ||
-    value === "MIDDLE" ||
-    value === "BOTTOM" ||
-    value === "UTILITY"
+    value === 'TOP' ||
+    value === 'JUNGLE' ||
+    value === 'MIDDLE' ||
+    value === 'BOTTOM' ||
+    value === 'UTILITY'
   );
 }
 
@@ -67,7 +67,7 @@ export function isRole(value: string): value is Role {
 // games don't fit the comparison frame.
 export function aggregateByRole<T>(
   matches: readonly MatchSummary[],
-  pick: (m: MatchSummary) => T
+  pick: (m: MatchSummary) => T,
 ): Map<Role, T[]> {
   const out = new Map<Role, T[]>();
   for (const m of excludeRemakes(matches)) {

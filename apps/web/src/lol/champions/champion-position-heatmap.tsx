@@ -1,13 +1,13 @@
-import { TOOLTIP_CONTENT_COMPACT } from "@/lib/tooltip";
-import { cn } from "@/lib/utils";
-import { mapIconUrl } from "@/lol/_shared/assets/champion-icon";
-import { ConclusionCard } from "@/lol/_shared/ui/conclusion-card";
-import * as TooltipPrimitive from "@radix-ui/react-tooltip";
-import { ParentSize } from "@visx/responsive";
-import { scaleLinear } from "@visx/scale";
-import { type MatchSummary, excludeRemakes } from "@vyoh/shared";
-import { hexbin as d3Hexbin } from "d3-hexbin";
-import { useMemo, useState } from "react";
+import { TOOLTIP_CONTENT_COMPACT } from '@/lib/tooltip';
+import { cn } from '@/lib/utils';
+import { mapIconUrl } from '@/lol/_shared/assets/champion-icon';
+import { ConclusionCard } from '@/lol/_shared/ui/conclusion-card';
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import { ParentSize } from '@visx/responsive';
+import { scaleLinear } from '@visx/scale';
+import { type MatchSummary, excludeRemakes } from '@vyoh/shared';
+import { hexbin as d3Hexbin } from 'd3-hexbin';
+import { useMemo, useState } from 'react';
 
 // Sqrt opacity scale: peaks pop without burying the map under a solid wash
 // of color. Floor is intentionally near-zero so single-event hexes stay
@@ -29,9 +29,9 @@ const RIFT_MAX = 15000;
 // the grid feeling pixelated. Tunable.
 const HEX_RADIUS = 500;
 
-const TOOLTIP_CLASS = cn(TOOLTIP_CONTENT_COMPACT, "max-w-xs");
+const TOOLTIP_CLASS = cn(TOOLTIP_CONTENT_COMPACT, 'max-w-xs');
 
-type Mode = "deaths" | "kills";
+type Mode = 'deaths' | 'kills';
 
 interface Point {
   x: number;
@@ -54,13 +54,13 @@ interface Stats {
 // need team-side normalization (we'd have to track which side the user
 // played per match to call something "your jungle").
 function classifyZone(x: number, y: number): string {
-  if (Math.hypot(x - 9866, y - 4414) < 1800) return "dragon pit";
-  if (Math.hypot(x - 4979, y - 10471) < 1800) return "baron pit";
+  if (Math.hypot(x - 9866, y - 4414) < 1800) return 'dragon pit';
+  if (Math.hypot(x - 4979, y - 10471) < 1800) return 'baron pit';
   const midDist = Math.abs(x - y) / Math.SQRT2;
-  if (midDist < 1700) return "mid lane";
-  if (x < 3000 || y > 12000) return "top lane";
-  if (x > 12000 || y < 3000) return "bot lane";
-  return "the jungle";
+  if (midDist < 1700) return 'mid lane';
+  if (x < 3000 || y > 12000) return 'top lane';
+  if (x > 12000 || y < 3000) return 'bot lane';
+  return 'the jungle';
 }
 
 function collectStats(matches: readonly MatchSummary[], mode: Mode): Stats {
@@ -70,8 +70,8 @@ function collectStats(matches: readonly MatchSummary[], mode: Mode): Stats {
   let totalMatches = 0;
   for (const m of excludeRemakes(matches)) {
     totalMatches++;
-    const xs = mode === "deaths" ? m.deathXs : m.killXs;
-    const ys = mode === "deaths" ? m.deathYs : m.killYs;
+    const xs = mode === 'deaths' ? m.deathXs : m.killXs;
+    const ys = mode === 'deaths' ? m.deathYs : m.killYs;
     if (xs.length === 0) continue;
     matchesWithPosition++;
     for (let i = 0; i < xs.length; i++) {
@@ -88,11 +88,7 @@ function collectStats(matches: readonly MatchSummary[], mode: Mode): Stats {
   return { points, zoneCounts, matchesWithPosition, totalMatches };
 }
 
-function buildVerdict(
-  zoneCounts: Map<string, number>,
-  totalEvents: number,
-  noun: string
-): string {
+function buildVerdict(zoneCounts: Map<string, number>, totalEvents: number, noun: string): string {
   if (totalEvents === 0) return `No ${noun}s recorded yet on this champion.`;
   const sorted = [...zoneCounts.entries()].sort((a, b) => b[1] - a[1]);
   const top = sorted[0];
@@ -152,12 +148,12 @@ function HexHeatmap({
           range: [OPACITY_FLOOR, OPACITY_CEIL],
           clamp: true,
         });
-        const rgb = mode === "deaths" ? "244, 63, 94" : "52, 211, 153";
+        const rgb = mode === 'deaths' ? '244, 63, 94' : '52, 211, 153';
         const hexFill = (count: number) =>
           `rgba(${rgb}, ${opacityScale(Math.sqrt(count)).toFixed(3)})`;
 
         const hexPath = bin.hexagon();
-        const noun = mode === "deaths" ? "death" : "kill";
+        const noun = mode === 'deaths' ? 'death' : 'kill';
 
         return (
           <div className="relative" style={{ width: size, height: size }}>
@@ -188,16 +184,12 @@ function HexHeatmap({
                       d={hexPath}
                       transform={`translate(${b.x},${b.y})`}
                       fill={hexFill(b.length)}
-                      style={{ cursor: "default" }}
+                      style={{ cursor: 'default' }}
                     />
                   </TooltipPrimitive.Trigger>
                   <TooltipPrimitive.Portal>
-                    <TooltipPrimitive.Content
-                      side="top"
-                      sideOffset={4}
-                      className={TOOLTIP_CLASS}
-                    >
-                      <span className="font-medium tabular-nums">{b.length}</span>{" "}
+                    <TooltipPrimitive.Content side="top" sideOffset={4} className={TOOLTIP_CLASS}>
+                      <span className="font-medium tabular-nums">{b.length}</span>{' '}
                       <span className="text-muted-foreground">
                         {b.length === 1 ? noun : `${noun}s`}
                       </span>
@@ -213,27 +205,21 @@ function HexHeatmap({
   );
 }
 
-function ModeToggle({
-  mode,
-  onModeChange,
-}: {
-  mode: Mode;
-  onModeChange: (next: Mode) => void;
-}) {
+function ModeToggle({ mode, onModeChange }: { mode: Mode; onModeChange: (next: Mode) => void }) {
   return (
     <div className="flex gap-1">
-      {(["deaths", "kills"] as const).map((m) => (
+      {(['deaths', 'kills'] as const).map((m) => (
         <button
           key={m}
           type="button"
           onClick={() => onModeChange(m)}
           className={
             mode === m
-              ? "cursor-pointer rounded bg-foreground/10 px-2 py-0.5 text-xs text-foreground transition-colors"
-              : "cursor-pointer rounded px-2 py-0.5 text-xs text-muted-foreground transition-colors hover:text-foreground"
+              ? 'cursor-pointer rounded bg-foreground/10 px-2 py-0.5 text-xs text-foreground transition-colors'
+              : 'cursor-pointer rounded px-2 py-0.5 text-xs text-muted-foreground transition-colors hover:text-foreground'
           }
         >
-          {m === "deaths" ? "Deaths" : "Kills"}
+          {m === 'deaths' ? 'Deaths' : 'Kills'}
         </button>
       ))}
     </div>
@@ -250,7 +236,7 @@ export function ChampionPositionHeatmap({
    *  See "one level of glass" in repo-conventions. */
   frosted?: boolean;
 }) {
-  const [mode, setMode] = useState<Mode>("deaths");
+  const [mode, setMode] = useState<Mode>('deaths');
   const stats = useMemo(() => collectStats(matches, mode), [matches, mode]);
 
   if (stats.matchesWithPosition < MIN_MATCHES_WITH_POSITION) {
@@ -265,7 +251,7 @@ export function ChampionPositionHeatmap({
     );
   }
 
-  const noun = mode === "deaths" ? "death" : "kill";
+  const noun = mode === 'deaths' ? 'death' : 'kill';
   const verdict = buildVerdict(stats.zoneCounts, stats.points.length, noun);
 
   return (
@@ -281,11 +267,7 @@ export function ChampionPositionHeatmap({
             <ModeToggle mode={mode} onModeChange={setMode} />
           </div>
           <div className="mx-auto w-full max-w-md">
-            <HexHeatmap
-              points={stats.points}
-              mode={mode}
-              totalEvents={stats.points.length}
-            />
+            <HexHeatmap points={stats.points} mode={mode} totalEvents={stats.points.length} />
           </div>
         </div>
       }

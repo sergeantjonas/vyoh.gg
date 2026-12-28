@@ -1,30 +1,27 @@
-import { useAccountFromSlug } from "@/lol/_shared/account/use-account-from-slug";
-import { useObjectiveParticipation } from "@/lol/profile/use-objective-participation";
-import { render, screen } from "@testing-library/react";
-import type { LolAccount, ObjectiveParticipation } from "@vyoh/shared";
-import { configureAxe } from "jest-axe";
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { ProfileObjectiveParticipation } from "./profile-objective-participation";
+import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
+import { useObjectiveParticipation } from '@/lol/profile/use-objective-participation';
+import { render, screen } from '@testing-library/react';
+import type { LolAccount, ObjectiveParticipation } from '@vyoh/shared';
+import { configureAxe } from 'jest-axe';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { ProfileObjectiveParticipation } from './profile-objective-participation';
 
-vi.mock("@/lol/_shared/account/use-account-from-slug", () => ({
+vi.mock('@/lol/_shared/account/use-account-from-slug', () => ({
   useAccountFromSlug: vi.fn(),
 }));
 
-vi.mock("@/lol/profile/use-objective-participation", () => ({
+vi.mock('@/lol/profile/use-objective-participation', () => ({
   useObjectiveParticipation: vi.fn(),
 }));
 
 const account: LolAccount = {
-  region: "euw1",
-  gameName: "Jonas",
-  tagLine: "EUW",
-  slug: "jonas-euw",
+  region: 'euw1',
+  gameName: 'Jonas',
+  tagLine: 'EUW',
+  slug: 'jonas-euw',
 };
 
-function setData(opts: {
-  data?: ObjectiveParticipation | undefined;
-  isPending?: boolean;
-}) {
+function setData(opts: { data?: ObjectiveParticipation | undefined; isPending?: boolean }) {
   vi.mocked(useAccountFromSlug).mockReturnValue(account);
   vi.mocked(useObjectiveParticipation).mockReturnValue({
     data: opts.data,
@@ -41,14 +38,14 @@ afterEach(() => {
   vi.mocked(useObjectiveParticipation).mockReset();
 });
 
-describe("ProfileObjectiveParticipation", () => {
-  it("renders null while pending", () => {
+describe('ProfileObjectiveParticipation', () => {
+  it('renders null while pending', () => {
     setData({ isPending: true, data: undefined });
     const { container } = renderShell();
     expect(container.firstChild).toBeNull();
   });
 
-  it("renders null below the MIN_GAMES sample floor", () => {
+  it('renders null below the MIN_GAMES sample floor', () => {
     setData({
       data: {
         games: 5,
@@ -61,7 +58,7 @@ describe("ProfileObjectiveParticipation", () => {
     expect(container.firstChild).toBeNull();
   });
 
-  it("renders participation rates with a takedowns-of-kills context", () => {
+  it('renders participation rates with a takedowns-of-kills context', () => {
     setData({
       data: {
         games: 20,
@@ -71,18 +68,18 @@ describe("ProfileObjectiveParticipation", () => {
       },
     });
     renderShell();
-    expect(screen.getByText("Dragons")).toBeTruthy();
-    expect(screen.getByText("Barons")).toBeTruthy();
-    expect(screen.getByText("Heralds")).toBeTruthy();
-    expect(screen.getByText("60")).toBeTruthy();
-    expect(screen.getByText("80")).toBeTruthy();
-    expect(screen.getByText("42")).toBeTruthy();
-    expect(screen.getByText("30 of 50")).toBeTruthy();
-    expect(screen.getByText("8 of 10")).toBeTruthy();
-    expect(screen.getByText("5 of 12")).toBeTruthy();
+    expect(screen.getByText('Dragons')).toBeTruthy();
+    expect(screen.getByText('Barons')).toBeTruthy();
+    expect(screen.getByText('Heralds')).toBeTruthy();
+    expect(screen.getByText('60')).toBeTruthy();
+    expect(screen.getByText('80')).toBeTruthy();
+    expect(screen.getByText('42')).toBeTruthy();
+    expect(screen.getByText('30 of 50')).toBeTruthy();
+    expect(screen.getByText('8 of 10')).toBeTruthy();
+    expect(screen.getByText('5 of 12')).toBeTruthy();
   });
 
-  it("shows an em dash when an objective was never contested", () => {
+  it('shows an em dash when an objective was never contested', () => {
     setData({
       data: {
         games: 15,
@@ -92,10 +89,10 @@ describe("ProfileObjectiveParticipation", () => {
       },
     });
     renderShell();
-    expect(screen.getByText("—")).toBeTruthy();
+    expect(screen.getByText('—')).toBeTruthy();
   });
 
-  it("has no axe violations", async () => {
+  it('has no axe violations', async () => {
     setData({
       data: {
         games: 20,
@@ -106,8 +103,8 @@ describe("ProfileObjectiveParticipation", () => {
     });
     const axe = configureAxe({
       rules: {
-        "color-contrast": { enabled: false },
-        "aria-hidden-focus": { enabled: false },
+        'color-contrast': { enabled: false },
+        'aria-hidden-focus': { enabled: false },
       },
     });
     const { container } = renderShell();

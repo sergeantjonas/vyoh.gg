@@ -1,6 +1,6 @@
-import { ChapterLabel } from "@/components/ui/chapter-label";
-import { fixedDateFormat } from "@/lib/fixed-date-format";
-import { useCachedMatchesWindow } from "@/lol/matches/use-matches";
+import { ChapterLabel } from '@/components/ui/chapter-label';
+import { fixedDateFormat } from '@/lib/fixed-date-format';
+import { useCachedMatchesWindow } from '@/lol/matches/use-matches';
 import {
   type LolAccount,
   OWNER_TIME_ZONE,
@@ -8,9 +8,9 @@ import {
   excludeRemakes,
   normalizeChampionAlias,
   renderSeasonRidge,
-} from "@vyoh/shared";
-import { m } from "motion/react";
-import { useMemo } from "react";
+} from '@vyoh/shared';
+import { m } from 'motion/react';
+import { useMemo } from 'react';
 
 // The full cached history, not the recap's 20-match layout window — the walk
 // only carries a narrative at season length. Same count as the champion
@@ -18,7 +18,7 @@ import { useMemo } from "react";
 // client-only; see the do-not-prime note on useCachedMatchesWindow).
 const ARTWORK_WINDOW_COUNT = 2000;
 
-const RANGE_FMT = fixedDateFormat("MMM y", OWNER_TIME_ZONE);
+const RANGE_FMT = fixedDateFormat('MMM y', OWNER_TIME_ZONE);
 
 /**
  * The season thread: the whole match history as one artwork — the cumulative
@@ -34,7 +34,7 @@ export function RecapSeasonThread({ account }: { account: LolAccount | undefined
   const thread = useMemo(() => {
     if (!matches) return null;
     const played = excludeRemakes(matches).sort(
-      (a, b) => Date.parse(a.playedAt) - Date.parse(b.playedAt)
+      (a, b) => Date.parse(a.playedAt) - Date.parse(b.playedAt),
     );
     const first = played[0];
     const last = played[played.length - 1];
@@ -45,7 +45,7 @@ export function RecapSeasonThread({ account }: { account: LolAccount | undefined
           win: match.win,
           kills: match.kills,
           colorHex: championTheme(match.champion).dominantHex,
-        }))
+        })),
       ),
       games: played.length,
       champions: new Set(played.map((p) => normalizeChampionAlias(p.champion))).size,
@@ -92,9 +92,9 @@ export function RecapSeasonThread({ account }: { account: LolAccount | undefined
           // Keyframes must agree on units — a unitless 0 next to 100% is not
           // interpolable, and Motion holds the fully-clipped initial state
           // without logging anything.
-          hidden: { clipPath: "inset(0% 100% 0% 0%)" },
+          hidden: { clipPath: 'inset(0% 100% 0% 0%)' },
           visible: {
-            clipPath: "inset(0% 0% 0% 0%)",
+            clipPath: 'inset(0% 0% 0% 0%)',
             transition: { duration: 1.4, delay: 0.25, ease: [0.32, 0.72, 0, 1] },
           },
         }}
@@ -107,13 +107,13 @@ export function RecapSeasonThread({ account }: { account: LolAccount | undefined
           hidden: { opacity: 0 },
           visible: {
             opacity: 1,
-            transition: { duration: 0.6, delay: 1.1, ease: "easeOut" },
+            transition: { duration: 0.6, delay: 1.1, ease: 'easeOut' },
           },
         }}
         className="motion-entrance text-xs text-muted-foreground/70"
       >
-        {thread.games} games · {thread.champions} champions · {thread.from} → {thread.to}.
-        Wins climb, losses fall; knots mark the five biggest kill games.
+        {thread.games} games · {thread.champions} champions · {thread.from} → {thread.to}. Wins
+        climb, losses fall; knots mark the five biggest kill games.
       </m.p>
     </m.section>
   );

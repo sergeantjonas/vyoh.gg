@@ -1,13 +1,13 @@
-import { EmptyState, EmptyWishlistIllustration } from "@/components/empty-state";
-import { groupUpcoming, pickImminentRelease } from "@/steam/upcoming/bucketing";
-import { ImminentHero } from "@/steam/upcoming/imminent-hero";
-import { QuarterBands } from "@/steam/upcoming/quarter-bands";
-import { ReleaseCalendar } from "@/steam/upcoming/release-calendar";
-import { TbaPool } from "@/steam/upcoming/tba-pool";
-import { UpcomingSkeleton } from "@/steam/upcoming/upcoming-skeleton";
-import { YearBands } from "@/steam/upcoming/year-bands";
-import { useSteamUpcoming } from "@/steam/use-upcoming";
-import { useMemo } from "react";
+import { EmptyState, EmptyWishlistIllustration } from '@/components/empty-state';
+import { groupUpcoming, pickImminentRelease } from '@/steam/upcoming/bucketing';
+import { ImminentHero } from '@/steam/upcoming/imminent-hero';
+import { QuarterBands } from '@/steam/upcoming/quarter-bands';
+import { ReleaseCalendar } from '@/steam/upcoming/release-calendar';
+import { TbaPool } from '@/steam/upcoming/tba-pool';
+import { UpcomingSkeleton } from '@/steam/upcoming/upcoming-skeleton';
+import { YearBands } from '@/steam/upcoming/year-bands';
+import { useSteamUpcoming } from '@/steam/use-upcoming';
+import { useMemo } from 'react';
 
 // The upcoming-releases editorial (§ Upcoming view composition): a pipeline of
 // what's coming when, certainty mapping to prominence — calendar for day-precise,
@@ -19,19 +19,12 @@ export function UpcomingPanel() {
   const { data, isPending, isError } = useSteamUpcoming();
   // One "now" per mount so the calendar and bucketing agree on today.
   const now = useMemo(() => new Date(), []);
-  const buckets = useMemo(
-    () => (data ? groupUpcoming(data.items, now) : null),
-    [data, now]
-  );
+  const buckets = useMemo(() => (data ? groupUpcoming(data.items, now) : null), [data, now]);
 
   if (isPending) return <UpcomingSkeleton />;
 
   if (isError) {
-    return (
-      <p className="text-destructive text-sm">
-        Upcoming releases are unavailable right now.
-      </p>
-    );
+    return <p className="text-destructive text-sm">Upcoming releases are unavailable right now.</p>;
   }
 
   const isEmpty =

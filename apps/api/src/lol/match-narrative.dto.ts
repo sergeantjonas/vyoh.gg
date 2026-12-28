@@ -1,4 +1,4 @@
-import { ArrayMaxSize, ArrayMinSize, IsArray, IsString, Matches } from "class-validator";
+import { ArrayMaxSize, ArrayMinSize, IsArray, IsString, Matches } from 'class-validator';
 
 // Riot match IDs look like "EUW1_7849561729" — uppercase platform prefix,
 // underscore, numeric body. Bound the array to keep the IN-query cheap.

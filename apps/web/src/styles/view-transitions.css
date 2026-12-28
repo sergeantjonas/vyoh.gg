@@ -34,28 +34,60 @@ body[data-vt-shell="on"] [data-vt-main] {
 }
 
 @keyframes vt-slide-out-left {
-  from { opacity: 1; transform: translateX(0); }
-  to   { opacity: 0; transform: translateX(-32px); }
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(-32px);
+  }
 }
 @keyframes vt-slide-in-right {
-  from { opacity: 0; transform: translateX(32px); }
-  to   { opacity: 1; transform: translateX(0); }
+  from {
+    opacity: 0;
+    transform: translateX(32px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
 @keyframes vt-slide-out-right {
-  from { opacity: 1; transform: translateX(0); }
-  to   { opacity: 0; transform: translateX(32px); }
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(32px);
+  }
 }
 @keyframes vt-slide-in-left {
-  from { opacity: 0; transform: translateX(-32px); }
-  to   { opacity: 1; transform: translateX(0); }
+  from {
+    opacity: 0;
+    transform: translateX(-32px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
 @keyframes vt-fade-out {
-  from { opacity: 1; }
-  to   { opacity: 0; }
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
 }
 @keyframes vt-fade-in {
-  from { opacity: 0; }
-  to   { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 /* ── Slide types ──────────────────────────────────────────────────────────
@@ -191,12 +223,20 @@ body[data-vt-shell="on"] [data-vt-main] {
    frame 0 — the slide alone telegraphs motion. */
 
 @keyframes safari-slide-in-from-right {
-  from { transform: translateX(48px); }
-  to   { transform: translateX(0); }
+  from {
+    transform: translateX(48px);
+  }
+  to {
+    transform: translateX(0);
+  }
 }
 @keyframes safari-slide-in-from-left {
-  from { transform: translateX(-48px); }
-  to   { transform: translateX(0); }
+  from {
+    transform: translateX(-48px);
+  }
+  to {
+    transform: translateX(0);
+  }
 }
 
 .safari-slide-in-from-right {

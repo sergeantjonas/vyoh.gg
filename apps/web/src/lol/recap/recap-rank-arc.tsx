@@ -1,20 +1,20 @@
-import { EmptyLpHistoryIllustration, EmptyState } from "@/components/empty-state";
-import { ChapterLabel } from "@/components/ui/chapter-label";
-import { useRankHistory } from "@/lol/profile/use-rank-history";
-import { ChapterShell } from "@/lol/recap/chapter-shell";
+import { EmptyLpHistoryIllustration, EmptyState } from '@/components/empty-state';
+import { ChapterLabel } from '@/components/ui/chapter-label';
+import { useRankHistory } from '@/lol/profile/use-rank-history';
+import { ChapterShell } from '@/lol/recap/chapter-shell';
 import {
   type LolAccount,
   RANKED_QUEUE_KEYS,
   type RankHistoryPoint,
   formatLpDelta,
-} from "@vyoh/shared";
+} from '@vyoh/shared';
 import {
   type DetectedSeason,
   detectSeasons,
   formatRank,
   normalizeLp,
-} from "@vyoh/shared/lol/rank-history";
-import { useMemo } from "react";
+} from '@vyoh/shared/lol/rank-history';
+import { useMemo } from 'react';
 
 interface PeakInfo {
   tier: string;
@@ -36,7 +36,7 @@ function findPeak(points: RankHistoryPoint[]): PeakInfo | null {
 }
 
 export function RecapRankArc({ account }: { account: LolAccount | undefined }) {
-  const { data } = useRankHistory(account, "season");
+  const { data } = useRankHistory(account, 'season');
 
   const summary = useMemo(() => {
     if (!data) return null;
@@ -45,9 +45,7 @@ export function RecapRankArc({ account }: { account: LolAccount | undefined }) {
     // Peak is the best rank reached anywhere, so it folds over every ladder —
     // the season's high-water mark doesn't care which queue produced it.
     const peak = findPeak(all);
-    const sortedSolo = [...data.solo].sort((a, b) =>
-      a.capturedAt.localeCompare(b.capturedAt)
-    );
+    const sortedSolo = [...data.solo].sort((a, b) => a.capturedAt.localeCompare(b.capturedAt));
     const firstSolo = sortedSolo[0];
     const lastSolo = sortedSolo[sortedSolo.length - 1];
     const lpDelta =
@@ -80,9 +78,7 @@ export function RecapRankArc({ account }: { account: LolAccount | undefined }) {
     <ChapterShell populated>
       <ChapterLabel>Rank arc</ChapterLabel>
       <div className="flex flex-col gap-1">
-        <p className="text-sm uppercase tracking-wide text-muted-foreground/60">
-          Your peak
-        </p>
+        <p className="text-sm uppercase tracking-wide text-muted-foreground/60">Your peak</p>
         <p className="text-2xl font-semibold text-foreground sm:text-3xl recap-wght-settle">
           {peakLine}
         </p>
@@ -96,8 +92,8 @@ export function RecapRankArc({ account }: { account: LolAccount | undefined }) {
             <div
               className={
                 lpDelta >= 0
-                  ? "text-xl font-semibold tabular-nums text-emerald-400"
-                  : "text-xl font-semibold tabular-nums text-rose-400"
+                  ? 'text-xl font-semibold tabular-nums text-emerald-400'
+                  : 'text-xl font-semibold tabular-nums text-rose-400'
               }
             >
               {formatLpDelta(lpDelta)} LP
@@ -109,7 +105,7 @@ export function RecapRankArc({ account }: { account: LolAccount | undefined }) {
             Tracked seasons
           </div>
           <div className="text-xl font-semibold tabular-nums text-foreground/90">
-            {seasons.length === 0 ? "1 ongoing" : `${seasons.length} closed`}
+            {seasons.length === 0 ? '1 ongoing' : `${seasons.length} closed`}
           </div>
         </div>
       </div>

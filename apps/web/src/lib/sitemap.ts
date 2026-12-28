@@ -1,5 +1,5 @@
-import { API_URL } from "@/lib/api-url";
-import { SITE_URL } from "@/lib/site-url";
+import { API_URL } from '@/lib/api-url';
+import { SITE_URL } from '@/lib/site-url';
 
 // URL collection and XML rendering for `/sitemap.xml`. Split out of the route
 // file so both halves are directly testable — importing a route module pulls in
@@ -31,25 +31,25 @@ export interface SitemapUrl {
  *   - `/lol/$slug/live` — empty unless a game is in progress.
  */
 export const SITEMAP_STATIC_PATHS = [
-  "/",
-  "/lol/patches",
-  "/steam",
-  "/steam/achievements",
-  "/steam/achievements/signature",
-  "/steam/wishlist",
-  "/steam/upcoming",
-  "/steam/library",
-  "/steam/sessions",
-  "/status",
+  '/',
+  '/lol/patches',
+  '/steam',
+  '/steam/achievements',
+  '/steam/achievements/signature',
+  '/steam/wishlist',
+  '/steam/upcoming',
+  '/steam/library',
+  '/steam/sessions',
+  '/status',
 ] as const;
 
 /** Per-account section routes, appended to `/lol/$slug`. */
 export const SITEMAP_ACCOUNT_SECTIONS = [
-  "",
-  "/matches",
-  "/champions",
-  "/trends",
-  "/recap",
+  '',
+  '/matches',
+  '/champions',
+  '/trends',
+  '/recap',
 ] as const;
 
 async function fetchJson<T>(path: string): Promise<T | null> {
@@ -71,8 +71,8 @@ async function fetchJson<T>(path: string): Promise<T | null> {
  */
 export async function collectSitemapUrls(): Promise<SitemapUrl[]> {
   const [me, patches] = await Promise.all([
-    fetchJson<{ lol: Array<{ slug: string }> }>("/me"),
-    fetchJson<PatchListEntry[]>("/lol/patches"),
+    fetchJson<{ lol: Array<{ slug: string }> }>('/me'),
+    fetchJson<PatchListEntry[]>('/lol/patches'),
   ]);
 
   const urls: SitemapUrl[] = SITEMAP_STATIC_PATHS.map((path) => ({ path }));
@@ -95,21 +95,21 @@ export async function collectSitemapUrls(): Promise<SitemapUrl[]> {
 
 function escapeXml(value: string): string {
   return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&apos;");
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
 }
 
 export function renderSitemap(urls: SitemapUrl[]): string {
   const entries = urls
     .map(({ path, lastmod }) => {
       const loc = `<loc>${escapeXml(`${SITE_URL}${path}`)}</loc>`;
-      const mod = lastmod ? `<lastmod>${escapeXml(lastmod)}</lastmod>` : "";
+      const mod = lastmod ? `<lastmod>${escapeXml(lastmod)}</lastmod>` : '';
       return `  <url>${loc}${mod}</url>`;
     })
-    .join("\n");
+    .join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${entries}

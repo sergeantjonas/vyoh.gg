@@ -1,7 +1,7 @@
-import "dotenv/config";
-import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient } from "@prisma/client";
-import { queueLabel } from "@vyoh/shared";
+import 'dotenv/config';
+import { PrismaPg } from '@prisma/adapter-pg';
+import { PrismaClient } from '@prisma/client';
+import { queueLabel } from '@vyoh/shared';
 
 async function main() {
   const prisma = new PrismaClient({
@@ -23,14 +23,12 @@ async function main() {
     ORDER BY total DESC
   `;
 
-  console.log("Per-queue positionless count:");
+  console.log('Per-queue positionless count:');
   for (const r of rows) {
     const pct =
-      Number(r.total) > 0
-        ? Math.round((Number(r.positionless) / Number(r.total)) * 100)
-        : 0;
+      Number(r.total) > 0 ? Math.round((Number(r.positionless) / Number(r.total)) * 100) : 0;
     console.log(
-      `  ${queueLabel(r.queueId).padEnd(20)} total=${String(r.total).padStart(5)}  positionless=${String(r.positionless).padStart(5)} (${pct}%)`
+      `  ${queueLabel(r.queueId).padEnd(20)} total=${String(r.total).padStart(5)}  positionless=${String(r.positionless).padStart(5)} (${pct}%)`,
     );
   }
 

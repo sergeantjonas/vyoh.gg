@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link } from '@tanstack/react-router';
 import {
   type LolAccount,
   type LolFavoriteChampionStats,
@@ -12,24 +12,24 @@ import {
   type LolStreakStats,
   formatRankTitle,
   queueLabel,
-} from "@vyoh/shared";
-import { Clock, Hourglass, Trophy } from "lucide-react";
-import type { ReactNode } from "react";
+} from '@vyoh/shared';
+import { Clock, Hourglass, Trophy } from 'lucide-react';
+import type { ReactNode } from 'react';
 
-import { rankEmblemUrl } from "@/lol/_shared/assets/champion-icon";
-import { useRankedEmblemYear } from "@/lol/_shared/use-ranked-emblem-year";
-import { useChampionName } from "@/lol/champions/use-champions";
+import { rankEmblemUrl } from '@/lol/_shared/assets/champion-icon';
+import { useRankedEmblemYear } from '@/lol/_shared/use-ranked-emblem-year';
+import { useChampionName } from '@/lol/champions/use-champions';
 
-import { ChapterDetail, ChapterOpener } from "./chapter-bands";
-import { ChapterReveal } from "./chapter-reveal";
+import { ChapterDetail, ChapterOpener } from './chapter-bands';
+import { ChapterReveal } from './chapter-reveal';
 import {
   SHADOW_ACCENT,
   SHADOW_BODY,
   SHADOW_LABEL,
   SHADOW_MASTHEAD,
   STROKE_ACCENT,
-} from "./chapter-shadows";
-import { momentAccentClass } from "./moment-accent";
+} from './chapter-shadows';
+import { momentAccentClass } from './moment-accent';
 
 /** Champion the chapter sets as the editorial baseline ("you usually play X").
  *  Used in the OFF_META_PICK prose only — the chapter opens directly on the
@@ -39,27 +39,21 @@ import { momentAccentClass } from "./moment-accent";
  *  OFF-META champion, and opening on the anchor for ~800ms read as a delay
  *  rather than a beat. The prose communicates the comparison without the
  *  visual having to re-tell it.) */
-const ANCHOR_CHAMPION_ALIAS = "Ahri";
+const ANCHOR_CHAMPION_ALIAS = 'Ahri';
 
-type MomentType = LolMomentChapterDescriptor["momentType"];
+type MomentType = LolMomentChapterDescriptor['momentType'];
 
 /** Accent span shared between every momentType's prose — paint-order outline
  *  against the splash backdrop, italic for emphasis. `className` overrides
  *  the default `text-foreground/95` colour so per-momentType accent tints
  *  (R-7h.1) flow through every Accent call site without needing per-type
  *  prose duplication. */
-function Accent({
-  children,
-  className,
-}: {
-  children: ReactNode;
-  className?: string;
-}) {
+function Accent({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <span
-      className={`font-medium italic ${className ?? "text-foreground/95"}`}
+      className={`font-medium italic ${className ?? 'text-foreground/95'}`}
       style={{
-        paintOrder: "stroke",
+        paintOrder: 'stroke',
         WebkitTextStroke: STROKE_ACCENT,
         textShadow: SHADOW_ACCENT,
       }}
@@ -95,12 +89,12 @@ function matchStatsReceipt({ matchStats }: { matchStats: LolMomentMatchStats }) 
     <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2">
       <span
         className={[
-          "text-sm font-semibold uppercase tracking-[0.18em]",
-          matchStats.win ? "text-emerald-300" : "text-rose-300",
-        ].join(" ")}
+          'text-sm font-semibold uppercase tracking-[0.18em]',
+          matchStats.win ? 'text-emerald-300' : 'text-rose-300',
+        ].join(' ')}
         style={{ textShadow: SHADOW_ACCENT }}
       >
-        {matchStats.win ? "Win" : "Loss"}
+        {matchStats.win ? 'Win' : 'Loss'}
       </span>
       <span
         className="text-2xl font-semibold tabular-nums text-foreground sm:text-3xl"
@@ -108,10 +102,7 @@ function matchStatsReceipt({ matchStats }: { matchStats: LolMomentMatchStats }) 
       >
         {matchStats.kills} / {matchStats.deaths} / {matchStats.assists}
       </span>
-      <span
-        className="text-sm tabular-nums text-foreground/80"
-        style={{ textShadow: SHADOW_BODY }}
-      >
+      <span className="text-sm tabular-nums text-foreground/80" style={{ textShadow: SHADOW_BODY }}>
         {formatWholeMinutes(matchStats.durationSec)}
       </span>
     </div>
@@ -126,13 +117,12 @@ function matchStatsSubstat({ matchStats }: { matchStats: LolMomentMatchStats }) 
   return (
     <span
       className={[
-        "text-sm tabular-nums",
-        matchStats.win ? "text-emerald-300/90" : "text-rose-300/90",
-      ].join(" ")}
+        'text-sm tabular-nums',
+        matchStats.win ? 'text-emerald-300/90' : 'text-rose-300/90',
+      ].join(' ')}
       style={{ textShadow: SHADOW_BODY }}
     >
-      {matchStats.win ? "W" : "L"} · {matchStats.kills}/{matchStats.deaths}/
-      {matchStats.assists}
+      {matchStats.win ? 'W' : 'L'} · {matchStats.kills}/{matchStats.deaths}/{matchStats.assists}
     </span>
   );
 }
@@ -224,11 +214,11 @@ function momentCopy(args: {
   );
   const defaultReceipt = matchStats ? matchStatsReceipt({ matchStats }) : null;
 
-  if (momentType === "RANK_UP" && rankUp) {
+  if (momentType === 'RANK_UP' && rankUp) {
     const fromTitle = formatRankTitle(rankUp.fromTier, rankUp.fromRank);
     const toTitle = formatRankTitle(rankUp.toTier, rankUp.toRank);
     return {
-      eyebrow: "Rank up",
+      eyebrow: 'Rank up',
       mastheadText: toTitle,
       // Destination-tier emblem sits inline before the masthead text. The
       // emblem is decorative — the tier name is already in the masthead, so
@@ -247,17 +237,16 @@ function momentCopy(args: {
       ariaLabel: `Rank up: ${toTitle}`,
       body: (
         <>
-          Climbed from <A>{fromTitle}</A> to <A>{toTitle}</A>, championed by{" "}
-          <A>{displayName}</A>.
+          Climbed from <A>{fromTitle}</A> to <A>{toTitle}</A>, championed by <A>{displayName}</A>.
         </>
       ),
       receipt: defaultReceipt,
     };
   }
 
-  if (momentType === "MARATHON" && marathon) {
+  if (momentType === 'MARATHON' && marathon) {
     return {
-      eyebrow: "Marathon",
+      eyebrow: 'Marathon',
       mastheadText: displayName,
       // Clock evokes the marathon's "across hours, not games" shape without
       // duplicating the matchCount/spanHours numbers in the prose. Sized
@@ -273,8 +262,7 @@ function momentCopy(args: {
       ariaLabel: `Marathon session on ${displayName}`,
       body: (
         <>
-          <A>{marathon.matchCount}</A> ranked games in one sitting, capped on{" "}
-          <A>{displayName}</A>.
+          <A>{marathon.matchCount}</A> ranked games in one sitting, capped on <A>{displayName}</A>.
         </>
       ),
       // Marathon receipt leads with matchCount (the chapter's load-bearing
@@ -290,8 +278,8 @@ function momentCopy(args: {
     };
   }
 
-  if ((momentType === "STREAK_5W" || momentType === "STREAK_5L") && streak) {
-    const isHot = streak.result === "W";
+  if ((momentType === 'STREAK_5W' || momentType === 'STREAK_5L') && streak) {
+    const isHot = streak.result === 'W';
     // Pip row visualises the streak shape directly — one dot per game, all
     // tinted by the streak result. Capped at PIP_RENDER_CAP so a 12+ streak
     // doesn't blow up the layout; the actual count still appears in the
@@ -300,12 +288,9 @@ function momentCopy(args: {
     // index-as-key while keeping the render order stable).
     const PIP_RENDER_CAP = 7;
     const renderedPips = Math.min(streak.length, PIP_RENDER_CAP);
-    const pipKeys = Array.from(
-      { length: renderedPips },
-      (_, i) => `pip-${streak.result}-${i}`
-    );
+    const pipKeys = Array.from({ length: renderedPips }, (_, i) => `pip-${streak.result}-${i}`);
     return {
-      eyebrow: isHot ? "Hot streak" : "Cold streak",
+      eyebrow: isHot ? 'Hot streak' : 'Cold streak',
       mastheadText: displayName,
       leadingVisual: (
         <div aria-hidden="true" className="flex shrink-0 items-center gap-1.5 sm:gap-2">
@@ -313,16 +298,16 @@ function momentCopy(args: {
             <span
               key={key}
               className={[
-                "block size-3 rounded-full sm:size-4",
-                isHot ? "bg-emerald-300" : "bg-rose-300",
-                "shadow-[0_2px_8px_rgba(0,0,0,0.5)]",
-              ].join(" ")}
+                'block size-3 rounded-full sm:size-4',
+                isHot ? 'bg-emerald-300' : 'bg-rose-300',
+                'shadow-[0_2px_8px_rgba(0,0,0,0.5)]',
+              ].join(' ')}
             />
           ))}
         </div>
       ),
-      chapterLabel: `${isHot ? "Hot streak" : "Cold streak"} · ${displayName}`,
-      ariaLabel: `${isHot ? "Hot streak" : "Cold streak"} on ${displayName}`,
+      chapterLabel: `${isHot ? 'Hot streak' : 'Cold streak'} · ${displayName}`,
+      ariaLabel: `${isHot ? 'Hot streak' : 'Cold streak'} on ${displayName}`,
       body: isHot ? (
         <>
           <A>{streak.length}</A> ranked wins in a row, last on <A>{displayName}</A>.
@@ -338,20 +323,20 @@ function momentCopy(args: {
       // a concrete shape for "what just happened".
       receipt: headlineReceipt({
         value: String(streak.length),
-        label: isHot ? "in a row" : "straight",
+        label: isHot ? 'in a row' : 'straight',
         accentClass,
         substats: matchStats ? matchStatsSubstat({ matchStats }) : undefined,
       }),
     };
   }
 
-  if (momentType === "RETURN_FROM_HIATUS" && hiatusReturn) {
+  if (momentType === 'RETURN_FROM_HIATUS' && hiatusReturn) {
     // Editorial gap formatting: short hiatuses read as days, long ones as
     // weeks/months. Keeps the prose tight — "ninety days away" reads better
     // than "90 days away" on the page.
     const gapLabel = formatHiatusGap(hiatusReturn.gapDays);
     return {
-      eyebrow: "Return",
+      eyebrow: 'Return',
       mastheadText: displayName,
       // Hourglass evokes "time away" — the chapter's narrative seed is the
       // gap, not the return match itself. Sized + shadowed to match the
@@ -375,24 +360,23 @@ function momentCopy(args: {
       // first game back looked like.
       receipt: headlineReceipt({
         value: gapLabel,
-        label: "quiet",
+        label: 'quiet',
         accentClass,
         substats: matchStats ? matchStatsSubstat({ matchStats }) : undefined,
       }),
     };
   }
 
-  if (momentType === "KDA_OUTLIER" && kdaOutlier) {
+  if (momentType === 'KDA_OUTLIER' && kdaOutlier) {
     // matchKda / baselineKda is the editorial multiplier. Guard against
     // baseline=0 (shouldn't happen — detector requires 8+ baseline games —
     // but the chapter shouldn't show "Infinity×" if the contract is ever
     // violated).
-    const factor =
-      kdaOutlier.baselineKda > 0 ? kdaOutlier.matchKda / kdaOutlier.baselineKda : null;
+    const factor = kdaOutlier.baselineKda > 0 ? kdaOutlier.matchKda / kdaOutlier.baselineKda : null;
     const matchKdaLabel = kdaOutlier.matchKda.toFixed(1);
     const factorLabel = factor ? `${factor.toFixed(1)}×` : null;
     return {
-      eyebrow: "Standout game",
+      eyebrow: 'Standout game',
       mastheadText: displayName,
       // Trophy evokes "peak performance" — the chapter is about this being
       // the owner's best KDA in the window. Avoids duplicating the
@@ -411,7 +395,7 @@ function momentCopy(args: {
           Posted a <A>{matchKdaLabel}</A> KDA on <A>{displayName}</A>
           {factorLabel ? (
             <>
-              {" "}
+              {' '}
               — <A>{factorLabel}</A> the 30-day baseline
             </>
           ) : null}
@@ -423,7 +407,7 @@ function momentCopy(args: {
       // in the prose so it doesn't repeat in the substat row.
       receipt: headlineReceipt({
         value: matchKdaLabel,
-        label: "KDA",
+        label: 'KDA',
         accentClass,
         substats: factorLabel ? (
           <span
@@ -437,7 +421,7 @@ function momentCopy(args: {
     };
   }
 
-  if (momentType === "LIFETIME_PEAK_RANK" && lifetimePeak) {
+  if (momentType === 'LIFETIME_PEAK_RANK' && lifetimePeak) {
     const rankTitle = formatRankTitle(lifetimePeak.tier, lifetimePeak.rank);
     // Year derived from the peak's ISO date — drives the "Season YYYY"
     // caption that grounds the retrospective framing in time. Falls
@@ -445,11 +429,9 @@ function momentCopy(args: {
     // an API-emitted ISO string, but the guard keeps the chapter
     // resilient to data drift).
     const peakDate = new Date(lifetimePeak.achievedAt);
-    const peakYear = Number.isFinite(peakDate.getTime())
-      ? peakDate.getUTCFullYear()
-      : null;
+    const peakYear = Number.isFinite(peakDate.getTime()) ? peakDate.getUTCFullYear() : null;
     return {
-      eyebrow: "Looking back",
+      eyebrow: 'Looking back',
       mastheadText: rankTitle,
       // Tier emblem inline before the rank title — same composition as
       // RANK_UP. The retrospective frame doesn't need a different visual
@@ -476,7 +458,7 @@ function momentCopy(args: {
           ) : null}
           {peakYear !== null ? (
             <>
-              {" "}
+              {' '}
               · <A>Season {peakYear}</A>
             </>
           ) : null}
@@ -491,11 +473,11 @@ function momentCopy(args: {
     };
   }
 
-  if (momentType === "FAVORITE_CHAMPION_OF_PERIOD" && favoriteChampion) {
+  if (momentType === 'FAVORITE_CHAMPION_OF_PERIOD' && favoriteChampion) {
     const gameLabel = `${favoriteChampion.gameCount} games`;
     const wlLabel = `${favoriteChampion.winCount}-${favoriteChampion.lossCount}`;
     return {
-      eyebrow: "Side-project",
+      eyebrow: 'Side-project',
       mastheadText: displayName,
       // Text-only — the chapter's signature is the framing ("outside of
       // ANCHOR, this was the month's side-project"), not a per-type icon
@@ -508,8 +490,8 @@ function momentCopy(args: {
       ariaLabel: `Side-project of the month: ${displayName}`,
       body: (
         <>
-          Outside of <A>{anchorDisplayName}</A>, <A>{displayName}</A> took{" "}
-          <A>{gameLabel}</A> this month — <A>{wlLabel}</A>.
+          Outside of <A>{anchorDisplayName}</A>, <A>{displayName}</A> took <A>{gameLabel}</A> this
+          month — <A>{wlLabel}</A>.
         </>
       ),
       // Headline receipt: gameCount as the lede, with W/L as the substat.
@@ -521,7 +503,7 @@ function momentCopy(args: {
       // through to the best individual game.
       receipt: headlineReceipt({
         value: String(favoriteChampion.gameCount),
-        label: "Games",
+        label: 'Games',
         accentClass,
         substats: (
           <span
@@ -536,7 +518,7 @@ function momentCopy(args: {
   }
 
   return {
-    eyebrow: "Off-meta pick",
+    eyebrow: 'Off-meta pick',
     mastheadText: displayName,
     leadingVisual: null,
     chapterLabel: `Off-meta · ${displayName}`,
@@ -557,18 +539,18 @@ function momentCopy(args: {
 function formatHiatusGap(gapDays: number): string {
   if (gapDays < 30) {
     const weeks = Math.round(gapDays / 7);
-    return weeks === 1 ? "A week" : `${weeks} weeks`;
+    return weeks === 1 ? 'A week' : `${weeks} weeks`;
   }
-  if (gapDays < 60) return "A month";
+  if (gapDays < 60) return 'A month';
   const months = Math.round(gapDays / 30);
   return `${months} months`;
 }
 
 function formatDaysSince(daysSince: number): string {
-  if (daysSince === 0) return "today";
-  if (daysSince === 1) return "yesterday";
+  if (daysSince === 0) return 'today';
+  if (daysSince === 1) return 'yesterday';
   if (daysSince < 7) return `${daysSince} days ago`;
-  if (daysSince < 14) return "last week";
+  if (daysSince < 14) return 'last week';
   if (daysSince < 30) return `${Math.round(daysSince / 7)} weeks ago`;
   return `${Math.round(daysSince / 30)} months ago`;
 }
@@ -642,7 +624,7 @@ export interface LolMomentBeatProps {
  */
 function entranceForType(momentType: MomentType) {
   switch (momentType) {
-    case "RETURN_FROM_HIATUS":
+    case 'RETURN_FROM_HIATUS':
       return {
         mastheadBlur: 22,
         mastheadRise: 28,
@@ -650,7 +632,7 @@ function entranceForType(momentType: MomentType) {
         bodyDelay: 0.75,
         receiptDelay: 0.95,
       };
-    case "MARATHON":
+    case 'MARATHON':
       return {
         mastheadBlur: 16,
         mastheadRise: 24,
@@ -658,7 +640,7 @@ function entranceForType(momentType: MomentType) {
         bodyDelay: 0.7,
         receiptDelay: 0.9,
       };
-    case "KDA_OUTLIER":
+    case 'KDA_OUTLIER':
       return {
         mastheadBlur: 14,
         mastheadRise: 20,
@@ -667,8 +649,8 @@ function entranceForType(momentType: MomentType) {
         bodyDelay: 0.5,
         receiptDelay: 0.65,
       };
-    case "STREAK_5W":
-    case "STREAK_5L":
+    case 'STREAK_5W':
+    case 'STREAK_5L':
       return {
         mastheadBlur: 14,
         mastheadRise: 18,
@@ -739,7 +721,7 @@ export function LolMomentBeat({
             <span
               className={accentClass}
               style={{
-                paintOrder: "stroke",
+                paintOrder: 'stroke',
                 WebkitTextStroke: STROKE_ACCENT,
                 textShadow: SHADOW_ACCENT,
               }}
@@ -778,9 +760,7 @@ export function LolMomentBeat({
           duration={entrance.mastheadDuration}
           blur={entrance.mastheadBlur}
           rise={entrance.mastheadRise}
-          {...(entrance.mastheadScale !== undefined
-            ? { scale: entrance.mastheadScale }
-            : {})}
+          {...(entrance.mastheadScale !== undefined ? { scale: entrance.mastheadScale } : {})}
         >
           {matchId ? (
             <Link

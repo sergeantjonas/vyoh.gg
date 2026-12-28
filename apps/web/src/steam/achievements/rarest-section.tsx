@@ -1,8 +1,8 @@
-import { SectionTitle } from "@/components/ui/section-title";
-import { AchievementCardInner } from "@/steam/_shared/achievement-card";
-import { useCrossGameRarest } from "@/steam/use-cross-game-rarest";
-import { Link } from "@tanstack/react-router";
-import type { SteamRecentUnlock } from "@vyoh/shared";
+import { SectionTitle } from '@/components/ui/section-title';
+import { AchievementCardInner } from '@/steam/_shared/achievement-card';
+import { useCrossGameRarest } from '@/steam/use-cross-game-rarest';
+import { Link } from '@tanstack/react-router';
+import type { SteamRecentUnlock } from '@vyoh/shared';
 
 const RAREST_LIMIT = 50;
 
@@ -15,11 +15,7 @@ export function RarestSection() {
   // than putting a banner above the others. A genuine error renders inline.
   if (isPending) return null;
   if (isError) {
-    return (
-      <p className="text-sm text-destructive">
-        Rarest unlocks are unavailable right now.
-      </p>
-    );
+    return <p className="text-sm text-destructive">Rarest unlocks are unavailable right now.</p>;
   }
   // Pre-rarity-poll state (newly-added library, weekly poller hasn't run).
   if (unlocks.length === 0) return null;
@@ -62,8 +58,8 @@ function RarestRow({ unlock }: { unlock: SteamRecentUnlock }) {
         search={{ ach: unlock.apiName }}
         className={
           isAmber
-            ? "flex items-start gap-4 rounded-lg border border-amber-400/30 bg-amber-500/[0.04] p-4 ring-1 ring-amber-400/10 transition-colors hover:border-amber-400/50 hover:bg-amber-500/[0.07]"
-            : "flex items-start gap-4 rounded-lg border border-border/40 bg-card/60 p-4 backdrop-blur-sm transition-colors hover:border-border hover:bg-card/80"
+            ? 'flex items-start gap-4 rounded-lg border border-amber-400/30 bg-amber-500/[0.04] p-4 ring-1 ring-amber-400/10 transition-colors hover:border-amber-400/50 hover:bg-amber-500/[0.07]'
+            : 'flex items-start gap-4 rounded-lg border border-border/40 bg-card/60 p-4 backdrop-blur-sm transition-colors hover:border-border hover:bg-card/80'
         }
       >
         <AchievementCardInner

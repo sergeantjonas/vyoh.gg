@@ -1,7 +1,7 @@
-import { Injectable, Logger } from "@nestjs/common";
-import type { SteamTagCatalog } from "@vyoh/shared";
-import { PrismaService } from "../../prisma/prisma.service";
-import { SteamClientService } from "../client/steam-client.service";
+import { Injectable, Logger } from '@nestjs/common';
+import type { SteamTagCatalog } from '@vyoh/shared';
+import { PrismaService } from '../../prisma/prisma.service';
+import { SteamClientService } from '../client/steam-client.service';
 
 @Injectable()
 export class SteamTagService {
@@ -9,7 +9,7 @@ export class SteamTagService {
 
   constructor(
     private readonly prisma: PrismaService,
-    private readonly client: SteamClientService
+    private readonly client: SteamClientService,
   ) {}
 
   // Pulls Steam's global community-tag catalog and upserts each row. Steam's
@@ -22,7 +22,7 @@ export class SteamTagService {
     const start = Date.now();
     const tags = await this.client.getTagList();
     if (tags.length === 0) {
-      this.logger.warn("getTagList returned no rows — skipping upsert");
+      this.logger.warn('getTagList returned no rows — skipping upsert');
       return 0;
     }
 
@@ -51,11 +51,11 @@ export class SteamTagService {
     const [rows, latest] = await Promise.all([
       this.prisma.steamTag.findMany({
         select: { id: true, name: true },
-        orderBy: { name: "asc" },
+        orderBy: { name: 'asc' },
       }),
       this.prisma.steamTag.findFirst({
         select: { updatedAt: true },
-        orderBy: { updatedAt: "desc" },
+        orderBy: { updatedAt: 'desc' },
       }),
     ]);
 

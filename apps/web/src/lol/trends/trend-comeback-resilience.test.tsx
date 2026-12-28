@@ -1,15 +1,15 @@
-import * as TooltipPrimitive from "@radix-ui/react-tooltip";
-import { render, screen } from "@testing-library/react";
-import type { MatchSummary } from "@vyoh/shared";
-import { MotionConfig } from "motion/react";
-import { describe, expect, it } from "vitest";
-import { TrendComebackResilience } from "./trend-comeback-resilience";
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import { render, screen } from '@testing-library/react';
+import type { MatchSummary } from '@vyoh/shared';
+import { MotionConfig } from 'motion/react';
+import { describe, expect, it } from 'vitest';
+import { TrendComebackResilience } from './trend-comeback-resilience';
 
 function match(idx: number, win: boolean, teamGoldDiffAt15: number): MatchSummary {
   return {
     matchId: `M_${idx}`,
     queueId: 420,
-    champion: "Ahri",
+    champion: 'Ahri',
     kills: 0,
     deaths: 0,
     assists: 0,
@@ -17,8 +17,8 @@ function match(idx: number, win: boolean, teamGoldDiffAt15: number): MatchSummar
     durationSec: 1800,
     playedAt: new Date(Date.UTC(2026, 0, idx + 1)).toISOString(),
     remake: false,
-    teamPosition: "MIDDLE",
-    gameVersion: "16.9.1.1",
+    teamPosition: 'MIDDLE',
+    gameVersion: '16.9.1.1',
     visionScore: 0,
     damageShare: 0,
     firstBloodKill: false,
@@ -48,17 +48,15 @@ function renderTile(matches: MatchSummary[]) {
       <TooltipPrimitive.Provider>
         <TrendComebackResilience current={matches} previous={[]} />
       </TooltipPrimitive.Provider>
-    </MotionConfig>
+    </MotionConfig>,
   );
 }
 
-describe("TrendComebackResilience", () => {
-  it("renders the not-enough-projections empty state under 5 timeline matches", () => {
+describe('TrendComebackResilience', () => {
+  it('renders the not-enough-projections empty state under 5 timeline matches', () => {
     renderTile([match(0, true, -6000)]);
     expect(
-      screen.getByText(
-        "Need 5+ matches with a projected timeline to gauge comeback ability."
-      )
+      screen.getByText('Need 5+ matches with a projected timeline to gauge comeback ability.'),
     ).toBeTruthy();
   });
 
@@ -74,9 +72,7 @@ describe("TrendComebackResilience", () => {
     ];
     renderTile(matches);
     expect(
-      screen.getByText(
-        /Only 2 games down 5k\+ at 15 min — usually you're not behind that early\./
-      )
+      screen.getByText(/Only 2 games down 5k\+ at 15 min — usually you're not behind that early\./),
     ).toBeTruthy();
   });
 
@@ -90,7 +86,7 @@ describe("TrendComebackResilience", () => {
     expect(screen.getByText(/close to typical \(~30%\)/)).toBeTruthy();
   });
 
-  it("renders the above-typical verdict when behind WR beats 30% by 5+ pp", () => {
+  it('renders the above-typical verdict when behind WR beats 30% by 5+ pp', () => {
     // 10 behind games, 6 wins → 60% (+30pp above 30%).
     const matches = [
       ...Array.from({ length: 6 }, (_, i) => match(i, true, -6000)),
@@ -100,15 +96,13 @@ describe("TrendComebackResilience", () => {
     expect(screen.getByText(/30% above typical/)).toBeTruthy();
   });
 
-  it("renders the below-typical verdict and prescription when behind WR is under 20%", () => {
+  it('renders the below-typical verdict and prescription when behind WR is under 20%', () => {
     // 10 behind games, all losses → 0% (well below 30%).
     const matches = Array.from({ length: 10 }, (_, i) => match(i, false, -6000));
     renderTile(matches);
     expect(screen.getByText(/30% below typical/)).toBeTruthy();
     expect(
-      screen.getByText(
-        "Practice playing from behind — focus on safety, scaling, single picks."
-      )
+      screen.getByText('Practice playing from behind — focus on safety, scaling, single picks.'),
     ).toBeTruthy();
   });
 });

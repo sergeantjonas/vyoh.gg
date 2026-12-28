@@ -1,18 +1,15 @@
-import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { cn } from "@/lib/utils";
-import { Command as CommandPrimitive } from "cmdk";
-import { Search } from "lucide-react";
-import type { ComponentProps } from "react";
+import { Dialog, DialogContent } from '@/components/ui/dialog';
+import { cn } from '@/lib/utils';
+import { Command as CommandPrimitive } from 'cmdk';
+import { Search } from 'lucide-react';
+import type { ComponentProps } from 'react';
 
-export function Command({
-  className,
-  ...props
-}: ComponentProps<typeof CommandPrimitive>) {
+export function Command({ className, ...props }: ComponentProps<typeof CommandPrimitive>) {
   return (
     <CommandPrimitive
       className={cn(
-        "flex h-full w-full flex-col overflow-hidden rounded-md bg-transparent text-popover-foreground",
-        className
+        'flex h-full w-full flex-col overflow-hidden rounded-md bg-transparent text-popover-foreground',
+        className,
       )}
       {...props}
     />
@@ -63,8 +60,8 @@ export function CommandInput({
           autofocused palette input paints a lone 4px black ring. */}
       <CommandPrimitive.Input
         className={cn(
-          "flex h-11 w-full rounded-md bg-transparent py-3 text-sm shadow-none outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50",
-          className
+          'flex h-11 w-full rounded-md bg-transparent py-3 text-sm shadow-none outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50',
+          className,
         )}
         {...props}
       />
@@ -72,13 +69,10 @@ export function CommandInput({
   );
 }
 
-export function CommandList({
-  className,
-  ...props
-}: ComponentProps<typeof CommandPrimitive.List>) {
+export function CommandList({ className, ...props }: ComponentProps<typeof CommandPrimitive.List>) {
   return (
     <CommandPrimitive.List
-      className={cn("max-h-80 overflow-y-auto overflow-x-hidden", className)}
+      className={cn('max-h-80 overflow-y-auto overflow-x-hidden', className)}
       {...props}
     />
   );
@@ -101,33 +95,30 @@ export function CommandGroup({
         // cmdk-list, leaving arrow-key navigation stuck mid-list. Groups
         // stack vertically and don't overflow, so dropping it is a no-op
         // visually.
-        "p-1 text-foreground [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-muted-foreground",
-        className
+        'p-1 text-foreground [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-muted-foreground',
+        className,
       )}
       {...props}
     />
   );
 }
 
-export function CommandItem({
-  className,
-  ...props
-}: ComponentProps<typeof CommandPrimitive.Item>) {
+export function CommandItem({ className, ...props }: ComponentProps<typeof CommandPrimitive.Item>) {
   return (
     <CommandPrimitive.Item
       className={cn(
-        "relative flex cursor-pointer select-none items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none aria-selected:bg-accent aria-selected:text-accent-foreground data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50",
-        className
+        'relative flex cursor-pointer select-none items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none aria-selected:bg-accent aria-selected:text-accent-foreground data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50',
+        className,
       )}
       {...props}
     />
   );
 }
 
-export function CommandShortcut({ className, ...props }: ComponentProps<"span">) {
+export function CommandShortcut({ className, ...props }: ComponentProps<'span'>) {
   return (
     <span
-      className={cn("ml-auto text-xs tracking-widest text-muted-foreground", className)}
+      className={cn('ml-auto text-xs tracking-widest text-muted-foreground', className)}
       {...props}
     />
   );

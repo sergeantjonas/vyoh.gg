@@ -32,7 +32,7 @@ export interface SteamAdaptiveTrailer {
 // Same approach as `steamScreenshotThumbUrl` (also direct CDN); contrast
 // with capsule/hero which DO route through the proxy because Sharp WebP
 // transcoding happens there.
-const TRAILER_CDN_BASE = "https://video.akamai.steamstatic.com/store_trailers";
+const TRAILER_CDN_BASE = 'https://video.akamai.steamstatic.com/store_trailers';
 
 export function steamTrailerCdnUrl(cdnPath: string): string {
   return `${TRAILER_CDN_BASE}/${cdnPath}`;
@@ -46,7 +46,7 @@ export function steamTrailerCdnUrl(cdnPath: string): string {
 //    `microtrailerMp4` as a static `<video>` (no audio, no quality switching).
 export function pickAdaptiveTrailer(
   variants: SteamAdaptiveTrailer[],
-  detect: { isSafari: boolean; supportsAv1: boolean }
+  detect: { isSafari: boolean; supportsAv1: boolean },
 ): SteamAdaptiveTrailer | null {
   if (variants.length === 0) return null;
   const byEncoding = new Map(variants.map((v) => [v.encoding, v]));
@@ -54,15 +54,13 @@ export function pickAdaptiveTrailer(
   // patchy, iOS Safari doesn't have it at all, and HLS is the native path
   // anyway. Always prefer HLS, then h264 DASH, then whatever's there.
   if (detect.isSafari) {
-    return (
-      byEncoding.get("hls_h264") ?? byEncoding.get("dash_h264") ?? variants[0] ?? null
-    );
+    return byEncoding.get('hls_h264') ?? byEncoding.get('dash_h264') ?? variants[0] ?? null;
   }
   if (detect.supportsAv1) {
-    const av1 = byEncoding.get("dash_av1");
+    const av1 = byEncoding.get('dash_av1');
     if (av1) return av1;
   }
-  return byEncoding.get("dash_h264") ?? byEncoding.get("hls_h264") ?? variants[0] ?? null;
+  return byEncoding.get('dash_h264') ?? byEncoding.get('hls_h264') ?? variants[0] ?? null;
 }
 
 export interface SteamGameTrailer {

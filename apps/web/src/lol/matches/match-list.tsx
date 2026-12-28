@@ -1,17 +1,17 @@
-import { VirtualizerStats } from "@/components/virtualizer-stats";
-import { SSR_VIEWPORT_HEIGHT, mainScrollRef } from "@/lib/scroll-container";
-import { useAccountFromSlug } from "@/lol/_shared/account/use-account-from-slug";
-import { useChampionName } from "@/lol/champions/use-champions";
-import { useActiveMatch } from "@/lol/matches/active-match-context";
-import { MatchCardSkeleton } from "@/lol/matches/match-list-skeleton";
-import { MatchRow } from "@/lol/matches/match-row";
-import { MATCHES_PAGE_SIZE } from "@/lol/matches/use-matches";
-import { useDuos } from "@/lol/profile/use-duos";
-import { useVirtualizer } from "@tanstack/react-virtual";
-import { computeLpDeltaMap } from "@vyoh/shared";
-import type { Duo, MatchSummary } from "@vyoh/shared";
-import { m } from "motion/react";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { VirtualizerStats } from '@/components/virtualizer-stats';
+import { SSR_VIEWPORT_HEIGHT, mainScrollRef } from '@/lib/scroll-container';
+import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
+import { useChampionName } from '@/lol/champions/use-champions';
+import { useActiveMatch } from '@/lol/matches/active-match-context';
+import { MatchCardSkeleton } from '@/lol/matches/match-list-skeleton';
+import { MatchRow } from '@/lol/matches/match-row';
+import { MATCHES_PAGE_SIZE } from '@/lol/matches/use-matches';
+import { useDuos } from '@/lol/profile/use-duos';
+import { useVirtualizer } from '@tanstack/react-virtual';
+import { computeLpDeltaMap } from '@vyoh/shared';
+import type { Duo, MatchSummary } from '@vyoh/shared';
+import { m } from 'motion/react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 const SSE_FLASH_TTL_MS = 2500;
 
@@ -148,10 +148,7 @@ export function MatchList({
   // Bump visibleCount when fresh data arrives via fetchNextPage so phantoms
   // don't suddenly disappear when their indices fall back outside the count.
   useEffect(() => {
-    if (
-      prevMatchesLengthRef.current !== null &&
-      matches.length > prevMatchesLengthRef.current
-    ) {
+    if (prevMatchesLengthRef.current !== null && matches.length > prevMatchesLengthRef.current) {
       setVisibleCount((v) => Math.max(v, matches.length));
     }
     prevMatchesLengthRef.current = matches.length;
@@ -254,7 +251,7 @@ export function MatchList({
     const idx = matches.findIndex((mm) => mm.matchId === target);
     if (idx < 0) return;
     coldArrivalScrolledRef.current = true;
-    virtualizer.scrollToIndex(idx, { align: "center" });
+    virtualizer.scrollToIndex(idx, { align: 'center' });
   }, [matches, virtualizer, restoredScrollY, scrollMargin]);
 
   const lpDeltaMap = useMemo(() => computeLpDeltaMap(matches), [matches]);
@@ -289,11 +286,9 @@ export function MatchList({
         // card travels through an empty strip; once the timer flips, they
         // fade in together.
         const heldDuringSettle = !settled && match !== undefined && !isActiveRow;
-        const staggerDelay = isNew
-          ? (virtualRow.index - seenCount) * STAGGER_PER_ITEM
-          : 0;
+        const staggerDelay = isNew ? (virtualRow.index - seenCount) * STAGGER_PER_ITEM : 0;
         const rowStyle = {
-          position: "absolute" as const,
+          position: 'absolute' as const,
           top: 0,
           left: 0,
           right: 0,
@@ -314,13 +309,7 @@ export function MatchList({
             data-index={virtualRow.index}
             ref={virtualizer.measureElement}
             initial={{
-              opacity: isFlashNew
-                ? 0
-                : isNew
-                  ? 0
-                  : heldDuringSettle
-                    ? SETTLE_HOLD_OPACITY
-                    : 1,
+              opacity: isFlashNew ? 0 : isNew ? 0 : heldDuringSettle ? SETTLE_HOLD_OPACITY : 1,
             }}
             animate={{ opacity: heldDuringSettle ? SETTLE_HOLD_OPACITY : 1 }}
             transition={{
@@ -330,7 +319,7 @@ export function MatchList({
                   ? ENTER_DURATION
                   : SETTLE_REVEAL_MS,
               delay: heldDuringSettle ? 0 : isNew || isFlashNew ? staggerDelay : 0,
-              ease: "easeOut",
+              ease: 'easeOut',
             }}
             style={rowStyle}
           >
@@ -340,8 +329,8 @@ export function MatchList({
                 {...(innerY ? { animate: { y: 0 } } : {})}
                 transition={
                   innerY?.spring
-                    ? { type: "spring", stiffness: 340, damping: 28 }
-                    : { duration: ENTER_DURATION, delay: staggerDelay, ease: "easeOut" }
+                    ? { type: 'spring', stiffness: 340, damping: 28 }
+                    : { duration: ENTER_DURATION, delay: staggerDelay, ease: 'easeOut' }
                 }
               >
                 <MatchRow

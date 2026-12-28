@@ -1,24 +1,22 @@
-import { queueLabel } from "@vyoh/shared";
-import { assert, describe, expect, it } from "vitest";
+import { queueLabel } from '@vyoh/shared';
+import { assert, describe, expect, it } from 'vitest';
 import type {
   RiotMatch,
   RiotMatchParticipant,
   RiotMatchParticipantOther,
   RiotMatchParticipantOwner,
   StoredMatch,
-} from "../riot/types";
-import { riotMatchToDetail, riotMatchToSummary } from "./match-mapper";
+} from '../riot/types';
+import { riotMatchToDetail, riotMatchToSummary } from './match-mapper';
 
-function buildParticipant(
-  overrides: Partial<RiotMatchParticipant>
-): RiotMatchParticipant {
+function buildParticipant(overrides: Partial<RiotMatchParticipant>): RiotMatchParticipant {
   return {
-    puuid: "puuid-vyoh",
-    riotIdGameName: "Vyoh",
-    riotIdTagline: "Ahri",
-    championName: "Ahri",
+    puuid: 'puuid-vyoh',
+    riotIdGameName: 'Vyoh',
+    riotIdTagline: 'Ahri',
+    championName: 'Ahri',
     teamId: 100,
-    teamPosition: "MIDDLE",
+    teamPosition: 'MIDDLE',
     kills: 8,
     deaths: 3,
     assists: 12,
@@ -69,23 +67,19 @@ function buildParticipant(
   };
 }
 
-function buildOwner(
-  overrides: Partial<RiotMatchParticipant> = {}
-): RiotMatchParticipantOwner {
+function buildOwner(overrides: Partial<RiotMatchParticipant> = {}): RiotMatchParticipantOwner {
   return { ...buildParticipant(overrides), isOwner: true as const };
 }
 
-function buildOther(
-  overrides: Partial<RiotMatchParticipantOther> = {}
-): RiotMatchParticipantOther {
+function buildOther(overrides: Partial<RiotMatchParticipantOther> = {}): RiotMatchParticipantOther {
   return {
     isOwner: false,
-    puuid: "puuid-other",
-    riotIdGameName: "Other",
-    riotIdTagline: "EUW",
-    championName: "Lux",
+    puuid: 'puuid-other',
+    riotIdGameName: 'Other',
+    riotIdTagline: 'EUW',
+    championName: 'Lux',
     teamId: 200,
-    teamPosition: "BOTTOM",
+    teamPosition: 'BOTTOM',
     kills: 4,
     deaths: 6,
     assists: 9,
@@ -131,22 +125,22 @@ const baseTeam = {
 
 const baseMatch: RiotMatch = {
   metadata: {
-    matchId: "EUW1_42",
-    participants: ["puuid-vyoh", "puuid-other"],
+    matchId: 'EUW1_42',
+    participants: ['puuid-vyoh', 'puuid-other'],
   },
   info: {
     gameStartTimestamp: 1_700_000_000_000,
     gameDuration: 1834,
-    gameVersion: "14.20.586.5840",
+    gameVersion: '14.20.586.5840',
     queueId: 420,
     teams: [baseTeam, { ...baseTeam, teamId: 200, win: false }],
     participants: [
-      buildParticipant({ puuid: "puuid-vyoh" }),
+      buildParticipant({ puuid: 'puuid-vyoh' }),
       buildParticipant({
-        puuid: "puuid-other",
-        championName: "Lux",
+        puuid: 'puuid-other',
+        championName: 'Lux',
         teamId: 200,
-        teamPosition: "BOTTOM",
+        teamPosition: 'BOTTOM',
         kills: 4,
         deaths: 6,
         assists: 9,
@@ -156,22 +150,22 @@ const baseMatch: RiotMatch = {
   },
 };
 
-describe("riotMatchToSummary", () => {
+describe('riotMatchToSummary', () => {
   it("extracts the requested participant's stats", () => {
-    const summary = riotMatchToSummary(baseMatch, "puuid-vyoh");
+    const summary = riotMatchToSummary(baseMatch, 'puuid-vyoh');
     expect(summary).toEqual({
-      matchId: "EUW1_42",
+      matchId: 'EUW1_42',
       queueId: 420,
-      champion: "Ahri",
+      champion: 'Ahri',
       kills: 8,
       deaths: 3,
       assists: 12,
       win: true,
       durationSec: 1834,
-      playedAt: "2023-11-14T22:13:20.000Z",
+      playedAt: '2023-11-14T22:13:20.000Z',
       remake: false,
-      teamPosition: "MIDDLE",
-      gameVersion: "14.20.586.5840",
+      teamPosition: 'MIDDLE',
+      gameVersion: '14.20.586.5840',
       visionScore: 30,
       damageShare: 1,
       firstBloodKill: false,
@@ -192,49 +186,47 @@ describe("riotMatchToSummary", () => {
     });
   });
 
-  it("seeds csAt10 from challenges.laneMinionsFirst10Minutes when present (PN3)", () => {
+  it('seeds csAt10 from challenges.laneMinionsFirst10Minutes when present (PN3)', () => {
     const matchWithChallenges: RiotMatch = {
       ...baseMatch,
       info: {
         ...baseMatch.info,
         participants: baseMatch.info.participants.map((p) =>
-          p.puuid === "puuid-vyoh"
-            ? { ...p, challenges: { laneMinionsFirst10Minutes: 74 } }
-            : p
+          p.puuid === 'puuid-vyoh' ? { ...p, challenges: { laneMinionsFirst10Minutes: 74 } } : p,
         ),
       },
     };
-    const summary = riotMatchToSummary(matchWithChallenges, "puuid-vyoh");
+    const summary = riotMatchToSummary(matchWithChallenges, 'puuid-vyoh');
     expect(summary.csAt10).toBe(74);
     // The flag stays false because no timeline overlay has run — only the
     // overlay site in lol.service flips it.
     expect(summary.hasTimeline).toBe(false);
   });
 
-  it("populates laneOpponent when a matching position exists on the enemy team", () => {
+  it('populates laneOpponent when a matching position exists on the enemy team', () => {
     const matchWithOpponent: RiotMatch = {
       ...baseMatch,
       info: {
         ...baseMatch.info,
         participants: [
-          buildParticipant({ puuid: "puuid-vyoh", teamPosition: "MIDDLE" }),
+          buildParticipant({ puuid: 'puuid-vyoh', teamPosition: 'MIDDLE' }),
           buildParticipant({
-            puuid: "puuid-enemy-mid",
-            riotIdGameName: "Faker",
-            riotIdTagline: "KR1",
-            championName: "Syndra",
+            puuid: 'puuid-enemy-mid',
+            riotIdGameName: 'Faker',
+            riotIdTagline: 'KR1',
+            championName: 'Syndra',
             teamId: 200,
-            teamPosition: "MIDDLE",
+            teamPosition: 'MIDDLE',
           }),
         ],
       },
     };
-    const summary = riotMatchToSummary(matchWithOpponent, "puuid-vyoh");
+    const summary = riotMatchToSummary(matchWithOpponent, 'puuid-vyoh');
     expect(summary.laneOpponent).toEqual({
-      puuid: "puuid-enemy-mid",
-      championName: "Syndra",
-      gameName: "Faker",
-      tagLine: "KR1",
+      puuid: 'puuid-enemy-mid',
+      championName: 'Syndra',
+      gameName: 'Faker',
+      tagLine: 'KR1',
     });
   });
 
@@ -242,86 +234,78 @@ describe("riotMatchToSummary", () => {
   // heard of still round-trips exactly, so a later map update relabels it
   // instead of leaving a frozen `Queue 9999` behind. Riot ships new queues
   // mid-season (Brawl, ARAM: Mayhem), so "unmapped at ingest" is routine.
-  it("carries the raw queueId through even when the label map has no entry", () => {
+  it('carries the raw queueId through even when the label map has no entry', () => {
     const summary = riotMatchToSummary(
       { ...baseMatch, info: { ...baseMatch.info, queueId: 9999 } },
-      "puuid-vyoh"
+      'puuid-vyoh',
     );
     expect(summary.queueId).toBe(9999);
   });
 
   // Labels are not injective: 1810 and 1820 are both "Swarm", so anything
   // that buckets or filters on the string silently merges them.
-  it("distinguishes queues that share a label", () => {
+  it('distinguishes queues that share a label', () => {
     const swarmA = riotMatchToSummary(
       { ...baseMatch, info: { ...baseMatch.info, queueId: 1810 } },
-      "puuid-vyoh"
+      'puuid-vyoh',
     );
     const swarmB = riotMatchToSummary(
       { ...baseMatch, info: { ...baseMatch.info, queueId: 1820 } },
-      "puuid-vyoh"
+      'puuid-vyoh',
     );
     expect(queueLabel(swarmA.queueId)).toBe(queueLabel(swarmB.queueId));
     expect(swarmA.queueId).not.toBe(swarmB.queueId);
   });
 
-  it("flags remake when participant.gameEndedInEarlySurrender and duration < 210s", () => {
+  it('flags remake when participant.gameEndedInEarlySurrender and duration < 210s', () => {
     const remakeMatch: RiotMatch = {
       ...baseMatch,
       info: {
         ...baseMatch.info,
         gameDuration: 180,
-        participants: [
-          buildParticipant({ puuid: "puuid-vyoh", gameEndedInEarlySurrender: true }),
-        ],
+        participants: [buildParticipant({ puuid: 'puuid-vyoh', gameEndedInEarlySurrender: true })],
       },
     };
-    const summary = riotMatchToSummary(remakeMatch, "puuid-vyoh");
+    const summary = riotMatchToSummary(remakeMatch, 'puuid-vyoh');
     expect(summary.remake).toBe(true);
   });
 
-  it("does not flag remake when duration >= 210s even if early-surrender flag set", () => {
+  it('does not flag remake when duration >= 210s even if early-surrender flag set', () => {
     const surrenderMatch: RiotMatch = {
       ...baseMatch,
       info: {
         ...baseMatch.info,
         gameDuration: 900,
-        participants: [
-          buildParticipant({ puuid: "puuid-vyoh", gameEndedInEarlySurrender: true }),
-        ],
+        participants: [buildParticipant({ puuid: 'puuid-vyoh', gameEndedInEarlySurrender: true })],
       },
     };
-    const summary = riotMatchToSummary(surrenderMatch, "puuid-vyoh");
+    const summary = riotMatchToSummary(surrenderMatch, 'puuid-vyoh');
     expect(summary.remake).toBe(false);
   });
 
   // Exact-boundary case for the load-bearing 210s threshold called out in
   // CLAUDE.md. The predicate is `< 210` (strict), so 210s with the early-
   // surrender flag is a Season 2 2026 inting-surrender, not a remake.
-  it("does not flag remake at exactly the 210s boundary (Season 2 inting-surrender)", () => {
+  it('does not flag remake at exactly the 210s boundary (Season 2 inting-surrender)', () => {
     const boundaryMatch: RiotMatch = {
       ...baseMatch,
       info: {
         ...baseMatch.info,
         gameDuration: 210,
-        participants: [
-          buildParticipant({ puuid: "puuid-vyoh", gameEndedInEarlySurrender: true }),
-        ],
+        participants: [buildParticipant({ puuid: 'puuid-vyoh', gameEndedInEarlySurrender: true })],
       },
     };
-    const summary = riotMatchToSummary(boundaryMatch, "puuid-vyoh");
+    const summary = riotMatchToSummary(boundaryMatch, 'puuid-vyoh');
     expect(summary.remake).toBe(false);
   });
 
-  it("throws when the puuid is not in the participants", () => {
-    expect(() => riotMatchToSummary(baseMatch, "puuid-not-in-match")).toThrow(
-      /puuid-not-in-match/
-    );
+  it('throws when the puuid is not in the participants', () => {
+    expect(() => riotMatchToSummary(baseMatch, 'puuid-not-in-match')).toThrow(/puuid-not-in-match/);
   });
 });
 
-describe("riotMatchToDetail", () => {
-  it("returns the full participant list with mapped fields", () => {
+describe('riotMatchToDetail', () => {
+  it('returns the full participant list with mapped fields', () => {
     const detail = riotMatchToDetail({
       ...baseMatch,
       info: {
@@ -329,8 +313,8 @@ describe("riotMatchToDetail", () => {
         teams: [baseTeam],
         participants: [
           buildParticipant({
-            puuid: "p1",
-            championName: "Ahri",
+            puuid: 'p1',
+            championName: 'Ahri',
             item0: 100,
             item1: 200,
             item2: 300,
@@ -343,15 +327,15 @@ describe("riotMatchToDetail", () => {
       },
     });
 
-    expect(detail.matchId).toBe("EUW1_42");
+    expect(detail.matchId).toBe('EUW1_42');
     expect(detail.queueId).toBe(420);
     expect(detail.participants).toHaveLength(1);
     expect(detail.participants[0]?.items).toEqual([100, 200, 300, 0, 0, 0, 0]);
-    expect(detail.participants[0]?.championName).toBe("Ahri");
+    expect(detail.participants[0]?.championName).toBe('Ahri');
     expect(detail.participants[0]?.teamId).toBe(100);
   });
 
-  it("projects CS, vision, keystone, and champion level", () => {
+  it('projects CS, vision, keystone, and champion level', () => {
     const detail = riotMatchToDetail(baseMatch);
     const p = detail.participants[0];
     assert(p !== undefined);
@@ -362,10 +346,10 @@ describe("riotMatchToDetail", () => {
     expect(p.championLevel).toBe(18);
   });
 
-  it("computes damage and gold share relative to team totals", () => {
+  it('computes damage and gold share relative to team totals', () => {
     const detail = riotMatchToDetail(baseMatch);
-    const vyoh = detail.participants.find((p) => p.puuid === "puuid-vyoh");
-    const other = detail.participants.find((p) => p.puuid === "puuid-other");
+    const vyoh = detail.participants.find((p) => p.puuid === 'puuid-vyoh');
+    const other = detail.participants.find((p) => p.puuid === 'puuid-other');
     assert(vyoh !== undefined && other !== undefined);
     // vyoh is the only member of team 100, so damageShare should be 1
     expect(vyoh.damageShare).toBeCloseTo(1);
@@ -373,21 +357,21 @@ describe("riotMatchToDetail", () => {
     expect(other.damageShare).toBeCloseTo(1);
   });
 
-  it("projects the teams block with objectives", () => {
+  it('projects the teams block with objectives', () => {
     const detail = riotMatchToDetail(baseMatch);
     expect(detail.teams).toHaveLength(2);
     expect(detail.teams[0]?.teamId).toBe(100);
     expect(detail.teams[0]?.objectives.tower.first).toBe(true);
   });
 
-  it("does not populate owner extras when input is raw RiotMatch (no isOwner discriminator)", () => {
+  it('does not populate owner extras when input is raw RiotMatch (no isOwner discriminator)', () => {
     const detail = riotMatchToDetail(baseMatch);
     for (const p of detail.participants) {
       expect(p.owner).toBeUndefined();
     }
   });
 
-  it("populates owner extras for stored owner participants only", () => {
+  it('populates owner extras for stored owner participants only', () => {
     const stored: StoredMatch = {
       ...baseMatch,
       info: {
@@ -395,7 +379,7 @@ describe("riotMatchToDetail", () => {
         teams: [baseTeam, { ...baseTeam, teamId: 200, win: false }],
         participants: [
           buildOwner({
-            puuid: "puuid-vyoh",
+            puuid: 'puuid-vyoh',
             spell1Casts: 320,
             spell2Casts: 87,
             spell3Casts: 124,
@@ -423,17 +407,12 @@ describe("riotMatchToDetail", () => {
             perks: {
               styles: [
                 {
-                  description: "primaryStyle",
+                  description: 'primaryStyle',
                   style: 8100,
-                  selections: [
-                    { perk: 8112 },
-                    { perk: 8143 },
-                    { perk: 8138 },
-                    { perk: 8135 },
-                  ],
+                  selections: [{ perk: 8112 }, { perk: 8143 }, { perk: 8138 }, { perk: 8135 }],
                 },
                 {
-                  description: "subStyle",
+                  description: 'subStyle',
                   style: 8000,
                   selections: [{ perk: 9105 }, { perk: 8014 }],
                 },
@@ -441,14 +420,14 @@ describe("riotMatchToDetail", () => {
               statPerks: { offense: 5008, flex: 5008, defense: 5011 },
             },
           }),
-          buildOther({ puuid: "puuid-other" }),
+          buildOther({ puuid: 'puuid-other' }),
         ],
       },
     };
 
     const detail = riotMatchToDetail(stored);
-    const vyoh = detail.participants.find((p) => p.puuid === "puuid-vyoh");
-    const other = detail.participants.find((p) => p.puuid === "puuid-other");
+    const vyoh = detail.participants.find((p) => p.puuid === 'puuid-vyoh');
+    const other = detail.participants.find((p) => p.puuid === 'puuid-other');
     assert(vyoh !== undefined && other !== undefined);
 
     expect(other.owner).toBeUndefined();
@@ -490,7 +469,7 @@ describe("riotMatchToDetail", () => {
     });
   });
 
-  it("picks the trees by description rather than array order", () => {
+  it('picks the trees by description rather than array order', () => {
     const stored: StoredMatch = {
       ...baseMatch,
       info: {
@@ -498,12 +477,12 @@ describe("riotMatchToDetail", () => {
         teams: [baseTeam],
         participants: [
           buildOwner({
-            puuid: "puuid-vyoh",
+            puuid: 'puuid-vyoh',
             perks: {
               styles: [
-                { description: "subStyle", style: 8300, selections: [{ perk: 8345 }] },
+                { description: 'subStyle', style: 8300, selections: [{ perk: 8345 }] },
                 {
-                  description: "primaryStyle",
+                  description: 'primaryStyle',
                   style: 8200,
                   selections: [{ perk: 8229 }],
                 },
@@ -521,7 +500,7 @@ describe("riotMatchToDetail", () => {
     expect(vyoh.owner.runes.secondary.style).toBe(8300);
   });
 
-  it("omits runes when both trees are present but the stat shards are missing", () => {
+  it('omits runes when both trees are present but the stat shards are missing', () => {
     const stored: StoredMatch = {
       ...baseMatch,
       info: {
@@ -529,15 +508,15 @@ describe("riotMatchToDetail", () => {
         teams: [baseTeam],
         participants: [
           buildOwner({
-            puuid: "puuid-vyoh",
+            puuid: 'puuid-vyoh',
             perks: {
               styles: [
                 {
-                  description: "primaryStyle",
+                  description: 'primaryStyle',
                   style: 8200,
                   selections: [{ perk: 8229 }],
                 },
-                { description: "subStyle", style: 8300, selections: [{ perk: 8345 }] },
+                { description: 'subStyle', style: 8300, selections: [{ perk: 8345 }] },
               ],
             },
           }),
@@ -550,13 +529,13 @@ describe("riotMatchToDetail", () => {
     expect(vyoh.owner.runes).toBeUndefined();
   });
 
-  it("omits runes when the stored owner carries no full perk tree", () => {
+  it('omits runes when the stored owner carries no full perk tree', () => {
     const stored: StoredMatch = {
       ...baseMatch,
       info: {
         ...baseMatch.info,
         teams: [baseTeam],
-        participants: [buildOwner({ puuid: "puuid-vyoh" })],
+        participants: [buildOwner({ puuid: 'puuid-vyoh' })],
       },
     };
 
@@ -565,13 +544,13 @@ describe("riotMatchToDetail", () => {
     expect(vyoh.owner.runes).toBeUndefined();
   });
 
-  it("tolerates a stored owner with no challenges block (empty challenges sub-object)", () => {
+  it('tolerates a stored owner with no challenges block (empty challenges sub-object)', () => {
     const stored: StoredMatch = {
       ...baseMatch,
       info: {
         ...baseMatch.info,
         teams: [baseTeam],
-        participants: [buildOwner({ puuid: "puuid-vyoh" })],
+        participants: [buildOwner({ puuid: 'puuid-vyoh' })],
       },
     };
 

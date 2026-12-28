@@ -1,15 +1,15 @@
-import type { HttpError } from "@/lib/http-error";
-import { ownerRequest } from "@/lib/owner-request";
-import { completionCandidatesQueryOptions } from "@/steam/use-completion-candidates";
-import { libraryCompletionQueryOptions } from "@/steam/use-library-completion";
-import { steamOwnedGamesQueryOptions } from "@/steam/use-owned-games";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import type { SteamGameRefreshResult } from "@vyoh/shared";
-import { gameAchievementsQueryOptions } from "./use-game-achievements";
-import { gameDescriptionQueryOptions } from "./use-game-description";
-import { gameScreenshotsQueryOptions } from "./use-game-screenshots";
-import { gameUnlockTimelineQueryOptions } from "./use-game-unlock-timeline";
-import { steamGameQueryOptions } from "./use-steam-game";
+import type { HttpError } from '@/lib/http-error';
+import { ownerRequest } from '@/lib/owner-request';
+import { completionCandidatesQueryOptions } from '@/steam/use-completion-candidates';
+import { libraryCompletionQueryOptions } from '@/steam/use-library-completion';
+import { steamOwnedGamesQueryOptions } from '@/steam/use-owned-games';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import type { SteamGameRefreshResult } from '@vyoh/shared';
+import { gameAchievementsQueryOptions } from './use-game-achievements';
+import { gameDescriptionQueryOptions } from './use-game-description';
+import { gameScreenshotsQueryOptions } from './use-game-screenshots';
+import { gameUnlockTimelineQueryOptions } from './use-game-unlock-timeline';
+import { steamGameQueryOptions } from './use-steam-game';
 
 /**
  * The owner's per-game "fetch now". The route is behind `OwnerGuard`, so the
@@ -25,8 +25,7 @@ import { steamGameQueryOptions } from "./use-steam-game";
 export function useRefreshSteamGame(appid: number) {
   const queryClient = useQueryClient();
   return useMutation<SteamGameRefreshResult, HttpError>({
-    mutationFn: () =>
-      ownerRequest<SteamGameRefreshResult>("POST", `/steam/game/${appid}/refresh`),
+    mutationFn: () => ownerRequest<SteamGameRefreshResult>('POST', `/steam/game/${appid}/refresh`),
     onSuccess: (result) => {
       if (!result.ran) return;
       for (const queryKey of refreshedQueryKeys(appid)) {

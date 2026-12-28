@@ -1,5 +1,5 @@
-import { mainScrollRef } from "@/lib/scroll-container";
-import { type ReactNode, createContext, useContext, useEffect, useState } from "react";
+import { mainScrollRef } from '@/lib/scroll-container';
+import { type ReactNode, createContext, useContext, useEffect, useState } from 'react';
 
 // Active scroll container for the current React subtree. Components like
 // useScrollspy and the champion sticky strip read this when they need to
@@ -24,9 +24,7 @@ export function ScrollContainerProvider({
   children: ReactNode;
 }) {
   return (
-    <ScrollContainerContext.Provider value={{ el }}>
-      {children}
-    </ScrollContainerContext.Provider>
+    <ScrollContainerContext.Provider value={{ el }}>{children}</ScrollContainerContext.Provider>
   );
 }
 

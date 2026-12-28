@@ -1,21 +1,21 @@
-import { useLibraryCompletion } from "@/steam/use-library-completion";
-import { useSteamOwnedGames } from "@/steam/use-owned-games";
-import { useSteamTags } from "@/steam/use-tags";
-import { render, screen } from "@testing-library/react";
-import type { SteamGameCompletion, SteamOwnedGame } from "@vyoh/shared";
-import { MotionConfig } from "motion/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { CompletionistAxisCard } from "./completionist-axis-card";
+import { useLibraryCompletion } from '@/steam/use-library-completion';
+import { useSteamOwnedGames } from '@/steam/use-owned-games';
+import { useSteamTags } from '@/steam/use-tags';
+import { render, screen } from '@testing-library/react';
+import type { SteamGameCompletion, SteamOwnedGame } from '@vyoh/shared';
+import { MotionConfig } from 'motion/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { CompletionistAxisCard } from './completionist-axis-card';
 
-vi.mock("@/steam/use-library-completion", () => ({
+vi.mock('@/steam/use-library-completion', () => ({
   useLibraryCompletion: vi.fn(),
 }));
 
-vi.mock("@/steam/use-owned-games", () => ({
+vi.mock('@/steam/use-owned-games', () => ({
   useSteamOwnedGames: vi.fn(),
 }));
 
-vi.mock("@/steam/use-tags", () => ({
+vi.mock('@/steam/use-tags', () => ({
   useSteamTags: vi.fn(),
 }));
 
@@ -71,7 +71,7 @@ function renderCard() {
   return render(
     <MotionConfig reducedMotion="always">
       <CompletionistAxisCard />
-    </MotionConfig>
+    </MotionConfig>,
   );
 }
 
@@ -81,20 +81,20 @@ afterEach(() => {
   vi.mocked(useSteamTags).mockReset();
 });
 
-describe("CompletionistAxisCard", () => {
-  it("renders the pending placeholder while completion is loading", () => {
+describe('CompletionistAxisCard', () => {
+  it('renders the pending placeholder while completion is loading', () => {
     mock({ completion: { isPending: true } });
     renderCard();
-    expect(screen.getByText("Reading the library…")).toBeTruthy();
+    expect(screen.getByText('Reading the library…')).toBeTruthy();
   });
 
-  it("renders the error placeholder on completion error", () => {
+  it('renders the error placeholder on completion error', () => {
     mock({ completion: { isError: true } });
     renderCard();
     expect(screen.getByText("Couldn't read the library this time.")).toBeTruthy();
   });
 
-  it("renders the under-sample placeholder when the cohort has fewer than 5 games", () => {
+  it('renders the under-sample placeholder when the cohort has fewer than 5 games', () => {
     mock({
       completion: {
         data: {
@@ -103,7 +103,7 @@ describe("CompletionistAxisCard", () => {
       },
     });
     renderCard();
-    expect(screen.getByText("Not enough progress yet to call it.")).toBeTruthy();
+    expect(screen.getByText('Not enough progress yet to call it.')).toBeTruthy();
   });
 
   it("emits the 'Hard completionist' band when library median is at least 90", () => {
@@ -122,7 +122,7 @@ describe("CompletionistAxisCard", () => {
       },
     });
     renderCard();
-    expect(screen.getByText("Hard completionist")).toBeTruthy();
+    expect(screen.getByText('Hard completionist')).toBeTruthy();
   });
 
   it("emits 'Pulls a few, drops it' for very low medians", () => {
@@ -140,10 +140,10 @@ describe("CompletionistAxisCard", () => {
       },
     });
     renderCard();
-    expect(screen.getByText("Pulls a few, drops it")).toBeTruthy();
+    expect(screen.getByText('Pulls a few, drops it')).toBeTruthy();
   });
 
-  it("calls out a tag slice when its median beats the library median by 15+ points", () => {
+  it('calls out a tag slice when its median beats the library median by 15+ points', () => {
     // Library median ~10%; Roguelike tag at 100% across 3+ games.
     mock({
       completion: {
@@ -173,8 +173,8 @@ describe("CompletionistAxisCard", () => {
       tags: {
         data: {
           tags: [
-            { id: 1, name: "Roguelike" },
-            { id: 2, name: "Other" },
+            { id: 1, name: 'Roguelike' },
+            { id: 2, name: 'Other' },
           ],
         },
       },

@@ -5,17 +5,17 @@
 // Build first (pnpm build), then:
 //   node dist/src/scripts/backfill-steam-dominant-hex.js
 
-import "dotenv/config";
-import { Logger } from "@nestjs/common";
-import { NestFactory } from "@nestjs/core";
-import { AppModule } from "../app.module";
-import { PrismaService } from "../prisma/prisma.service";
-import { SteamSubjectAnchorService } from "../steam/enrichment/subject-anchor.service";
+import 'dotenv/config';
+import { Logger } from '@nestjs/common';
+import { NestFactory } from '@nestjs/core';
+import { AppModule } from '../app.module';
+import { PrismaService } from '../prisma/prisma.service';
+import { SteamSubjectAnchorService } from '../steam/enrichment/subject-anchor.service';
 
 async function main() {
-  const logger = new Logger("BackfillSteamDominantHex");
+  const logger = new Logger('BackfillSteamDominantHex');
   const app = await NestFactory.createApplicationContext(AppModule, {
-    logger: ["log", "warn", "error"],
+    logger: ['log', 'warn', 'error'],
   });
 
   try {

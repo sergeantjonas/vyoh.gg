@@ -1,9 +1,9 @@
-import { ChampionSquareIcon } from "@/lol/_shared/assets/champion-square-icon";
-import { ROLE_LABEL, type RolePosition } from "@/lol/_shared/assets/role-icon";
-import { ConclusionCard } from "@/lol/_shared/ui/conclusion-card";
-import { useChampionName } from "@/lol/champions/use-champions";
-import { type MatchSummary, excludeRemakes } from "@vyoh/shared";
-import { useMemo } from "react";
+import { ChampionSquareIcon } from '@/lol/_shared/assets/champion-square-icon';
+import { ROLE_LABEL, type RolePosition } from '@/lol/_shared/assets/role-icon';
+import { ConclusionCard } from '@/lol/_shared/ui/conclusion-card';
+import { useChampionName } from '@/lol/champions/use-champions';
+import { type MatchSummary, excludeRemakes } from '@vyoh/shared';
+import { useMemo } from 'react';
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 const WINDOW_DAYS = 14;
@@ -26,7 +26,7 @@ export interface PoolDrift {
 export function computePoolDrift(
   matches: MatchSummary[],
   now: number,
-  windowDays = WINDOW_DAYS
+  windowDays = WINDOW_DAYS,
 ): PoolDrift {
   const currentCutoff = now - windowDays * MS_PER_DAY;
   const priorCutoff = now - windowDays * 2 * MS_PER_DAY;
@@ -68,27 +68,24 @@ export function computePoolDrift(
   return { currentGames, priorGames, added, dropped, sustained };
 }
 
-function joinNames(
-  entries: ChampionDriftEntry[],
-  nameFor: (alias: string) => string
-): string {
+function joinNames(entries: ChampionDriftEntry[], nameFor: (alias: string) => string): string {
   const names = entries.slice(0, MAX_NAMES_IN_VERDICT).map((e) => nameFor(e.champion));
-  if (names.length === 0) return "";
-  if (names.length === 1) return names[0] ?? "";
+  if (names.length === 0) return '';
+  if (names.length === 1) return names[0] ?? '';
   return `${names[0]} & ${names[1]}`;
 }
 
 function verdictFor(
   drift: PoolDrift,
-  nameFor: (alias: string) => string
+  nameFor: (alias: string) => string,
 ): { text: string; empty: boolean } {
   const { added, dropped, sustained, currentGames, priorGames } = drift;
   if (currentGames === 0) {
-    return { text: "No games in the last 14 days.", empty: true };
+    return { text: 'No games in the last 14 days.', empty: true };
   }
   if (priorGames === 0) {
     return {
-      text: `${added.length + sustained.length} champion${added.length + sustained.length !== 1 ? "s" : ""} this fortnight — no prior window to compare against yet.`,
+      text: `${added.length + sustained.length} champion${added.length + sustained.length !== 1 ? 's' : ''} this fortnight — no prior window to compare against yet.`,
       empty: true,
     };
   }
@@ -111,7 +108,7 @@ function verdictFor(
     };
   }
   return {
-    text: `Same ${sustained.length} champion${sustained.length !== 1 ? "s" : ""} as last fortnight.`,
+    text: `Same ${sustained.length} champion${sustained.length !== 1 ? 's' : ''} as last fortnight.`,
     empty: false,
   };
 }
@@ -123,7 +120,7 @@ function DriftStrip({
 }: {
   label: string;
   entries: ChampionDriftEntry[];
-  tone: "added" | "dropped";
+  tone: 'added' | 'dropped';
 }) {
   if (entries.length === 0) return null;
   const display = entries.slice(0, MAX_ICONS_IN_EVIDENCE);
@@ -139,17 +136,15 @@ function DriftStrip({
             <ChampionSquareIcon
               championName={e.champion}
               className={
-                tone === "added"
-                  ? "size-5 rounded-sm ring-1 ring-emerald-500/40"
-                  : "size-5 rounded-sm opacity-60"
+                tone === 'added'
+                  ? 'size-5 rounded-sm ring-1 ring-emerald-500/40'
+                  : 'size-5 rounded-sm opacity-60'
               }
             />
             <span className="tabular-nums text-muted-foreground/80">{e.count}</span>
           </span>
         ))}
-        {overflow > 0 && (
-          <span className="text-[10px] text-muted-foreground/60">+{overflow}</span>
-        )}
+        {overflow > 0 && <span className="text-[10px] text-muted-foreground/60">+{overflow}</span>}
       </div>
     </div>
   );
@@ -169,14 +164,14 @@ export function ChampionPoolDrift({
   // the raw match window.
   const scoped = useMemo(
     () => (role ? matches.filter((m) => m.teamPosition === role) : matches),
-    [matches, role]
+    [matches, role],
   );
   const drift = useMemo(() => computePoolDrift(scoped, now ?? Date.now()), [scoped, now]);
   const championName = useChampionName();
   const { text, empty } = verdictFor(drift, championName);
 
   const hasEvidence = drift.added.length > 0 || drift.dropped.length > 0;
-  const title = role ? `Your ${ROLE_LABEL[role]} pool drift` : "Champion pool drift";
+  const title = role ? `Your ${ROLE_LABEL[role]} pool drift` : 'Champion pool drift';
 
   return (
     <ConclusionCard

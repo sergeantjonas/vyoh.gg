@@ -1,31 +1,27 @@
-import { useMatchTimeline } from "@/lol/matches/use-match-timeline";
-import { render, screen } from "@testing-library/react";
-import type { MatchTimelineProjection, ParticipantDetail } from "@vyoh/shared";
-import { MotionConfig } from "motion/react";
-import React from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { MatchGoldLead } from "./match-gold-lead";
+import { useMatchTimeline } from '@/lol/matches/use-match-timeline';
+import { render, screen } from '@testing-library/react';
+import type { MatchTimelineProjection, ParticipantDetail } from '@vyoh/shared';
+import { MotionConfig } from 'motion/react';
+import React from 'react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { MatchGoldLead } from './match-gold-lead';
 
-vi.mock("@/lol/matches/use-match-timeline", () => ({
+vi.mock('@/lol/matches/use-match-timeline', () => ({
   useMatchTimeline: vi.fn(),
 }));
 
-vi.mock("recharts", () => ({
-  ResponsiveContainer: ({ children }: { children: React.ReactNode }) => (
-    <div>{children}</div>
-  ),
+vi.mock('recharts', () => ({
+  ResponsiveContainer: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
   AreaChart: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
   Area: () => null,
   CartesianGrid: () => null,
   // Drive the tickFormatter callbacks on both axes so they show up in coverage.
   XAxis: ({ tickFormatter }: { tickFormatter?: (v: number) => string }) => (
-    <div data-testid="x-ticks">{tickFormatter ? tickFormatter(15) : ""}</div>
+    <div data-testid="x-ticks">{tickFormatter ? tickFormatter(15) : ''}</div>
   ),
   YAxis: ({ tickFormatter }: { tickFormatter?: (v: number) => string }) => (
     <div data-testid="y-ticks">
-      {tickFormatter
-        ? `${tickFormatter(0)}|${tickFormatter(3000)}|${tickFormatter(-3000)}`
-        : ""}
+      {tickFormatter ? `${tickFormatter(0)}|${tickFormatter(3000)}|${tickFormatter(-3000)}` : ''}
     </div>
   ),
   // Make Tooltip render the content with active+payload so GoldLeadTooltip body runs.
@@ -43,9 +39,7 @@ vi.mock("recharts", () => ({
       <div data-testid="tooltip-stub">
         {React.cloneElement(content, {
           active: true,
-          payload: [
-            { payload: { minute: 14, lead: 1500, blueGold: 10_000, redGold: 8_500 } },
-          ],
+          payload: [{ payload: { minute: 14, lead: 1500, blueGold: 10_000, redGold: 8_500 } }],
           label: 14,
         })}
       </div>
@@ -55,7 +49,7 @@ vi.mock("recharts", () => ({
 }));
 
 function timelineWith(
-  frames: Array<{ ts: number; blueGold: number; redGold: number }>
+  frames: Array<{ ts: number; blueGold: number; redGold: number }>,
 ): MatchTimelineProjection {
   return {
     frames: frames.map((f) => ({
@@ -89,7 +83,7 @@ function mockTimeline(value: {
 }
 
 function participant(puuid: string, teamId: 100 | 200): ParticipantDetail {
-  return { puuid, teamId, championName: "Ahri" } as unknown as ParticipantDetail;
+  return { puuid, teamId, championName: 'Ahri' } as unknown as ParticipantDetail;
 }
 
 function renderGold(props: { myPuuid?: string; teamId?: 100 | 200 }) {
@@ -97,12 +91,12 @@ function renderGold(props: { myPuuid?: string; teamId?: 100 | 200 }) {
     <MotionConfig reducedMotion="always">
       <MatchGoldLead
         detail={{
-          matchId: "EUW1_1",
-          participants: [participant("me", props.teamId ?? 100)],
+          matchId: 'EUW1_1',
+          participants: [participant('me', props.teamId ?? 100)],
         }}
         {...(props.myPuuid !== undefined && { myPuuid: props.myPuuid })}
       />
-    </MotionConfig>
+    </MotionConfig>,
   );
 }
 
@@ -110,37 +104,37 @@ afterEach(() => {
   vi.mocked(useMatchTimeline).mockReset();
 });
 
-describe("MatchGoldLead", () => {
-  it("renders nothing when myPuuid is missing", () => {
+describe('MatchGoldLead', () => {
+  it('renders nothing when myPuuid is missing', () => {
     mockTimeline({ data: timelineWith([]) });
     const { container } = renderGold({});
     expect(container.firstChild).toBeNull();
   });
 
-  it("renders the pending shimmer while the timeline loads", () => {
+  it('renders the pending shimmer while the timeline loads', () => {
     mockTimeline({ isPending: true });
-    const { container } = renderGold({ myPuuid: "me" });
+    const { container } = renderGold({ myPuuid: 'me' });
     expect(container.querySelectorAll("[class*='animate']").length).toBeGreaterThan(0);
   });
 
-  it("renders nothing when the timeline errors", () => {
+  it('renders nothing when the timeline errors', () => {
     mockTimeline({ isError: true });
-    const { container } = renderGold({ myPuuid: "me" });
+    const { container } = renderGold({ myPuuid: 'me' });
     expect(container.firstChild).toBeNull();
   });
 
-  it("renders the Gold lead section heading when data is present", () => {
+  it('renders the Gold lead section heading when data is present', () => {
     mockTimeline({
       data: timelineWith([
         { ts: 0, blueGold: 0, redGold: 0 },
         { ts: 60_000, blueGold: 2500, redGold: 2000 },
       ]),
     });
-    renderGold({ myPuuid: "me" });
-    expect(screen.getByText("Gold lead")).toBeTruthy();
+    renderGold({ myPuuid: 'me' });
+    expect(screen.getByText('Gold lead')).toBeTruthy();
   });
 
-  it("renders the timeline for a red-team user and detects gold-sign flips", () => {
+  it('renders the timeline for a red-team user and detects gold-sign flips', () => {
     // Blue is ahead at minute 5 (lead +1500), then red overtakes at minute 10
     // (lead -1500). For a red-team user, the perspective flips; either way the
     // raw lead signs flip between consecutive frames, exercising detectFlips.
@@ -152,10 +146,10 @@ describe("MatchGoldLead", () => {
         { ts: 15 * 60_000, blueGold: 8500, redGold: 7000 },
       ]),
     });
-    renderGold({ myPuuid: "me", teamId: 200 });
-    expect(screen.getByText("Gold lead")).toBeTruthy();
+    renderGold({ myPuuid: 'me', teamId: 200 });
+    expect(screen.getByText('Gold lead')).toBeTruthy();
     // YAxis tickFormatter ran with negative/zero/positive values — the stub
     // emits all three formatted strings.
-    expect(screen.getByTestId("y-ticks").textContent).toMatch(/0\|.*k\|/);
+    expect(screen.getByTestId('y-ticks').textContent).toMatch(/0\|.*k\|/);
   });
 });

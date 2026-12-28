@@ -1,12 +1,12 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
-import type { PrismaService } from "../../prisma/prisma.service";
-import type { SteamAchievementSchemaService } from "../achievements/achievement-schema.service";
-import type { SteamGlobalRarityService } from "../achievements/global-rarity.service";
-import type { SteamPlayerUnlocksService } from "../achievements/player-unlocks.service";
-import type { SteamClientService } from "../client/steam-client.service";
-import type { SteamEnrichmentService } from "../enrichment/enrichment.service";
-import type { SteamGameCurationService } from "./game-curation.service";
-import { SteamOwnedGamesService } from "./owned-games.service";
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { PrismaService } from '../../prisma/prisma.service';
+import type { SteamAchievementSchemaService } from '../achievements/achievement-schema.service';
+import type { SteamGlobalRarityService } from '../achievements/global-rarity.service';
+import type { SteamPlayerUnlocksService } from '../achievements/player-unlocks.service';
+import type { SteamClientService } from '../client/steam-client.service';
+import type { SteamEnrichmentService } from '../enrichment/enrichment.service';
+import type { SteamGameCurationService } from './game-curation.service';
+import { SteamOwnedGamesService } from './owned-games.service';
 
 function makeService(opts: {
   ownedGames?: Array<{
@@ -38,12 +38,10 @@ function makeService(opts: {
     steamGameAchievementMeta: {
       findMany: vi.fn().mockResolvedValue(opts.withSchema ?? []),
     },
-    $transaction: vi
-      .fn()
-      .mockImplementation(async (cb: (t: unknown) => Promise<void>) => {
-        await cb(tx);
-        invalidatesAtCommit = curation.invalidate.mock.calls.length;
-      }),
+    $transaction: vi.fn().mockImplementation(async (cb: (t: unknown) => Promise<void>) => {
+      await cb(tx);
+      invalidatesAtCommit = curation.invalidate.mock.calls.length;
+    }),
   };
   const client = {
     getOwnedGames: vi.fn().mockResolvedValue(opts.ownedGames ?? []),
@@ -61,7 +59,7 @@ function makeService(opts: {
       schema as unknown as SteamAchievementSchemaService,
       unlocks as unknown as SteamPlayerUnlocksService,
       rarity as unknown as SteamGlobalRarityService,
-      curation as unknown as SteamGameCurationService
+      curation as unknown as SteamGameCurationService,
     ),
     tx,
     prisma,
@@ -83,28 +81,24 @@ type CurationCreateMany = {
 function curationCall(tx: {
   steamGameCuration: { createMany: ReturnType<typeof vi.fn> };
 }): CurationCreateMany | undefined {
-  return tx.steamGameCuration.createMany.mock.calls[0]?.[0] as
-    | CurationCreateMany
-    | undefined;
+  return tx.steamGameCuration.createMany.mock.calls[0]?.[0] as CurationCreateMany | undefined;
 }
 
 afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("SteamOwnedGamesService.syncOwnedGames", () => {
-  it("upserts each owned game inside the transaction", async () => {
+describe('SteamOwnedGamesService.syncOwnedGames', () => {
+  it('upserts each owned game inside the transaction', async () => {
     const { service, tx } = makeService({
-      ownedGames: [
-        { appid: 42, name: "Half-Life", playtime_forever: 100, rtime_last_played: 0 },
-      ],
+      ownedGames: [{ appid: 42, name: 'Half-Life', playtime_forever: 100, rtime_last_played: 0 }],
     });
     await service.syncOwnedGames();
     expect(tx.steamOwnedGame.upsert).toHaveBeenCalled();
     expect(tx.steamPlaytimeSnapshot.upsert).toHaveBeenCalled();
   });
 
-  it("marks removed appids with removedAt=now via updateMany", async () => {
+  it('marks removed appids with removedAt=now via updateMany', async () => {
     const { service, tx } = makeService({
       ownedGames: [],
       previous: [{ appid: 42, removedAt: null }],
@@ -113,9 +107,9 @@ describe("SteamOwnedGamesService.syncOwnedGames", () => {
     expect(tx.steamOwnedGame.updateMany).toHaveBeenCalled();
   });
 
-  it("bootstraps enrichment + schema + unlocks + rarity for newly-added apps", async () => {
+  it('bootstraps enrichment + schema + unlocks + rarity for newly-added apps', async () => {
     const { service, enrichment, schema, unlocks, rarity } = makeService({
-      ownedGames: [{ appid: 42, name: "Half-Life", playtime_forever: 100 }],
+      ownedGames: [{ appid: 42, name: 'Half-Life', playtime_forever: 100 }],
       previous: [],
       withSchema: [{ appid: 42 }],
     });
@@ -126,9 +120,9 @@ describe("SteamOwnedGamesService.syncOwnedGames", () => {
     expect(rarity.refreshRarity).toHaveBeenCalledWith([42]);
   });
 
-  it("does NOT call syncUnlocks/refreshRarity when no newly-added apps have a schema", async () => {
+  it('does NOT call syncUnlocks/refreshRarity when no newly-added apps have a schema', async () => {
     const { service, unlocks, rarity } = makeService({
-      ownedGames: [{ appid: 42, name: "Game", playtime_forever: 100 }],
+      ownedGames: [{ appid: 42, name: 'Game', playtime_forever: 100 }],
       previous: [],
       withSchema: [],
     });
@@ -137,41 +131,39 @@ describe("SteamOwnedGamesService.syncOwnedGames", () => {
     expect(rarity.refreshRarity).not.toHaveBeenCalled();
   });
 
-  it("swallows enrichment failures so the sync still reports the diff", async () => {
+  it('swallows enrichment failures so the sync still reports the diff', async () => {
     const { service, enrichment } = makeService({
-      ownedGames: [{ appid: 42, name: "Game", playtime_forever: 100 }],
+      ownedGames: [{ appid: 42, name: 'Game', playtime_forever: 100 }],
       previous: [],
     });
-    enrichment.enrichApps.mockRejectedValue(new Error("steam down"));
+    enrichment.enrichApps.mockRejectedValue(new Error('steam down'));
     const diff = await service.syncOwnedGames();
     expect(diff.added).toContain(42);
   });
 
-  it("swallows schema bootstrap failures", async () => {
+  it('swallows schema bootstrap failures', async () => {
     const { service, schema } = makeService({
-      ownedGames: [{ appid: 42, name: "Game", playtime_forever: 100 }],
+      ownedGames: [{ appid: 42, name: 'Game', playtime_forever: 100 }],
       previous: [],
     });
-    schema.refreshSchemas.mockRejectedValue(new Error("steam down"));
+    schema.refreshSchemas.mockRejectedValue(new Error('steam down'));
     await expect(service.syncOwnedGames()).resolves.toMatchObject({ added: [42] });
   });
 
-  it("swallows unlock + rarity bootstrap failures", async () => {
+  it('swallows unlock + rarity bootstrap failures', async () => {
     const { service, unlocks, rarity } = makeService({
-      ownedGames: [{ appid: 42, name: "Game", playtime_forever: 100 }],
+      ownedGames: [{ appid: 42, name: 'Game', playtime_forever: 100 }],
       previous: [],
       withSchema: [{ appid: 42 }],
     });
-    unlocks.syncUnlocks.mockRejectedValue(new Error("steam down"));
-    rarity.refreshRarity.mockRejectedValue(new Error("steam down"));
+    unlocks.syncUnlocks.mockRejectedValue(new Error('steam down'));
+    rarity.refreshRarity.mockRejectedValue(new Error('steam down'));
     await expect(service.syncOwnedGames()).resolves.toMatchObject({ added: [42] });
   });
 
-  it("stores rtimeLastPlayed as null when the epoch is 0 (never launched)", async () => {
+  it('stores rtimeLastPlayed as null when the epoch is 0 (never launched)', async () => {
     const { service, tx } = makeService({
-      ownedGames: [
-        { appid: 42, name: "Never Played", playtime_forever: 0, rtime_last_played: 0 },
-      ],
+      ownedGames: [{ appid: 42, name: 'Never Played', playtime_forever: 0, rtime_last_played: 0 }],
     });
     await service.syncOwnedGames();
     const upsertCall = tx.steamOwnedGame.upsert.mock.calls[0]?.[0] as
@@ -180,12 +172,12 @@ describe("SteamOwnedGamesService.syncOwnedGames", () => {
     expect(upsertCall?.create.rtimeLastPlayed).toBeNull();
   });
 
-  it("stores rtimeLastPlayed as a Date when the epoch is positive", async () => {
+  it('stores rtimeLastPlayed as a Date when the epoch is positive', async () => {
     const { service, tx } = makeService({
       ownedGames: [
         {
           appid: 42,
-          name: "Played",
+          name: 'Played',
           playtime_forever: 60,
           rtime_last_played: 1_700_000_000,
         },
@@ -199,41 +191,41 @@ describe("SteamOwnedGamesService.syncOwnedGames", () => {
   });
 });
 
-describe("SteamOwnedGamesService.syncOwnedGames quarantine", () => {
-  it("quarantines a newly-discovered game with the name Steam reported", async () => {
+describe('SteamOwnedGamesService.syncOwnedGames quarantine', () => {
+  it('quarantines a newly-discovered game with the name Steam reported', async () => {
     const { service, tx } = makeService({
-      ownedGames: [{ appid: 42, name: "Half-Life", playtime_forever: 0 }],
+      ownedGames: [{ appid: 42, name: 'Half-Life', playtime_forever: 0 }],
       previous: [],
     });
     await service.syncOwnedGames();
     expect(curationCall(tx)?.data).toEqual([
-      { appid: 42, name: "Half-Life", hiddenAt: expect.any(Date) },
+      { appid: 42, name: 'Half-Life', hiddenAt: expect.any(Date) },
     ]);
   });
 
   // reviewedAt is what the owner's review badge counts, so leaving it unset is
   // the whole point of the row — not an omission.
-  it("leaves reviewedAt unset so the new title lands in the review queue", async () => {
+  it('leaves reviewedAt unset so the new title lands in the review queue', async () => {
     const { service, tx } = makeService({
-      ownedGames: [{ appid: 42, name: "Half-Life", playtime_forever: 0 }],
+      ownedGames: [{ appid: 42, name: 'Half-Life', playtime_forever: 0 }],
       previous: [],
     });
     await service.syncOwnedGames();
-    expect(curationCall(tx)?.data[0]).not.toHaveProperty("reviewedAt");
+    expect(curationCall(tx)?.data[0]).not.toHaveProperty('reviewedAt');
   });
 
-  it("skips duplicates rather than overwriting a ruling the owner already made", async () => {
+  it('skips duplicates rather than overwriting a ruling the owner already made', async () => {
     const { service, tx } = makeService({
-      ownedGames: [{ appid: 42, name: "Half-Life", playtime_forever: 0 }],
+      ownedGames: [{ appid: 42, name: 'Half-Life', playtime_forever: 0 }],
       previous: [],
     });
     await service.syncOwnedGames();
     expect(curationCall(tx)?.skipDuplicates).toBe(true);
   });
 
-  it("does not touch the overlay for a game that was already tracked", async () => {
+  it('does not touch the overlay for a game that was already tracked', async () => {
     const { service, tx } = makeService({
-      ownedGames: [{ appid: 42, name: "Half-Life", playtime_forever: 0 }],
+      ownedGames: [{ appid: 42, name: 'Half-Life', playtime_forever: 0 }],
       previous: [{ appid: 42, removedAt: null }],
     });
     await service.syncOwnedGames();
@@ -242,19 +234,19 @@ describe("SteamOwnedGamesService.syncOwnedGames quarantine", () => {
 
   // A game that left the library and came back is not a new title, and
   // re-quarantining it would silently revoke an approval.
-  it("does not re-quarantine a game that reappeared after being removed", async () => {
+  it('does not re-quarantine a game that reappeared after being removed', async () => {
     const { service, tx } = makeService({
-      ownedGames: [{ appid: 42, name: "Half-Life", playtime_forever: 0 }],
-      previous: [{ appid: 42, removedAt: new Date("2026-01-01T00:00:00Z") }],
+      ownedGames: [{ appid: 42, name: 'Half-Life', playtime_forever: 0 }],
+      previous: [{ appid: 42, removedAt: new Date('2026-01-01T00:00:00Z') }],
     });
     const diff = await service.syncOwnedGames();
     expect(diff.reappeared).toEqual([42]);
     expect(tx.steamGameCuration.createMany).not.toHaveBeenCalled();
   });
 
-  it("invalidates the curation cache after the transaction commits", async () => {
+  it('invalidates the curation cache after the transaction commits', async () => {
     const { service, curation, invalidatesAtCommit } = makeService({
-      ownedGames: [{ appid: 42, name: "Half-Life", playtime_forever: 0 }],
+      ownedGames: [{ appid: 42, name: 'Half-Life', playtime_forever: 0 }],
       previous: [],
     });
     await service.syncOwnedGames();
@@ -262,9 +254,9 @@ describe("SteamOwnedGamesService.syncOwnedGames quarantine", () => {
     expect(curation.invalidate).toHaveBeenCalledTimes(1);
   });
 
-  it("leaves the curation cache alone when the sync found nothing new", async () => {
+  it('leaves the curation cache alone when the sync found nothing new', async () => {
     const { service, curation } = makeService({
-      ownedGames: [{ appid: 42, name: "Half-Life", playtime_forever: 0 }],
+      ownedGames: [{ appid: 42, name: 'Half-Life', playtime_forever: 0 }],
       previous: [{ appid: 42, removedAt: null }],
     });
     await service.syncOwnedGames();

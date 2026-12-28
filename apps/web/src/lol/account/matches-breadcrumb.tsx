@@ -3,14 +3,14 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { cn } from "@/lib/utils";
-import { useActiveMatch } from "@/lol/matches/active-match-context";
-import { Link } from "@tanstack/react-router";
-import { ChevronDown } from "lucide-react";
-import type { ComponentType } from "react";
+} from '@/components/ui/dropdown-menu';
+import { cn } from '@/lib/utils';
+import { useActiveMatch } from '@/lol/matches/active-match-context';
+import { Link } from '@tanstack/react-router';
+import { ChevronDown } from 'lucide-react';
+import type { ComponentType } from 'react';
 
-const MATCHES_ROUTE = "/lol/$accountSlug/matches";
+const MATCHES_ROUTE = '/lol/$accountSlug/matches';
 
 export type BreadcrumbSection = {
   to: string;
@@ -57,7 +57,7 @@ export function MatchesBreadcrumb({
             setOriginRect({
               matchId,
               rect: heroEl.getBoundingClientRect(),
-              direction: "backward",
+              direction: 'backward',
             });
           }
         }}
@@ -91,11 +91,11 @@ export function MatchesBreadcrumb({
                 >
                   <Icon
                     className={cn(
-                      "size-4 shrink-0",
-                      active ? "text-theme-strong" : "text-muted-foreground"
+                      'size-4 shrink-0',
+                      active ? 'text-theme-strong' : 'text-muted-foreground',
                     )}
                   />
-                  <span className={active ? "font-semibold" : undefined}>{label}</span>
+                  <span className={active ? 'font-semibold' : undefined}>{label}</span>
                 </Link>
               </DropdownMenuItem>
             );

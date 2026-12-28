@@ -10,28 +10,28 @@
 // preview treats as "no entity content, render nothing."
 
 export type ParsedPaletteValue =
-  | { type: "champion"; alias: string }
-  | { type: "match"; matchId: string }
-  | { type: "steam-game"; appid: string }
-  | { type: "account"; slug: string }
-  | { type: "other" };
+  | { type: 'champion'; alias: string }
+  | { type: 'match'; matchId: string }
+  | { type: 'steam-game'; appid: string }
+  | { type: 'account'; slug: string }
+  | { type: 'other' };
 
 const SENTINEL = /^(champion|match|steam-game|account):([^\s]+)/;
 
 export function parsePaletteValue(value: string): ParsedPaletteValue {
   const match = value.match(SENTINEL);
-  if (!match) return { type: "other" };
+  if (!match) return { type: 'other' };
   const [, type, id] = match;
   switch (type) {
-    case "champion":
-      return { type, alias: id ?? "" };
-    case "match":
-      return { type, matchId: id ?? "" };
-    case "steam-game":
-      return { type, appid: id ?? "" };
-    case "account":
-      return { type, slug: id ?? "" };
+    case 'champion':
+      return { type, alias: id ?? '' };
+    case 'match':
+      return { type, matchId: id ?? '' };
+    case 'steam-game':
+      return { type, appid: id ?? '' };
+    case 'account':
+      return { type, slug: id ?? '' };
     default:
-      return { type: "other" };
+      return { type: 'other' };
   }
 }

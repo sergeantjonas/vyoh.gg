@@ -12,7 +12,7 @@
 // name span much smaller distances and would over-linger otherwise.
 
 const FLIP_DURATION_MS = 350;
-const FLIP_EASING = "cubic-bezier(0.22, 1, 0.36, 1)";
+const FLIP_EASING = 'cubic-bezier(0.22, 1, 0.36, 1)';
 
 /**
  * FLIP-animate `el` from `sourceRect` to its natural post-layout rect.
@@ -21,9 +21,9 @@ const FLIP_EASING = "cubic-bezier(0.22, 1, 0.36, 1)";
  * pattern as match-hero — keep both behaviours in sync if you tweak one).
  */
 export function rectFlipFromSource(el: HTMLElement, sourceRect: DOMRect): void {
-  el.style.visibility = "hidden";
+  el.style.visibility = 'hidden';
   requestAnimationFrame(() => {
-    el.style.visibility = "";
+    el.style.visibility = '';
     const dr = el.getBoundingClientRect();
     const dx = sourceRect.left - dr.left;
     const dy = sourceRect.top - dr.top;
@@ -33,11 +33,11 @@ export function rectFlipFromSource(el: HTMLElement, sourceRect: DOMRect): void {
       [
         {
           transform: `translate(${dx}px, ${dy}px) scaleX(${sx}) scaleY(${sy})`,
-          transformOrigin: "0 0",
+          transformOrigin: '0 0',
         },
-        { transform: "none", transformOrigin: "0 0" },
+        { transform: 'none', transformOrigin: '0 0' },
       ],
-      { duration: FLIP_DURATION_MS, easing: FLIP_EASING, fill: "none" }
+      { duration: FLIP_DURATION_MS, easing: FLIP_EASING, fill: 'none' },
     );
   });
 }

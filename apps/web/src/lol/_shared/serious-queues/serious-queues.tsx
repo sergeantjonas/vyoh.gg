@@ -1,5 +1,5 @@
-import { useMatchWindow } from "@/lol/matches/match-window-context";
-import type { MatchSummary } from "@vyoh/shared";
+import { useMatchWindow } from '@/lol/matches/match-window-context';
+import type { MatchSummary } from '@vyoh/shared';
 import {
   type ReactNode,
   createContext,
@@ -8,7 +8,7 @@ import {
   useEffect,
   useMemo,
   useState,
-} from "react";
+} from 'react';
 
 export interface ConfigurableSeriousQueue {
   id: number;
@@ -19,10 +19,10 @@ export interface ConfigurableSeriousQueue {
 // outside this list is excluded by definition (ARAM, Arena, Swarm, Quickplay
 // — too low-stakes or random for a meaningful read).
 export const CONFIGURABLE_SERIOUS_QUEUES: readonly ConfigurableSeriousQueue[] = [
-  { id: 420, label: "Ranked Solo" },
-  { id: 440, label: "Ranked Flex" },
-  { id: 710, label: "Ranked 5s" },
-  { id: 400, label: "Normal Draft" },
+  { id: 420, label: 'Ranked Solo' },
+  { id: 440, label: 'Ranked Flex' },
+  { id: 710, label: 'Ranked 5s' },
+  { id: 400, label: 'Normal Draft' },
 ];
 
 // Baseline: ranked solo + flex. Users can include normal draft or the premade
@@ -32,7 +32,7 @@ export const CONFIGURABLE_SERIOUS_QUEUES: readonly ConfigurableSeriousQueue[] = 
 // solo statistic on the page without the owner asking.
 export const DEFAULT_SERIOUS_QUEUE_IDS: readonly number[] = [420, 440];
 
-const STORAGE_KEY = "vyoh:serious-queues";
+const STORAGE_KEY = 'vyoh:serious-queues';
 
 interface SeriousQueuesValue {
   ids: ReadonlySet<number>;
@@ -42,13 +42,13 @@ interface SeriousQueuesValue {
 const SeriousQueuesContext = createContext<SeriousQueuesValue | null>(null);
 
 function readPersisted(): number[] {
-  if (typeof window === "undefined") return [...DEFAULT_SERIOUS_QUEUE_IDS];
+  if (typeof window === 'undefined') return [...DEFAULT_SERIOUS_QUEUE_IDS];
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return [...DEFAULT_SERIOUS_QUEUE_IDS];
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [...DEFAULT_SERIOUS_QUEUE_IDS];
-    const numeric = parsed.filter((v) => typeof v === "number");
+    const numeric = parsed.filter((v) => typeof v === 'number');
     return numeric.length === 0 ? [...DEFAULT_SERIOUS_QUEUE_IDS] : numeric;
   } catch {
     return [...DEFAULT_SERIOUS_QUEUE_IDS];
@@ -70,14 +70,12 @@ export function SeriousQueuesProvider({ children }: { children: ReactNode }) {
     setIds((current) =>
       persisted.length === current.length && persisted.every((id, i) => id === current[i])
         ? current
-        : persisted
+        : persisted,
     );
   }, []);
 
   const set = useCallback((next: readonly number[]) => {
-    const arr = [...next].filter((id) =>
-      CONFIGURABLE_SERIOUS_QUEUES.some((q) => q.id === id)
-    );
+    const arr = [...next].filter((id) => CONFIGURABLE_SERIOUS_QUEUES.some((q) => q.id === id));
     setIds(arr);
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
@@ -93,26 +91,19 @@ export function SeriousQueuesProvider({ children }: { children: ReactNode }) {
       if (e.key !== STORAGE_KEY) return;
       setIds(readPersisted());
     };
-    window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
   }, []);
 
-  const value = useMemo<SeriousQueuesValue>(
-    () => ({ ids: new Set(ids), set }),
-    [ids, set]
-  );
+  const value = useMemo<SeriousQueuesValue>(() => ({ ids: new Set(ids), set }), [ids, set]);
 
-  return (
-    <SeriousQueuesContext.Provider value={value}>
-      {children}
-    </SeriousQueuesContext.Provider>
-  );
+  return <SeriousQueuesContext.Provider value={value}>{children}</SeriousQueuesContext.Provider>;
 }
 
 export function useSeriousQueues(): SeriousQueuesValue {
   const ctx = useContext(SeriousQueuesContext);
   if (!ctx) {
-    throw new Error("useSeriousQueues must be used inside SeriousQueuesProvider");
+    throw new Error('useSeriousQueues must be used inside SeriousQueuesProvider');
   }
   return ctx;
 }
@@ -127,10 +118,7 @@ export function useSeriousQueues(): SeriousQueuesValue {
 // statistics: nothing enters without being named in CONFIGURABLE_SERIOUS_QUEUES,
 // so a queue Riot ships mid-season is excluded by default rather than by a rule
 // someone has to remember to write.
-export function filterToSerious(
-  matches: MatchSummary[],
-  ids: ReadonlySet<number>
-): MatchSummary[] {
+export function filterToSerious(matches: MatchSummary[], ids: ReadonlySet<number>): MatchSummary[] {
   return matches.filter((m) => ids.has(m.queueId));
 }
 

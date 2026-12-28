@@ -3,17 +3,17 @@ import {
   DEV_LOL_MOMENT_OVERRIDE,
   DEV_STEAM_MOMENT_OVERRIDE,
   PINNED_CHAPTER,
-} from "@/home/landing-config";
-import { HttpError } from "@/lib/http-error";
-import { useQuery } from "@tanstack/react-query";
+} from '@/home/landing-config';
+import { HttpError } from '@/lib/http-error';
+import { useQuery } from '@tanstack/react-query';
 import type {
   LolMomentChapterDescriptor,
   RecapChapterDescriptor,
   RecapChaptersResponse,
   SteamMomentChapterDescriptor,
-} from "@vyoh/shared";
+} from '@vyoh/shared';
 
-import { API_URL } from "@/lib/api-url";
+import { API_URL } from '@/lib/api-url';
 
 async function fetchChapters(): Promise<RecapChaptersResponse> {
   const res = await fetch(`${API_URL}/recap/chapters`);
@@ -21,7 +21,7 @@ async function fetchChapters(): Promise<RecapChaptersResponse> {
     let message = `HTTP ${res.status}`;
     try {
       const body = (await res.json()) as { message?: string };
-      if (typeof body?.message === "string") message = body.message;
+      if (typeof body?.message === 'string') message = body.message;
     } catch {
       // not JSON — keep fallback
     }
@@ -39,7 +39,7 @@ async function fetchChapters(): Promise<RecapChaptersResponse> {
  */
 export function applyChapterOverrides(
   chapter: RecapChapterDescriptor,
-  overrides: Record<string, { eyebrow?: string; title?: string }>
+  overrides: Record<string, { eyebrow?: string; title?: string }>,
 ): RecapChapterDescriptor {
   const override = overrides[chapter.slug];
   if (!override) return chapter;
@@ -58,7 +58,7 @@ export function applyChapterOverrides(
  */
 export function applyDevLolMomentOverride(
   chapters: RecapChapterDescriptor[],
-  overrides: readonly LolMomentChapterDescriptor[]
+  overrides: readonly LolMomentChapterDescriptor[],
 ): RecapChapterDescriptor[] {
   if (overrides.length === 0) return chapters;
   // Drop any real descriptor whose slug collides with an override — keeps
@@ -78,7 +78,7 @@ export function applyDevLolMomentOverride(
  */
 export function applyDevSteamMomentOverride(
   chapters: RecapChapterDescriptor[],
-  overrides: readonly SteamMomentChapterDescriptor[]
+  overrides: readonly SteamMomentChapterDescriptor[],
 ): RecapChapterDescriptor[] {
   if (overrides.length === 0) return chapters;
   const overrideSlugs = new Set(overrides.map((o) => o.slug));
@@ -94,7 +94,7 @@ export function applyDevSteamMomentOverride(
  */
 export function applyChapterPin(
   chapters: RecapChapterDescriptor[],
-  pinnedSlug: string | null
+  pinnedSlug: string | null,
 ): RecapChapterDescriptor[] {
   if (!pinnedSlug) return chapters;
   const idx = chapters.findIndex((c) => c.slug === pinnedSlug);
@@ -117,18 +117,18 @@ export function applyChapterPin(
  */
 export function useChapters() {
   return useQuery({
-    queryKey: ["recap", "chapters"],
+    queryKey: ['recap', 'chapters'],
     queryFn: fetchChapters,
     select: (data) =>
       applyDevSteamMomentOverride(
         applyDevLolMomentOverride(
           applyChapterPin(
             data.chapters.map((c) => applyChapterOverrides(c, CHAPTER_COPY_OVERRIDES)),
-            PINNED_CHAPTER
+            PINNED_CHAPTER,
           ),
-          DEV_LOL_MOMENT_OVERRIDE
+          DEV_LOL_MOMENT_OVERRIDE,
         ),
-        DEV_STEAM_MOMENT_OVERRIDE
+        DEV_STEAM_MOMENT_OVERRIDE,
       ),
     staleTime: 30 * 60 * 1_000,
   });

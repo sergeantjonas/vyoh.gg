@@ -1,10 +1,7 @@
-import type { AmbientPalette } from "@/home/ambient-hero";
-import {
-  type AtmosphereClaim,
-  useAtmosphereClaim,
-} from "@/home/atmosphere/use-atmosphere-claim";
-import type { MotionValue } from "motion/react";
-import { type RefObject, useMemo } from "react";
+import type { AmbientPalette } from '@/home/ambient-hero';
+import { type AtmosphereClaim, useAtmosphereClaim } from '@/home/atmosphere/use-atmosphere-claim';
+import type { MotionValue } from 'motion/react';
+import { type RefObject, useMemo } from 'react';
 
 type Args = {
   /**
@@ -79,7 +76,7 @@ export function useAssetClaim(
     subjectXPercent,
     subjectYPercent,
     intensity = DEFAULT_INTENSITY,
-  }: Args
+  }: Args,
 ) {
   // Compose the subject anchor as a CSS background-position string when
   // both axes are provided. Either one missing → undefined, layer defaults
@@ -99,7 +96,7 @@ export function useAssetClaim(
       ...(accentHex !== undefined ? { accentHex } : {}),
       ...(subjectPosition !== undefined ? { subjectPosition } : {}),
     }),
-    [palette, image, blurPx, intensity, bloomBlurPx, accentHex, subjectPosition]
+    [palette, image, blurPx, intensity, bloomBlurPx, accentHex, subjectPosition],
   );
   useAtmosphereClaim(ref, claim);
 }

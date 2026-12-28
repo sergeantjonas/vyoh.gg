@@ -1,8 +1,8 @@
-import { Injectable } from "@nestjs/common";
-import type { HomeWeeklyTotals } from "@vyoh/shared";
-import { OWNER_TIME_ZONE } from "@vyoh/shared";
-import { IdentityService } from "../identity/identity.service";
-import { PrismaService } from "../prisma/prisma.service";
+import { Injectable } from '@nestjs/common';
+import type { HomeWeeklyTotals } from '@vyoh/shared';
+import { OWNER_TIME_ZONE } from '@vyoh/shared';
+import { IdentityService } from '../identity/identity.service';
+import { PrismaService } from '../prisma/prisma.service';
 
 const WINDOW_DAYS = 7;
 
@@ -18,10 +18,7 @@ export interface PlaytimeSnapshotRow {
  * Appids without a baseline snapshot at-or-before `windowStart` are excluded:
  * the row is newer than the window, so the within-window playtime is unknown.
  */
-export function diffPlaytimeMinutes(
-  rows: PlaytimeSnapshotRow[],
-  windowStart: Date
-): number {
+export function diffPlaytimeMinutes(rows: PlaytimeSnapshotRow[], windowStart: Date): number {
   const latestByAppid = new Map<number, PlaytimeSnapshotRow>();
   const baselineByAppid = new Map<number, PlaytimeSnapshotRow>();
 
@@ -52,7 +49,7 @@ export function diffPlaytimeMinutes(
 export class HomeWeeklyTotalsService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly identity: IdentityService
+    private readonly identity: IdentityService,
   ) {}
 
   async getWeeklyTotals(): Promise<HomeWeeklyTotals> {

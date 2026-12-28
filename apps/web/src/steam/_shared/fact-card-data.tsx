@@ -1,5 +1,5 @@
-import type { ReactNode } from "react";
-import { FactCard } from "./fact-card";
+import type { ReactNode } from 'react';
+import { FactCard } from './fact-card';
 
 // Render-prop wrapper that owns the pending / error / empty fallback shells
 // every Steam fact chip rendered the same three branches before. The success
@@ -42,26 +42,15 @@ export function FactCardData<T>({
   children,
 }: FactCardDataProps<T>): ReactNode {
   if (query.isPending) {
-    return <FactCard title={title} verdict={pendingLabel ?? "Loading…"} empty />;
+    return <FactCard title={title} verdict={pendingLabel ?? 'Loading…'} empty />;
   }
   if (query.isError || query.data === undefined) {
     return (
-      <FactCard
-        title={title}
-        verdict={errorLabel ?? `${title} is unavailable right now.`}
-        empty
-      />
+      <FactCard title={title} verdict={errorLabel ?? `${title} is unavailable right now.`} empty />
     );
   }
   if (emptyLabel !== undefined && isEmpty?.(query.data) === true) {
-    return (
-      <FactCard
-        title={title}
-        verdict={emptyLabel}
-        prescription={emptyPrescription}
-        empty
-      />
-    );
+    return <FactCard title={title} verdict={emptyLabel} prescription={emptyPrescription} empty />;
   }
   return children(query.data);
 }

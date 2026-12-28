@@ -1,11 +1,11 @@
-import { Injectable } from "@nestjs/common";
-import type { LiveGameEvent, SyncTick } from "@vyoh/shared";
-import { type Observable, Subject, filter } from "rxjs";
+import { Injectable } from '@nestjs/common';
+import type { LiveGameEvent, SyncTick } from '@vyoh/shared';
+import { type Observable, Subject, filter } from 'rxjs';
 
 export interface MatchUpdatedEvent {
   puuid: string;
   added: number;
-  source: "head" | "historical";
+  source: 'head' | 'historical';
 }
 
 // Tiny pub/sub for match-backfill and live-game notifications. Cron/poller

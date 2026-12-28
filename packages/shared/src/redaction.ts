@@ -57,7 +57,7 @@ const SECRET_KEY =
 // config verbatim, which an init failure can quote.
 const URL_USERINFO = /([a-z][a-z0-9+.-]*:\/\/[^:/?#\s]+:)[^@/?#\s]+@/gi;
 
-const REDACTED = "***";
+const REDACTED = '***';
 
 // Deep enough for a Sentry event, shallow enough that a pathological structure
 // cannot exhaust the stack while we are already handling an error.
@@ -116,8 +116,8 @@ export function redactSecretsDeep<T>(value: T): T {
 }
 
 function walk(value: unknown, depth: number, state: WalkState): unknown {
-  if (typeof value === "string") return redactSecrets(value);
-  if (value === null || typeof value !== "object") return value;
+  if (typeof value === 'string') return redactSecrets(value);
+  if (value === null || typeof value !== 'object') return value;
   // Past the cap, out of budget, or a cycle back onto the path we are already
   // walking. In each case we cannot vouch for what is underneath, so the marker
   // goes back rather than the raw subtree.
@@ -162,9 +162,7 @@ function walk(value: unknown, depth: number, state: WalkState): unknown {
         break;
       }
       state.budget -= 1;
-      const scrubbed = isSecretKey(key)
-        ? REDACTED
-        : walk(readOwn(value, key), depth + 1, state);
+      const scrubbed = isSecretKey(key) ? REDACTED : walk(readOwn(value, key), depth + 1, state);
       // `__proto__` as an own key would hit the prototype setter and silently
       // re-parent `out`, dropping the property. `defineProperty` writes it as
       // the plain own property it was.
@@ -216,5 +214,5 @@ function isPlainObject(value: object): boolean {
  */
 export function scrubPayload<T extends object>(payload: T): T | null {
   const scrubbed: unknown = redactSecretsDeep(payload);
-  return typeof scrubbed === "object" && scrubbed !== null ? (scrubbed as T) : null;
+  return typeof scrubbed === 'object' && scrubbed !== null ? (scrubbed as T) : null;
 }

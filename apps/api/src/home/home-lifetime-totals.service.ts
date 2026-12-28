@@ -1,7 +1,7 @@
-import { Injectable } from "@nestjs/common";
-import type { HomeLifetimeTotals } from "@vyoh/shared";
-import { IdentityService } from "../identity/identity.service";
-import { PrismaService } from "../prisma/prisma.service";
+import { Injectable } from '@nestjs/common';
+import type { HomeLifetimeTotals } from '@vyoh/shared';
+import { IdentityService } from '../identity/identity.service';
+import { PrismaService } from '../prisma/prisma.service';
 
 export interface PlaytimeSnapshotRow {
   appid: number;
@@ -38,7 +38,7 @@ export function sumLatestPlaytimeMinutes(rows: PlaytimeSnapshotRow[]): number {
 export class HomeLifetimeTotalsService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly identity: IdentityService
+    private readonly identity: IdentityService,
   ) {}
 
   async getLifetimeTotals(): Promise<HomeLifetimeTotals> {
@@ -47,25 +47,24 @@ export class HomeLifetimeTotalsService {
     // snapshot tables don't need a filter.
     const ownerPuuids = await this.identity.getOwnerPuuids();
 
-    const [matchAggregate, snapshotRows, unlockAggregate, ownedAppids] =
-      await Promise.all([
-        this.prisma.match.aggregate({
-          where: { remake: false, puuid: { in: ownerPuuids } },
-          _count: true,
-          _sum: { durationSec: true },
-          _min: { playedAt: true },
-        }),
-        this.prisma.steamPlaytimeSnapshot.findMany({
-          select: { appid: true, snapshotDate: true, playtimeForeverMinutes: true },
-        }),
-        this.prisma.steamPlayerUnlock.aggregate({
-          _min: { unlockedAt: true },
-        }),
-        this.prisma.steamOwnedGame.findMany({
-          where: { removedAt: null },
-          select: { appid: true },
-        }),
-      ]);
+    const [matchAggregate, snapshotRows, unlockAggregate, ownedAppids] = await Promise.all([
+      this.prisma.match.aggregate({
+        where: { remake: false, puuid: { in: ownerPuuids } },
+        _count: true,
+        _sum: { durationSec: true },
+        _min: { playedAt: true },
+      }),
+      this.prisma.steamPlaytimeSnapshot.findMany({
+        select: { appid: true, snapshotDate: true, playtimeForeverMinutes: true },
+      }),
+      this.prisma.steamPlayerUnlock.aggregate({
+        _min: { unlockedAt: true },
+      }),
+      this.prisma.steamOwnedGame.findMany({
+        where: { removedAt: null },
+        select: { appid: true },
+      }),
+    ]);
 
     const lolMatchCount = matchAggregate._count;
     const lolSeconds = matchAggregate._sum.durationSec ?? 0;
@@ -75,7 +74,7 @@ export class HomeLifetimeTotalsService {
     const oldestUnlockAt = unlockAggregate._min.unlockedAt?.toISOString() ?? null;
     const { steamGamesOwned, steamGamesUnplayed } = countBacklog(
       ownedAppids.map((g) => g.appid),
-      snapshotRows
+      snapshotRows,
     );
 
     return {
@@ -98,7 +97,7 @@ export class HomeLifetimeTotalsService {
  */
 export function countBacklog(
   ownedAppids: number[],
-  snapshotRows: PlaytimeSnapshotRow[]
+  snapshotRows: PlaytimeSnapshotRow[],
 ): { steamGamesOwned: number; steamGamesUnplayed: number } {
   const latestByAppid = new Map<number, PlaytimeSnapshotRow>();
   for (const row of snapshotRows) {

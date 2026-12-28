@@ -1,13 +1,13 @@
-import { type QueryClient, queryOptions, useQuery } from "@tanstack/react-query";
-import type { DDragonVersion } from "@vyoh/shared";
+import { type QueryClient, queryOptions, useQuery } from '@tanstack/react-query';
+import type { DDragonVersion } from '@vyoh/shared';
 
-import { API_URL } from "@/lib/api-url";
-import { HttpError } from "@/lib/http-error";
+import { API_URL } from '@/lib/api-url';
+import { HttpError } from '@/lib/http-error';
 
 // Only reached when the api could not name a version. DDragon drops old
 // versions, so a profile icon can 404 under it; the wiki-sourced images only
 // use it as a cache key.
-const FALLBACK_VERSION = "16.24.1";
+const FALLBACK_VERSION = '16.24.1';
 
 async function fetchDDragonVersion(): Promise<string> {
   const res = await fetch(`${API_URL}/lol/patches/ddragon-version`);
@@ -18,13 +18,13 @@ async function fetchDDragonVersion(): Promise<string> {
   // Thrown rather than replaced by the fallback, which would be cached for the
   // whole session and, from the server render, handed to the browser as fact.
   // An HttpError because the api has already logged the outage.
-  if (!version) throw new HttpError(503, "The api has no DDragon version yet");
+  if (!version) throw new HttpError(503, 'The api has no DDragon version yet');
   return version;
 }
 
 export function ddragonVersionQueryOptions() {
   return queryOptions({
-    queryKey: ["ddragon-version"],
+    queryKey: ['ddragon-version'],
     queryFn: fetchDDragonVersion,
     staleTime: Number.POSITIVE_INFINITY,
     gcTime: Number.POSITIVE_INFINITY,

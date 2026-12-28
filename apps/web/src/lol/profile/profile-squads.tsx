@@ -1,18 +1,18 @@
-import { SectionTitle } from "@/components/ui/section-title";
-import { useAccountFromSlug } from "@/lol/_shared/account/use-account-from-slug";
-import { ChampionSquareIcon } from "@/lol/_shared/assets/champion-square-icon";
-import { useChampionName } from "@/lol/champions/use-champions";
-import { useSquads } from "@/lol/profile/use-squads";
-import { formatPercent } from "@vyoh/shared";
-import { type Variants, m } from "motion/react";
+import { SectionTitle } from '@/components/ui/section-title';
+import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
+import { ChampionSquareIcon } from '@/lol/_shared/assets/champion-square-icon';
+import { useChampionName } from '@/lol/champions/use-champions';
+import { useSquads } from '@/lol/profile/use-squads';
+import { formatPercent } from '@vyoh/shared';
+import { type Variants, m } from 'motion/react';
 
 const DISPLAY_COUNT = 3;
 
 // Owner + members. 3 = trio, 4 = a 4-stack, 5 = full premade.
 const STACK_LABEL: Record<number, string> = {
-  3: "Trio",
-  4: "4-stack",
-  5: "5-stack",
+  3: 'Trio',
+  4: '4-stack',
+  5: '5-stack',
 };
 
 export function ProfileSquads({ accountSlug }: { accountSlug: string }) {
@@ -39,7 +39,7 @@ export function ProfileSquads({ accountSlug }: { accountSlug: string }) {
         {squads.map((s) => {
           const losses = s.games - s.wins;
           const wr = formatPercent(s.wins / s.games);
-          const key = s.members.map((member) => member.puuid).join("|");
+          const key = s.members.map((member) => member.puuid).join('|');
           return (
             <m.div
               key={key}
@@ -58,7 +58,7 @@ export function ProfileSquads({ accountSlug }: { accountSlug: string }) {
               </div>
               <div className="min-w-0 flex-1">
                 <div className="truncate font-medium">
-                  {s.members.map((member) => member.gameName).join(", ")}
+                  {s.members.map((member) => member.gameName).join(', ')}
                 </div>
                 <div className="text-xs text-muted-foreground">
                   {STACK_LABEL[s.size] ?? `${s.size}-stack`}
@@ -67,7 +67,7 @@ export function ProfileSquads({ accountSlug }: { accountSlug: string }) {
               <div className="text-right">
                 <div className="text-sm tabular-nums text-foreground/90">
                   <span className="text-emerald-500/80">{s.wins}</span>
-                  <span className="text-muted-foreground/40">{"–"}</span>
+                  <span className="text-muted-foreground/40">{'–'}</span>
                   <span className="text-rose-500/80">{losses}</span>
                 </div>
                 <div className="text-xs text-muted-foreground tabular-nums">
@@ -89,5 +89,5 @@ const containerVariants: Variants = {
 
 const rowVariants: Variants = {
   hidden: { opacity: 0, x: -8 },
-  show: { opacity: 1, x: 0, transition: { type: "spring", stiffness: 380, damping: 30 } },
+  show: { opacity: 1, x: 0, transition: { type: 'spring', stiffness: 380, damping: 30 } },
 };

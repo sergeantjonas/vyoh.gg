@@ -1,5 +1,5 @@
-import { HttpError } from "@/lib/http-error";
-import type { SteamOwnedGame } from "@vyoh/shared";
+import { HttpError } from '@/lib/http-error';
+import type { SteamOwnedGame } from '@vyoh/shared';
 
 type QueryLike = {
   isPending: boolean;
@@ -8,10 +8,10 @@ type QueryLike = {
 };
 
 export type GameRowState =
-  | { kind: "ready"; game: SteamOwnedGame }
-  | { kind: "pending" }
-  | { kind: "missing" }
-  | { kind: "error" };
+  | { kind: 'ready'; game: SteamOwnedGame }
+  | { kind: 'pending' }
+  | { kind: 'missing' }
+  | { kind: 'error' };
 
 // The game panel reads one row from two queries: the owned-games list, which a
 // click from the library already holds, and the single-row endpoint, which a
@@ -32,18 +32,18 @@ export function resolveGameRow(
   ownedRow: SteamOwnedGame | undefined,
   owned: QueryLike & { data: { games: readonly SteamOwnedGame[] } | undefined },
   single: QueryLike & { data: SteamOwnedGame | undefined },
-  serverSaidMissing = false
+  serverSaidMissing = false,
 ): GameRowState {
   const game = ownedRow ?? single.data;
-  if (game !== undefined) return { kind: "ready", game };
+  if (game !== undefined) return { kind: 'ready', game };
   // A 404 settles it before the list lands: the list reads the same snapshot
   // for the same viewer, so it cannot hold a row the endpoint just refused.
   if (single.error instanceof HttpError && single.error.status === 404) {
-    return { kind: "missing" };
+    return { kind: 'missing' };
   }
   if (owned.isPending || (single.isPending && single.isFetching)) {
-    return serverSaidMissing ? { kind: "missing" } : { kind: "pending" };
+    return serverSaidMissing ? { kind: 'missing' } : { kind: 'pending' };
   }
-  if (owned.data !== undefined) return { kind: "missing" };
-  return { kind: "error" };
+  if (owned.data !== undefined) return { kind: 'missing' };
+  return { kind: 'error' };
 }

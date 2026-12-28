@@ -1,4 +1,4 @@
-export const AUTH_CONFIG = Symbol("AUTH_CONFIG");
+export const AUTH_CONFIG = Symbol('AUTH_CONFIG');
 
 export type AuthConfig = {
   /** The one identity allowed to hold an owner session. */
@@ -21,17 +21,17 @@ export function resolveAuthConfig(env: NodeJS.ProcessEnv, webOrigin: string): Au
   // boot, so name the mistake while the stack trace still points at the cause.
   if (!Number.isInteger(ownerGithubUserId) || ownerGithubUserId <= 0) {
     throw new Error(
-      `OWNER_GITHUB_USER_ID must be a positive integer (GitHub's numeric user id, not the login). Got: ${env.OWNER_GITHUB_USER_ID}`
+      `OWNER_GITHUB_USER_ID must be a positive integer (GitHub's numeric user id, not the login). Got: ${env.OWNER_GITHUB_USER_ID}`,
     );
   }
 
   return {
     ownerGithubUserId,
-    clientId: env.GITHUB_OAUTH_CLIENT_ID ?? "",
-    clientSecret: env.GITHUB_OAUTH_CLIENT_SECRET ?? "",
-    sessionSecret: env.SESSION_SECRET ?? "",
+    clientId: env.GITHUB_OAUTH_CLIENT_ID ?? '',
+    clientSecret: env.GITHUB_OAUTH_CLIENT_SECRET ?? '',
+    sessionSecret: env.SESSION_SECRET ?? '',
     cookieDomain: env.SESSION_COOKIE_DOMAIN || undefined,
     webOrigin,
-    secureCookies: env.NODE_ENV === "production",
+    secureCookies: env.NODE_ENV === 'production',
   };
 }

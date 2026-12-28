@@ -18,34 +18,34 @@
 // peels innermost matches each pass until the string stabilises. Five
 // passes is enough for every nesting depth observed in current wiki data.
 export function stripWikitext(input: string): string {
-  if (!input) return "";
-  let text = input.replace(/<!--[\s\S]*?-->/g, "");
+  if (!input) return '';
+  let text = input.replace(/<!--[\s\S]*?-->/g, '');
 
   for (let i = 0; i < 5; i++) {
     const prev = text;
     // Innermost `{{name|args}}` — no nested braces inside.
     text = text.replace(/\{\{([^{}]*)\}\}/g, (_, body: string) => {
       // Strip named flag arguments (`icononly=true`, etc.).
-      const parts = body.split("|").filter((p) => !/^[\w\s]+=/.test(p));
-      const name = parts[0]?.trim() ?? "";
+      const parts = body.split('|').filter((p) => !/^[\w\s]+=/.test(p));
+      const name = parts[0]?.trim() ?? '';
       const arg1 = parts[1]?.trim();
       if (arg1 !== undefined && arg1.length > 0) return arg1;
       return name;
     });
     // `[[anchor|display]]` keeps display text; `[[anchor]]` keeps anchor.
-    text = text.replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g, "$2");
-    text = text.replace(/\[\[([^\]]+)\]\]/g, "$1");
+    text = text.replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g, '$2');
+    text = text.replace(/\[\[([^\]]+)\]\]/g, '$1');
     if (text === prev) break;
   }
 
   // Bold + italic markers, after templates resolved so inner `'''…'''`
   // inside `{{as|…}}` is also reached.
-  text = text.replace(/'''/g, "").replace(/''/g, "");
+  text = text.replace(/'''/g, '').replace(/''/g, '');
   // HTML tags — `descriptionHtml` is the action=parse output and arrives
   // here when the wiki sync populated it; strip the rendered markup so
   // both source paths land at the same plain-text shape.
-  text = text.replace(/<[^>]*>/g, " ");
+  text = text.replace(/<[^>]*>/g, ' ');
   // Collapse runs of whitespace + trim.
-  text = text.replace(/\s+/g, " ").trim();
+  text = text.replace(/\s+/g, ' ').trim();
   return text;
 }

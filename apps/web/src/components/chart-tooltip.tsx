@@ -1,6 +1,6 @@
-import { cn } from "@/lib/utils";
-import { AnimatePresence, m, useReducedMotion } from "motion/react";
-import type { ReactNode } from "react";
+import { cn } from '@/lib/utils';
+import { AnimatePresence, m, useReducedMotion } from 'motion/react';
+import type { ReactNode } from 'react';
 
 // Shared shell for in-chart hover tooltips (Recharts custom `content`, visx
 // hover overlays). Carries the popover recipe + spring entrance that four
@@ -30,10 +30,10 @@ export function ChartTooltipShell({
           initial={reduced ? {} : { opacity: 0, y: 4, scale: 0.96 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={reduced ? {} : { opacity: 0, scale: 0.96 }}
-          transition={{ type: "spring", stiffness: 400, damping: 28 }}
+          transition={{ type: 'spring', stiffness: 400, damping: 28 }}
           className={cn(
-            "rounded-md border bg-popover/85 px-3 py-2 text-xs text-popover-foreground shadow-xl backdrop-blur-md",
-            className
+            'rounded-md border bg-popover/85 px-3 py-2 text-xs text-popover-foreground shadow-xl backdrop-blur-md',
+            className,
           )}
         >
           {children}

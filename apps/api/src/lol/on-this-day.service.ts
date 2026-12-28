@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { Injectable } from '@nestjs/common';
 import {
   ON_THIS_DAY_WINDOW_DAYS,
   OWNER_TIME_ZONE,
@@ -7,9 +7,9 @@ import {
   type OnThisDayYear,
   excludeRemakes,
   localDay,
-} from "@vyoh/shared";
-import { PrismaService } from "../prisma/prisma.service";
-import { LolService } from "./lol.service";
+} from '@vyoh/shared';
+import { PrismaService } from '../prisma/prisma.service';
+import { LolService } from './lol.service';
 
 // Further back than any history this app holds. A year without games near the
 // date produces no entry, so the bound costs nothing when history is shorter.
@@ -33,21 +33,21 @@ interface Target {
 }
 
 function isoDate(y: number, m: number, d: number): string {
-  return `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+  return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
 }
 
 // A calendar date as a whole day count, so the distance between two dates is a
 // subtraction. Built from the date's own fields at UTC midnight, which no zone
 // can shift.
 function dayNumber(date: string): number {
-  const [y, m, d] = date.split("-").map(Number);
+  const [y, m, d] = date.split('-').map(Number);
   return Date.UTC(y ?? 0, (m ?? 1) - 1, d ?? 1) / DAY_MS;
 }
 
 // Today's month and day in each earlier year. 29 February falls back to the
 // 28th in a year without it, rather than rolling over into March.
 export function onThisDayTargets(now: Date, timeZone = OWNER_TIME_ZONE): Target[] {
-  const [y, m, d] = localDay(now, timeZone).split("-").map(Number);
+  const [y, m, d] = localDay(now, timeZone).split('-').map(Number);
   if (y === undefined || m === undefined || d === undefined) return [];
   return Array.from({ length: MAX_YEARS_BACK }, (_, i) => {
     const year = y - (i + 1);
@@ -76,9 +76,9 @@ function topChampion(games: readonly OnThisDayRow[]): string {
     tally.set(g.champion, { games: t.games + 1, wins: t.wins + (g.win ? 1 : 0) });
   }
   const [first] = [...tally].sort(
-    ([a, x], [b, y]) => y.games - x.games || y.wins - x.wins || a.localeCompare(b)
+    ([a, x], [b, y]) => y.games - x.games || y.wins - x.wins || a.localeCompare(b),
   );
-  return first?.[0] ?? "";
+  return first?.[0] ?? '';
 }
 
 function headline(games: readonly OnThisDayRow[]): OnThisDayGame | null {
@@ -96,7 +96,7 @@ function headline(games: readonly OnThisDayRow[]): OnThisDayGame | null {
 export function buildOnThisDay(
   rows: readonly OnThisDayRow[],
   now: Date,
-  timeZone = OWNER_TIME_ZONE
+  timeZone = OWNER_TIME_ZONE,
 ): OnThisDay {
   const targets = onThisDayTargets(now, timeZone);
   const byTarget = new Map<number, Map<string, OnThisDayRow[]>>();
@@ -118,8 +118,7 @@ export function buildOnThisDay(
     if (!days) continue;
     const distance = (day: string) => Math.abs(dayNumber(day) - dayNumber(target.date));
     const [chosen] = [...days].sort(
-      ([a, x], [b, y]) =>
-        distance(a) - distance(b) || y.length - x.length || a.localeCompare(b)
+      ([a, x], [b, y]) => distance(a) - distance(b) || y.length - x.length || a.localeCompare(b),
     );
     if (!chosen) continue;
     const [date, games] = chosen;
@@ -142,14 +141,14 @@ export function buildOnThisDay(
 export class OnThisDayService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly lol: LolService
+    private readonly lol: LolService,
   ) {}
 
   async getOnThisDay(
     region: string,
     gameName: string,
     tagLine: string,
-    now: Date = new Date()
+    now: Date = new Date(),
   ): Promise<OnThisDay> {
     const { puuid } = await this.lol.resolveSummoner(region, gameName, tagLine);
     const rows = await this.prisma.match.findMany({
@@ -159,7 +158,7 @@ export class OnThisDayService {
       },
       // Chronological, so a KDA tie in the headline goes to the day's earlier
       // game rather than to storage order.
-      orderBy: { playedAt: "asc" },
+      orderBy: { playedAt: 'asc' },
       select: {
         matchId: true,
         playedAt: true,

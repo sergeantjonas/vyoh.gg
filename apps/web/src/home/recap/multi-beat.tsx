@@ -1,10 +1,10 @@
-import { usePrefersReducedMotion } from "@/lib/use-prefers-reduced-motion";
-import { useInView } from "motion/react";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { usePrefersReducedMotion } from '@/lib/use-prefers-reduced-motion';
+import { useInView } from 'motion/react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 
-import { mainScrollRef } from "@/lib/scroll-container";
+import { mainScrollRef } from '@/lib/scroll-container';
 
-import { ChapterBeatNudgeContext } from "./chapter-nudge-contexts";
+import { ChapterBeatNudgeContext } from './chapter-nudge-contexts';
 
 /** Render-prop child: receives this beat's own nudge state. */
 export type MultiBeatRenderProp = (nudged: boolean) => ReactNode;
@@ -44,14 +44,7 @@ type Props = {
  * normal flow (the parent renders beats as a vertical stack), and nudge
  * fires immediately so reveals render without animation.
  */
-export function MultiBeat({
-  index,
-  beatCount,
-  slug,
-  ariaLabel,
-  className,
-  children,
-}: Props) {
+export function MultiBeat({ index, beatCount, slug, ariaLabel, className, children }: Props) {
   const ref = useRef<HTMLDivElement | null>(null);
   const reducedMotion = usePrefersReducedMotion();
   const isInView = useInView(ref, {
@@ -68,7 +61,7 @@ export function MultiBeat({
     setNudged(isInView);
   }, [isInView, reducedMotion]);
 
-  const body = typeof children === "function" ? children(nudged) : children;
+  const body = typeof children === 'function' ? children(nudged) : children;
   const label = ariaLabel ?? `Beat ${index + 1} of ${beatCount}`;
 
   if (reducedMotion) {
@@ -82,7 +75,7 @@ export function MultiBeat({
           aria-label={label}
           data-beat={index}
           data-beat-slug={slug}
-          className={["relative w-full", className].filter(Boolean).join(" ")}
+          className={['relative w-full', className].filter(Boolean).join(' ')}
         >
           {body}
         </div>
@@ -105,9 +98,9 @@ export function MultiBeat({
         // Inline style because Tailwind arbitrary values can't
         // interpolate `beatCount` at build time.
         style={{ width: `${100 / beatCount}%` }}
-        className={["relative h-full shrink-0 overflow-hidden", className]
+        className={['relative h-full shrink-0 overflow-hidden', className]
           .filter(Boolean)
-          .join(" ")}
+          .join(' ')}
       >
         {body}
       </div>

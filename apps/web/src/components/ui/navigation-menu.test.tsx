@@ -5,15 +5,15 @@ import {
   NavigationMenuLink,
   NavigationMenuList,
   NavigationMenuViewport,
-} from "@/components/ui/navigation-menu";
-import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+} from '@/components/ui/navigation-menu';
+import { render, screen } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
 
 // NavigationMenu renders its own viewport internally, but both the viewport
 // and the indicator are exported for callers that need to place them
 // explicitly. Nothing in the app does yet, so they need direct exercise.
-describe("NavigationMenu optional slots", () => {
-  it("renders an explicitly placed viewport and indicator", () => {
+describe('NavigationMenu optional slots', () => {
+  it('renders an explicitly placed viewport and indicator', () => {
     render(
       <NavigationMenu>
         <NavigationMenuList>
@@ -23,8 +23,8 @@ describe("NavigationMenu optional slots", () => {
           <NavigationMenuIndicator />
         </NavigationMenuList>
         <NavigationMenuViewport />
-      </NavigationMenu>
+      </NavigationMenu>,
     );
-    expect(screen.getByRole("link", { name: "LoL" })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'LoL' })).toBeTruthy();
   });
 });

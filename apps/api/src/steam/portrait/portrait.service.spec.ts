@@ -1,29 +1,29 @@
-import { NO_CURATION } from "@vyoh/shared";
-import { describe, expect, it, vi } from "vitest";
-import type { PrismaService } from "../../prisma/prisma.service";
-import { SteamPortraitService, pickBaselineDate } from "./portrait.service";
+import { NO_CURATION } from '@vyoh/shared';
+import { describe, expect, it, vi } from 'vitest';
+import type { PrismaService } from '../../prisma/prisma.service';
+import { SteamPortraitService, pickBaselineDate } from './portrait.service';
 
 const date = (iso: string) => new Date(`${iso}T00:00:00.000Z`);
 
 // 2026-05-03 is exactly 90 days before 2026-08-01.
-const LATEST = date("2026-08-01");
+const LATEST = date('2026-08-01');
 
-describe("pickBaselineDate", () => {
-  it("measures from the last snapshot on or before the window mark", () => {
-    const dates = [date("2026-04-01"), date("2026-05-03"), date("2026-06-01"), LATEST];
+describe('pickBaselineDate', () => {
+  it('measures from the last snapshot on or before the window mark', () => {
+    const dates = [date('2026-04-01'), date('2026-05-03'), date('2026-06-01'), LATEST];
 
-    expect(pickBaselineDate(dates, 90)).toEqual(date("2026-05-03"));
+    expect(pickBaselineDate(dates, 90)).toEqual(date('2026-05-03'));
   });
 
-  it("falls back to the oldest snapshot when history is shorter than the window", () => {
+  it('falls back to the oldest snapshot when history is shorter than the window', () => {
     // Reporting a 90-day window off 61 days of evidence would be a lie the
     // card has no way to detect; the window labels itself from what it got.
-    const dates = [date("2026-06-01"), date("2026-07-01"), LATEST];
+    const dates = [date('2026-06-01'), date('2026-07-01'), LATEST];
 
-    expect(pickBaselineDate(dates, 90)).toEqual(date("2026-06-01"));
+    expect(pickBaselineDate(dates, 90)).toEqual(date('2026-06-01'));
   });
 
-  it("returns null when there is only one observation to measure from", () => {
+  it('returns null when there is only one observation to measure from', () => {
     expect(pickBaselineDate([LATEST], 90)).toBeNull();
     expect(pickBaselineDate([], 90)).toBeNull();
   });
@@ -58,7 +58,7 @@ function mockPrisma(options: {
       findMany: vi.fn(async (args: { distinct?: string[] }) =>
         args.distinct === undefined
           ? options.snapshots
-          : options.dates.map((snapshotDate) => ({ snapshotDate }))
+          : options.dates.map((snapshotDate) => ({ snapshotDate })),
       ),
     },
     steamOwnedGame: {
@@ -67,16 +67,16 @@ function mockPrisma(options: {
           appid,
           name: options.names?.[appid] ?? `Game ${appid}`,
           rtimeLastPlayed: options.lastPlayed?.[appid] ?? null,
-        }))
+        })),
       ),
     },
     steamGameEnrichment: { findMany: vi.fn(async () => options.enrichment) },
     steamTag: {
       findMany: vi.fn(async () => [
-        { id: 1, name: "Souls-like" },
-        { id: 2, name: "Action RPG" },
-        { id: 3, name: "Atmospheric" },
-        { id: 4, name: "Roguelite" },
+        { id: 1, name: 'Souls-like' },
+        { id: 2, name: 'Action RPG' },
+        { id: 3, name: 'Atmospheric' },
+        { id: 4, name: 'Roguelite' },
       ]),
     },
     steamPlaySession: { findMany: vi.fn(async () => options.sessions ?? []) },
@@ -85,8 +85,8 @@ function mockPrisma(options: {
   } as unknown as PrismaService;
 }
 
-describe("SteamPortraitService.getPortrait", () => {
-  it("does not let a session under the two-minute floor count as a launch day", async () => {
+describe('SteamPortraitService.getPortrait', () => {
+  it('does not let a session under the two-minute floor count as a launch day', async () => {
     // Two launch days would rescue a 12-minute game into the meaningful cohort.
     const prisma = mockPrisma({
       dates: [LATEST],
@@ -95,13 +95,13 @@ describe("SteamPortraitService.getPortrait", () => {
       sessions: [
         {
           appid: 2,
-          startedAt: new Date("2026-07-01T20:00:00Z"),
-          endedAt: new Date("2026-07-01T20:12:00Z"),
+          startedAt: new Date('2026-07-01T20:00:00Z'),
+          endedAt: new Date('2026-07-01T20:12:00Z'),
         },
         {
           appid: 2,
-          startedAt: new Date("2026-07-02T20:00:00Z"),
-          endedAt: new Date("2026-07-02T20:01:00Z"),
+          startedAt: new Date('2026-07-02T20:00:00Z'),
+          endedAt: new Date('2026-07-02T20:01:00Z'),
         },
       ],
     });
@@ -112,7 +112,7 @@ describe("SteamPortraitService.getPortrait", () => {
     expect(portrait.posture.tastedCount).toBe(1);
   });
 
-  it("returns an empty portrait rather than throwing before the first poll", async () => {
+  it('returns an empty portrait rather than throwing before the first poll', async () => {
     const prisma = mockPrisma({ dates: [], snapshots: [], enrichment: [] });
 
     const portrait = await new SteamPortraitService(prisma).getPortrait(NO_CURATION);
@@ -123,7 +123,7 @@ describe("SteamPortraitService.getPortrait", () => {
     expect(portrait.posture.ownedCount).toBe(0);
   });
 
-  it("keeps games below the lifetime floor out of the fingerprint but in the posture", async () => {
+  it('keeps games below the lifetime floor out of the fingerprint but in the posture', async () => {
     const prisma = mockPrisma({
       dates: [LATEST],
       snapshots: [
@@ -140,7 +140,7 @@ describe("SteamPortraitService.getPortrait", () => {
 
     const portrait = await new SteamPortraitService(prisma).getPortrait(NO_CURATION);
 
-    expect(portrait.lifetime.genres.map((g) => g.tag)).toEqual(["Souls-like"]);
+    expect(portrait.lifetime.genres.map((g) => g.tag)).toEqual(['Souls-like']);
     expect(portrait.posture).toEqual({
       ownedCount: 3,
       meaningfulCount: 1,
@@ -151,7 +151,7 @@ describe("SteamPortraitService.getPortrait", () => {
     });
   });
 
-  it("excludes apps that are not games, whose tags would speak loudly", async () => {
+  it('excludes apps that are not games, whose tags would speak loudly', async () => {
     const prisma = mockPrisma({
       dates: [LATEST],
       snapshots: [
@@ -167,13 +167,13 @@ describe("SteamPortraitService.getPortrait", () => {
     const portrait = await new SteamPortraitService(prisma).getPortrait(NO_CURATION);
 
     expect(portrait.posture.ownedCount).toBe(1);
-    expect(portrait.lifetime.genres.map((g) => g.tag)).toEqual(["Souls-like"]);
+    expect(portrait.lifetime.genres.map((g) => g.tag)).toEqual(['Souls-like']);
   });
 
-  it("weights the recency fingerprint by in-window minutes, not lifetime", async () => {
+  it('weights the recency fingerprint by in-window minutes, not lifetime', async () => {
     // The whole point of card 2: a 1000-hour favourite touched for an hour
     // must not outrank the thing actually being played this month.
-    const baseline = date("2026-05-03");
+    const baseline = date('2026-05-03');
     const prisma = mockPrisma({
       dates: [baseline, LATEST],
       snapshots: [
@@ -190,8 +190,8 @@ describe("SteamPortraitService.getPortrait", () => {
 
     const portrait = await new SteamPortraitService(prisma).getPortrait(NO_CURATION);
 
-    expect(portrait.lifetime.genres[0]?.tag).toBe("Souls-like");
-    expect(portrait.recent?.fingerprint.genres[0]?.tag).toBe("Roguelite");
+    expect(portrait.lifetime.genres[0]?.tag).toBe('Souls-like');
+    expect(portrait.recent?.fingerprint.genres[0]?.tag).toBe('Roguelite');
     expect(portrait.recent?.window).toEqual({
       days: 90,
       since: baseline.toISOString(),
@@ -199,8 +199,8 @@ describe("SteamPortraitService.getPortrait", () => {
     });
   });
 
-  it("credits a game bought inside the window with all of its playtime", async () => {
-    const baseline = date("2026-05-03");
+  it('credits a game bought inside the window with all of its playtime', async () => {
+    const baseline = date('2026-05-03');
     const prisma = mockPrisma({
       dates: [baseline, LATEST],
       snapshots: [
@@ -219,19 +219,19 @@ describe("SteamPortraitService.getPortrait", () => {
 
     expect(portrait.recent?.fingerprint.genres).toEqual([
       {
-        tag: "Roguelite",
+        tag: 'Roguelite',
         minutes: 900,
         share: 1,
         gameCount: 1,
         // The example's minutes are the weighting the fingerprint was built
         // with — in-window here, lifetime for the other two fingerprints.
-        examples: [{ appid: 2, name: "Game 2", minutes: 900 }],
+        examples: [{ appid: 2, name: 'Game 2', minutes: 900 }],
       },
     ]);
   });
 
-  it("drops games below the recency floor without dropping them from lifetime", async () => {
-    const baseline = date("2026-05-03");
+  it('drops games below the recency floor without dropping them from lifetime', async () => {
+    const baseline = date('2026-05-03');
     const prisma = mockPrisma({
       dates: [baseline, LATEST],
       snapshots: [
@@ -243,11 +243,11 @@ describe("SteamPortraitService.getPortrait", () => {
 
     const portrait = await new SteamPortraitService(prisma).getPortrait(NO_CURATION);
 
-    expect(portrait.lifetime.genres.map((g) => g.tag)).toEqual(["Souls-like"]);
+    expect(portrait.lifetime.genres.map((g) => g.tag)).toEqual(['Souls-like']);
     expect(portrait.recent?.fingerprint.genres).toEqual([]);
   });
 
-  it("computes completion only over games with a schema and ten hours in them", async () => {
+  it('computes completion only over games with a schema and ten hours in them', async () => {
     const prisma = mockPrisma({
       dates: [LATEST],
       snapshots: [
@@ -276,13 +276,11 @@ describe("SteamPortraitService.getPortrait", () => {
       medianCompletion: 0.6,
       // Only appid 1 clears the finished bar; appid 3 is perfect but two hours
       // long, so it is not in the cohort and cannot be named here either.
-      finished: [
-        { appid: 1, name: "Game 1", playtimeForeverMinutes: 3_000, completion: 1 },
-      ],
+      finished: [{ appid: 1, name: 'Game 1', playtimeForeverMinutes: 3_000, completion: 1 }],
     });
   });
 
-  it("names the tasted cohort the lifetime fingerprint threw away", async () => {
+  it('names the tasted cohort the lifetime fingerprint threw away', async () => {
     const prisma = mockPrisma({
       dates: [LATEST],
       snapshots: [
@@ -297,7 +295,7 @@ describe("SteamPortraitService.getPortrait", () => {
         { appid: 3, appType: 0, tagIds: [2] },
         { appid: 4, appType: 0, tagIds: [2] },
       ],
-      names: { 2: "Path of Exile", 3: "NieR Replicant" },
+      names: { 2: 'Path of Exile', 3: 'NieR Replicant' },
     });
 
     const portrait = await new SteamPortraitService(prisma).getPortrait(NO_CURATION);
@@ -308,14 +306,14 @@ describe("SteamPortraitService.getPortrait", () => {
     // Shortest first, and the never-launched game stays out — a ghost was
     // never abandoned, it was never opened.
     expect(portrait.anti.tasted.quickest.map((g) => g.name)).toEqual([
-      "NieR Replicant",
-      "Path of Exile",
+      'NieR Replicant',
+      'Path of Exile',
     ]);
     // The same two games, weighted by the genre they bounced off.
     expect(portrait.anti.tasted.fingerprint.genres.map((g) => g.gameCount)).toEqual([2]);
   });
 
-  it("counts a lone unlock but not a one-achievement schema", async () => {
+  it('counts a lone unlock but not a one-achievement schema', async () => {
     const prisma = mockPrisma({
       dates: [LATEST],
       snapshots: [
@@ -331,13 +329,13 @@ describe("SteamPortraitService.getPortrait", () => {
       // appid 2's single unlock is its whole schema — that is 100%, not the joke.
       schemas: { 1: 54, 2: 1, 3: 12 },
       unlocks: { 1: 1, 2: 1 },
-      names: { 1: "Monster Hunter: World" },
+      names: { 1: 'Monster Hunter: World' },
     });
 
     const portrait = await new SteamPortraitService(prisma).getPortrait(NO_CURATION);
 
     expect(portrait.anti.singleAchievement).toEqual({
-      games: [{ appid: 1, name: "Monster Hunter: World", minutes: 3_000 }],
+      games: [{ appid: 1, name: 'Monster Hunter: World', minutes: 3_000 }],
       withAnyUnlock: 2,
       withSchema: 3,
     });
@@ -356,11 +354,11 @@ describe("SteamPortraitService.getPortrait", () => {
         { appid: 2, appType: 0, tagIds: [1] },
         { appid: 3, appType: 0, tagIds: [1] },
       ],
-      names: { 1: "Modern Warfare 2", 2: "Mirror's Edge", 3: "BioShock" },
+      names: { 1: 'Modern Warfare 2', 2: "Mirror's Edge", 3: 'BioShock' },
       lastPlayed: {
-        1: new Date("1970-01-02T00:00:00.000Z"),
-        2: new Date("2012-07-18T00:00:00.000Z"),
-        3: new Date("2011-01-01T00:00:00.000Z"),
+        1: new Date('1970-01-02T00:00:00.000Z'),
+        2: new Date('2012-07-18T00:00:00.000Z'),
+        3: new Date('2011-01-01T00:00:00.000Z'),
       },
     });
 
@@ -372,11 +370,11 @@ describe("SteamPortraitService.getPortrait", () => {
       appid: 2,
       name: "Mirror's Edge",
       minutes: 297,
-      lastPlayed: "2012-07-18T00:00:00.000Z",
+      lastPlayed: '2012-07-18T00:00:00.000Z',
     });
   });
 
-  it("reports no cold streak when nothing carries a usable last-played date", async () => {
+  it('reports no cold streak when nothing carries a usable last-played date', async () => {
     const prisma = mockPrisma({
       dates: [LATEST],
       snapshots: [{ appid: 1, snapshotDate: LATEST, playtimeForeverMinutes: 600 }],
@@ -388,7 +386,7 @@ describe("SteamPortraitService.getPortrait", () => {
     expect(portrait.anti.coldest).toBeNull();
   });
 
-  it("reports no recency window when only one snapshot date exists", async () => {
+  it('reports no recency window when only one snapshot date exists', async () => {
     const prisma = mockPrisma({
       dates: [LATEST],
       snapshots: [{ appid: 1, snapshotDate: LATEST, playtimeForeverMinutes: 600 }],
@@ -404,7 +402,7 @@ describe("SteamPortraitService.getPortrait", () => {
 
 // The portrait is the one surface where the two rules meet: it carries pure
 // aggregates *and* cards that name titles, and the two answer differently.
-describe("SteamPortraitService curation", () => {
+describe('SteamPortraitService curation', () => {
   const HIDDEN = 1091500;
 
   function fixture() {
@@ -418,7 +416,7 @@ describe("SteamPortraitService curation", () => {
         { appid: HIDDEN, appType: 0, tagIds: [1] },
         { appid: 2, appType: 0, tagIds: [1] },
       ],
-      names: { [HIDDEN]: "Something Private", 2: "Elden Ring" },
+      names: { [HIDDEN]: 'Something Private', 2: 'Elden Ring' },
       schemas: { [HIDDEN]: 10, 2: 10 },
       unlocks: { [HIDDEN]: 10, 2: 10 },
     });
@@ -426,25 +424,23 @@ describe("SteamPortraitService curation", () => {
 
   const hidden = { hidden: new Set([HIDDEN]), unfeatured: new Set<number>() };
 
-  it("keeps counting a hidden game in the posture and the fingerprint", async () => {
+  it('keeps counting a hidden game in the posture and the fingerprint', async () => {
     const portrait = await new SteamPortraitService(fixture()).getPortrait(hidden);
     expect(portrait.posture.ownedCount).toBe(2);
     expect(portrait.posture.totalMinutes).toBe(6_000);
     expect(portrait.lifetime.gamesCounted).toBe(2);
   });
 
-  it("never names it in the cards that name titles", async () => {
+  it('never names it in the cards that name titles', async () => {
     const portrait = await new SteamPortraitService(fixture()).getPortrait(hidden);
     const named = JSON.stringify([portrait.anti, portrait.backlog, portrait.completion]);
-    expect(named).not.toContain("Something Private");
+    expect(named).not.toContain('Something Private');
     expect(named).not.toContain(String(HIDDEN));
-    expect(portrait.completion.finished.map((g) => g.name)).toEqual(["Elden Ring"]);
+    expect(portrait.completion.finished.map((g) => g.name)).toEqual(['Elden Ring']);
   });
 
-  it("names it for the owner", async () => {
+  it('names it for the owner', async () => {
     const portrait = await new SteamPortraitService(fixture()).getPortrait(NO_CURATION);
-    expect(portrait.completion.finished.map((g) => g.name)).toContain(
-      "Something Private"
-    );
+    expect(portrait.completion.finished.map((g) => g.name)).toContain('Something Private');
   });
 });

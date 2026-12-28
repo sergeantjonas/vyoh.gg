@@ -1,4 +1,4 @@
-import type { MatchSummary } from "./match.ts";
+import type { MatchSummary } from './match.ts';
 
 export interface CachedMatchesResult {
   matches: MatchSummary[];

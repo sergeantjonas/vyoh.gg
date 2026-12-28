@@ -1,5 +1,5 @@
-import { useIsFetching } from "@tanstack/react-query";
-import { AnimatePresence, m } from "motion/react";
+import { useIsFetching } from '@tanstack/react-query';
+import { AnimatePresence, m } from 'motion/react';
 
 export function FetchProgress() {
   const isFetching = useIsFetching();
@@ -16,14 +16,14 @@ export function FetchProgress() {
           aria-hidden="true"
         >
           <m.div
-            animate={{ x: ["-100%", "300%"] }}
+            animate={{ x: ['-100%', '300%'] }}
             transition={{
               duration: 1.4,
               repeat: Number.POSITIVE_INFINITY,
-              ease: "linear",
+              ease: 'linear',
             }}
             className="h-full w-1/3 bg-gradient-to-r from-transparent via-[var(--theme-color)] to-transparent"
-            style={{ boxShadow: "0 0 6px var(--theme-ring)" }}
+            style={{ boxShadow: '0 0 6px var(--theme-ring)' }}
           />
         </m.div>
       )}

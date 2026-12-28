@@ -1,8 +1,8 @@
-import { OrbGlyph } from "@/components/orb-glyph";
-import { Button } from "@/components/ui/button";
-import { type ErrorTier, reportError } from "@/lib/report-error";
-import { type ErrorComponentProps, useRouter } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { OrbGlyph } from '@/components/orb-glyph';
+import { Button } from '@/components/ui/button';
+import { type ErrorTier, reportError } from '@/lib/report-error';
+import { type ErrorComponentProps, useRouter } from '@tanstack/react-router';
+import { useEffect, useState } from 'react';
 
 // The route tier of the error vocabulary, sitting between `AppErrorFallback`
 // (whole document is gone) and `WidgetErrorFallback` (one chart is gone) in
@@ -21,7 +21,7 @@ import { useEffect, useState } from "react";
 export function RouteErrorFallback({
   error,
   reset,
-  tier = "route",
+  tier = 'route',
 }: ErrorComponentProps & { tier?: ErrorTier }) {
   const router = useRouter();
   const [retrying, setRetrying] = useState(false);
@@ -58,9 +58,7 @@ export function RouteErrorFallback({
     <div className="flex flex-col items-center gap-4 rounded-md border border-destructive/30 bg-destructive/10 px-6 py-10 text-center">
       <OrbGlyph className="size-16" />
       <p className="text-sm font-medium text-destructive">This section could not load.</p>
-      {message && (
-        <p className="max-w-md font-mono text-xs text-muted-foreground">{message}</p>
-      )}
+      {message && <p className="max-w-md font-mono text-xs text-muted-foreground">{message}</p>}
       <Button
         variant="outline"
         size="sm"
@@ -68,7 +66,7 @@ export function RouteErrorFallback({
         onClick={retry}
         disabled={retrying}
       >
-        {retrying ? "Retrying…" : "Try again"}
+        {retrying ? 'Retrying…' : 'Try again'}
       </Button>
     </div>
   );

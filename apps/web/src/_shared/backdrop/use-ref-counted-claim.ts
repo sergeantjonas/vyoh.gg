@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from 'react';
 
 export interface RefCountedClaimApi<T> {
   claim: T | null;
@@ -17,7 +17,7 @@ export interface RefCountedClaimApi<T> {
 // `isEqual` is read through a ref so callers can pass an inline comparator
 // without breaking the stable identity of `setClaim` / `acquire`.
 export function useRefCountedClaim<T>(
-  isEqual: (prev: T, next: T) => boolean = Object.is
+  isEqual: (prev: T, next: T) => boolean = Object.is,
 ): RefCountedClaimApi<T> {
   const isEqualRef = useRef(isEqual);
   isEqualRef.current = isEqual;

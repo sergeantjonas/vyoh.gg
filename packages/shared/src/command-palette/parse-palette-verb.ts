@@ -16,20 +16,20 @@
 // (champion DB, item meta, tier list) plug in by adding a `kind`.
 
 export type PalettePatchesVerb = {
-  kind: "patches";
+  kind: 'patches';
   version: string | null;
   asSlug: string | null;
 };
 
 export type PaletteShareVerb = {
-  kind: "share";
-  chapter: "champion" | "conclusion" | null;
+  kind: 'share';
+  chapter: 'champion' | 'conclusion' | null;
 };
 
 // Carries no arguments: the ranking is server-side and the palette shows its
 // head. Trailing tokens are ignored, same as the other verbs.
 export type PaletteHuntVerb = {
-  kind: "hunt";
+  kind: 'hunt';
 };
 
 export type PaletteVerb = PalettePatchesVerb | PaletteShareVerb | PaletteHuntVerb;
@@ -42,18 +42,18 @@ export function parsePaletteVerb(input: string): PaletteVerb | null {
   if (tokens.length === 0) return null;
   const head = tokens[0];
 
-  if (head === "/share") {
+  if (head === '/share') {
     // Same last-wins + ignore-unknown posture as the /patches tokens below.
-    let chapter: PaletteShareVerb["chapter"] = null;
+    let chapter: PaletteShareVerb['chapter'] = null;
     for (const token of tokens.slice(1)) {
-      if (token === "champion" || token === "conclusion") chapter = token;
+      if (token === 'champion' || token === 'conclusion') chapter = token;
     }
-    return { kind: "share", chapter };
+    return { kind: 'share', chapter };
   }
 
-  if (head === "/hunt") return { kind: "hunt" };
+  if (head === '/hunt') return { kind: 'hunt' };
 
-  if (head !== "/patches") return null;
+  if (head !== '/patches') return null;
 
   let version: string | null = null;
   let asSlug: string | null = null;
@@ -71,5 +71,5 @@ export function parsePaletteVerb(input: string): PaletteVerb | null {
     // the version) still surfaces the Patches entry.
   }
 
-  return { kind: "patches", version, asSlug };
+  return { kind: 'patches', version, asSlug };
 }

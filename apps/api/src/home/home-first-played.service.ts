@@ -1,13 +1,9 @@
-import { Injectable } from "@nestjs/common";
-import type {
-  HomeFirstPlayed,
-  HomeFirstPlayedLol,
-  HomeFirstPlayedSteam,
-} from "@vyoh/shared";
-import { excludeHiddenGames } from "@vyoh/shared";
-import { IdentityService } from "../identity/identity.service";
-import { PrismaService } from "../prisma/prisma.service";
-import { SteamGameCurationService } from "../steam/library/game-curation.service";
+import { Injectable } from '@nestjs/common';
+import type { HomeFirstPlayed, HomeFirstPlayedLol, HomeFirstPlayedSteam } from '@vyoh/shared';
+import { excludeHiddenGames } from '@vyoh/shared';
+import { IdentityService } from '../identity/identity.service';
+import { PrismaService } from '../prisma/prisma.service';
+import { SteamGameCurationService } from '../steam/library/game-curation.service';
 
 const WINDOW_DAYS = 30;
 const STEAM_THRESHOLD_MINUTES = 30;
@@ -48,7 +44,7 @@ export interface DetectedFirstLolChampion {
 export function detectFirstLolChampion(
   matches: LolMatchRow[],
   asOf: Date,
-  windowDays: number
+  windowDays: number,
 ): DetectedFirstLolChampion | null {
   const byChampion = new Map<
     string,
@@ -106,7 +102,7 @@ export function detectFirstSteamCrossing(
   snapshots: SteamSnapshotRow[],
   asOf: Date,
   windowDays: number,
-  thresholdMinutes: number
+  thresholdMinutes: number,
 ): HomeFirstPlayedSteam | null {
   const byAppid = new Map<number, SteamSnapshotRow[]>();
   for (const row of snapshots) {
@@ -153,7 +149,7 @@ export function detectFirstSteamCrossing(
 
   if (!best) return null;
   return {
-    kind: "steam",
+    kind: 'steam',
     appid: best.appid,
     name: best.name,
     firstPlayedAt: best.firstPlayedAt.toISOString(),
@@ -167,7 +163,7 @@ export function detectFirstSteamCrossing(
  */
 export function pickMostRecent(
   lol: HomeFirstPlayedLol | null,
-  steam: HomeFirstPlayedSteam | null
+  steam: HomeFirstPlayedSteam | null,
 ): HomeFirstPlayedLol | HomeFirstPlayedSteam | null {
   if (!lol) return steam;
   if (!steam) return lol;
@@ -179,7 +175,7 @@ export class HomeFirstPlayedService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly identity: IdentityService,
-    private readonly curation: SteamGameCurationService
+    private readonly curation: SteamGameCurationService,
   ) {}
 
   async getFirstPlayed(): Promise<HomeFirstPlayed> {
@@ -233,17 +229,15 @@ export class HomeFirstPlayedService {
       })),
       asOf,
       WINDOW_DAYS,
-      STEAM_THRESHOLD_MINUTES
+      STEAM_THRESHOLD_MINUTES,
     );
 
     const winner = pickMostRecent(lol, steam);
     if (winner) return winner;
-    return { kind: "none", windowDays: WINDOW_DAYS };
+    return { kind: 'none', windowDays: WINDOW_DAYS };
   }
 
-  private async toLolDto(
-    detected: DetectedFirstLolChampion
-  ): Promise<HomeFirstPlayedLol> {
+  private async toLolDto(detected: DetectedFirstLolChampion): Promise<HomeFirstPlayedLol> {
     const summoner = await this.prisma.summoner.findUnique({
       where: { puuid: detected.firstPuuid },
       select: { gameName: true, tagLine: true, region: true },
@@ -255,11 +249,11 @@ export class HomeFirstPlayedService {
             (a) =>
               a.gameName.toLowerCase() === summoner.gameName.toLowerCase() &&
               a.tagLine.toLowerCase() === summoner.tagLine.toLowerCase() &&
-              a.region.toLowerCase() === summoner.region.toLowerCase()
+              a.region.toLowerCase() === summoner.region.toLowerCase(),
           )?.slug ?? null)
       : null;
     return {
-      kind: "lol",
+      kind: 'lol',
       champion: detected.champion,
       firstPlayedAt: detected.firstPlayedAt.toISOString(),
       matchId: detected.firstMatchId,

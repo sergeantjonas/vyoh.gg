@@ -1,11 +1,11 @@
-import { Injectable } from "@nestjs/common";
-import { Cron } from "@nestjs/schedule";
-import { OWNER_TIME_ZONE } from "@vyoh/shared";
-import { SyncJobRegistry } from "../../sync-jobs/sync-job-registry.service";
-import { SYNC_JOBS } from "../../sync-jobs/sync-jobs.catalog";
-import { SteamOwnedGamesService } from "./owned-games.service";
+import { Injectable } from '@nestjs/common';
+import { Cron } from '@nestjs/schedule';
+import { OWNER_TIME_ZONE } from '@vyoh/shared';
+import { SyncJobRegistry } from '../../sync-jobs/sync-job-registry.service';
+import { SYNC_JOBS } from '../../sync-jobs/sync-jobs.catalog';
+import { SteamOwnedGamesService } from './owned-games.service';
 
-const JOB = "steam-owned-games";
+const JOB = 'steam-owned-games';
 
 // Steam's playtime is essentially read-only between launches — once-daily is
 // the right cadence. 04:00 Europe/Brussels lands in the owner's quiet hours,
@@ -16,7 +16,7 @@ const JOB = "steam-owned-games";
 export class SteamOwnedGamesPoller {
   constructor(
     private readonly service: SteamOwnedGamesService,
-    private readonly jobs: SyncJobRegistry
+    private readonly jobs: SyncJobRegistry,
   ) {}
 
   // Every 15 min. Was daily 04:00 — bumped 2026-05-15 since owned-games is a

@@ -1,8 +1,8 @@
-import { Injectable } from "@nestjs/common";
-import { RANKED_QUEUE_IDS, type RecapCandidate, normalizeLp } from "@vyoh/shared";
+import { Injectable } from '@nestjs/common';
+import { RANKED_QUEUE_IDS, type RecapCandidate, normalizeLp } from '@vyoh/shared';
 
-import { IdentityService } from "../identity/identity.service";
-import { PrismaService } from "../prisma/prisma.service";
+import { IdentityService } from '../identity/identity.service';
+import { PrismaService } from '../prisma/prisma.service';
 
 /** Lookback window for the owner's "main champion pool". Long enough that a
  *  one-off off-meta game doesn't influence the pool itself; short enough that
@@ -195,7 +195,7 @@ const FAVORITE_BASE_SIGNAL = 10;
  *  instead — editorially that becomes "side-project of the month, outside
  *  Ahri". When no #2 clears the minimum-games threshold, the detector emits
  *  nothing and the chapter quietly drops. */
-const FAVORITE_ANCHOR_CHAMPION = "Ahri";
+const FAVORITE_ANCHOR_CHAMPION = 'Ahri';
 
 /** Base signal for a lifetime-peak-rank candidate (R-7i Lane B
  *  retrospective filler). Anchored at `daysSince = 0` regardless of when
@@ -232,7 +232,7 @@ const RANKED_MATCH_QUEUES = { queueId: { in: [...RANKED_QUEUE_IDS] } };
  *  numeric Match-V5 one (420). The two tables genuinely disagree about what
  *  a "queue id" is. R-7i Lane B's `detectLifetimePeak` reads `RankSnapshot`,
  *  so it needs these. */
-const RIOT_RANKED_QUEUE_IDS = ["RANKED_SOLO_5x5", "RANKED_FLEX_SR"] as const;
+const RIOT_RANKED_QUEUE_IDS = ['RANKED_SOLO_5x5', 'RANKED_FLEX_SR'] as const;
 
 /**
  * LoL moment detector for the landing-page recap chapter stream. R-6 ships
@@ -247,7 +247,7 @@ const RIOT_RANKED_QUEUE_IDS = ["RANKED_SOLO_5x5", "RANKED_FLEX_SR"] as const;
 export class LolMomentsService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly identity: IdentityService
+    private readonly identity: IdentityService,
   ) {}
 
   async detectAll(now: Date = new Date()): Promise<RecapCandidate[]> {
@@ -305,15 +305,11 @@ export class LolMomentsService {
     const ownerPuuids = await this.identity.getOwnerPuuids();
     if (ownerPuuids.length === 0) return [];
 
-    const mainPoolCutoff = new Date(
-      now.getTime() - MAIN_POOL_WINDOW_DAYS * 24 * 60 * 60 * 1000
-    );
-    const candidateCutoff = new Date(
-      now.getTime() - OFF_META_WINDOW_DAYS * 24 * 60 * 60 * 1000
-    );
+    const mainPoolCutoff = new Date(now.getTime() - MAIN_POOL_WINDOW_DAYS * 24 * 60 * 60 * 1000);
+    const candidateCutoff = new Date(now.getTime() - OFF_META_WINDOW_DAYS * 24 * 60 * 60 * 1000);
 
     const championCounts = await this.prisma.match.groupBy({
-      by: ["champion"],
+      by: ['champion'],
       where: {
         puuid: { in: ownerPuuids },
         playedAt: { gte: mainPoolCutoff },
@@ -328,7 +324,7 @@ export class LolMomentsService {
       championCounts
         .sort((a, b) => b._count._all - a._count._all)
         .slice(0, MAIN_POOL_SIZE)
-        .map((c) => c.champion)
+        .map((c) => c.champion),
     );
 
     const offMetaMatch = await this.prisma.match.findFirst({
@@ -339,7 +335,7 @@ export class LolMomentsService {
         ...RANKED_MATCH_QUEUES,
         champion: { notIn: Array.from(mainPool) },
       },
-      orderBy: { playedAt: "desc" },
+      orderBy: { playedAt: 'desc' },
       // Select the receipt fields the chapter renders — KDA + result + duration
       // + queue. Pulling them from this same row avoids a second match-detail
       // round-trip on the web side just to populate the moment stat strip.
@@ -359,16 +355,14 @@ export class LolMomentsService {
 
     const daysSince = Math.max(
       0,
-      Math.floor(
-        (now.getTime() - offMetaMatch.playedAt.getTime()) / (24 * 60 * 60 * 1000)
-      )
+      Math.floor((now.getTime() - offMetaMatch.playedAt.getTime()) / (24 * 60 * 60 * 1000)),
     );
 
     return [
       {
-        kind: "lol-moment",
+        kind: 'lol-moment',
         slug: `lol-moment-off-meta-${offMetaMatch.matchId}`,
-        momentType: "OFF_META_PICK",
+        momentType: 'OFF_META_PICK',
         baseSignal: OFF_META_BASE_SIGNAL,
         daysSince,
         matchId: offMetaMatch.matchId,
@@ -411,9 +405,7 @@ export class LolMomentsService {
     const ownerPuuids = await this.identity.getOwnerPuuids();
     if (ownerPuuids.length === 0) return [];
 
-    const candidateCutoff = new Date(
-      now.getTime() - RANK_UP_WINDOW_DAYS * 24 * 60 * 60 * 1000
-    );
+    const candidateCutoff = new Date(now.getTime() - RANK_UP_WINDOW_DAYS * 24 * 60 * 60 * 1000);
 
     const recent = await this.prisma.match.findMany({
       where: {
@@ -428,7 +420,7 @@ export class LolMomentsService {
         snapshotRankBefore: { not: null },
         snapshotLpBefore: { not: null },
       },
-      orderBy: { playedAt: "desc" },
+      orderBy: { playedAt: 'desc' },
       take: RANK_UP_SCAN_LIMIT,
       select: {
         matchId: true,
@@ -480,14 +472,14 @@ export class LolMomentsService {
       const baseSignal = tierChanged ? RANK_UP_TIER_SIGNAL : RANK_UP_DIVISION_SIGNAL;
       const daysSince = Math.max(
         0,
-        Math.floor((now.getTime() - m.playedAt.getTime()) / (24 * 60 * 60 * 1000))
+        Math.floor((now.getTime() - m.playedAt.getTime()) / (24 * 60 * 60 * 1000)),
       );
 
       return [
         {
-          kind: "lol-moment",
+          kind: 'lol-moment',
           slug: `lol-moment-rank-up-${m.matchId}`,
-          momentType: "RANK_UP",
+          momentType: 'RANK_UP',
           baseSignal,
           daysSince,
           matchId: m.matchId,
@@ -543,9 +535,7 @@ export class LolMomentsService {
     const ownerPuuids = await this.identity.getOwnerPuuids();
     if (ownerPuuids.length === 0) return [];
 
-    const candidateCutoff = new Date(
-      now.getTime() - KDA_OUTLIER_WINDOW_DAYS * 24 * 60 * 60 * 1000
-    );
+    const candidateCutoff = new Date(now.getTime() - KDA_OUTLIER_WINDOW_DAYS * 24 * 60 * 60 * 1000);
 
     const recent = await this.prisma.match.findMany({
       where: {
@@ -554,7 +544,7 @@ export class LolMomentsService {
         remake: false,
         ...RANKED_MATCH_QUEUES,
       },
-      orderBy: { playedAt: "desc" },
+      orderBy: { playedAt: 'desc' },
       select: {
         matchId: true,
         champion: true,
@@ -571,13 +561,9 @@ export class LolMomentsService {
     if (recent.length < KDA_OUTLIER_BASELINE_MIN_MATCHES) return [];
 
     const baselineKda =
-      recent.reduce((sum, m) => sum + computeKda(m.kills, m.deaths, m.assists), 0) /
-      recent.length;
+      recent.reduce((sum, m) => sum + computeKda(m.kills, m.deaths, m.assists), 0) / recent.length;
 
-    const threshold = Math.max(
-      baselineKda * KDA_OUTLIER_RATIO,
-      KDA_OUTLIER_ABSOLUTE_FLOOR
-    );
+    const threshold = Math.max(baselineKda * KDA_OUTLIER_RATIO, KDA_OUTLIER_ABSOLUTE_FLOOR);
 
     // Highest-KDA match in the window — tie-break by recency (newer wins)
     // so two identical-KDA peaks favour the freshest framing.
@@ -596,14 +582,14 @@ export class LolMomentsService {
 
     const daysSince = Math.max(
       0,
-      Math.floor((now.getTime() - best.playedAt.getTime()) / (24 * 60 * 60 * 1000))
+      Math.floor((now.getTime() - best.playedAt.getTime()) / (24 * 60 * 60 * 1000)),
     );
 
     return [
       {
-        kind: "lol-moment",
+        kind: 'lol-moment',
         slug: `lol-moment-kda-outlier-${best.matchId}`,
-        momentType: "KDA_OUTLIER",
+        momentType: 'KDA_OUTLIER',
         baseSignal: bestKda * KDA_OUTLIER_SIGNAL_FACTOR,
         daysSince,
         matchId: best.matchId,
@@ -664,7 +650,7 @@ export class LolMomentsService {
         remake: false,
         ...RANKED_MATCH_QUEUES,
       },
-      orderBy: { playedAt: "asc" },
+      orderBy: { playedAt: 'asc' },
       select: {
         matchId: true,
         champion: true,
@@ -696,18 +682,15 @@ export class LolMomentsService {
     if (bestReturn === null) return [];
 
     const { match: m, gapDays } = bestReturn;
-    const daysSince = Math.max(
-      0,
-      Math.floor((now.getTime() - m.playedAt.getTime()) / DAY_MS)
-    );
+    const daysSince = Math.max(0, Math.floor((now.getTime() - m.playedAt.getTime()) / DAY_MS));
     const cappedGapDays = Math.min(gapDays, HIATUS_GAP_CAP_DAYS);
     const baseSignal = cappedGapDays * HIATUS_SIGNAL_FACTOR;
 
     return [
       {
-        kind: "lol-moment",
+        kind: 'lol-moment',
         slug: `lol-moment-hiatus-return-${m.matchId}`,
-        momentType: "RETURN_FROM_HIATUS",
+        momentType: 'RETURN_FROM_HIATUS',
         baseSignal,
         daysSince,
         matchId: m.matchId,
@@ -760,7 +743,7 @@ export class LolMomentsService {
         remake: false,
         ...RANKED_MATCH_QUEUES,
       },
-      orderBy: { playedAt: "desc" },
+      orderBy: { playedAt: 'desc' },
       take: STREAK_SCAN_LIMIT,
       select: {
         matchId: true,
@@ -787,18 +770,15 @@ export class LolMomentsService {
     }
     if (length < STREAK_MIN_LENGTH) return [];
 
-    const daysSince = Math.max(
-      0,
-      Math.floor((now.getTime() - head.playedAt.getTime()) / DAY_MS)
-    );
+    const daysSince = Math.max(0, Math.floor((now.getTime() - head.playedAt.getTime()) / DAY_MS));
     const cappedLength = Math.min(length, STREAK_LENGTH_CAP);
     const baseSignal = cappedLength * STREAK_SIGNAL_FACTOR;
-    const momentType = headResult ? "STREAK_5W" : "STREAK_5L";
-    const result: "W" | "L" = headResult ? "W" : "L";
+    const momentType = headResult ? 'STREAK_5W' : 'STREAK_5L';
+    const result: 'W' | 'L' = headResult ? 'W' : 'L';
 
     return [
       {
-        kind: "lol-moment",
+        kind: 'lol-moment',
         slug: `lol-moment-streak-${result.toLowerCase()}-${head.matchId}`,
         momentType,
         baseSignal,
@@ -853,7 +833,7 @@ export class LolMomentsService {
         ...RANKED_MATCH_QUEUES,
         playedAt: { gte: windowCutoff },
       },
-      orderBy: { playedAt: "asc" },
+      orderBy: { playedAt: 'asc' },
       select: {
         matchId: true,
         champion: true,
@@ -878,8 +858,7 @@ export class LolMomentsService {
       if (startMs === undefined) continue;
       while (
         j + 1 < matches.length &&
-        (matches[j + 1]?.playedAt.getTime() ?? Number.MAX_SAFE_INTEGER) - startMs <=
-          spanMs
+        (matches[j + 1]?.playedAt.getTime() ?? Number.MAX_SAFE_INTEGER) - startMs <= spanMs
       ) {
         j++;
       }
@@ -904,22 +883,21 @@ export class LolMomentsService {
 
     const spanHours = Math.max(
       0,
-      Math.round(
-        ((capMatch.playedAt.getTime() - startMatch.playedAt.getTime()) / HOUR_MS) * 10
-      ) / 10
+      Math.round(((capMatch.playedAt.getTime() - startMatch.playedAt.getTime()) / HOUR_MS) * 10) /
+        10,
     );
     const daysSince = Math.max(
       0,
-      Math.floor((now.getTime() - capMatch.playedAt.getTime()) / DAY_MS)
+      Math.floor((now.getTime() - capMatch.playedAt.getTime()) / DAY_MS),
     );
     const cappedCount = Math.min(bestCount, MARATHON_MATCH_CAP);
     const baseSignal = cappedCount * MARATHON_SIGNAL_FACTOR;
 
     return [
       {
-        kind: "lol-moment",
+        kind: 'lol-moment',
         slug: `lol-moment-marathon-${capMatch.matchId}`,
-        momentType: "MARATHON",
+        momentType: 'MARATHON',
         baseSignal,
         daysSince,
         matchId: capMatch.matchId,
@@ -970,12 +948,10 @@ export class LolMomentsService {
     const ownerPuuids = await this.identity.getOwnerPuuids();
     if (ownerPuuids.length === 0) return [];
 
-    const windowCutoff = new Date(
-      now.getTime() - FAVORITE_WINDOW_DAYS * 24 * 60 * 60 * 1000
-    );
+    const windowCutoff = new Date(now.getTime() - FAVORITE_WINDOW_DAYS * 24 * 60 * 60 * 1000);
 
     const championCounts = await this.prisma.match.groupBy({
-      by: ["champion", "win"],
+      by: ['champion', 'win'],
       where: {
         puuid: { in: ownerPuuids },
         playedAt: { gte: windowCutoff },
@@ -1019,7 +995,7 @@ export class LolMomentsService {
           remake: false,
           ...RANKED_MATCH_QUEUES,
         },
-        orderBy: { playedAt: "desc" },
+        orderBy: { playedAt: 'desc' },
         select: { playedAt: true },
       }),
       this.prisma.match.findMany({
@@ -1056,16 +1032,14 @@ export class LolMomentsService {
 
     const daysSince = Math.max(
       0,
-      Math.floor(
-        (now.getTime() - mostRecentRanked.playedAt.getTime()) / (24 * 60 * 60 * 1000)
-      )
+      Math.floor((now.getTime() - mostRecentRanked.playedAt.getTime()) / (24 * 60 * 60 * 1000)),
     );
 
     return [
       {
-        kind: "lol-moment",
+        kind: 'lol-moment',
         slug: `lol-moment-favorite-${favorite.champion}-${Math.floor(now.getTime() / (24 * 60 * 60 * 1000))}`,
-        momentType: "FAVORITE_CHAMPION_OF_PERIOD",
+        momentType: 'FAVORITE_CHAMPION_OF_PERIOD',
         baseSignal: FAVORITE_BASE_SIGNAL,
         daysSince,
         matchId: bestMatch.matchId,
@@ -1154,7 +1128,7 @@ export class LolMomentsService {
           puuid: { in: ownerPuuids },
           ...RANKED_MATCH_QUEUES,
         },
-        orderBy: { playedAt: "desc" },
+        orderBy: { playedAt: 'desc' },
         select: { matchId: true, champion: true },
       }),
     ]);
@@ -1164,24 +1138,23 @@ export class LolMomentsService {
     // (Diamond IV > Platinum I, Master 0 LP > Diamond I 100 LP).
     const peak = [...peakRows].sort(
       (a, b) =>
-        normalizeLp(b.tier, b.rank, b.leaguePoints) -
-        normalizeLp(a.tier, a.rank, a.leaguePoints)
+        normalizeLp(b.tier, b.rank, b.leaguePoints) - normalizeLp(a.tier, a.rank, a.leaguePoints),
     )[0];
     if (!peak) return [];
 
     return [
       {
-        kind: "lol-moment",
+        kind: 'lol-moment',
         // Slug keys on the peak triple so a new peak (higher rank
         // achieved later) produces a new slug — keeps the chapter
         // freshness signal honest if the cache layer ever ends up
         // caching by slug.
         slug: `lol-moment-lifetime-peak-${peak.tier}-${peak.rank}-${peak.leaguePoints}`,
-        momentType: "LIFETIME_PEAK_RANK",
+        momentType: 'LIFETIME_PEAK_RANK',
         baseSignal: LIFETIME_PEAK_BASE_SIGNAL,
         daysSince: 0,
         matchId: anchorMatch?.matchId ?? null,
-        championAlias: anchorMatch?.champion ?? "Ahri",
+        championAlias: anchorMatch?.champion ?? 'Ahri',
         matchStats: null,
         lifetimePeak: {
           tier: peak.tier,

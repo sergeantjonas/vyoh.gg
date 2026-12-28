@@ -1,25 +1,16 @@
-import { useSectionShellState } from "@/_shared/section-layout/section-shell-context";
-import { RelativeTime } from "@/lib/relative-time";
-import { useHydratedSync } from "@/lib/use-hydrated";
-import { cn } from "@/lib/utils";
-import { steamLibraryHeroUrl } from "@/steam/_shared/steam-image";
-import { useSteamOwnedGames } from "@/steam/use-owned-games";
-import { useSteamPlayerState } from "@/steam/use-player-state";
-import { useSteamSummary } from "@/steam/use-steam-summary";
-import { isSteamGameAppType } from "@vyoh/shared";
-import {
-  m,
-  useMotionValue,
-  useReducedMotion,
-  useSpring,
-  useTransform,
-} from "motion/react";
-import { Fragment, type PointerEvent, type ReactNode, useState } from "react";
-import {
-  STEAM_IDENTITY_AVATAR_MORPH_ID,
-  STEAM_IDENTITY_NAME_MORPH_ID,
-} from "./identity-layout";
-import { SteamStatBand } from "./steam-stat-band";
+import { useSectionShellState } from '@/_shared/section-layout/section-shell-context';
+import { RelativeTime } from '@/lib/relative-time';
+import { useHydratedSync } from '@/lib/use-hydrated';
+import { cn } from '@/lib/utils';
+import { steamLibraryHeroUrl } from '@/steam/_shared/steam-image';
+import { useSteamOwnedGames } from '@/steam/use-owned-games';
+import { useSteamPlayerState } from '@/steam/use-player-state';
+import { useSteamSummary } from '@/steam/use-steam-summary';
+import { isSteamGameAppType } from '@vyoh/shared';
+import { m, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react';
+import { Fragment, type PointerEvent, type ReactNode, useState } from 'react';
+import { STEAM_IDENTITY_AVATAR_MORPH_ID, STEAM_IDENTITY_NAME_MORPH_ID } from './identity-layout';
+import { SteamStatBand } from './steam-stat-band';
 
 // Persona-state → presence label, inline dot colour, and avatar ring colour.
 // Online uses Steam's brand sky (matching the client chrome) so that emerald
@@ -29,21 +20,21 @@ import { SteamStatBand } from "./steam-stat-band";
 // falls back to a neutral chrome ring (no presence colour) so the absence
 // of a "live" tint IS the offline signal.
 const PRESENCE: Record<string, { label: string; dot: string; ring: string }> = {
-  online: { label: "Online", dot: "bg-sky-400", ring: "ring-sky-400" },
-  busy: { label: "Busy", dot: "bg-rose-400", ring: "ring-rose-400" },
-  away: { label: "Away", dot: "bg-amber-400", ring: "ring-amber-400" },
-  snooze: { label: "Snoozing", dot: "bg-amber-400", ring: "ring-amber-400" },
-  "looking-to-trade": {
-    label: "Looking to trade",
-    dot: "bg-sky-400",
-    ring: "ring-sky-400",
+  online: { label: 'Online', dot: 'bg-sky-400', ring: 'ring-sky-400' },
+  busy: { label: 'Busy', dot: 'bg-rose-400', ring: 'ring-rose-400' },
+  away: { label: 'Away', dot: 'bg-amber-400', ring: 'ring-amber-400' },
+  snooze: { label: 'Snoozing', dot: 'bg-amber-400', ring: 'ring-amber-400' },
+  'looking-to-trade': {
+    label: 'Looking to trade',
+    dot: 'bg-sky-400',
+    ring: 'ring-sky-400',
   },
-  "looking-to-play": {
-    label: "Looking to play",
-    dot: "bg-sky-400",
-    ring: "ring-sky-400",
+  'looking-to-play': {
+    label: 'Looking to play',
+    dot: 'bg-sky-400',
+    ring: 'ring-sky-400',
   },
-  offline: { label: "Offline", dot: "bg-muted-foreground", ring: "ring-white/15" },
+  offline: { label: 'Offline', dot: 'bg-muted-foreground', ring: 'ring-white/15' },
 };
 
 function memberSinceYear(unix: number): number {
@@ -108,7 +99,7 @@ export function SteamIdentityHero() {
     animate: { opacity: compact ? 0 : restOpacity },
     transition: reduced
       ? { duration: 0 }
-      : { delay: compact ? 0 : 0.22, duration: 0.26, ease: "easeOut" as const },
+      : { delay: compact ? 0 : 0.22, duration: 0.26, ease: 'easeOut' as const },
   });
 
   // Backdrop subject: live current game wins; else the most-played owned title
@@ -122,9 +113,7 @@ export function SteamIdentityHero() {
     ? (owned?.games?.find((g) => g.appid === rawLiveGame.appid) ?? null)
     : null;
   const liveGame =
-    rawLiveGame && isSteamGameAppType(liveOwnedMatch?.appType ?? null)
-      ? rawLiveGame
-      : null;
+    rawLiveGame && isSteamGameAppType(liveOwnedMatch?.appType ?? null) ? rawLiveGame : null;
   const topGame = owned?.games?.[0] ?? null;
   const heroAppId = liveGame?.appid ?? topGame?.appid ?? null;
   // assetTimestamp only known for owned titles; the live game may not be owned
@@ -173,9 +162,7 @@ export function SteamIdentityHero() {
   };
 
   const avatarSrc =
-    summary?.animatedAvatarUrl && !reduced
-      ? summary.animatedAvatarUrl
-      : summary?.avatarUrl;
+    summary?.animatedAvatarUrl && !reduced ? summary.animatedAvatarUrl : summary?.avatarUrl;
 
   return (
     <section
@@ -195,8 +182,8 @@ export function SteamIdentityHero() {
                 fetchPriority="high"
                 onLoad={() => setHeroLoaded(true)}
                 className={cn(
-                  "size-full object-cover object-[60%_30%] transition-opacity duration-700",
-                  heroLoaded ? "opacity-100" : "opacity-0"
+                  'size-full object-cover object-[60%_30%] transition-opacity duration-700',
+                  heroLoaded ? 'opacity-100' : 'opacity-0',
                 )}
               />
             </div>
@@ -223,7 +210,7 @@ export function SteamIdentityHero() {
             scrolled partly in view) go invisible so there's no ghost
             duplicate. Opacity only — Motion still measures the hidden box as
             the morph source. */}
-        <div className={cn("relative shrink-0", compact && "opacity-0")}>
+        <div className={cn('relative shrink-0', compact && 'opacity-0')}>
           {!reduced && inGame && (
             <span
               aria-hidden
@@ -233,13 +220,13 @@ export function SteamIdentityHero() {
           {avatarSrc ? (
             <m.img
               {...(avatarLayoutId ? { layoutId: avatarLayoutId } : {})}
-              {...(markIdentity ? { "data-identity-avatar": "" } : {})}
+              {...(markIdentity ? { 'data-identity-avatar': '' } : {})}
               src={avatarSrc}
               alt=""
-              data-presence={inGame ? "in-game" : (personaState ?? "unknown")}
+              data-presence={inGame ? 'in-game' : (personaState ?? 'unknown')}
               className={cn(
-                "relative size-20 rounded-full object-cover ring-2 sm:size-24",
-                inGame ? "ring-emerald-400" : (presence?.ring ?? "ring-white/15")
+                'relative size-20 rounded-full object-cover ring-2 sm:size-24',
+                inGame ? 'ring-emerald-400' : (presence?.ring ?? 'ring-white/15'),
               )}
             />
           ) : (
@@ -251,18 +238,17 @@ export function SteamIdentityHero() {
           {summary ? (
             <m.h2
               {...(nameLayoutId ? { layoutId: nameLayoutId } : {})}
-              {...(markIdentity ? { "data-identity-name": "" } : {})}
+              {...(markIdentity ? { 'data-identity-name': '' } : {})}
               className={cn(
                 // Editorial display register — mirrors the LoL hero's move 2.
                 // Geist ships only the `wght` axis (no `opsz`) so the "display
                 // look" comes from weight + tracking + size + drop-shadow
                 // rather than a true optical-size cut.
-                "truncate font-bold text-4xl -tracking-[0.02em] drop-shadow-md sm:text-5xl",
+                'truncate font-bold text-4xl -tracking-[0.02em] drop-shadow-md sm:text-5xl',
                 // With no strip name to morph into, fade in place rather than
                 // blinking out and back.
-                avatarOnly &&
-                  "transition-opacity duration-300 motion-reduce:transition-none",
-                compact && "opacity-0"
+                avatarOnly && 'transition-opacity duration-300 motion-reduce:transition-none',
+                compact && 'opacity-0',
               )}
             >
               {summary.personaName}
@@ -280,14 +266,12 @@ export function SteamIdentityHero() {
               const segments: { key: string; node: ReactNode }[] = [];
               if (summary.memberSinceUnix !== undefined)
                 segments.push({
-                  key: "member-since",
-                  node: (
-                    <span>Member since {memberSinceYear(summary.memberSinceUnix)}</span>
-                  ),
+                  key: 'member-since',
+                  node: <span>Member since {memberSinceYear(summary.memberSinceUnix)}</span>,
                 });
               if (summary.steamLevel !== undefined)
                 segments.push({
-                  key: "level",
+                  key: 'level',
                   node: (
                     <span className="font-semibold text-foreground/90">
                       Level {summary.steamLevel}
@@ -296,7 +280,7 @@ export function SteamIdentityHero() {
                 });
               if (summary.steamLevelPercentile !== undefined)
                 segments.push({
-                  key: "percentile",
+                  key: 'percentile',
                   node: (
                     <span className="font-semibold text-foreground/90">
                       top {Math.max(1, Math.round(100 - summary.steamLevelPercentile))}%
@@ -351,7 +335,7 @@ export function SteamIdentityHero() {
                 {...detailReveal(1)}
                 className="flex items-center gap-1.5 text-muted-foreground text-xs"
               >
-                <span className={cn("inline-flex size-2 rounded-full", presence.dot)} />
+                <span className={cn('inline-flex size-2 rounded-full', presence.dot)} />
                 {presence.label}
                 {lastCheckedIso && (
                   <span className="text-muted-foreground/60">

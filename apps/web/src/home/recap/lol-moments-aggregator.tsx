@@ -1,34 +1,34 @@
-import { Link } from "@tanstack/react-router";
-import type { LolAccount, LolMomentChapterDescriptor } from "@vyoh/shared";
-import { motion } from "motion/react";
-import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { Link } from '@tanstack/react-router';
+import type { LolAccount, LolMomentChapterDescriptor } from '@vyoh/shared';
+import { motion } from 'motion/react';
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 
-import { currentBrusselsHour, paletteForHour } from "@/home/ambient-hero";
-import type { AtmosphereClaim } from "@/home/atmosphere/use-atmosphere-claim";
-import { championHdSplashUrl } from "@/lol/_shared/assets/champion-icon";
-import { championTheme } from "@/lol/_shared/assets/champion-theme";
-import { useDDragonVersion } from "@/lol/_shared/patch/use-ddragon-version";
+import { currentBrusselsHour, paletteForHour } from '@/home/ambient-hero';
+import type { AtmosphereClaim } from '@/home/atmosphere/use-atmosphere-claim';
+import { championHdSplashUrl } from '@/lol/_shared/assets/champion-icon';
+import { championTheme } from '@/lol/_shared/assets/champion-theme';
+import { useDDragonVersion } from '@/lol/_shared/patch/use-ddragon-version';
 
-import { ChapterMultiBeat } from "./chapter-multi-beat";
-import { useChapterGroupNudge } from "./chapter-nudge-contexts";
-import { ChapterReveal } from "./chapter-reveal";
+import { ChapterMultiBeat } from './chapter-multi-beat';
+import { useChapterGroupNudge } from './chapter-nudge-contexts';
+import { ChapterReveal } from './chapter-reveal';
 import {
   SHADOW_ACCENT,
   SHADOW_LABEL,
   SHADOW_MASTHEAD,
   STROKE_ACCENT,
   STROKE_LABEL,
-} from "./chapter-shadows";
-import { LolMomentBeat } from "./lol-moment-beat";
-import { MultiBeat } from "./multi-beat";
-import { preloadLinkAsImage } from "./preload-link";
-import { useAssetPreload } from "./use-asset-preload";
-import { FocalBeatAtmosphereClaim } from "./use-focal-beat-claim";
+} from './chapter-shadows';
+import { LolMomentBeat } from './lol-moment-beat';
+import { MultiBeat } from './multi-beat';
+import { preloadLinkAsImage } from './preload-link';
+import { useAssetPreload } from './use-asset-preload';
+import { FocalBeatAtmosphereClaim } from './use-focal-beat-claim';
 
 /** Anchor champion alias — the chapter's atmosphere claim uses this splash
  *  as the shared backdrop across every beat. Pairs with the editorial
  *  framing ("Beyond Ahri") in the masthead. */
-const ANCHOR_CHAMPION_ALIAS = "Ahri";
+const ANCHOR_CHAMPION_ALIAS = 'Ahri';
 
 /**
  * Aggregator masthead — mirrors `AhriChapterMasthead`. Lives in the
@@ -69,8 +69,8 @@ function LolMomentsAggregatorMasthead({
         <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-medium uppercase tracking-[0.18em]">
           <span
             style={{
-              color: "var(--accent, currentColor)",
-              paintOrder: "stroke",
+              color: 'var(--accent, currentColor)',
+              paintOrder: 'stroke',
               WebkitTextStroke: STROKE_ACCENT,
               textShadow: SHADOW_ACCENT,
             }}
@@ -81,7 +81,7 @@ function LolMomentsAggregatorMasthead({
             aria-hidden="true"
             className="text-foreground/40"
             style={{
-              paintOrder: "stroke",
+              paintOrder: 'stroke',
               WebkitTextStroke: STROKE_LABEL,
               textShadow: SHADOW_LABEL,
             }}
@@ -91,12 +91,12 @@ function LolMomentsAggregatorMasthead({
           <span
             className="text-foreground/75"
             style={{
-              paintOrder: "stroke",
+              paintOrder: 'stroke',
               WebkitTextStroke: STROKE_LABEL,
               textShadow: SHADOW_LABEL,
             }}
           >
-            {momentCount === 1 ? "1 standout" : `${momentCount} standouts`}
+            {momentCount === 1 ? '1 standout' : `${momentCount} standouts`}
           </span>
         </p>
       </ChapterReveal>
@@ -187,7 +187,7 @@ export function LolMomentsAggregator({
           intensity: 0.9,
         };
       }),
-    [moments, patch, palette]
+    [moments, patch, palette],
   );
   // Preload the first beat's splash up front so the visitor's first
   // scroll into the chapter doesn't catch a network fetch. Subsequent
@@ -202,7 +202,7 @@ export function LolMomentsAggregator({
   // network-fetch hitch mid-transition.
   const allUrls = useMemo(
     () => beatClaims.map((c) => c.image).filter((u): u is string => Boolean(u)),
-    [beatClaims]
+    [beatClaims],
   );
   useAssetPreload(outerRef, allUrls);
 
@@ -210,7 +210,7 @@ export function LolMomentsAggregator({
   // column with px-6/sm:px-10 INSIDE the 4xl box so the band edges line
   // up with the chapter masthead's 4xl wrapper (R-12.1).
   const BEAT_LAYOUT =
-    "flex flex-col items-center justify-start [&>[data-band]]:!max-w-4xl [&>[data-band]]:!w-full [&>[data-band]]:!px-6 sm:[&>[data-band]]:!px-10 [&>[data-band]]:!pt-8 [&>[data-band]]:!pb-6";
+    'flex flex-col items-center justify-start [&>[data-band]]:!max-w-4xl [&>[data-band]]:!w-full [&>[data-band]]:!px-6 sm:[&>[data-band]]:!px-10 [&>[data-band]]:!pt-8 [&>[data-band]]:!pb-6';
 
   if (moments.length === 0) return null;
 
@@ -273,9 +273,7 @@ export function LolMomentsAggregator({
         slug="lol-moments"
         ariaLabel={`${account.gameName}'s LoL moments`}
         identity={masthead}
-        contextEffect={
-          <FocalBeatAtmosphereClaim outerRef={outerRef} claims={beatClaims} />
-        }
+        contextEffect={<FocalBeatAtmosphereClaim outerRef={outerRef} claims={beatClaims} />}
       >
         {beatBodies.map((body, index) => (
           <MultiBeat

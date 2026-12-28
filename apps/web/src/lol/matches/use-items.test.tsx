@@ -1,9 +1,9 @@
-import { mockLolStaticFetch } from "@/lol/_shared/static/mock-lol-static";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { renderHook, waitFor } from "@testing-library/react";
-import type { ReactNode } from "react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { useItems } from "./use-items";
+import { mockLolStaticFetch } from '@/lol/_shared/static/mock-lol-static';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { renderHook, waitFor } from '@testing-library/react';
+import type { ReactNode } from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { useItems } from './use-items';
 
 function makeWrapper() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -13,29 +13,29 @@ function makeWrapper() {
 }
 
 beforeEach(() => {
-  vi.stubGlobal("fetch", vi.fn());
+  vi.stubGlobal('fetch', vi.fn());
 });
 
 afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("useItems", () => {
-  it("derives a Map keyed by item id from the bundled /lol/static payload", async () => {
+describe('useItems', () => {
+  it('derives a Map keyed by item id from the bundled /lol/static payload', async () => {
     mockLolStaticFetch({
-      patchVersion: "15.1.1",
+      patchVersion: '15.1.1',
       items: [
         {
           id: 3074,
-          name: "Ravenous Hydra",
+          name: 'Ravenous Hydra',
           tier: 3,
           itemType: [],
           priceTotal: 3300,
-          recipe: ["3077", "1058"],
-          categories: ["Damage"],
+          recipe: ['3077', '1058'],
+          categories: ['Damage'],
           stats: {},
           descriptionWikitext: null,
-          descriptionHtml: "Active",
+          descriptionHtml: 'Active',
           iconWikiName: null,
         },
       ],
@@ -43,15 +43,15 @@ describe("useItems", () => {
     const { result } = renderHook(() => useItems(), { wrapper: makeWrapper() });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     const map = result.current.data;
-    expect(map?.get(3074)?.name).toBe("Ravenous Hydra");
+    expect(map?.get(3074)?.name).toBe('Ravenous Hydra');
     expect(map?.get(3074)?.from).toEqual([3077, 1058]);
-    expect(map?.get(3074)?.categories).toEqual(["Damage"]);
-    expect(map?.get(3074)?.description).toBe("Active");
+    expect(map?.get(3074)?.categories).toEqual(['Damage']);
+    expect(map?.get(3074)?.description).toBe('Active');
   });
 
-  it("populates descriptionRich with sanitized wiki HTML when present", async () => {
+  it('populates descriptionRich with sanitized wiki HTML when present', async () => {
     mockLolStaticFetch({
-      patchVersion: "15.1.1",
+      patchVersion: '15.1.1',
       items: [
         {
           id: 3157,
@@ -73,12 +73,10 @@ describe("useItems", () => {
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     const rich = result.current.data?.get(3157)?.descriptionRich;
     expect(rich).toContain('<span class="callout">');
-    expect(rich).toContain(
-      'src="http://localhost:2010/img/lol/wiki-file/Magic_damage.png.webp"'
-    );
+    expect(rich).toContain('src="http://localhost:2010/img/lol/wiki-file/Magic_damage.png.webp"');
   });
 
-  it("leaves descriptionRich undefined when descriptionHtml is null", async () => {
+  it('leaves descriptionRich undefined when descriptionHtml is null', async () => {
     mockLolStaticFetch({
       items: [
         {
@@ -90,7 +88,7 @@ describe("useItems", () => {
           recipe: [],
           categories: [],
           stats: {},
-          descriptionWikitext: "+80 health.",
+          descriptionWikitext: '+80 health.',
           descriptionHtml: null,
           iconWikiName: null,
         },
@@ -99,10 +97,10 @@ describe("useItems", () => {
     const { result } = renderHook(() => useItems(), { wrapper: makeWrapper() });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(result.current.data?.get(1054)?.descriptionRich).toBeUndefined();
-    expect(result.current.data?.get(1054)?.description).toBe("+80 health.");
+    expect(result.current.data?.get(1054)?.description).toBe('+80 health.');
   });
 
-  it("defaults missing `from` and `categories` to empty arrays", async () => {
+  it('defaults missing `from` and `categories` to empty arrays', async () => {
     mockLolStaticFetch({
       items: [
         {
@@ -126,7 +124,7 @@ describe("useItems", () => {
     expect(result.current.data?.get(1054)?.categories).toEqual([]);
   });
 
-  it("surfaces an HTTP error when the bundle endpoint fails", async () => {
+  it('surfaces an HTTP error when the bundle endpoint fails', async () => {
     vi.mocked(fetch).mockResolvedValue(new Response(null, { status: 500 }));
     const { result } = renderHook(() => useItems(), { wrapper: makeWrapper() });
     await waitFor(() => expect(result.current.isError).toBe(true));

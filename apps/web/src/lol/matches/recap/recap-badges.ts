@@ -1,20 +1,20 @@
-import { type ParticipantDetail, SCORE_METRICS, type ScoreMetric } from "@vyoh/shared";
+import { type ParticipantDetail, SCORE_METRICS, type ScoreMetric } from '@vyoh/shared';
 
 // Badges crown the leader of each metric the score-of-game grade averages,
 // read from the same definitions so the two can never disagree.
 type BadgeKey = ScoreMetric;
 
 const BADGE_DEFS: Record<BadgeKey, { label: string; tip: string }> = {
-  damage: { label: "Top DMG", tip: "Most damage dealt to champions" },
-  kda: { label: "Top KDA", tip: "Highest KDA ratio" },
-  vision: { label: "Top Vision", tip: "Highest vision score" },
-  kp: { label: "Top KP", tip: "Highest kill participation" },
-  cs: { label: "Top CS", tip: "Most creep score" },
-  deaths: { label: "Low Deaths", tip: "Fewest deaths in this game" },
+  damage: { label: 'Top DMG', tip: 'Most damage dealt to champions' },
+  kda: { label: 'Top KDA', tip: 'Highest KDA ratio' },
+  vision: { label: 'Top Vision', tip: 'Highest vision score' },
+  kp: { label: 'Top KP', tip: 'Highest kill participation' },
+  cs: { label: 'Top CS', tip: 'Most creep score' },
+  deaths: { label: 'Low Deaths', tip: 'Fewest deaths in this game' },
 };
 
 export function computeBadges(
-  participants: ParticipantDetail[]
+  participants: ParticipantDetail[],
 ): Map<string, { label: string; tip: string }> {
   type Candidate = { puuid: string; key: BadgeKey; margin: number };
   const candidates: Candidate[] = [];

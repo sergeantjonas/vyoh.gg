@@ -1,4 +1,4 @@
-import { useMediaQuery } from "@/lib/use-media-query";
+import { useMediaQuery } from '@/lib/use-media-query';
 
 // Motion's own `useReducedMotion` answers `null` on the server and the real
 // preference while hydrating. Anything that renders a different element or
@@ -11,5 +11,5 @@ import { useMediaQuery } from "@/lib/use-media-query";
 // instead and call neither. It also follows a change of the preference while the
 // page is open, where Motion's keeps the answer from the mount.
 export function usePrefersReducedMotion(): boolean {
-  return useMediaQuery("(prefers-reduced-motion: reduce)");
+  return useMediaQuery('(prefers-reduced-motion: reduce)');
 }

@@ -1,15 +1,14 @@
-import { CountUp } from "@/components/count-up";
-import { HeroLabel, HeroNumber } from "@/components/ui/hero-number";
-import { useAccountFromSlug } from "@/lol/_shared/account/use-account-from-slug";
-import { useCarryProfile } from "@/lol/profile/use-carry-profile";
-import type { CarryProfileSplit } from "@vyoh/shared";
-import { m } from "motion/react";
+import { CountUp } from '@/components/count-up';
+import { HeroLabel, HeroNumber } from '@/components/ui/hero-number';
+import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
+import { useCarryProfile } from '@/lol/profile/use-carry-profile';
+import type { CarryProfileSplit } from '@vyoh/shared';
+import { m } from 'motion/react';
 
 // Enough games for both damage tiers to carry a meaningful win rate.
 const MIN_GAMES = 10;
 
-const wrPct = (s: CarryProfileSplit) =>
-  s.games > 0 ? Math.round((s.wins / s.games) * 100) : null;
+const wrPct = (s: CarryProfileSplit) => (s.games > 0 ? Math.round((s.wins / s.games) * 100) : null);
 
 function TierItem({ label, split }: { label: string; split: CarryProfileSplit }) {
   const wr = wrPct(split);
@@ -18,7 +17,7 @@ function TierItem({ label, split }: { label: string; split: CarryProfileSplit })
       <HeroLabel>{label}</HeroLabel>
       <HeroNumber size="md">
         {wr === null ? (
-          "—"
+          '—'
         ) : (
           <>
             <CountUp to={wr} />%
@@ -26,7 +25,7 @@ function TierItem({ label, split }: { label: string; split: CarryProfileSplit })
         )}
       </HeroNumber>
       <span className="text-[11px] text-muted-foreground/70">
-        {split.games} {split.games === 1 ? "game" : "games"}
+        {split.games} {split.games === 1 ? 'game' : 'games'}
       </span>
     </div>
   );
@@ -54,7 +53,7 @@ export function ProfileCarryProfile({ accountSlug }: { accountSlug: string }) {
     <m.div
       initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ type: "spring", stiffness: 420, damping: 32 }}
+      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
       className="flex flex-col gap-3 rounded-lg border bg-card/60 p-4 backdrop-blur-sm"
     >
       <p className="text-sm text-muted-foreground">{verdict}</p>

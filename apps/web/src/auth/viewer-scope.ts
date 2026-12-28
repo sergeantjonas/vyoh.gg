@@ -1,7 +1,7 @@
-import { keepPreviousData } from "@tanstack/react-query";
+import { keepPreviousData } from '@tanstack/react-query';
 
 /** Which projection of a viewer-aware response a cache entry holds. */
-export type ViewerScope = "owner" | "public";
+export type ViewerScope = 'owner' | 'public';
 
 /**
  * Cache-key segment for a response the api varies by viewer.
@@ -22,7 +22,7 @@ export type ViewerScope = "owner" | "public";
  * projection — which then sits in the owner-scoped entry looking correct.
  */
 export function viewerScope(isOwner: boolean): ViewerScope {
-  return isOwner ? "owner" : "public";
+  return isOwner ? 'owner' : 'public';
 }
 
 /**

@@ -17,15 +17,11 @@ function isTransientStatus(status: number): boolean {
   return status >= 500 || status === 429;
 }
 
-export function sendErrorBody(
-  response: ErrorResponseTarget,
-  status: number,
-  body: unknown
-): void {
+export function sendErrorBody(response: ErrorResponseTarget, status: number, body: unknown): void {
   // A throw after the headers are out (a streaming route mid-stream) has no
   // response left to shape; writing would only raise a second error.
   if (response.headersSent) return;
-  response.setHeader("Content-Type", "application/json; charset=utf-8");
-  if (isTransientStatus(status)) response.setHeader("Cache-Control", "no-store");
+  response.setHeader('Content-Type', 'application/json; charset=utf-8');
+  if (isTransientStatus(status)) response.setHeader('Cache-Control', 'no-store');
   response.status(status).json(body);
 }

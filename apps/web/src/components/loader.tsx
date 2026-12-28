@@ -1,9 +1,9 @@
-import { cn } from "@/lib/utils";
+import { cn } from '@/lib/utils';
 
 export function Loader({
   size = 18,
   className,
-  label = "Loading",
+  label = 'Loading',
 }: {
   size?: number;
   className?: string;
@@ -17,16 +17,9 @@ export function Loader({
         viewBox="0 0 24 24"
         fill="none"
         aria-hidden="true"
-        className={cn("animate-spin text-muted-foreground", className)}
+        className={cn('animate-spin text-muted-foreground', className)}
       >
-        <circle
-          cx="12"
-          cy="12"
-          r="9"
-          stroke="currentColor"
-          strokeOpacity={0.2}
-          strokeWidth="2.5"
-        />
+        <circle cx="12" cy="12" r="9" stroke="currentColor" strokeOpacity={0.2} strokeWidth="2.5" />
         <circle
           cx="12"
           cy="12"

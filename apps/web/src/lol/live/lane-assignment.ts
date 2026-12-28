@@ -1,4 +1,4 @@
-import type { LiveGameParticipant } from "@vyoh/shared";
+import type { LiveGameParticipant } from '@vyoh/shared';
 
 // Spectator-V5 doesn't expose teamPosition, so we infer lane from Smite,
 // summoner spells, and champion role tags. The five slots are filled by
@@ -8,7 +8,7 @@ import type { LiveGameParticipant } from "@vyoh/shared";
 // lane to exactly one player. Pairs whose swap barely changes total cost
 // are surfaced as `uncertain` in the UI.
 
-export const LANE_ORDER = ["TOP", "JUNGLE", "MID", "BOTTOM", "SUPPORT"] as const;
+export const LANE_ORDER = ['TOP', 'JUNGLE', 'MID', 'BOTTOM', 'SUPPORT'] as const;
 export type Lane = (typeof LANE_ORDER)[number];
 
 const SMITE_SPELL_ID = 11;
@@ -44,10 +44,7 @@ const SPELL_LANE_BIAS: Record<number, Partial<Record<Lane, number>>> = {
   [SPELL_GHOST]: { TOP: -0.5 },
 };
 
-export function laneCostsFor(
-  p: LiveGameParticipant,
-  roles: string[]
-): Record<Lane, number> {
+export function laneCostsFor(p: LiveGameParticipant, roles: string[]): Record<Lane, number> {
   const costs: Record<Lane, number> = {
     TOP: 5,
     JUNGLE: 5,
@@ -69,7 +66,7 @@ export function laneCostsFor(
   if (hasSmite) {
     costs.JUNGLE = 0;
     for (const lane of LANE_ORDER) {
-      if (lane !== "JUNGLE") costs[lane] += 5;
+      if (lane !== 'JUNGLE') costs[lane] += 5;
     }
   } else {
     costs.JUNGLE += 5;
@@ -119,7 +116,7 @@ const UNCERTAINTY_THRESHOLD = 1.0;
 
 export function assignLanes(
   team: LiveGameParticipant[],
-  rolesByChampion: Record<number, string[]>
+  rolesByChampion: Record<number, string[]>,
 ): LaneAssignment[] {
   if (team.length !== 5) {
     return team.map((p) => ({ participant: p, lane: null, uncertain: false }));

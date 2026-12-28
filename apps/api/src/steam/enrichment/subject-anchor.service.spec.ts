@@ -1,17 +1,13 @@
-import sharp from "sharp";
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { UpstreamError } from "../../img/upstream";
-import type { PrismaService } from "../../prisma/prisma.service";
-import type { FaceDetectionService } from "./face-detection.service";
-import {
-  SteamSubjectAnchorService,
-  smartcropAnchorFromBytes,
-} from "./subject-anchor.service";
+import sharp from 'sharp';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { UpstreamError } from '../../img/upstream';
+import type { PrismaService } from '../../prisma/prisma.service';
+import type { FaceDetectionService } from './face-detection.service';
+import { SteamSubjectAnchorService, smartcropAnchorFromBytes } from './subject-anchor.service';
 
 const fetchUpstreamChain = vi.hoisted(() => vi.fn());
-vi.mock("../../img/upstream", async () => {
-  const actual =
-    await vi.importActual<typeof import("../../img/upstream")>("../../img/upstream");
+vi.mock('../../img/upstream', async () => {
+  const actual = await vi.importActual<typeof import('../../img/upstream')>('../../img/upstream');
   return { ...actual, fetchUpstreamChain };
 });
 
@@ -24,11 +20,7 @@ beforeEach(() => {
 // energy, so a high-contrast block against a uniform field reliably
 // dominates the centroid. Used to assert the centroid → percent mapping
 // rather than the saliency algorithm itself (smartcrop is a vendored dep).
-async function makeHeroWithBlock(
-  blockX: number,
-  blockY: number,
-  blockSize = 200
-): Promise<Buffer> {
+async function makeHeroWithBlock(blockX: number, blockY: number, blockSize = 200): Promise<Buffer> {
   const w = 1920;
   const h = 620;
   const overlay = await sharp({
@@ -64,21 +56,21 @@ async function makeHeroWithBlock(
 // hang anywhere else in apps/api still trips the 5s default.
 const SLOW_MS = 30_000;
 
-describe("smartcropAnchorFromBytes", { timeout: SLOW_MS }, () => {
-  it("X anchors toward a left-of-center salient block", async () => {
+describe('smartcropAnchorFromBytes', { timeout: SLOW_MS }, () => {
+  it('X anchors toward a left-of-center salient block', async () => {
     const bytes = await makeHeroWithBlock(200, 210);
     const anchor = await smartcropAnchorFromBytes(bytes);
     // Block center (300, 310) on a 1920×620 canvas → X ~16%.
     expect(anchor.subjectXPercent).toBeLessThan(35);
   });
 
-  it("X anchors toward a right-of-center salient block", async () => {
+  it('X anchors toward a right-of-center salient block', async () => {
     const bytes = await makeHeroWithBlock(1500, 210);
     const anchor = await smartcropAnchorFromBytes(bytes);
     expect(anchor.subjectXPercent).toBeGreaterThan(65);
   });
 
-  it("Y is capped at the upper-portion bound when the salient window is mid- or lower-source", async () => {
+  it('Y is capped at the upper-portion bound when the salient window is mid- or lower-source', async () => {
     // Block top at source y=210 of 620 (34%) — smartcrop picks a window
     // around the block, which would transform to Y_obj ≈ 49% before the
     // cap. The cap (SMARTCROP_MAX_Y_OBJ_PCT = 15) forces the anchor up so
@@ -89,7 +81,7 @@ describe("smartcropAnchorFromBytes", { timeout: SLOW_MS }, () => {
     expect(anchor.subjectYPercent).toBeLessThanOrEqual(15);
   });
 
-  it("Y anchors near 0 when the salient region sits at the top edge of source", async () => {
+  it('Y anchors near 0 when the salient region sits at the top edge of source', async () => {
     // Block at source y=0 — smartcrop's window starts at y=0, the 5% top
     // margin pushes the adjusted top below 0 (clamped to 0), and the
     // transform yields 0. Band starts at the top of source — preserves
@@ -100,7 +92,7 @@ describe("smartcropAnchorFromBytes", { timeout: SLOW_MS }, () => {
     expect(anchor.subjectYPercent).toBeLessThan(15);
   });
 
-  it("clamps to 0-100 even when the salient region sits at an image edge", async () => {
+  it('clamps to 0-100 even when the salient region sits at an image edge', async () => {
     const bytes = await makeHeroWithBlock(0, 0, 50);
     const anchor = await smartcropAnchorFromBytes(bytes);
     expect(anchor.subjectXPercent).toBeGreaterThanOrEqual(0);
@@ -110,7 +102,7 @@ describe("smartcropAnchorFromBytes", { timeout: SLOW_MS }, () => {
   });
 });
 
-describe("SteamSubjectAnchorService.computeMissingAnchors", { timeout: SLOW_MS }, () => {
+describe('SteamSubjectAnchorService.computeMissingAnchors', { timeout: SLOW_MS }, () => {
   function makeService(
     rows: {
       appid: number;
@@ -122,7 +114,7 @@ describe("SteamSubjectAnchorService.computeMissingAnchors", { timeout: SLOW_MS }
       centerYPct: number;
       score: number;
       rotation: 0 | 90 | 180 | 270;
-    } | null = null
+    } | null = null,
   ) {
     const prisma = {
       steamGameEnrichment: {
@@ -136,29 +128,29 @@ describe("SteamSubjectAnchorService.computeMissingAnchors", { timeout: SLOW_MS }
     return {
       service: new SteamSubjectAnchorService(
         prisma as unknown as PrismaService,
-        faceDetection as unknown as FaceDetectionService
+        faceDetection as unknown as FaceDetectionService,
       ),
       prisma,
       faceDetection,
     };
   }
 
-  it("returns 0 without querying when appids is empty", async () => {
+  it('returns 0 without querying when appids is empty', async () => {
     const { service, prisma } = makeService([]);
     const updated = await service.computeMissingAnchors([]);
     expect(updated).toBe(0);
     expect(prisma.steamGameEnrichment.findMany).not.toHaveBeenCalled();
   });
 
-  it("returns 0 when no rows match the IS NULL filter", async () => {
+  it('returns 0 when no rows match the IS NULL filter', async () => {
     const { service, prisma } = makeService([]);
     const updated = await service.computeMissingAnchors([42]);
     expect(updated).toBe(0);
     expect(prisma.steamGameEnrichment.update).not.toHaveBeenCalled();
   });
 
-  it("writes the 50/50 sentinel when fetchUpstreamChain throws", async () => {
-    fetchUpstreamChain.mockRejectedValue(new UpstreamError("test", "404"));
+  it('writes the 50/50 sentinel when fetchUpstreamChain throws', async () => {
+    fetchUpstreamChain.mockRejectedValue(new UpstreamError('test', '404'));
     const { service, prisma } = makeService([
       { appid: 1, libraryHeroPath: null, assetTimestamp: null },
     ]);
@@ -171,12 +163,12 @@ describe("SteamSubjectAnchorService.computeMissingAnchors", { timeout: SLOW_MS }
     expect(call?.data.subjectYPercent).toBe(50);
   });
 
-  it("persists the smartcrop centroid when face detection finds nothing", async () => {
+  it('persists the smartcrop centroid when face detection finds nothing', async () => {
     const bytes = await makeHeroWithBlock(1500, 210);
     fetchUpstreamChain.mockResolvedValue(bytes);
     const { service, prisma } = makeService(
-      [{ appid: 42, libraryHeroPath: "hash", assetTimestamp: 1n }],
-      null
+      [{ appid: 42, libraryHeroPath: 'hash', assetTimestamp: 1n }],
+      null,
     );
     const updated = await service.computeMissingAnchors([42]);
     expect(updated).toBe(1);
@@ -186,12 +178,12 @@ describe("SteamSubjectAnchorService.computeMissingAnchors", { timeout: SLOW_MS }
     expect(call?.data.subjectXPercent).toBeGreaterThan(65);
   });
 
-  it("anchors on the face when face detection succeeds, with headroom bias above", async () => {
+  it('anchors on the face when face detection succeeds, with headroom bias above', async () => {
     fetchUpstreamChain.mockResolvedValue(Buffer.from([1, 2, 3]));
     const { service, prisma, faceDetection } = makeService(
-      [{ appid: 42, libraryHeroPath: "hash", assetTimestamp: 1n }],
+      [{ appid: 42, libraryHeroPath: 'hash', assetTimestamp: 1n }],
       // X=55 (right of center) — well above FLIP_TRIGGER_X_PCT, so no flip.
-      { centerXPct: 55, centerYPct: 77.8, score: 0.92, rotation: 180 }
+      { centerXPct: 55, centerYPct: 77.8, score: 0.92, rotation: 180 },
     );
     await service.computeMissingAnchors([42]);
     expect(faceDetection.detectBestFace).toHaveBeenCalled();
@@ -212,13 +204,13 @@ describe("SteamSubjectAnchorService.computeMissingAnchors", { timeout: SLOW_MS }
     expect(call?.data.flipHero).toBe(false);
   });
 
-  it("flips the hero and inverts X when the face is far enough left to clash with the logo", async () => {
+  it('flips the hero and inverts X when the face is far enough left to clash with the logo', async () => {
     fetchUpstreamChain.mockResolvedValue(Buffer.from([1, 2, 3]));
     const { service, prisma } = makeService(
-      [{ appid: 42, libraryHeroPath: "hash", assetTimestamp: 1n }],
+      [{ appid: 42, libraryHeroPath: 'hash', assetTimestamp: 1n }],
       // RE4-style: Leon detected at source X≈26%, well inside the wordmark
       // zone (FLIP_TRIGGER_X_PCT = 33).
-      { centerXPct: 26, centerYPct: 47, score: 0.5, rotation: 0 }
+      { centerXPct: 26, centerYPct: 47, score: 0.5, rotation: 0 },
     );
     await service.computeMissingAnchors([42]);
     const call = prisma.steamGameEnrichment.update.mock.calls[0]?.[0] as
@@ -235,11 +227,11 @@ describe("SteamSubjectAnchorService.computeMissingAnchors", { timeout: SLOW_MS }
     expect(call?.data.subjectXPercent).toBe(74);
   });
 
-  it("clamps face anchors to the inset bounds when the face sits flush against an edge", async () => {
+  it('clamps face anchors to the inset bounds when the face sits flush against an edge', async () => {
     fetchUpstreamChain.mockResolvedValue(Buffer.from([1, 2, 3]));
     const { service, prisma } = makeService(
-      [{ appid: 42, libraryHeroPath: "hash", assetTimestamp: 1n }],
-      { centerXPct: 96, centerYPct: 5, score: 0.85, rotation: 0 }
+      [{ appid: 42, libraryHeroPath: 'hash', assetTimestamp: 1n }],
+      { centerXPct: 96, centerYPct: 5, score: 0.85, rotation: 0 },
     );
     await service.computeMissingAnchors([42]);
     const call = prisma.steamGameEnrichment.update.mock.calls[0]?.[0] as
@@ -251,12 +243,12 @@ describe("SteamSubjectAnchorService.computeMissingAnchors", { timeout: SLOW_MS }
     expect(call?.data.subjectYPercent).toBe(10);
   });
 
-  it("caps the smartcrop fallback Y at the upper-portion bound", async () => {
+  it('caps the smartcrop fallback Y at the upper-portion bound', async () => {
     const bytes = await makeHeroWithBlock(1500, 210);
     fetchUpstreamChain.mockResolvedValue(bytes);
     const { service, prisma } = makeService(
-      [{ appid: 42, libraryHeroPath: "hash", assetTimestamp: 1n }],
-      null
+      [{ appid: 42, libraryHeroPath: 'hash', assetTimestamp: 1n }],
+      null,
     );
     await service.computeMissingAnchors([42]);
     const call = prisma.steamGameEnrichment.update.mock.calls[0]?.[0] as

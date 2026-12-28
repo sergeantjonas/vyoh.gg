@@ -1,8 +1,8 @@
-import { TOOLTIP_CONTENT_RICH } from "@/lib/tooltip";
-import { cn } from "@/lib/utils";
-import * as TooltipPrimitive from "@radix-ui/react-tooltip";
-import { type GenreExample, formatPlaytime } from "@vyoh/shared";
-import type { ReactNode } from "react";
+import { TOOLTIP_CONTENT_RICH } from '@/lib/tooltip';
+import { cn } from '@/lib/utils';
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import { type GenreExample, formatPlaytime } from '@vyoh/shared';
+import type { ReactNode } from 'react';
 
 // Label · bar · trailing figure. The bar is the claim rather than decoration:
 // 2-of-2 and 3-of-16 are the same "three-ish" until you see the width. The
@@ -14,14 +14,14 @@ import type { ReactNode } from "react";
 // would leave the bar nothing.
 const SIZES = {
   hero: {
-    row: "gap-3 text-sm",
-    label: "w-32 sm:w-44",
-    trailing: "w-28 text-xs",
+    row: 'gap-3 text-sm',
+    label: 'w-32 sm:w-44',
+    trailing: 'w-28 text-xs',
   },
   chip: {
-    row: "gap-2 text-xs",
-    label: "w-24",
-    trailing: "w-10 text-xs",
+    row: 'gap-2 text-xs',
+    label: 'w-24',
+    trailing: 'w-10 text-xs',
   },
 } as const;
 
@@ -65,7 +65,7 @@ export function ExampleGames({
   );
 }
 
-export function StatRow({ label, fill, trailing, tooltip, size = "hero" }: StatRowProps) {
+export function StatRow({ label, fill, trailing, tooltip, size = 'hero' }: StatRowProps) {
   const spec = SIZES[size];
   return (
     <li>
@@ -73,14 +73,9 @@ export function StatRow({ label, fill, trailing, tooltip, size = "hero" }: StatR
         <TooltipPrimitive.Trigger asChild>
           <button
             type="button"
-            className={cn(
-              "flex w-full cursor-help items-center rounded-sm text-left",
-              spec.row
-            )}
+            className={cn('flex w-full cursor-help items-center rounded-sm text-left', spec.row)}
           >
-            <span className={cn("shrink-0 truncate text-foreground/80", spec.label)}>
-              {label}
-            </span>
+            <span className={cn('shrink-0 truncate text-foreground/80', spec.label)}>{label}</span>
             <span
               aria-hidden="true"
               className="h-1 min-w-8 flex-1 overflow-hidden rounded-full bg-foreground/10"
@@ -92,8 +87,8 @@ export function StatRow({ label, fill, trailing, tooltip, size = "hero" }: StatR
             </span>
             <span
               className={cn(
-                "shrink-0 text-right text-muted-foreground/80 tabular-nums",
-                spec.trailing
+                'shrink-0 text-right text-muted-foreground/80 tabular-nums',
+                spec.trailing,
               )}
             >
               {trailing}
@@ -104,7 +99,7 @@ export function StatRow({ label, fill, trailing, tooltip, size = "hero" }: StatR
           <TooltipPrimitive.Content
             side="top"
             sideOffset={6}
-            className={cn(TOOLTIP_CONTENT_RICH, "max-w-64")}
+            className={cn(TOOLTIP_CONTENT_RICH, 'max-w-64')}
           >
             {tooltip}
           </TooltipPrimitive.Content>

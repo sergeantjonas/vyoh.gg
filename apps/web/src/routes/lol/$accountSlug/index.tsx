@@ -1,43 +1,39 @@
-import { CvSection, SectionPlaceholder } from "@/_shared/cv-section";
-import { ChartBoundary } from "@/components/error-boundary";
-import { meQueryOptions } from "@/identity/use-me";
-import { primeQuietly } from "@/lib/prime-quietly";
-import { routeMeta } from "@/lib/route-meta";
-import { findAccountBySlug } from "@/lol/_shared/account/find-account-by-slug";
-import { LiveGameChip } from "@/lol/_shared/account/live-game-chip";
-import { useAccountFromSlug } from "@/lol/_shared/account/use-account-from-slug";
-import { DamageProfileRadar } from "@/lol/_shared/damage-profile-radar";
-import { useMatchWindow } from "@/lol/matches/match-window-context";
-import { liveGameQueryOptions, useLiveGame } from "@/lol/matches/use-live-match";
-import { ProfilePatchNotice } from "@/lol/patches/profile-patch-notice";
-import { LolIdentityHero } from "@/lol/profile/identity-hero";
-import { ProfileAramDashboard } from "@/lol/profile/profile-aram-dashboard";
-import { ProfileCarryProfile } from "@/lol/profile/profile-carry-profile";
-import { ProfileDuos } from "@/lol/profile/profile-duos";
-import { ProfileHistoryChips } from "@/lol/profile/profile-history-chips";
-import { ProfileMostMastered } from "@/lol/profile/profile-most-mastered";
-import { ProfileMultikillStrip } from "@/lol/profile/profile-multikill-strip";
-import { ProfileNowPlaying } from "@/lol/profile/profile-now-playing";
-import { ProfileObjectiveFirsts } from "@/lol/profile/profile-objective-firsts";
-import { ProfileObjectiveParticipation } from "@/lol/profile/profile-objective-participation";
-import { ProfileOnThisDay } from "@/lol/profile/profile-on-this-day";
-import { ProfileQueueDistribution } from "@/lol/profile/profile-queue-distribution";
-import { ProfileRecentForm } from "@/lol/profile/profile-recent-form";
-import { ProfileRoleStrip } from "@/lol/profile/profile-role-strip";
-import { ProfileSquads } from "@/lol/profile/profile-squads";
-import { ProfileStatsBar } from "@/lol/profile/profile-stats-bar";
-import { profileRankQueryOptions, useProfileRank } from "@/lol/profile/use-profile-rank";
-import { useRankHistory } from "@/lol/profile/use-rank-history";
-import { selectChampionOfYear } from "@/lol/recap/recap-champion";
-import { Link, createFileRoute } from "@tanstack/react-router";
-import {
-  RANKED_QUEUE_KEYS,
-  RANKED_QUEUE_KEY_TO_TYPE,
-  excludeRemakes,
-} from "@vyoh/shared";
-import { normalizeLp } from "@vyoh/shared/lol/rank-history";
-import { ChevronRight } from "lucide-react";
-import { Suspense, lazy, useEffect, useMemo } from "react";
+import { CvSection, SectionPlaceholder } from '@/_shared/cv-section';
+import { ChartBoundary } from '@/components/error-boundary';
+import { meQueryOptions } from '@/identity/use-me';
+import { primeQuietly } from '@/lib/prime-quietly';
+import { routeMeta } from '@/lib/route-meta';
+import { findAccountBySlug } from '@/lol/_shared/account/find-account-by-slug';
+import { LiveGameChip } from '@/lol/_shared/account/live-game-chip';
+import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
+import { DamageProfileRadar } from '@/lol/_shared/damage-profile-radar';
+import { useMatchWindow } from '@/lol/matches/match-window-context';
+import { liveGameQueryOptions, useLiveGame } from '@/lol/matches/use-live-match';
+import { ProfilePatchNotice } from '@/lol/patches/profile-patch-notice';
+import { LolIdentityHero } from '@/lol/profile/identity-hero';
+import { ProfileAramDashboard } from '@/lol/profile/profile-aram-dashboard';
+import { ProfileCarryProfile } from '@/lol/profile/profile-carry-profile';
+import { ProfileDuos } from '@/lol/profile/profile-duos';
+import { ProfileHistoryChips } from '@/lol/profile/profile-history-chips';
+import { ProfileMostMastered } from '@/lol/profile/profile-most-mastered';
+import { ProfileMultikillStrip } from '@/lol/profile/profile-multikill-strip';
+import { ProfileNowPlaying } from '@/lol/profile/profile-now-playing';
+import { ProfileObjectiveFirsts } from '@/lol/profile/profile-objective-firsts';
+import { ProfileObjectiveParticipation } from '@/lol/profile/profile-objective-participation';
+import { ProfileOnThisDay } from '@/lol/profile/profile-on-this-day';
+import { ProfileQueueDistribution } from '@/lol/profile/profile-queue-distribution';
+import { ProfileRecentForm } from '@/lol/profile/profile-recent-form';
+import { ProfileRoleStrip } from '@/lol/profile/profile-role-strip';
+import { ProfileSquads } from '@/lol/profile/profile-squads';
+import { ProfileStatsBar } from '@/lol/profile/profile-stats-bar';
+import { profileRankQueryOptions, useProfileRank } from '@/lol/profile/use-profile-rank';
+import { useRankHistory } from '@/lol/profile/use-rank-history';
+import { selectChampionOfYear } from '@/lol/recap/recap-champion';
+import { Link, createFileRoute } from '@tanstack/react-router';
+import { RANKED_QUEUE_KEYS, RANKED_QUEUE_KEY_TO_TYPE, excludeRemakes } from '@vyoh/shared';
+import { normalizeLp } from '@vyoh/shared/lol/rank-history';
+import { ChevronRight } from 'lucide-react';
+import { Suspense, lazy, useEffect, useMemo } from 'react';
 
 // Heavy below-fold sections — Recharts, large render trees, or both. Splitting
 // them out of the eager profile-route chunk lets the above-fold hero + light
@@ -45,43 +41,43 @@ import { Suspense, lazy, useEffect, useMemo } from "react";
 // own bounded-height placeholders. Re-checked when the section list grows or
 // the probe shows a new section as a paint blocker.
 const ProfilePregameRitual = lazy(() =>
-  import("@/lol/profile/profile-pregame-ritual").then((m) => ({
+  import('@/lol/profile/profile-pregame-ritual').then((m) => ({
     default: m.ProfilePregameRitual,
-  }))
+  })),
 );
 const ProfilePostGame = lazy(() =>
-  import("@/lol/profile/profile-post-game").then((m) => ({
+  import('@/lol/profile/profile-post-game').then((m) => ({
     default: m.ProfilePostGame,
-  }))
+  })),
 );
 const ProfileLpHistory = lazy(() =>
-  import("@/lol/profile/profile-lp-history").then((m) => ({
+  import('@/lol/profile/profile-lp-history').then((m) => ({
     default: m.ProfileLpHistory,
-  }))
+  })),
 );
 const ProfileSeasonHistory = lazy(() =>
-  import("@/lol/profile/profile-season-history").then((m) => ({
+  import('@/lol/profile/profile-season-history').then((m) => ({
     default: m.ProfileSeasonHistory,
-  }))
+  })),
 );
 const ProfileSynergy = lazy(() =>
-  import("@/lol/profile/profile-synergy").then((m) => ({
+  import('@/lol/profile/profile-synergy').then((m) => ({
     default: m.ProfileSynergy,
-  }))
+  })),
 );
 const ProfileActivityCalendar = lazy(() =>
-  import("@/lol/profile/profile-activity-calendar").then((m) => ({
+  import('@/lol/profile/profile-activity-calendar').then((m) => ({
     default: m.ProfileActivityCalendar,
-  }))
+  })),
 );
 
 // API origin for the per-route OG image endpoint. Now imported rather than
 // re-declared: `lib/api-url` has no imports of its own, so head() keeps the
 // leaf dependency graph the local copy was protecting. The public base is the
 // right one here — a crawler resolves og:image from outside the box.
-import { API_PUBLIC_URL } from "@/lib/api-url";
+import { API_PUBLIC_URL } from '@/lib/api-url';
 
-export const Route = createFileRoute("/lol/$accountSlug/")({
+export const Route = createFileRoute('/lol/$accountSlug/')({
   component: ProfilePage,
   // The identity hero's two inputs. Both are small and answered out of our own
   // Postgres or the live poller's memory — measured 2026-07-27 at 173 B / 1.5 ms
@@ -107,7 +103,7 @@ export const Route = createFileRoute("/lol/$accountSlug/")({
     if (!account) return;
     await primeQuietly(
       queryClient.ensureQueryData(profileRankQueryOptions(account)),
-      queryClient.ensureQueryData(liveGameQueryOptions(account))
+      queryClient.ensureQueryData(liveGameQueryOptions(account)),
     );
   },
   // Static fallback used until `ProfilePage` enriches `document.title`
@@ -117,10 +113,10 @@ export const Route = createFileRoute("/lol/$accountSlug/")({
   // an opaque URL identifier; LoL identity is always `gameName#tagLine`.
   head: ({ params }) =>
     routeMeta({
-      title: "Profile · vyoh.gg",
-      description: "LoL profile on vyoh.gg",
+      title: 'Profile · vyoh.gg',
+      description: 'LoL profile on vyoh.gg',
       ogImage: `${API_PUBLIC_URL}/og/profile/${params.accountSlug}.png`,
-      ogType: "profile",
+      ogType: 'profile',
     }),
 });
 
@@ -150,7 +146,7 @@ function ProfilePage() {
   // Shares the cache key with ProfileLpHistory below, so the second consumer
   // is free on the wire — TanStack Query dedupes the in-flight fetch and both
   // tiles + chart hydrate from the same response.
-  const rankHistory = useRankHistory(account, "30d");
+  const rankHistory = useRankHistory(account, '30d');
   const recentLpByQueue = useMemo<Record<string, number[]>>(() => {
     const data = rankHistory.data;
     if (!data) return {};
@@ -159,9 +155,7 @@ function ProfilePage() {
     const byQueue: Record<string, number[]> = {};
     for (const key of RANKED_QUEUE_KEYS) {
       byQueue[RANKED_QUEUE_KEY_TO_TYPE[key]] = [...data[key]]
-        .sort(
-          (a, b) => new Date(a.capturedAt).getTime() - new Date(b.capturedAt).getTime()
-        )
+        .sort((a, b) => new Date(a.capturedAt).getTime() - new Date(b.capturedAt).getTime())
         .map((p) => normalizeLp(p.tier, p.rank, p.leaguePoints));
     }
     return byQueue;
@@ -175,7 +169,7 @@ function ProfilePage() {
     const real = excludeRemakes(matches);
     if (real.length === 0) return null;
     return real.reduce((latest, m) =>
-      new Date(m.playedAt) > new Date(latest.playedAt) ? m : latest
+      new Date(m.playedAt) > new Date(latest.playedAt) ? m : latest,
     );
   }, [matches]);
   // Signature champion for the hero splash — the SAME selector the section
@@ -183,7 +177,7 @@ function ProfilePage() {
   // brings that backdrop into focus instead of painting a second splash.
   const signatureChampion = useMemo(
     () => (matches ? (selectChampionOfYear(matches)?.champion ?? null) : null),
-    [matches]
+    [matches],
   );
 
   return (

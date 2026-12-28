@@ -1,4 +1,4 @@
-import { RANKED_QUEUE_KEYS, type RankedQueueKey } from "./queue-types.ts";
+import { RANKED_QUEUE_KEYS, type RankedQueueKey } from './queue-types.ts';
 
 // LP cannot be plotted directly across tiers because each tier+division resets
 // to 0–100. We normalize to a single monotonically-increasing scale so the
@@ -24,16 +24,16 @@ const TIER_INDEX: Record<string, number> = {
 const RANK_OFFSET: Record<string, number> = { IV: 0, III: 100, II: 200, I: 300 };
 
 const TIER_DISPLAY: Record<string, string> = {
-  IRON: "Iron",
-  BRONZE: "Bronze",
-  SILVER: "Silver",
-  GOLD: "Gold",
-  PLATINUM: "Platinum",
-  EMERALD: "Emerald",
-  DIAMOND: "Diamond",
-  MASTER: "Master",
-  GRANDMASTER: "Grandmaster",
-  CHALLENGER: "Challenger",
+  IRON: 'Iron',
+  BRONZE: 'Bronze',
+  SILVER: 'Silver',
+  GOLD: 'Gold',
+  PLATINUM: 'Platinum',
+  EMERALD: 'Emerald',
+  DIAMOND: 'Diamond',
+  MASTER: 'Master',
+  GRANDMASTER: 'Grandmaster',
+  CHALLENGER: 'Challenger',
 };
 
 export function normalizeLp(tier: string, rank: string, leaguePoints: number): number {
@@ -64,7 +64,7 @@ export interface ComparableRank {
 // `null` when an account has never played a given queue).
 export function pickHigherRank<T extends ComparableRank>(
   a: T | null | undefined,
-  b: T | null | undefined
+  b: T | null | undefined,
 ): T | null {
   if (!a && !b) return null;
   if (!a) return b ?? null;
@@ -160,8 +160,7 @@ export function detectSeasons(points: RankHistoryPoint[]): DetectedSeason[] {
     const prevLp = normalizeLp(prev.tier, prev.rank, prev.leaguePoints);
     const currLp = normalizeLp(curr.tier, curr.rank, curr.leaguePoints);
     const lpDrop = prevLp - currLp;
-    const gapMs =
-      new Date(curr.capturedAt).getTime() - new Date(prev.capturedAt).getTime();
+    const gapMs = new Date(curr.capturedAt).getTime() - new Date(prev.capturedAt).getTime();
     if (lpDrop >= SEASON_LP_DROP_MIN && gapMs >= SEASON_GAP_DAYS_MIN * DAY_MS) {
       boundaries.push(i);
     }

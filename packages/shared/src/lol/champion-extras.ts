@@ -1,5 +1,5 @@
-import type { ChampionDetailStats } from "./champion-detail-stats.ts";
-import type { TrendSummary } from "./trend-summary.ts";
+import type { ChampionDetailStats } from './champion-detail-stats.ts';
+import type { TrendSummary } from './trend-summary.ts';
 
 export interface ItemStats {
   itemId: number;

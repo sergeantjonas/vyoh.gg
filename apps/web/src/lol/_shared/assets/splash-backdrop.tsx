@@ -1,10 +1,10 @@
-import { BACKDROP_SHELL_CLASS, BackdropPortal } from "@/_shared/backdrop/backdrop-portal";
-import { WidgetBoundary } from "@/components/error-boundary";
-import { useThemeColor } from "@/lib/use-theme-color";
-import { championHdSplashUrl } from "@/lol/_shared/assets/champion-icon";
-import { championTheme } from "@/lol/_shared/assets/champion-theme";
-import { useDDragonVersion } from "@/lol/_shared/patch/use-ddragon-version";
-import { AnimatePresence, m } from "motion/react";
+import { BACKDROP_SHELL_CLASS, BackdropPortal } from '@/_shared/backdrop/backdrop-portal';
+import { WidgetBoundary } from '@/components/error-boundary';
+import { useThemeColor } from '@/lib/use-theme-color';
+import { championHdSplashUrl } from '@/lol/_shared/assets/champion-icon';
+import { championTheme } from '@/lol/_shared/assets/champion-theme';
+import { useDDragonVersion } from '@/lol/_shared/patch/use-ddragon-version';
+import { AnimatePresence, m } from 'motion/react';
 import {
   type ReactNode,
   Suspense,
@@ -16,13 +16,13 @@ import {
   useMemo,
   useRef,
   useState,
-} from "react";
+} from 'react';
 
 // The backdrop renderer pulls in the blurhash decode library and a chunk of
 // Ken-Burns/Motion render code that nothing needs until the first champion is
 // claimed. Keep the context eager (consumers call useSplashChampion()
 // synchronously) but defer the layer itself behind React.lazy + Suspense.
-const ChampionSplashLayer = lazy(() => import("./champion-splash-layer"));
+const ChampionSplashLayer = lazy(() => import('./champion-splash-layer'));
 
 type SplashClaim = { champion: string; offsetX: number };
 
@@ -63,10 +63,7 @@ export function SplashProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
-  const value = useMemo(
-    () => ({ setChampion, clearChampion }),
-    [setChampion, clearChampion]
-  );
+  const value = useMemo(() => ({ setChampion, clearChampion }), [setChampion, clearChampion]);
 
   let topOwner = -1;
   let topClaim: SplashClaim | null = null;
@@ -106,7 +103,7 @@ export function SplashProvider({ children }: { children: ReactNode }) {
     // Same upgrade applied at row-hover prefetch sites (match-row,
     // champion-table) so the cached entry is already high-priority by the
     // time the panel asks for it.
-    img.fetchPriority = "high";
+    img.fetchPriority = 'high';
     img.src = championHdSplashUrl(champion, ddVersion);
   }, [champion, ddVersion]);
 
@@ -144,12 +141,9 @@ export function SplashProvider({ children }: { children: ReactNode }) {
 
 const DEFAULT_OFFSET_X = 22;
 
-export function useSplashChampion(
-  champion: string | null | undefined,
-  offsetX = DEFAULT_OFFSET_X
-) {
+export function useSplashChampion(champion: string | null | undefined, offsetX = DEFAULT_OFFSET_X) {
   const ctx = useContext(SplashContext);
-  if (!ctx) throw new Error("useSplashChampion must be used within SplashProvider");
+  if (!ctx) throw new Error('useSplashChampion must be used within SplashProvider');
   const ownerRef = useRef<number | null>(null);
   if (ownerRef.current === null) ownerRef.current = ++ownerSeq;
 

@@ -1,4 +1,4 @@
-import { mainScrollRef } from "@/lib/scroll-container";
+import { mainScrollRef } from '@/lib/scroll-container';
 import {
   type ReactNode,
   createContext,
@@ -7,7 +7,7 @@ import {
   useMemo,
   useRef,
   useState,
-} from "react";
+} from 'react';
 
 export type GameOrigin = {
   appid: number;
@@ -19,7 +19,7 @@ export type GameOrigin = {
   // back to the text-only `<h2>` (logoFailed branch) — the row's logo
   // then simply crossfades via the default route transition.
   logoRect: DOMRect | null;
-  direction: "forward" | "backward";
+  direction: 'forward' | 'backward';
 };
 
 type Ctx = {
@@ -59,22 +59,13 @@ export function ActiveGameProvider({ children }: { children: ReactNode }) {
       originRectRef,
       setOriginRect,
     }),
-    [
-      activeGame,
-      setActiveGame,
-      saveListScroll,
-      readListScroll,
-      clearListScroll,
-      setOriginRect,
-    ]
+    [activeGame, setActiveGame, saveListScroll, readListScroll, clearListScroll, setOriginRect],
   );
-  return (
-    <ActiveGameContext.Provider value={value}>{children}</ActiveGameContext.Provider>
-  );
+  return <ActiveGameContext.Provider value={value}>{children}</ActiveGameContext.Provider>;
 }
 
 export function useActiveGame(): Ctx {
   const ctx = useContext(ActiveGameContext);
-  if (!ctx) throw new Error("useActiveGame must be used within ActiveGameProvider");
+  if (!ctx) throw new Error('useActiveGame must be used within ActiveGameProvider');
   return ctx;
 }

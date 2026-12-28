@@ -1,8 +1,8 @@
-import { HttpError } from "@/lib/http-error";
-import { useQuery } from "@tanstack/react-query";
-import type { SteamTagCatalog } from "@vyoh/shared";
+import { HttpError } from '@/lib/http-error';
+import { useQuery } from '@tanstack/react-query';
+import type { SteamTagCatalog } from '@vyoh/shared';
 
-import { API_URL } from "@/lib/api-url";
+import { API_URL } from '@/lib/api-url';
 
 async function fetchTagCatalog(): Promise<SteamTagCatalog> {
   const res = await fetch(`${API_URL}/steam/tags`);
@@ -10,7 +10,7 @@ async function fetchTagCatalog(): Promise<SteamTagCatalog> {
     let message = `HTTP ${res.status}`;
     try {
       const body = (await res.json()) as { message?: string };
-      if (typeof body?.message === "string") message = body.message;
+      if (typeof body?.message === 'string') message = body.message;
     } catch {
       // not JSON — keep fallback
     }
@@ -26,7 +26,7 @@ async function fetchTagCatalog(): Promise<SteamTagCatalog> {
 // load.
 export function useSteamTags() {
   return useQuery({
-    queryKey: ["steam", "tags"],
+    queryKey: ['steam', 'tags'],
     queryFn: fetchTagCatalog,
     staleTime: 24 * 60 * 60 * 1_000,
   });

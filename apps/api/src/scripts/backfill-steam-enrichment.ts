@@ -9,19 +9,19 @@
 // Lives under src/ so SWC emits decorator metadata for Nest DI (mirrors the
 // pattern in refresh-steam-achievement-schemas.ts).
 
-import "dotenv/config";
-import { Logger } from "@nestjs/common";
-import { NestFactory } from "@nestjs/core";
-import { NO_CURATION } from "@vyoh/shared";
-import { AppModule } from "../app.module";
-import { PrismaService } from "../prisma/prisma.service";
-import { SteamEnrichmentService } from "../steam/enrichment/enrichment.service";
-import { SteamService } from "../steam/steam.service";
+import 'dotenv/config';
+import { Logger } from '@nestjs/common';
+import { NestFactory } from '@nestjs/core';
+import { NO_CURATION } from '@vyoh/shared';
+import { AppModule } from '../app.module';
+import { PrismaService } from '../prisma/prisma.service';
+import { SteamEnrichmentService } from '../steam/enrichment/enrichment.service';
+import { SteamService } from '../steam/steam.service';
 
 async function main() {
-  const logger = new Logger("BackfillSteamEnrichment");
+  const logger = new Logger('BackfillSteamEnrichment');
   const app = await NestFactory.createApplicationContext(AppModule, {
-    logger: ["log", "warn", "error"],
+    logger: ['log', 'warn', 'error'],
   });
 
   try {

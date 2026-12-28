@@ -1,15 +1,15 @@
-import { useHydratedValue } from "@/lib/use-hydrated";
-import { useCallback, useEffect, useState } from "react";
+import { useHydratedValue } from '@/lib/use-hydrated';
+import { useCallback, useEffect, useState } from 'react';
 
-export type LibraryLayout = "rows" | "tiles";
-export type LibrarySort = "lifetime" | "name" | "twoWeeks" | "recent";
-export type LibraryPlayedFilter = "all" | "played" | "never";
+export type LibraryLayout = 'rows' | 'tiles';
+export type LibrarySort = 'lifetime' | 'name' | 'twoWeeks' | 'recent';
+export type LibraryPlayedFilter = 'all' | 'played' | 'never';
 // Steam StoreItemType: 0 = Game, 6 = Application/Tool. Other values
 // (DLC/Music/Video) almost never appear in GetOwnedGames, so we don't expose
 // them. Unenriched rows (appType === null) fall under "game" — the assumption
 // is correct for ~99% of newly-added titles and avoids them vanishing from
 // the default view between enrichment passes.
-export type LibraryAppTypeFilter = "all" | "game" | "app";
+export type LibraryAppTypeFilter = 'all' | 'game' | 'app';
 
 export interface LibraryPrefs {
   layout: LibraryLayout;
@@ -19,16 +19,16 @@ export interface LibraryPrefs {
   selectedTagIds: number[];
 }
 
-const STORAGE_KEY = "vyoh:steam-library-prefs";
+const STORAGE_KEY = 'vyoh:steam-library-prefs';
 const DEFAULTS: LibraryPrefs = {
   // Rows expose the trimmed-logo wordmark, the face-aware cover crop, and
   // the saliency-anchored hero. Tiles read as the more "Steam-like" grid,
   // but the editorial intent on this app is the row view; default new
   // visitors into it. Persisted preference still wins for returning users.
-  layout: "rows",
-  sort: "recent",
-  playedFilter: "all",
-  appTypeFilter: "game",
+  layout: 'rows',
+  sort: 'recent',
+  playedFilter: 'all',
+  appTypeFilter: 'game',
   selectedTagIds: [],
 };
 
@@ -40,24 +40,24 @@ function parsePrefs(raw: string | null): LibraryPrefs {
   try {
     const parsed = JSON.parse(raw) as Partial<LibraryPrefs>;
     return {
-      layout: parsed.layout === "tiles" ? "tiles" : "rows",
+      layout: parsed.layout === 'tiles' ? 'tiles' : 'rows',
       sort:
-        parsed.sort === "name" || parsed.sort === "twoWeeks" || parsed.sort === "lifetime"
+        parsed.sort === 'name' || parsed.sort === 'twoWeeks' || parsed.sort === 'lifetime'
           ? parsed.sort
-          : "recent",
+          : 'recent',
       playedFilter:
-        parsed.playedFilter === "played" || parsed.playedFilter === "never"
+        parsed.playedFilter === 'played' || parsed.playedFilter === 'never'
           ? parsed.playedFilter
-          : "all",
+          : 'all',
       appTypeFilter:
-        parsed.appTypeFilter === "game" || parsed.appTypeFilter === "app"
+        parsed.appTypeFilter === 'game' || parsed.appTypeFilter === 'app'
           ? parsed.appTypeFilter
-          : "all",
+          : 'all',
       // Keep only finite integers — drops NaN, strings, or anything else an
       // older persisted shape might smuggle through.
       selectedTagIds: Array.isArray(parsed.selectedTagIds)
         ? parsed.selectedTagIds.filter(
-            (x): x is number => typeof x === "number" && Number.isInteger(x)
+            (x): x is number => typeof x === 'number' && Number.isInteger(x),
           )
         : [],
     };
@@ -71,21 +71,18 @@ export function useLibraryPrefs(): [
   <K extends keyof LibraryPrefs>(key: K, value: LibraryPrefs[K]) => void,
 ] {
   const [prefs, setPrefs] = useState<LibraryPrefs>(() => {
-    if (typeof window === "undefined") return DEFAULTS;
+    if (typeof window === 'undefined') return DEFAULTS;
     return parsePrefs(window.localStorage.getItem(STORAGE_KEY));
   });
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
+    if (typeof window === 'undefined') return;
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
   }, [prefs]);
 
-  const update = useCallback(
-    <K extends keyof LibraryPrefs>(key: K, value: LibraryPrefs[K]) => {
-      setPrefs((prev) => ({ ...prev, [key]: value }));
-    },
-    []
-  );
+  const update = useCallback(<K extends keyof LibraryPrefs>(key: K, value: LibraryPrefs[K]) => {
+    setPrefs((prev) => ({ ...prev, [key]: value }));
+  }, []);
 
   return [useHydratedValue(prefs, DEFAULTS), update];
 }

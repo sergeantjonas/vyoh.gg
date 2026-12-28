@@ -1,9 +1,9 @@
-import { Injectable } from "@nestjs/common";
-import type { HomeToday } from "@vyoh/shared";
-import { OWNER_TIME_ZONE, excludeBlipSessions } from "@vyoh/shared";
-import { IdentityService } from "../identity/identity.service";
-import { PrismaService } from "../prisma/prisma.service";
-import { clipSessionMinutes, startOfLocalDay } from "./home-activity-intensity.service";
+import { Injectable } from '@nestjs/common';
+import type { HomeToday } from '@vyoh/shared';
+import { OWNER_TIME_ZONE, excludeBlipSessions } from '@vyoh/shared';
+import { IdentityService } from '../identity/identity.service';
+import { PrismaService } from '../prisma/prisma.service';
+import { clipSessionMinutes, startOfLocalDay } from './home-activity-intensity.service';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -11,7 +11,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 export class HomeTodayService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly identity: IdentityService
+    private readonly identity: IdentityService,
   ) {}
 
   async getToday(): Promise<HomeToday> {

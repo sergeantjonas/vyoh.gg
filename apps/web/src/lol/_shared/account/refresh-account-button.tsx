@@ -1,10 +1,10 @@
-import { Button } from "@/components/ui/button";
-import { toastError, toastMessage, toastSuccess } from "@/lib/toast";
-import { TOOLTIP_CONTENT_COMPACT } from "@/lib/tooltip";
-import { useSyncAccount } from "@/lol/matches/use-matches";
-import * as TooltipPrimitive from "@radix-ui/react-tooltip";
-import type { LolAccount } from "@vyoh/shared";
-import { RefreshCw } from "lucide-react";
+import { Button } from '@/components/ui/button';
+import { toastError, toastMessage, toastSuccess } from '@/lib/toast';
+import { TOOLTIP_CONTENT_COMPACT } from '@/lib/tooltip';
+import { useSyncAccount } from '@/lol/matches/use-matches';
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import type { LolAccount } from '@vyoh/shared';
+import { RefreshCw } from 'lucide-react';
 
 export function RefreshAccountButton({ account }: { account: LolAccount | undefined }) {
   const sync = useSyncAccount(account);
@@ -15,7 +15,7 @@ export function RefreshAccountButton({ account }: { account: LolAccount | undefi
       onSuccess: (result) => {
         if (result.backfilled > 0) {
           void toastSuccess(
-            `Synced — ${result.backfilled} new ${result.backfilled === 1 ? "match" : "matches"}`
+            `Synced — ${result.backfilled} new ${result.backfilled === 1 ? 'match' : 'matches'}`,
           );
         } else {
           void toastMessage(`Already up to date (${result.idCount} recent matches)`);
@@ -38,15 +38,11 @@ export function RefreshAccountButton({ account }: { account: LolAccount | undefi
           disabled={!account || sync.isPending}
           aria-label="Refresh matches"
         >
-          <RefreshCw className={sync.isPending ? "animate-spin" : ""} />
+          <RefreshCw className={sync.isPending ? 'animate-spin' : ''} />
         </Button>
       </TooltipPrimitive.Trigger>
       <TooltipPrimitive.Portal>
-        <TooltipPrimitive.Content
-          side="bottom"
-          sideOffset={4}
-          className={TOOLTIP_CONTENT_COMPACT}
-        >
+        <TooltipPrimitive.Content side="bottom" sideOffset={4} className={TOOLTIP_CONTENT_COMPACT}>
           Fetch the latest matches from Riot
         </TooltipPrimitive.Content>
       </TooltipPrimitive.Portal>

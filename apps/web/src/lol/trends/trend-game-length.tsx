@@ -1,15 +1,15 @@
 // Baseline: personal — your WR bucketed by game length.
-import { cn } from "@/lib/utils";
-import { ConclusionCard } from "@/lol/_shared/ui/conclusion-card";
-import { computeHabitsStats } from "@/lol/profile/use-habits-stats";
-import type { GameLengthBucket } from "@/lol/profile/use-habits-stats";
-import { type MatchSummary, excludeRemakes, formatPercent } from "@vyoh/shared";
-import { useMemo } from "react";
+import { cn } from '@/lib/utils';
+import { ConclusionCard } from '@/lol/_shared/ui/conclusion-card';
+import { computeHabitsStats } from '@/lol/profile/use-habits-stats';
+import type { GameLengthBucket } from '@/lol/profile/use-habits-stats';
+import { type MatchSummary, excludeRemakes, formatPercent } from '@vyoh/shared';
+import { useMemo } from 'react';
 
 function barColor(wr: number): string {
-  if (wr >= 0.55) return "bg-emerald-500/70";
-  if (wr < 0.45) return "bg-rose-500/70";
-  return "bg-zinc-500/60";
+  if (wr >= 0.55) return 'bg-emerald-500/70';
+  if (wr < 0.45) return 'bg-rose-500/70';
+  return 'bg-zinc-500/60';
 }
 
 function GameLengthBars({ buckets }: { buckets: GameLengthBucket[] }) {
@@ -27,15 +27,15 @@ function GameLengthBars({ buckets }: { buckets: GameLengthBucket[] }) {
                 {b.games > 0 && (
                   <div
                     className={cn(
-                      "h-full rounded-full transition-[width] duration-500",
-                      barColor(wr)
+                      'h-full rounded-full transition-[width] duration-500',
+                      barColor(wr),
                     )}
                     style={{ width: `${(b.games / maxGames) * 100}%` }}
                   />
                 )}
               </div>
               <span className="w-8 tabular-nums text-right text-muted-foreground">
-                {b.games > 0 ? pct : "—"}
+                {b.games > 0 ? pct : '—'}
               </span>
             </div>
           </div>
@@ -87,12 +87,12 @@ export function TrendGameLength({
   const sampleSize = buckets.reduce((s, b) => s + b.games, 0);
   const verdict = `You're strongest in ${best.label} games — ${formatPercent(best.wins / best.games)} WR over ${best.games} games.`;
 
-  const longBucket = buckets.find((b) => b.label === "Over 35m");
+  const longBucket = buckets.find((b) => b.label === 'Over 35m');
   const prescription =
     longBucket &&
     longBucket.games >= 3 &&
     best.wins / best.games - longBucket.wins / longBucket.games >= 0.12
-      ? "Consider surrendering earlier in long losing games."
+      ? 'Consider surrendering earlier in long losing games.'
       : undefined;
 
   return (

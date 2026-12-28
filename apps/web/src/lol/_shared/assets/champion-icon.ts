@@ -14,41 +14,37 @@
 // Every URL here is rendered into an <img> src, so it uses the public base
 // rather than the fetch one — the two diverge under SSR, and markup has to
 // carry the origin the visitor's browser can reach.
-import { API_PUBLIC_URL } from "@/lib/api-url";
-import { normalizeChampionAlias } from "@vyoh/shared";
+import { API_PUBLIC_URL } from '@/lib/api-url';
+import { normalizeChampionAlias } from '@vyoh/shared';
 
 // Moved to @vyoh/shared with the champion accent data; re-exported so web
 // call sites keep importing it from the assets barrel.
 export { normalizeChampionAlias };
 
-export type ChampionVariant = "square" | "card" | "backdrop" | "splash" | "hd";
+export type ChampionVariant = 'square' | 'card' | 'backdrop' | 'splash' | 'hd';
 
-export function championIconUrl(
-  alias: string,
-  variant: ChampionVariant,
-  patch: string
-): string {
+export function championIconUrl(alias: string, variant: ChampionVariant, patch: string): string {
   const slug = normalizeChampionAlias(alias).toLowerCase();
   return `${API_PUBLIC_URL}/img/lol/champion/${slug}/${variant}/${patch}.webp`;
 }
 
 export function championSquareIconUrl(alias: string, patch: string): string {
-  return championIconUrl(alias, "square", patch);
+  return championIconUrl(alias, 'square', patch);
 }
 
 export function championCardSplashUrl(alias: string, patch: string): string {
-  return championIconUrl(alias, "card", patch);
+  return championIconUrl(alias, 'card', patch);
 }
 
 export function championBackdropSplashUrl(alias: string, patch: string): string {
-  return championIconUrl(alias, "backdrop", patch);
+  return championIconUrl(alias, 'backdrop', patch);
 }
 
 // Sharp, high-res centered splash for the profile hero — same subject as the
 // blurred `backdrop` ambient wash, brought into focus. Use `backdrop` for
 // ambient washes, `splash` only where the splash is a foreground showpiece.
 export function championHeroSplashUrl(alias: string, patch: string): string {
-  return championIconUrl(alias, "splash", patch);
+  return championIconUrl(alias, 'splash', patch);
 }
 
 // HD uncropped splash for recap chapter backdrops — wiki's
@@ -61,7 +57,7 @@ export function championHeroSplashUrl(alias: string, patch: string): string {
 // explicitly in `landing-config.ts` because skin names can't be derived
 // from the alias alone (skin pattern varies per champion).
 export function championHdSplashUrl(alias: string, patch: string): string {
-  return championIconUrl(alias, "hd", patch);
+  return championIconUrl(alias, 'hd', patch);
 }
 
 export function itemIconUrl(itemId: number, patch: string): string {
@@ -84,7 +80,7 @@ export function abilityIconUrl(
   championId: number,
   slot: string,
   abilityIndex: number,
-  patch: string
+  patch: string,
 ): string {
   return `${API_PUBLIC_URL}/img/lol/ability/${championId}/${slot}/${abilityIndex}/${patch}.webp`;
 }
@@ -101,7 +97,7 @@ export function rankEmblemUrl(tier: string, year: number): string {
 }
 
 // UI singleton icons. Closed set: "gold" | "minion" | "ward" | "attack".
-export type UiIconName = "gold" | "minion" | "ward" | "attack";
+export type UiIconName = 'gold' | 'minion' | 'ward' | 'attack';
 export function uiIconUrl(name: UiIconName): string {
   return `${API_PUBLIC_URL}/img/lol/ui/${name}.webp`;
 }

@@ -11,8 +11,7 @@
 // "Firefox engine" on iOS to worry about here.
 //
 // Cached at module load. The UA string does not change at runtime.
-const cached: boolean =
-  typeof navigator !== "undefined" && navigator.userAgent.includes("Firefox");
+const cached: boolean = typeof navigator !== 'undefined' && navigator.userAgent.includes('Firefox');
 
 export function isFirefox(): boolean {
   return cached;

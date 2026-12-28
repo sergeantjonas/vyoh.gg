@@ -4,8 +4,8 @@ import {
   Injectable,
   Logger,
   NotFoundException,
-} from "@nestjs/common";
-import { Prisma } from "@prisma/client";
+} from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import type {
   AdminLolAccount,
   AdminLolAccountDeleteResult,
@@ -13,13 +13,13 @@ import type {
   AdminPurgePreview,
   AdminPurgeResult,
   LolAccount,
-} from "@vyoh/shared";
-import { IdentityService } from "../identity/identity.service";
-import { PrismaService } from "../prisma/prisma.service";
-import { platformToRegional } from "../riot/regions";
-import { RiotError } from "../riot/riot.error";
-import { RiotService } from "../riot/riot.service";
-import type { CreateLolAccountDto, UpdateLolAccountDto } from "./admin-accounts.dto";
+} from '@vyoh/shared';
+import { IdentityService } from '../identity/identity.service';
+import { PrismaService } from '../prisma/prisma.service';
+import { platformToRegional } from '../riot/regions';
+import { RiotError } from '../riot/riot.error';
+import { RiotService } from '../riot/riot.service';
+import type { CreateLolAccountDto, UpdateLolAccountDto } from './admin-accounts.dto';
 
 interface LolAccountRow {
   slug: string;
@@ -121,7 +121,7 @@ export class AdminAccountsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly identity: IdentityService,
-    private readonly riot: RiotService
+    private readonly riot: RiotService,
   ) {}
 
   // Reads go to the DB rather than the identity cache: the cache holds the
@@ -129,7 +129,7 @@ export class AdminAccountsService {
   // exactly what that projection drops.
   async listLolAccounts(): Promise<AdminLolAccount[]> {
     const rows = await this.prisma.lolAccount.findMany({
-      orderBy: { createdAt: "asc" },
+      orderBy: { createdAt: 'asc' },
     });
     return rows.map(toAdminLolAccount);
   }
@@ -144,7 +144,7 @@ export class AdminAccountsService {
     // then split one account's history across two half-synced pages.
     if (this.identity.isLolAccountAllowed(dto.gameName, dto.tagLine, dto.region)) {
       throw new ConflictException(
-        `${dto.gameName}#${dto.tagLine} is already tracked on ${dto.region}.`
+        `${dto.gameName}#${dto.tagLine} is already tracked on ${dto.region}.`,
       );
     }
 
@@ -185,15 +185,12 @@ export class AdminAccountsService {
     });
     await this.identity.reload();
     this.logger.log(
-      `roster + ${created.slug} (${created.gameName}#${created.tagLine} on ${created.region})`
+      `roster + ${created.slug} (${created.gameName}#${created.tagLine} on ${created.region})`,
     );
     return toAdminLolAccount(row);
   }
 
-  async updateLolAccount(
-    slug: string,
-    dto: UpdateLolAccountDto
-  ): Promise<AdminLolAccount> {
+  async updateLolAccount(slug: string, dto: UpdateLolAccountDto): Promise<AdminLolAccount> {
     const current = this.requireAccount(slug);
     if (
       dto.isOwner === undefined &&
@@ -201,7 +198,7 @@ export class AdminAccountsService {
       dto.hidden === undefined &&
       dto.syncPaused === undefined
     ) {
-      throw new BadRequestException("No fields to update.");
+      throw new BadRequestException('No fields to update.');
     }
 
     const proposed: LolAccount = {
@@ -248,19 +245,16 @@ export class AdminAccountsService {
     return toAdminLolAccount(row);
   }
 
-  async deleteLolAccount(
-    slug: string,
-    force: boolean
-  ): Promise<AdminLolAccountDeleteResult> {
+  async deleteLolAccount(slug: string, force: boolean): Promise<AdminLolAccountDeleteResult> {
     const current = this.requireAccount(slug);
     this.assertProposedRoster(
-      this.identity.getLolAccounts().filter((a) => a.slug !== current.slug)
+      this.identity.getLolAccounts().filter((a) => a.slug !== current.slug),
     );
 
     const matchRows = await this.countMatchRows(current);
     if (matchRows > 0 && !force) {
       throw new ConflictException(
-        `"${current.slug}" still has ${matchRows} match row(s). Removing the roster row strands them — the Riot ID is the only handle on that history. Hide the account to drop it from the nav, pause it to stop syncing, or re-send with ?force=true to remove the row anyway.`
+        `"${current.slug}" still has ${matchRows} match row(s). Removing the roster row strands them — the Riot ID is the only handle on that history. Hide the account to drop it from the nav, pause it to stop syncing, or re-send with ?force=true to remove the row anyway.`,
       );
     }
 
@@ -325,7 +319,7 @@ export class AdminAccountsService {
         row.matches * row.matchAvgBytes +
           row.rankSnapshots * row.rankSnapshotAvgBytes +
           row.detailCacheRows * row.detailAvgBytes +
-          row.timelineCacheRows * row.timelineAvgBytes
+          row.timelineCacheRows * row.timelineAvgBytes,
       ),
     };
   }
@@ -352,11 +346,11 @@ export class AdminAccountsService {
     const current = this.requireAccount(slug);
     if (confirm !== current.slug) {
       throw new BadRequestException(
-        `Purge confirmation "${confirm}" does not match "${current.slug}".`
+        `Purge confirmation "${confirm}" does not match "${current.slug}".`,
       );
     }
     this.assertProposedRoster(
-      this.identity.getLolAccounts().filter((a) => a.slug !== current.slug)
+      this.identity.getLolAccounts().filter((a) => a.slug !== current.slug),
     );
 
     const puuids = await this.resolvePuuids(current);
@@ -396,15 +390,15 @@ export class AdminAccountsService {
       // pool's `statement_timeout`. That is the limit that should stop a
       // pathological purge; this one exists only so the interactive-transaction
       // default cannot roll back a purge the operator already confirmed.
-      { timeout: 120_000, maxWait: 15_000 }
+      { timeout: 120_000, maxWait: 15_000 },
     );
 
     await this.identity.reload();
     this.logger.log(
-      `purge - ${current.slug} (${puuids.join(", ") || "no summoner"}): ` +
+      `purge - ${current.slug} (${puuids.join(', ') || 'no summoner'}): ` +
         `${counts.matches} match, ${counts.rankSnapshots} snapshot, ` +
         `${counts.summoners} summoner, ${counts.detailCacheRows} detail-cache, ` +
-        `${counts.timelineCacheRows} timeline-cache row(s)`
+        `${counts.timelineCacheRows} timeline-cache row(s)`,
     );
     return { slug: current.slug, ...counts };
   }
@@ -429,7 +423,7 @@ export class AdminAccountsService {
   private demoteIncumbent(roster: LolAccount[], promoted: LolAccount): LolAccount[] {
     if (promoted.isPrimary !== true) return roster;
     return roster.map((a) =>
-      a.slug !== promoted.slug && a.isPrimary === true ? { ...a, isPrimary: false } : a
+      a.slug !== promoted.slug && a.isPrimary === true ? { ...a, isPrimary: false } : a,
     );
   }
 
@@ -463,9 +457,9 @@ export class AdminAccountsService {
   private async resolvePuuids(account: LolAccount): Promise<string[]> {
     const summoners = await this.prisma.summoner.findMany({
       where: {
-        gameName: { equals: account.gameName, mode: "insensitive" },
-        tagLine: { equals: account.tagLine, mode: "insensitive" },
-        region: { equals: account.region, mode: "insensitive" },
+        gameName: { equals: account.gameName, mode: 'insensitive' },
+        tagLine: { equals: account.tagLine, mode: 'insensitive' },
+        region: { equals: account.region, mode: 'insensitive' },
       },
       select: { puuid: true },
     });
@@ -492,19 +486,19 @@ export class AdminAccountsService {
   private async resolveRiotId(
     gameName: string,
     tagLine: string,
-    region: string
+    region: string,
   ): Promise<{ gameName: string; tagLine: string }> {
     try {
       const account = await this.riot.getAccountByRiotId(
         gameName,
         tagLine,
-        platformToRegional(region)
+        platformToRegional(region),
       );
       return { gameName: account.gameName, tagLine: account.tagLine };
     } catch (err) {
       if (err instanceof RiotError && err.status === 404) {
         throw new BadRequestException(
-          `No Riot account found for ${gameName}#${tagLine} on ${region}.`
+          `No Riot account found for ${gameName}#${tagLine} on ${region}.`,
         );
       }
       throw err;

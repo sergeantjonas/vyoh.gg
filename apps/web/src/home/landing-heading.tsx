@@ -1,14 +1,14 @@
-import { m } from "motion/react";
+import { m } from 'motion/react';
 
-import { EditorialHeading } from "@/components/ui/editorial-heading";
+import { EditorialHeading } from '@/components/ui/editorial-heading';
 import {
   sectionContainerVariants,
   sectionReducedContainerVariants,
-} from "@/components/ui/section-variants";
-import { OrbMark } from "@/home/orb-mark";
-import { usePrefersReducedMotion } from "@/lib/use-prefers-reduced-motion";
+} from '@/components/ui/section-variants';
+import { OrbMark } from '@/home/orb-mark';
+import { usePrefersReducedMotion } from '@/lib/use-prefers-reduced-motion';
 
-const MUTED_LINE_CLASS = "font-[360] text-muted-foreground/80 -tracking-[0.02em]";
+const MUTED_LINE_CLASS = 'font-[360] text-muted-foreground/80 -tracking-[0.02em]';
 
 export function LandingHeading() {
   const reducedMotion = usePrefersReducedMotion();
@@ -42,9 +42,9 @@ export function LandingHeading() {
         lineClassName={[undefined, undefined, MUTED_LINE_CLASS]}
       >
         {[
-          "A self-portrait,",
-          "forged in League of Legends, Steam,",
-          "and whatever I plug in next.",
+          'A self-portrait,',
+          'forged in League of Legends, Steam,',
+          'and whatever I plug in next.',
         ]}
       </EditorialHeading>
     </m.header>

@@ -9,8 +9,8 @@
 // (for abilities), paste it into the matching constant, and re-run the test
 // with `--update` to refresh the snapshot. Read the diff before committing —
 // the point is to notice when wiki output shifts.
-import { describe, expect, it } from "vitest";
-import { toRichDescription } from "./rich-description";
+import { describe, expect, it } from 'vitest';
+import { toRichDescription } from './rich-description';
 
 // Ahri Q — "Orb of Deception". Source: bundle `championAbilities["103"]`,
 // slot Q. Exercises the most common wiki patterns at once: the
@@ -44,29 +44,29 @@ const HEXTECH_ROCKETBELT_HTML = `<div class="mw-content-ltr mw-parser-output" la
 // inert (span without styling renders invisibly).
 const FLIP_TEMPLATE_HTML = `<div class="mw-content-ltr mw-parser-output" lang="en" dir="ltr"><p>Deals <span id="container" class="container" style="cursor:help;"><span class="flipText1 active">「&#160;massive damage to the primary target&#160;」</span><span class="flipText2">「&#160;big damage&#160;」</span></span>.\n</p></div>`;
 
-describe("toRichDescription against canonical wiki HTML", () => {
-  it("Ahri Q (Orb of Deception) — ability with damage spans and inline icon", () => {
+describe('toRichDescription against canonical wiki HTML', () => {
+  it('Ahri Q (Orb of Deception) — ability with damage spans and inline icon', () => {
     expect(toRichDescription(AHRI_Q_HTML)).toMatchInlineSnapshot(`
       "<p><span class="template&amp;#95;sbc"><b>Active:</b></span> <b>Ahri</b> sends her orb in the target direction that deals <span>magic damage</span> to enemies it passes through. Upon reaching maximum range, it returns to her to deal the same amount in <span><span><img src="http://localhost:2010/img/lol/wiki-file/Hybrid_penetration_icon.png.webp" width="15" height="15"></span>&#160;<span>true damage</span></span> to enemies it passes through.
       </p>"
     `);
   });
 
-  it("Trinity Force passive — item with anchor links and stat callouts", () => {
+  it('Trinity Force passive — item with anchor links and stat callouts', () => {
     expect(toRichDescription(TRINITY_FORCE_HTML)).toMatchInlineSnapshot(`
       "<p>After using an ability, your next basic attack within 10 seconds deals <span>200% <b>base</b> AD</span> <span><b>bonus</b> physical damage</span> on-hit (1.5 second cooldown, starts after using the empowered attack).
       </p>"
     `);
   });
 
-  it("flip template — unwraps {{ft|long|short}} to the long arm without bracket padding", () => {
+  it('flip template — unwraps {{ft|long|short}} to the long arm without bracket padding', () => {
     expect(toRichDescription(FLIP_TEMPLATE_HTML)).toMatchInlineSnapshot(`
       "<p>Deals <span class="container">massive damage to the primary target</span>.
       </p>"
     `);
   });
 
-  it("Hextech Rocketbelt active — item with keyword glossary icons and nested damage spans", () => {
+  it('Hextech Rocketbelt active — item with keyword glossary icons and nested damage spans', () => {
     expect(toRichDescription(HEXTECH_ROCKETBELT_HTML)).toMatchInlineSnapshot(`
       "<p><span class="glossary"><span><img alt="An icon representing the keyword Dash" src="http://localhost:2010/img/lol/wiki-file/Dash.png.webp" width="20" height="20"></span> Dash</span> 275 units in the target direction, though not through terrain, then unleash an arc of 7 rockets forward which travel up to 1050 units; and upon collision with an enemy or terrain, explode in a <span class="glossary"><span><img alt="An icon representing the keyword Centered range" src="http://localhost:2010/img/lol/wiki-file/Range_center.png.webp" width="20" height="20"></span></span> <span class="basic-tooltip">185-radius</span> area. Enemies within <span class="basic-tooltip">85 units</span> of your dash and ones hit by any rocket's explosion are dealt <span>100 <span>(+ 10% AP)</span> magic damage</span>, once per cast.
       </p>"

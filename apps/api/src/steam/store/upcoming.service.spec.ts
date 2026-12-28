@@ -1,18 +1,18 @@
-import type { SteamWishlist, SteamWishlistItem } from "@vyoh/shared";
-import { NO_CURATION } from "@vyoh/shared";
-import { describe, expect, it, vi } from "vitest";
-import type { PrismaService } from "../../prisma/prisma.service";
-import { STEAM_OWNER_ID } from "../client/steam.config";
-import type { SteamService } from "../steam.service";
-import { SteamUpcomingService } from "./upcoming.service";
+import type { SteamWishlist, SteamWishlistItem } from '@vyoh/shared';
+import { NO_CURATION } from '@vyoh/shared';
+import { describe, expect, it, vi } from 'vitest';
+import type { PrismaService } from '../../prisma/prisma.service';
+import { STEAM_OWNER_ID } from '../client/steam.config';
+import type { SteamService } from '../steam.service';
+import { SteamUpcomingService } from './upcoming.service';
 
 function wishlistItem(overrides: Partial<SteamWishlistItem> = {}): SteamWishlistItem {
   return {
     appid: 1,
-    name: "Wishlisted",
+    name: 'Wishlisted',
     dateAdded: 1_700_000_000,
     priority: 0,
-    storeUrl: "https://store.steampowered.com/app/1/Wishlisted/",
+    storeUrl: 'https://store.steampowered.com/app/1/Wishlisted/',
     releaseDate: 1_790_000_000,
     comingSoon: true,
     ...overrides,
@@ -26,7 +26,7 @@ function wishlist(items: SteamWishlistItem[]): SteamWishlist {
 function makeDeps(
   items: SteamWishlistItem[] = [],
   enrichment: { appid: number; releaseDate: Date | null }[] = [],
-  owned: { appid: number; name: string; firstSeenAt: Date }[] = []
+  owned: { appid: number; name: string; firstSeenAt: Date }[] = [],
 ) {
   const prisma = {
     steamGameEnrichment: { findMany: vi.fn().mockResolvedValue(enrichment) },
@@ -36,34 +36,34 @@ function makeDeps(
   return {
     service: new SteamUpcomingService(
       steam as unknown as SteamService,
-      prisma as unknown as PrismaService
+      prisma as unknown as PrismaService,
     ),
     prisma,
     steam,
   };
 }
 
-describe("SteamUpcomingService.getUpcoming", () => {
-  it("carries wishlisted coming-soon titles through with their provenance", async () => {
+describe('SteamUpcomingService.getUpcoming', () => {
+  it('carries wishlisted coming-soon titles through with their provenance', async () => {
     const { service } = makeDeps([wishlistItem({ appid: 42 })]);
     const result = await service.getUpcoming(NO_CURATION);
     expect(result.steamId).toBe(STEAM_OWNER_ID);
     expect(result.items).toEqual([
       {
         appid: 42,
-        name: "Wishlisted",
-        storeUrl: "https://store.steampowered.com/app/1/Wishlisted/",
+        name: 'Wishlisted',
+        storeUrl: 'https://store.steampowered.com/app/1/Wishlisted/',
         releaseDate: 1_790_000_000,
         comingSoon: true,
         dateAdded: 1_700_000_000,
-        source: "wishlist",
+        source: 'wishlist',
       },
     ]);
   });
 
   // The wishlist keeps titles that have since launched; this route is about what
   // is still ahead, so a released row has no place in it.
-  it("drops wishlisted titles that have already released", async () => {
+  it('drops wishlisted titles that have already released', async () => {
     const { service } = makeDeps([
       wishlistItem({ appid: 42, comingSoon: false }),
       wishlistItem({ appid: 43 }),
@@ -74,44 +74,44 @@ describe("SteamUpcomingService.getUpcoming", () => {
 
   // The whole point of the merge: a pre-ordered game is gone from the wishlist,
   // so the library row is the only place the release still exists.
-  it("includes an owned title that is still flagged coming-soon", async () => {
+  it('includes an owned title that is still flagged coming-soon', async () => {
     const { service } = makeDeps(
       [],
-      [{ appid: 2584270, releaseDate: new Date("2026-08-20T00:00:00Z") }],
+      [{ appid: 2584270, releaseDate: new Date('2026-08-20T00:00:00Z') }],
       [
         {
           appid: 2584270,
-          name: "Mortal Shell II",
-          firstSeenAt: new Date("2026-07-31T12:00:00Z"),
+          name: 'Mortal Shell II',
+          firstSeenAt: new Date('2026-07-31T12:00:00Z'),
         },
-      ]
+      ],
     );
     const result = await service.getUpcoming(NO_CURATION);
     expect(result.items).toEqual([
       {
         appid: 2584270,
-        name: "Mortal Shell II",
+        name: 'Mortal Shell II',
         // No persisted store_url_path on the enrichment row, so the bare app URL.
-        storeUrl: "https://store.steampowered.com/app/2584270/",
+        storeUrl: 'https://store.steampowered.com/app/2584270/',
         releaseDate: Math.floor(Date.UTC(2026, 7, 20) / 1000),
         comingSoon: true,
         // First library sighting stands in for a wishlist add date.
         dateAdded: Math.floor(Date.UTC(2026, 6, 31, 12) / 1000),
-        source: "owned",
+        source: 'owned',
       },
     ]);
   });
 
   // Enrichment covers wishlist-only appids too, so the coming-soon set is wider
   // than the library. Those rows belong to the live wishlist call, not this one.
-  it("ignores coming-soon enrichment rows the owner does not own", async () => {
+  it('ignores coming-soon enrichment rows the owner does not own', async () => {
     const { service, prisma } = makeDeps(
       [],
       [
-        { appid: 111, releaseDate: new Date("2026-09-01T00:00:00Z") },
-        { appid: 222, releaseDate: new Date("2026-09-02T00:00:00Z") },
+        { appid: 111, releaseDate: new Date('2026-09-01T00:00:00Z') },
+        { appid: 222, releaseDate: new Date('2026-09-02T00:00:00Z') },
       ],
-      [{ appid: 222, name: "Owned", firstSeenAt: new Date("2026-07-01T00:00:00Z") }]
+      [{ appid: 222, name: 'Owned', firstSeenAt: new Date('2026-07-01T00:00:00Z') }],
     );
     const result = await service.getUpcoming(NO_CURATION);
     expect(result.items.map((i) => i.appid)).toEqual([222]);
@@ -121,7 +121,7 @@ describe("SteamUpcomingService.getUpcoming", () => {
     });
   });
 
-  it("skips the library query when nothing is flagged coming-soon", async () => {
+  it('skips the library query when nothing is flagged coming-soon', async () => {
     const { service, prisma } = makeDeps([]);
     await service.getUpcoming(NO_CURATION);
     expect(prisma.steamOwnedGame.findMany).not.toHaveBeenCalled();
@@ -129,19 +129,19 @@ describe("SteamUpcomingService.getUpcoming", () => {
 
   // Steam normally deletes the wishlist row on purchase, but the two can overlap
   // for a window — and once bought, owned is the stronger fact.
-  it("prefers the owned side when an appid is in both", async () => {
+  it('prefers the owned side when an appid is in both', async () => {
     const { service } = makeDeps(
-      [wishlistItem({ appid: 42, name: "Still wishlisted" })],
-      [{ appid: 42, releaseDate: new Date("2026-08-20T00:00:00Z") }],
-      [{ appid: 42, name: "Bought", firstSeenAt: new Date("2026-07-31T00:00:00Z") }]
+      [wishlistItem({ appid: 42, name: 'Still wishlisted' })],
+      [{ appid: 42, releaseDate: new Date('2026-08-20T00:00:00Z') }],
+      [{ appid: 42, name: 'Bought', firstSeenAt: new Date('2026-07-31T00:00:00Z') }],
     );
     const result = await service.getUpcoming(NO_CURATION);
     expect(result.items).toHaveLength(1);
-    expect(result.items[0]?.source).toBe("owned");
-    expect(result.items[0]?.name).toBe("Bought");
+    expect(result.items[0]?.source).toBe('owned');
+    expect(result.items[0]?.name).toBe('Bought');
   });
 
-  it("orders dated titles soonest-first and leaves the undated pile last", async () => {
+  it('orders dated titles soonest-first and leaves the undated pile last', async () => {
     const { service } = makeDeps([
       wishlistItem({ appid: 1, releaseDate: null, dateAdded: 1_600_000_000 }),
       wishlistItem({ appid: 2, releaseDate: 1_800_000_000 }),
@@ -163,11 +163,11 @@ describe("SteamUpcomingService.getUpcoming", () => {
   // A TBA pre-order — owned, unreleased, no announced date. Deriving the
   // coming-soon verdict from `releaseDate` would have dropped this shape
   // entirely, which is why the flag is persisted.
-  it("keeps an owned title with no announced release date", async () => {
+  it('keeps an owned title with no announced release date', async () => {
     const { service } = makeDeps(
       [],
       [{ appid: 42, releaseDate: null }],
-      [{ appid: 42, name: "Someday", firstSeenAt: new Date("2026-07-01T00:00:00Z") }]
+      [{ appid: 42, name: 'Someday', firstSeenAt: new Date('2026-07-01T00:00:00Z') }],
     );
     const result = await service.getUpcoming(NO_CURATION);
     expect(result.items[0]).toMatchObject({ releaseDate: null, comingSoon: true });
@@ -178,7 +178,7 @@ describe("SteamUpcomingService.getUpcoming", () => {
 // doubles: `comingSoon` decides the enrichment arm, `owned` the library one.
 function makeMembershipDeps(
   { comingSoon = false, owned = false, wishlisted = false } = {},
-  isWishlisted = vi.fn().mockResolvedValue(wishlisted)
+  isWishlisted = vi.fn().mockResolvedValue(wishlisted),
 ) {
   const prisma = {
     steamGameEnrichment: {
@@ -192,27 +192,27 @@ function makeMembershipDeps(
   return {
     service: new SteamUpcomingService(
       steam as unknown as SteamService,
-      prisma as unknown as PrismaService
+      prisma as unknown as PrismaService,
     ),
     prisma,
     isWishlisted,
   };
 }
 
-describe("SteamUpcomingService.membershipOf", () => {
+describe('SteamUpcomingService.membershipOf', () => {
   it("answers 'wishlist' for a title on the wishlist", async () => {
     const { service } = makeMembershipDeps({ wishlisted: true });
-    await expect(service.membershipOf(42, NO_CURATION)).resolves.toBe("wishlist");
+    await expect(service.membershipOf(42, NO_CURATION)).resolves.toBe('wishlist');
   });
 
   // The reason this check exists: the hero asks about a pre-order at the moment
   // it becomes the nearest release, and by then the wishlist has dropped it.
   it("answers 'owned' for a pre-order the wishlist no longer holds", async () => {
     const { service } = makeMembershipDeps({ comingSoon: true, owned: true });
-    await expect(service.membershipOf(42, NO_CURATION)).resolves.toBe("owned");
+    await expect(service.membershipOf(42, NO_CURATION)).resolves.toBe('owned');
   });
 
-  it("refuses an appid in neither set", async () => {
+  it('refuses an appid in neither set', async () => {
     const { service } = makeMembershipDeps();
     await expect(service.membershipOf(999_999, NO_CURATION)).resolves.toBeNull();
   });
@@ -225,12 +225,12 @@ describe("SteamUpcomingService.membershipOf", () => {
       owned: true,
       wishlisted: true,
     });
-    await expect(service.membershipOf(42, NO_CURATION)).resolves.toBe("owned");
+    await expect(service.membershipOf(42, NO_CURATION)).resolves.toBe('owned');
   });
 
   // The library arm reads our own DB, so a pre-order still resolves through a
   // Steam outage — which is the arm that has to answer without help.
-  it("does not consult the wishlist once the library has answered", async () => {
+  it('does not consult the wishlist once the library has answered', async () => {
     const { service, isWishlisted } = makeMembershipDeps({
       comingSoon: true,
       owned: true,
@@ -241,7 +241,7 @@ describe("SteamUpcomingService.membershipOf", () => {
 
   // Enrichment carries wishlist-only appids too, so the coming-soon flag alone
   // would admit games the owner has never held — the same narrowing the merge does.
-  it("does not take a coming-soon row the owner does not own as ownership", async () => {
+  it('does not take a coming-soon row the owner does not own as ownership', async () => {
     const { service, prisma } = makeMembershipDeps({ comingSoon: true });
     await expect(service.membershipOf(42, NO_CURATION)).resolves.toBeNull();
     expect(prisma.steamOwnedGame.findFirst).toHaveBeenCalledWith({
@@ -250,7 +250,7 @@ describe("SteamUpcomingService.membershipOf", () => {
     });
   });
 
-  it("skips the library lookup for an appid with no coming-soon row", async () => {
+  it('skips the library lookup for an appid with no coming-soon row', async () => {
     const { service, prisma } = makeMembershipDeps({ wishlisted: true });
     await service.membershipOf(42, NO_CURATION);
     expect(prisma.steamOwnedGame.findFirst).not.toHaveBeenCalled();

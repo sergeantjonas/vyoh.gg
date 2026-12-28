@@ -1,6 +1,6 @@
-import { SHADOW_BODY, SHADOW_LABEL } from "@/home/recap/chapter-shadows";
-import { useHomeToday } from "@/home/use-home-today";
-import { formatHoursMinutes } from "@vyoh/shared";
+import { SHADOW_BODY, SHADOW_LABEL } from '@/home/recap/chapter-shadows';
+import { useHomeToday } from '@/home/use-home-today';
+import { formatHoursMinutes } from '@vyoh/shared';
 
 function Chip({ label, value }: { label: string; value: React.ReactNode }) {
   return (
@@ -22,9 +22,7 @@ function Chip({ label, value }: { label: string; value: React.ReactNode }) {
 }
 
 function ChipPlaceholder({ label }: { label: string }) {
-  return (
-    <Chip label={label} value={<span className="text-muted-foreground/70">—</span>} />
-  );
+  return <Chip label={label} value={<span className="text-muted-foreground/70">—</span>} />;
 }
 
 function Dash() {
@@ -47,7 +45,7 @@ function formatKda(
   matches: number,
   kills: number,
   deaths: number,
-  assists: number
+  assists: number,
 ): React.ReactNode {
   if (matches === 0) return <Dash />;
   return `${kills} / ${deaths} / ${assists}`;
@@ -60,7 +58,7 @@ function formatMinutes(minutes: number): React.ReactNode {
 
 function formatUnlocks(count: number): React.ReactNode {
   if (count === 0) return <Dash />;
-  return count.toLocaleString("en-GB");
+  return count.toLocaleString('en-GB');
 }
 
 /**

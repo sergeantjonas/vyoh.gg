@@ -8,17 +8,17 @@
 // Build first (pnpm build), then: node dist/src/scripts/backfill-summoner-summary.js.
 // Lives under src/ so SWC emits decorator metadata for Nest DI.
 
-import "dotenv/config";
-import { Logger } from "@nestjs/common";
-import { NestFactory } from "@nestjs/core";
-import { AppModule } from "../app.module";
-import { LolService } from "../lol/lol.service";
-import { PrismaService } from "../prisma/prisma.service";
+import 'dotenv/config';
+import { Logger } from '@nestjs/common';
+import { NestFactory } from '@nestjs/core';
+import { AppModule } from '../app.module';
+import { LolService } from '../lol/lol.service';
+import { PrismaService } from '../prisma/prisma.service';
 
 async function main() {
-  const logger = new Logger("BackfillSummonerSummary");
+  const logger = new Logger('BackfillSummonerSummary');
   const app = await NestFactory.createApplicationContext(AppModule, {
-    logger: ["log", "warn", "error"],
+    logger: ['log', 'warn', 'error'],
   });
 
   try {
@@ -38,9 +38,7 @@ async function main() {
         ok++;
       } catch (err) {
         failed++;
-        logger.warn(
-          `  ${s.gameName}#${s.tagLine} (${s.region}): ${(err as Error).message}`
-        );
+        logger.warn(`  ${s.gameName}#${s.tagLine} (${s.region}): ${(err as Error).message}`);
       }
     }
 

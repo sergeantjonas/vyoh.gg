@@ -1,28 +1,28 @@
-import { Test } from "@nestjs/testing";
-import type { LolAccount } from "@vyoh/shared";
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { IdentityService } from "../identity/identity.service";
-import { RiotError } from "../riot/riot.error";
-import { LolService } from "./lol.service";
-import { MatchEventsService } from "./match-events.service";
-import { MatchSyncService } from "./match-sync.service";
+import { Test } from '@nestjs/testing';
+import type { LolAccount } from '@vyoh/shared';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { IdentityService } from '../identity/identity.service';
+import { RiotError } from '../riot/riot.error';
+import { LolService } from './lol.service';
+import { MatchEventsService } from './match-events.service';
+import { MatchSyncService } from './match-sync.service';
 
 const accountA: LolAccount = {
-  slug: "ahri",
-  region: "euw1",
-  gameName: "Vyoh",
-  tagLine: "Ahri",
+  slug: 'ahri',
+  region: 'euw1',
+  gameName: 'Vyoh',
+  tagLine: 'Ahri',
 };
 const accountB: LolAccount = {
-  slug: "meow",
-  region: "euw1",
-  gameName: "twtv tifa lol",
-  tagLine: "meow",
+  slug: 'meow',
+  region: 'euw1',
+  gameName: 'twtv tifa lol',
+  tagLine: 'meow',
 };
 
 type HeadImpl = (account: LolAccount) => Promise<{ idCount: number; backfilled: number }>;
 type HistoricalImpl = (
-  account: LolAccount
+  account: LolAccount,
 ) => Promise<{ idCount: number; backfilled: number; done: boolean; skipped: boolean }>;
 
 async function makeService(
@@ -33,7 +33,7 @@ async function makeService(
     backfilled: 0,
     done: false,
     skipped: true,
-  })
+  }),
 ) {
   const lol = {
     syncAccountMatches: vi.fn().mockImplementation(syncImpl),
@@ -53,8 +53,8 @@ async function makeService(
   return { service: moduleRef.get(MatchSyncService), lol, identity, events };
 }
 
-describe("MatchSyncService.syncAll", () => {
-  it("calls LolService.syncAccountMatches for every whitelisted account", async () => {
+describe('MatchSyncService.syncAll', () => {
+  it('calls LolService.syncAccountMatches for every whitelisted account', async () => {
     const { service, lol } = await makeService(async () => ({
       idCount: 20,
       backfilled: 0,
@@ -67,9 +67,9 @@ describe("MatchSyncService.syncAll", () => {
     expect(lol.syncAccountMatches).toHaveBeenNthCalledWith(2, accountB);
   });
 
-  it("continues to remaining accounts when one fails", async () => {
+  it('continues to remaining accounts when one fails', async () => {
     const { service, lol } = await makeService(async (account) => {
-      if (account.slug === "ahri") throw new Error("riot down");
+      if (account.slug === 'ahri') throw new Error('riot down');
       return { idCount: 20, backfilled: 2 };
     });
 
@@ -79,7 +79,7 @@ describe("MatchSyncService.syncAll", () => {
     expect(lol.syncAccountMatches).toHaveBeenCalledTimes(2);
   });
 
-  it("runs the historical step after a successful head sync", async () => {
+  it('runs the historical step after a successful head sync', async () => {
     const { service, lol } = await makeService(async () => ({
       idCount: 20,
       backfilled: 0,
@@ -94,9 +94,9 @@ describe("MatchSyncService.syncAll", () => {
     expect(lol.syncAccountHistorical).toHaveBeenNthCalledWith(2, accountB);
   });
 
-  it("skips the historical step when head sync failed for that account", async () => {
+  it('skips the historical step when head sync failed for that account', async () => {
     const { service, lol } = await makeService(async (account) => {
-      if (account.slug === "ahri") throw new Error("riot down");
+      if (account.slug === 'ahri') throw new Error('riot down');
       return { idCount: 20, backfilled: 0 };
     });
 
@@ -108,14 +108,14 @@ describe("MatchSyncService.syncAll", () => {
     expect(lol.syncAccountHistorical).toHaveBeenCalledWith(accountB);
   });
 
-  it("keeps walking other accounts when one historical step throws", async () => {
+  it('keeps walking other accounts when one historical step throws', async () => {
     const { service, lol } = await makeService(
       async () => ({ idCount: 20, backfilled: 0 }),
       [accountA, accountB],
       async (account) => {
-        if (account.slug === "ahri") throw new Error("riot timeout");
+        if (account.slug === 'ahri') throw new Error('riot timeout');
         return { idCount: 5, backfilled: 5, done: true, skipped: false };
-      }
+      },
     );
 
     await service.syncAll();
@@ -125,7 +125,7 @@ describe("MatchSyncService.syncAll", () => {
     expect(lol.syncAccountHistorical).toHaveBeenCalledTimes(2);
   });
 
-  it("skips a tick if one is already running", async () => {
+  it('skips a tick if one is already running', async () => {
     let resolveFirst: () => void = () => {};
     const firstStarted = new Promise<void>((resolve) => {
       resolveFirst = resolve;
@@ -151,11 +151,8 @@ describe("MatchSyncService.syncAll", () => {
     await first;
   });
 
-  it("does nothing on a tick with zero whitelisted accounts", async () => {
-    const { service, lol } = await makeService(
-      async () => ({ idCount: 0, backfilled: 0 }),
-      []
-    );
+  it('does nothing on a tick with zero whitelisted accounts', async () => {
+    const { service, lol } = await makeService(async () => ({ idCount: 0, backfilled: 0 }), []);
 
     await service.syncAll();
 
@@ -168,68 +165,64 @@ describe("MatchSyncService.syncAll", () => {
 // passes Nest's exception filter, which is what masks internals everywhere
 // else, so the classification here is the only thing standing between a
 // caught error's message and the public internet.
-describe("MatchSyncService error classification", () => {
+describe('MatchSyncService error classification', () => {
   async function headErrorFor(err: unknown): Promise<string> {
     const { service } = await makeService(async () => {
       throw err;
     });
     await service.syncAll();
     const head = service.getStatus().lastTick?.accounts[0]?.head;
-    return head && "error" in head ? head.error : "";
+    return head && 'error' in head ? head.error : '';
   }
 
-  it("never publishes a Prisma message, which names the database host", async () => {
-    const prismaErr = Object.assign(
-      new Error("Can't reach database server at `postgres`:`5432`"),
-      { code: "P1001" }
-    );
+  it('never publishes a Prisma message, which names the database host', async () => {
+    const prismaErr = Object.assign(new Error("Can't reach database server at `postgres`:`5432`"), {
+      code: 'P1001',
+    });
     const published = await headErrorFor(prismaErr);
 
-    expect(published).toBe("database P1001");
-    expect(published).not.toContain("postgres");
-    expect(published).not.toContain("5432");
+    expect(published).toBe('database P1001');
+    expect(published).not.toContain('postgres');
+    expect(published).not.toContain('5432');
   });
 
   // Riot's HTTP status is the useful half and carries nothing private, so it
   // survives classification — a status page that said "sync failed" for every
   // failure would not be worth reading.
-  it("keeps the Riot status code", async () => {
-    expect(await headErrorFor(new RiotError("upstream said no", 429, "/lol/x"))).toBe(
-      "riot 429"
-    );
+  it('keeps the Riot status code', async () => {
+    expect(await headErrorFor(new RiotError('upstream said no', 429, '/lol/x'))).toBe('riot 429');
   });
 
-  it("falls back to a fixed label for anything unrecognised", async () => {
-    const leaky = new Error("connect ECONNREFUSED 10.0.0.5:5432 while loading /srv/app");
+  it('falls back to a fixed label for anything unrecognised', async () => {
+    const leaky = new Error('connect ECONNREFUSED 10.0.0.5:5432 while loading /srv/app');
     const published = await headErrorFor(leaky);
 
-    expect(published).toBe("sync failed");
-    expect(published).not.toContain("10.0.0.5");
+    expect(published).toBe('sync failed');
+    expect(published).not.toContain('10.0.0.5');
   });
 });
 
-describe("MatchSyncService env toggle + lifecycle", () => {
+describe('MatchSyncService env toggle + lifecycle', () => {
   const originalEnv = process.env.MATCH_SYNC_ENABLED;
   afterEach(() => {
-    if (originalEnv === undefined)
-      Reflect.deleteProperty(process.env, "MATCH_SYNC_ENABLED");
+    if (originalEnv === undefined) Reflect.deleteProperty(process.env, 'MATCH_SYNC_ENABLED');
     else process.env.MATCH_SYNC_ENABLED = originalEnv;
   });
 
-  it("is enabled by default when MATCH_SYNC_ENABLED is unset", async () => {
-    Reflect.deleteProperty(process.env, "MATCH_SYNC_ENABLED");
+  it('is enabled by default when MATCH_SYNC_ENABLED is unset', async () => {
+    Reflect.deleteProperty(process.env, 'MATCH_SYNC_ENABLED');
     const { service } = await makeService(async () => ({ idCount: 0, backfilled: 0 }));
     expect(service.getStatus().enabled).toBe(true);
   });
 
-  it("is enabled when MATCH_SYNC_ENABLED is set to a truthy value", async () => {
-    process.env.MATCH_SYNC_ENABLED = "true";
+  it('is enabled when MATCH_SYNC_ENABLED is set to a truthy value', async () => {
+    process.env.MATCH_SYNC_ENABLED = 'true';
     const { service } = await makeService(async () => ({ idCount: 0, backfilled: 0 }));
     expect(service.getStatus().enabled).toBe(true);
   });
 
-  it("is disabled when MATCH_SYNC_ENABLED=false", async () => {
-    process.env.MATCH_SYNC_ENABLED = "false";
+  it('is disabled when MATCH_SYNC_ENABLED=false', async () => {
+    process.env.MATCH_SYNC_ENABLED = 'false';
     const { service, lol } = await makeService(async () => ({
       idCount: 0,
       backfilled: 0,
@@ -240,13 +233,13 @@ describe("MatchSyncService env toggle + lifecycle", () => {
     expect(lol.syncAccountMatches).not.toHaveBeenCalled();
   });
 
-  it("is disabled when MATCH_SYNC_ENABLED=0", async () => {
-    process.env.MATCH_SYNC_ENABLED = "0";
+  it('is disabled when MATCH_SYNC_ENABLED=0', async () => {
+    process.env.MATCH_SYNC_ENABLED = '0';
     const { service } = await makeService(async () => ({ idCount: 0, backfilled: 0 }));
     expect(service.getStatus().enabled).toBe(false);
   });
 
-  it("setEnabled toggles state and is a no-op when value is unchanged", async () => {
+  it('setEnabled toggles state and is a no-op when value is unchanged', async () => {
     const { service } = await makeService(async () => ({ idCount: 0, backfilled: 0 }));
     expect(service.getStatus().enabled).toBe(true);
     // Same value — no log path.
@@ -260,19 +253,19 @@ describe("MatchSyncService env toggle + lifecycle", () => {
     expect(on.enabled).toBe(true);
   });
 
-  it("triggerNow refuses while paused", async () => {
-    process.env.MATCH_SYNC_ENABLED = "false";
+  it('triggerNow refuses while paused', async () => {
+    process.env.MATCH_SYNC_ENABLED = 'false';
     const { service, lol } = await makeService(async () => ({
       idCount: 0,
       backfilled: 0,
     }));
     const result = service.triggerNow();
     expect(result.triggered).toBe(false);
-    expect(result.reason).toBe("paused");
+    expect(result.reason).toBe('paused');
     expect(lol.syncAccountMatches).not.toHaveBeenCalled();
   });
 
-  it("triggerNow refuses when a tick is already running", async () => {
+  it('triggerNow refuses when a tick is already running', async () => {
     let release: () => void = () => {};
     const blocker = new Promise<void>((resolve) => {
       release = resolve;
@@ -286,12 +279,12 @@ describe("MatchSyncService env toggle + lifecycle", () => {
     await Promise.resolve();
     const result = service.triggerNow();
     expect(result.triggered).toBe(false);
-    expect(result.reason).toBe("already running");
+    expect(result.reason).toBe('already running');
     release();
     await firstRun;
   });
 
-  it("triggerNow fires syncAll when enabled and idle", async () => {
+  it('triggerNow fires syncAll when enabled and idle', async () => {
     const { service, lol } = await makeService(async () => ({
       idCount: 0,
       backfilled: 0,
@@ -303,8 +296,8 @@ describe("MatchSyncService env toggle + lifecycle", () => {
     expect(lol.syncAccountMatches).toHaveBeenCalled();
   });
 
-  it("onListening returns early when disabled", async () => {
-    process.env.MATCH_SYNC_ENABLED = "false";
+  it('onListening returns early when disabled', async () => {
+    process.env.MATCH_SYNC_ENABLED = 'false';
     const { service, lol } = await makeService(async () => ({
       idCount: 0,
       backfilled: 0,
@@ -314,9 +307,9 @@ describe("MatchSyncService env toggle + lifecycle", () => {
     expect(lol.syncAccountMatches).not.toHaveBeenCalled();
   });
 
-  it("onListening fires syncAll when enabled and swallows rejections", async () => {
+  it('onListening fires syncAll when enabled and swallows rejections', async () => {
     const { service, lol } = await makeService(async () => {
-      throw new Error("riot boom");
+      throw new Error('riot boom');
     });
     service.onListening();
     // Wait a microtask cycle for the fire-and-forget catch to settle.

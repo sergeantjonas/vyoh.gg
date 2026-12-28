@@ -1,8 +1,8 @@
-import { act, renderHook } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { useHoverPrefetch } from "./use-hover-prefetch";
+import { act, renderHook } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { useHoverPrefetch } from './use-hover-prefetch';
 
-describe("useHoverPrefetch", () => {
+describe('useHoverPrefetch', () => {
   beforeEach(() => {
     vi.useFakeTimers();
   });
@@ -12,7 +12,7 @@ describe("useHoverPrefetch", () => {
     vi.unstubAllGlobals();
   });
 
-  it("fires trigger after the default 150ms hover delay", () => {
+  it('fires trigger after the default 150ms hover delay', () => {
     const trigger = vi.fn();
     const { result } = renderHook(() => useHoverPrefetch(trigger));
 
@@ -31,7 +31,7 @@ describe("useHoverPrefetch", () => {
     expect(trigger).toHaveBeenCalledTimes(1);
   });
 
-  it("respects a custom delay", () => {
+  it('respects a custom delay', () => {
     const trigger = vi.fn();
     const { result } = renderHook(() => useHoverPrefetch(trigger, { delay: 100 }));
 
@@ -49,7 +49,7 @@ describe("useHoverPrefetch", () => {
     expect(trigger).toHaveBeenCalledTimes(1);
   });
 
-  it("cancels the pending trigger on pointer leave", () => {
+  it('cancels the pending trigger on pointer leave', () => {
     const trigger = vi.fn();
     const { result } = renderHook(() => useHoverPrefetch(trigger));
 
@@ -63,7 +63,7 @@ describe("useHoverPrefetch", () => {
     expect(trigger).not.toHaveBeenCalled();
   });
 
-  it("fires trigger immediately on pointer down (no delay)", () => {
+  it('fires trigger immediately on pointer down (no delay)', () => {
     const trigger = vi.fn();
     const { result } = renderHook(() => useHoverPrefetch(trigger));
 
@@ -73,7 +73,7 @@ describe("useHoverPrefetch", () => {
     expect(trigger).toHaveBeenCalledTimes(1);
   });
 
-  it("pointer down during a pending hover fires trigger exactly once", () => {
+  it('pointer down during a pending hover fires trigger exactly once', () => {
     const trigger = vi.fn();
     const { result } = renderHook(() => useHoverPrefetch(trigger));
 
@@ -87,7 +87,7 @@ describe("useHoverPrefetch", () => {
     expect(trigger).toHaveBeenCalledTimes(1);
   });
 
-  it("uses the latest trigger reference without resetting handlers", () => {
+  it('uses the latest trigger reference without resetting handlers', () => {
     const first = vi.fn();
     const second = vi.fn();
     const { result, rerender } = renderHook(({ fn }) => useHoverPrefetch(fn), {
@@ -107,7 +107,7 @@ describe("useHoverPrefetch", () => {
     expect(second).toHaveBeenCalledTimes(1);
   });
 
-  it("clears a pending timer if the component unmounts mid-hover", () => {
+  it('clears a pending timer if the component unmounts mid-hover', () => {
     const trigger = vi.fn();
     const { result, unmount } = renderHook(() => useHoverPrefetch(trigger));
 
@@ -123,8 +123,8 @@ describe("useHoverPrefetch", () => {
     expect(trigger).not.toHaveBeenCalled();
   });
 
-  it("short-circuits to no-op handlers when navigator.connection.saveData is true", () => {
-    vi.stubGlobal("navigator", {
+  it('short-circuits to no-op handlers when navigator.connection.saveData is true', () => {
+    vi.stubGlobal('navigator', {
       ...globalThis.navigator,
       connection: { saveData: true },
     });

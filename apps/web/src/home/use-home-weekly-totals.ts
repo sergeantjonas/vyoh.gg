@@ -1,8 +1,8 @@
-import { HttpError } from "@/lib/http-error";
-import { useQuery } from "@tanstack/react-query";
-import type { HomeWeeklyTotals } from "@vyoh/shared";
+import { HttpError } from '@/lib/http-error';
+import { useQuery } from '@tanstack/react-query';
+import type { HomeWeeklyTotals } from '@vyoh/shared';
 
-import { API_URL } from "@/lib/api-url";
+import { API_URL } from '@/lib/api-url';
 
 async function fetchHomeWeeklyTotals(): Promise<HomeWeeklyTotals> {
   const res = await fetch(`${API_URL}/home/weekly-totals`);
@@ -10,7 +10,7 @@ async function fetchHomeWeeklyTotals(): Promise<HomeWeeklyTotals> {
     let message = `HTTP ${res.status}`;
     try {
       const body = (await res.json()) as { message?: string };
-      if (typeof body?.message === "string") message = body.message;
+      if (typeof body?.message === 'string') message = body.message;
     } catch {
       // not JSON — keep fallback
     }
@@ -21,7 +21,7 @@ async function fetchHomeWeeklyTotals(): Promise<HomeWeeklyTotals> {
 
 export function useHomeWeeklyTotals() {
   return useQuery({
-    queryKey: ["home", "weekly-totals"],
+    queryKey: ['home', 'weekly-totals'],
     queryFn: fetchHomeWeeklyTotals,
     staleTime: 30 * 60 * 1_000,
   });

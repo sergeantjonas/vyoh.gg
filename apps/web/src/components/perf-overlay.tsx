@@ -1,22 +1,22 @@
-import { usePerfFlag } from "@/lib/use-perf-flag";
-import { subscribeWebVitals } from "@/lib/web-vitals";
-import { useEffect, useState } from "react";
-import type { Metric } from "web-vitals";
+import { usePerfFlag } from '@/lib/use-perf-flag';
+import { subscribeWebVitals } from '@/lib/web-vitals';
+import { useEffect, useState } from 'react';
+import type { Metric } from 'web-vitals';
 
-const ORDER: Metric["name"][] = ["LCP", "INP", "CLS", "FCP", "TTFB"];
+const ORDER: Metric['name'][] = ['LCP', 'INP', 'CLS', 'FCP', 'TTFB'];
 
-const RATING_CLASS: Record<Metric["rating"], string> = {
-  good: "text-emerald-400",
-  "needs-improvement": "text-amber-400",
-  poor: "text-red-400",
+const RATING_CLASS: Record<Metric['rating'], string> = {
+  good: 'text-emerald-400',
+  'needs-improvement': 'text-amber-400',
+  poor: 'text-red-400',
 };
 
 const formatValue = (metric: Metric) =>
-  metric.name === "CLS" ? metric.value.toFixed(3) : `${Math.round(metric.value)}ms`;
+  metric.name === 'CLS' ? metric.value.toFixed(3) : `${Math.round(metric.value)}ms`;
 
 export function PerfOverlay() {
   const enabled = usePerfFlag();
-  const [readings, setReadings] = useState<Partial<Record<Metric["name"], Metric>>>({});
+  const [readings, setReadings] = useState<Partial<Record<Metric['name'], Metric>>>({});
 
   useEffect(() => {
     if (!enabled) return;
@@ -39,9 +39,7 @@ export function PerfOverlay() {
             <li key={name} className="flex justify-between gap-3">
               <span className="text-muted-foreground">{name}</span>
               {reading ? (
-                <span className={RATING_CLASS[reading.rating]}>
-                  {formatValue(reading)}
-                </span>
+                <span className={RATING_CLASS[reading.rating]}>{formatValue(reading)}</span>
               ) : (
                 <span className="text-muted-foreground/50">—</span>
               )}

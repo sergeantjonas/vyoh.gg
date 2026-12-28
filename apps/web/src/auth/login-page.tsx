@@ -1,7 +1,7 @@
-import { LoginButton } from "./login-button";
-import type { LoginError } from "./login-search";
-import { LogoutButton } from "./logout-button";
-import { useViewer } from "./use-viewer";
+import { LoginButton } from './login-button';
+import type { LoginError } from './login-search';
+import { LogoutButton } from './logout-button';
+import { useViewer } from './use-viewer';
 
 // Copy for the three ways `GET /auth/github/callback` can bounce someone back
 // here. Deliberately vague about `forbidden` — telling a stranger that their
@@ -23,16 +23,16 @@ export function LoginPage({ error, next }: { error?: LoginError; next?: string }
       {viewer?.isOwner === true ? (
         <>
           <p className="text-sm text-muted-foreground">
-            Signed in as <span className="text-foreground">@{viewer.login}</span>. The
-            admin controls on the status page are unlocked.
+            Signed in as <span className="text-foreground">@{viewer.login}</span>. The admin
+            controls on the status page are unlocked.
           </p>
           <LogoutButton className="-ml-2" />
         </>
       ) : (
         <>
           <p className="text-sm text-muted-foreground">
-            vyoh.gg is public to read. Signing in only unlocks the owner's admin controls
-            — syncing and pausing the upstream pollers.
+            vyoh.gg is public to read. Signing in only unlocks the owner's admin controls — syncing
+            and pausing the upstream pollers.
           </p>
           {error !== undefined && (
             // `role="alert"` rather than a plain paragraph: the callback lands

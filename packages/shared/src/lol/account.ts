@@ -55,20 +55,20 @@ export function assertAccountOwnerInvariants(accounts: LolAccount[]): void {
   const owners = accounts.filter(isOwnerAccount);
   const primaries = accounts.filter((a) => a.isPrimary === true);
   if (primaries.length > 1) {
-    const slugs = primaries.map((a) => a.slug).join(", ");
+    const slugs = primaries.map((a) => a.slug).join(', ');
     throw new Error(
-      `Multiple accounts flagged isPrimary: ${slugs}. Exactly one owner account may be primary.`
+      `Multiple accounts flagged isPrimary: ${slugs}. Exactly one owner account may be primary.`,
     );
   }
   if (owners.length > 0 && primaries.length === 0) {
     throw new Error(
-      "At least one owner account exists but none is flagged isPrimary. Exactly one owner account must be primary."
+      'At least one owner account exists but none is flagged isPrimary. Exactly one owner account must be primary.',
     );
   }
   for (const p of primaries) {
     if (!isOwnerAccount(p)) {
       throw new Error(
-        `Account "${p.slug}" is flagged isPrimary without isOwner. Primary accounts must also be owner accounts.`
+        `Account "${p.slug}" is flagged isPrimary without isOwner. Primary accounts must also be owner accounts.`,
       );
     }
   }
@@ -86,7 +86,7 @@ export function assertAccountVisibilityInvariants(accounts: LolAccount[]): void 
   for (const p of accounts.filter((a) => a.isPrimary === true)) {
     if (isHiddenAccount(p)) {
       throw new Error(
-        `Account "${p.slug}" is flagged isPrimary and hidden. The primary account is the subject of the landing page and must stay visible.`
+        `Account "${p.slug}" is flagged isPrimary and hidden. The primary account is the subject of the landing page and must stay visible.`,
       );
     }
   }

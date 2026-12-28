@@ -1,5 +1,5 @@
-import { IsIn, IsString, Length, Matches } from "class-validator";
-import { PLATFORMS } from "../riot/regions";
+import { IsIn, IsString, Length, Matches } from 'class-validator';
+import { PLATFORMS } from '../riot/regions';
 
 export class AccountParamsDto {
   @IsIn(PLATFORMS)
@@ -27,6 +27,6 @@ export class BaselineParamsDto extends AccountParamsDto {
   @Matches(/^[A-Za-z][A-Za-z0-9]{0,29}$/)
   championAlias!: string;
 
-  @IsIn(["TOP", "JUNGLE", "MIDDLE", "BOTTOM", "UTILITY"])
+  @IsIn(['TOP', 'JUNGLE', 'MIDDLE', 'BOTTOM', 'UTILITY'])
   role!: string;
 }

@@ -1,5 +1,5 @@
-import { excludeRemakes } from "./exclude-remakes.ts";
-import type { MatchSummary } from "./match.ts";
+import { excludeRemakes } from './exclude-remakes.ts';
+import type { MatchSummary } from './match.ts';
 
 export interface HourDayStat {
   hour: number; // 0-23
@@ -14,7 +14,7 @@ export interface TiltStats {
 }
 
 export interface Streak {
-  type: "win" | "loss";
+  type: 'win' | 'loss';
   count: number;
 }
 
@@ -42,9 +42,7 @@ export function computeHourDayStats(matches: MatchSummary[]): HourDayStat[] {
 }
 
 export function computeTiltStats(matches: MatchSummary[]): TiltStats {
-  const ordered = [...excludeRemakes(matches)].sort((a, b) =>
-    a.playedAt.localeCompare(b.playedAt)
-  );
+  const ordered = [...excludeRemakes(matches)].sort((a, b) => a.playedAt.localeCompare(b.playedAt));
   const stats: TiltStats = {
     afterWin: { games: 0, wins: 0 },
     afterLoss: { games: 0, wins: 0 },
@@ -76,5 +74,5 @@ export function computeStreak(matches: MatchSummary[]): Streak | null {
     else break;
   }
   if (count < 2) return null;
-  return { type: latest.win ? "win" : "loss", count };
+  return { type: latest.win ? 'win' : 'loss', count };
 }

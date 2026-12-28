@@ -1,20 +1,20 @@
-import { useIsOwner } from "@/auth/use-viewer";
-import { viewerScope, viewerScopedQuery } from "@/auth/viewer-scope";
-import { HttpError } from "@/lib/http-error";
-import { queryOptions, useQuery } from "@tanstack/react-query";
-import type { SteamGameScreenshots } from "@vyoh/shared";
+import { useIsOwner } from '@/auth/use-viewer';
+import { viewerScope, viewerScopedQuery } from '@/auth/viewer-scope';
+import { HttpError } from '@/lib/http-error';
+import { queryOptions, useQuery } from '@tanstack/react-query';
+import type { SteamGameScreenshots } from '@vyoh/shared';
 
-import { API_URL } from "@/lib/api-url";
+import { API_URL } from '@/lib/api-url';
 
 async function fetchGameScreenshots(appid: number): Promise<SteamGameScreenshots> {
   const res = await fetch(`${API_URL}/steam/game/${appid}/screenshots`, {
-    credentials: "include",
+    credentials: 'include',
   });
   if (!res.ok) {
     let message = `HTTP ${res.status}`;
     try {
       const body = (await res.json()) as { message?: string };
-      if (typeof body?.message === "string") message = body.message;
+      if (typeof body?.message === 'string') message = body.message;
     } catch {
       // not JSON — keep fallback
     }
@@ -31,16 +31,13 @@ async function fetchGameScreenshots(appid: number): Promise<SteamGameScreenshots
 // render the screenshots, so the network round-trip is pure waste.
 export function gameScreenshotsQueryOptions(appid: number, isOwner = false) {
   return queryOptions({
-    queryKey: ["steam", "game", appid, "screenshots", viewerScope(isOwner)],
+    queryKey: ['steam', 'game', appid, 'screenshots', viewerScope(isOwner)],
     queryFn: () => fetchGameScreenshots(appid),
     staleTime: 60 * 60 * 1_000,
     ...viewerScopedQuery,
   });
 }
 
-export function useGameScreenshots(
-  appid: number,
-  { enabled = true }: { enabled?: boolean } = {}
-) {
+export function useGameScreenshots(appid: number, { enabled = true }: { enabled?: boolean } = {}) {
   return useQuery({ ...gameScreenshotsQueryOptions(appid, useIsOwner()), enabled });
 }

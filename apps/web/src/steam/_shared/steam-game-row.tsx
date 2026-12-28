@@ -1,11 +1,11 @@
-import { SheenOverlay } from "@/components/sheen-overlay";
-import { cn } from "@/lib/utils";
+import { SheenOverlay } from '@/components/sheen-overlay';
+import { cn } from '@/lib/utils';
 import {
   makeHeroFallbackHandlers,
   steamLibraryHeroUrl,
   steamLibraryLogoUrl,
-} from "@/steam/_shared/steam-image";
-import { type ReactNode, type RefObject, useState } from "react";
+} from '@/steam/_shared/steam-image';
+import { type ReactNode, type RefObject, useState } from 'react';
 
 // Reusable Steam-native row shell. Composition mirrors Steam's own "Recent
 // Activity" tiles: the hero art covers the row full-bleed with a per-asset
@@ -120,9 +120,9 @@ export function SteamGameRowShell({
           // `perspective(...)` lives on :hover only — see comment on the
           // matching tile chrome in library-tile.tsx for the Safari
           // composite-layer rationale.
-          "relative isolate h-36 overflow-hidden rounded-lg border border-border/40 bg-card shadow-[0_2px_6px_-2px_rgba(0,0,0,0.4)] transition-[colors,box-shadow,transform] duration-500 ease-out @xl:h-40",
-          "group-hover/row:border-border group-hover/row:shadow-[0_18px_28px_-10px_rgba(0,0,0,0.7),0_10px_20px_-8px_rgba(255,255,255,0.1)] group-hover/row:transform-[perspective(900px)_rotateX(2deg)_rotateY(-1.5deg)_scale(1.005)]",
-          className
+          'relative isolate h-36 overflow-hidden rounded-lg border border-border/40 bg-card shadow-[0_2px_6px_-2px_rgba(0,0,0,0.4)] transition-[colors,box-shadow,transform] duration-500 ease-out @xl:h-40',
+          'group-hover/row:border-border group-hover/row:shadow-[0_18px_28px_-10px_rgba(0,0,0,0.7),0_10px_20px_-8px_rgba(255,255,255,0.1)] group-hover/row:transform-[perspective(900px)_rotateX(2deg)_rotateY(-1.5deg)_scale(1.005)]',
+          className,
         )}
       >
         {/* Full-bleed cover hero — `object-position` steered by the
@@ -138,9 +138,9 @@ export function SteamGameRowShell({
             src={steamLibraryHeroUrl(appid, assetTimestamp, flipHero)}
             alt=""
             aria-hidden
-            loading={priority ? "eager" : "lazy"}
+            loading={priority ? 'eager' : 'lazy'}
             decoding="async"
-            fetchPriority={priority ? "high" : undefined}
+            fetchPriority={priority ? 'high' : undefined}
             onLoad={heroHandlers.onLoad}
             onError={heroHandlers.onError}
             style={{ objectPosition: `${xPct}% ${yPct}%` }}
@@ -151,9 +151,9 @@ export function SteamGameRowShell({
               // strip CSS transforms from the captured pixels, so a
               // CSS-only flip would un-mirror during the morph animation
               // even though the static DOM still renders flipped.
-              "absolute inset-0 size-full object-cover transition-[opacity,transform] duration-600 ease-out",
-              "group-hover/row:scale-105",
-              heroLoaded ? "opacity-100" : "opacity-0"
+              'absolute inset-0 size-full object-cover transition-[opacity,transform] duration-600 ease-out',
+              'group-hover/row:scale-105',
+              heroLoaded ? 'opacity-100' : 'opacity-0',
             )}
           />
         )}
@@ -200,8 +200,8 @@ export function SteamGameRowShell({
                   // produce a roughly title-sized wordmark; drop-shadow
                   // keeps light wordmarks legible against bright art that
                   // the left-side dim doesn't fully tame (Pragmata, FC2).
-                  "max-h-16 max-w-64 object-contain object-left drop-shadow-lg transition-opacity duration-500 ease-out @xl:max-h-20 @xl:max-w-72",
-                  logoLoaded ? "opacity-100" : "opacity-0"
+                  'max-h-16 max-w-64 object-contain object-left drop-shadow-lg transition-opacity duration-500 ease-out @xl:max-h-20 @xl:max-w-72',
+                  logoLoaded ? 'opacity-100' : 'opacity-0',
                 )}
               />
             )}

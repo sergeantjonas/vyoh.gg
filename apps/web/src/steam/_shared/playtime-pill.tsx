@@ -1,4 +1,4 @@
-import { cn } from "@/lib/utils";
+import { cn } from '@/lib/utils';
 
 // Small inline pill for a single playtime fact — "Total · 13h" / "Recent · 2h".
 // Rendered in the game-detail header facts strip alongside the rating /
@@ -16,15 +16,15 @@ export function PlaytimePill({
 }: {
   label: string;
   value: string;
-  tone: "active" | "muted";
+  tone: 'active' | 'muted';
 }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-xs font-medium tabular-nums",
-        tone === "active"
-          ? "border-foreground/15 bg-foreground/5 text-foreground/85"
-          : "border-foreground/10 bg-transparent text-muted-foreground/70"
+        'inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-xs font-medium tabular-nums',
+        tone === 'active'
+          ? 'border-foreground/15 bg-foreground/5 text-foreground/85'
+          : 'border-foreground/10 bg-transparent text-muted-foreground/70',
       )}
     >
       <span className="opacity-70">{label}</span>

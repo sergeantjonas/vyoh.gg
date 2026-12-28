@@ -4,7 +4,7 @@ const COMMENT = /--[^\n]*|\/\*[\s\S]*?\*\//.source;
 const QUOTED =
   /(?<![\w$])[eE]'(?:[^'\\]|\\[\s\S]|'')*'|'(?:[^']|'')*'|"(?:[^"]|"")*"|(?<![\w$])(?<tag>\$(?:[A-Za-z_]\w*)?\$)[\s\S]*?\k<tag>/
     .source;
-const NOT_CODE = new RegExp(`(?<comment>${COMMENT})|${QUOTED}`, "g");
+const NOT_CODE = new RegExp(`(?<comment>${COMMENT})|${QUOTED}`, 'g');
 
 const ENDS_OR_STARTS_ONE =
   /^(?:BEGIN|START\s+TRANSACTION|COMMIT|END|ROLLBACK|ABORT|PREPARE\s+TRANSACTION)\b/i;
@@ -21,17 +21,17 @@ export function hasOwnTransaction(sql: string): boolean {
       const { comment } = rest.at(-1) as { comment?: string };
       if (comment === undefined) return "''";
       // Postgres counts these, and the pattern above ends at the first one.
-      hasNestedComment ||= comment.lastIndexOf("/*") > 0 && !comment.startsWith("--");
-      return " ";
+      hasNestedComment ||= comment.lastIndexOf('/*') > 0 && !comment.startsWith('--');
+      return ' ';
     })
-    .split(";")
+    .split(';')
     .map((statement) => statement.trim())
     .filter(Boolean);
   return (
     !hasNestedComment &&
     statements.length > 2 &&
-    /^BEGIN$/i.test(statements[0] ?? "") &&
-    /^COMMIT$/i.test(statements.at(-1) ?? "") &&
+    /^BEGIN$/i.test(statements[0] ?? '') &&
+    /^COMMIT$/i.test(statements.at(-1) ?? '') &&
     !statements.slice(1, -1).some((statement) => ENDS_OR_STARTS_ONE.test(statement))
   );
 }

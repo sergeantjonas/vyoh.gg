@@ -11,7 +11,7 @@
  * shortest → longest so the response can be rendered as a column chart
  * without re-sorting on the web.
  */
-export type SessionLengthBucketLabel = "<30m" | "30m–1h" | "1h–2h" | "2h–4h" | "4h+";
+export type SessionLengthBucketLabel = '<30m' | '30m–1h' | '1h–2h' | '2h–4h' | '4h+';
 
 export interface HomeSessionLengthsBucket {
   label: SessionLengthBucketLabel;

@@ -20,27 +20,27 @@
  */
 export type ErrorTier =
   /** router.tsx's outermost boundary, or a failed root loader: no shell left. */
-  | "app-root"
+  | 'app-root'
   /**
    * __root's <Outlet> boundary. Rarer than it looks: the router wraps every
    * match in its own catch boundary, so a throw inside a route component is
    * caught there and tagged `route`. This one sees only what throws between
    * the Outlet and the match.
    */
-  | "page"
+  | 'page'
   /** A single fragile leaf — a chart, the splash backdrop — failing small. */
-  | "widget"
+  | 'widget'
   /** A rejected route loader, or a throw inside a route component. */
-  | "route"
+  | 'route'
   /** A failed mutation: an owner-initiated write that did not happen. */
-  | "mutation"
+  | 'mutation'
   /**
    * A query that failed before it held data, on a path the api cannot have
    * reported: unreachable, unparseable, or a throw in the query function. Also
    * where a blocking loader's failure usually lands, since this report goes
    * first and dedupe drops the `route` repeat.
    */
-  | "query";
+  | 'query';
 
 export function reportError(error: unknown, tier: ErrorTier): void {
   // Vite substitutes a literal here per build, so the dynamic import below is
@@ -50,7 +50,7 @@ export function reportError(error: unknown, tier: ErrorTier): void {
   // `@sentry/react` inside Node.
   if (import.meta.env.SSR) return;
 
-  void import("../instrument")
+  void import('../instrument')
     .then(({ captureAppError }) => {
       captureAppError(error, tier);
     })

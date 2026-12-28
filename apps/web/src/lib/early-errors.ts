@@ -32,7 +32,7 @@ export interface EarlyErrorBuffer {
  * `PromiseRejectionEvent` is absent in happy-dom, where the tests run.
  */
 function isEarlyError(event: Event): event is EarlyError {
-  return "reason" in event || "error" in event || "message" in event;
+  return 'reason' in event || 'error' in event || 'message' in event;
 }
 
 /**
@@ -41,12 +41,12 @@ function isEarlyError(event: Event): event is EarlyError {
  * script, where the message is all there is.
  */
 export function earlyErrorValue(event: EarlyError): unknown {
-  if ("reason" in event) return event.reason;
+  if ('reason' in event) return event.reason;
   if (event.error) return event.error;
   // No error object means no stack, and the SDK's own handler would have
   // synthesised a frame from these three. Folding them into the message keeps
   // the only location there is rather than reporting a bare sentence.
-  const at = event.filename ? ` (${event.filename}:${event.lineno}:${event.colno})` : "";
+  const at = event.filename ? ` (${event.filename}:${event.lineno}:${event.colno})` : '';
   return `${event.message}${at}`;
 }
 
@@ -68,10 +68,8 @@ export const BENIGN_ERROR_PATTERNS: readonly RegExp[] = [/^ResizeObserver loop/]
 function isBenign(event: EarlyError): boolean {
   // A real throw carries an `error` object worth reporting whatever its message
   // says; these notices never do, so the absence is part of the match.
-  const message = "message" in event && !event.error ? event.message : undefined;
-  return (
-    typeof message === "string" && BENIGN_ERROR_PATTERNS.some((p) => p.test(message))
-  );
+  const message = 'message' in event && !event.error ? event.message : undefined;
+  return typeof message === 'string' && BENIGN_ERROR_PATTERNS.some((p) => p.test(message));
 }
 
 /**
@@ -88,8 +86,8 @@ export function bufferEarlyErrors(target: EventTarget, limit = 10): EarlyErrorBu
     held.push(event);
   };
 
-  target.addEventListener("error", capture);
-  target.addEventListener("unhandledrejection", capture);
+  target.addEventListener('error', capture);
+  target.addEventListener('unhandledrejection', capture);
 
   return {
     drain: () => {
@@ -98,8 +96,8 @@ export function bufferEarlyErrors(target: EventTarget, limit = 10): EarlyErrorBu
       return out;
     },
     stop: () => {
-      target.removeEventListener("error", capture);
-      target.removeEventListener("unhandledrejection", capture);
+      target.removeEventListener('error', capture);
+      target.removeEventListener('unhandledrejection', capture);
     },
   };
 }

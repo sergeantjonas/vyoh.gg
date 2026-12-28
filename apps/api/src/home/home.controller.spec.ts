@@ -1,18 +1,18 @@
-import { describe, expect, it, vi } from "vitest";
-import type { HomeActivityIntensityService } from "./home-activity-intensity.service";
-import type { HomeChronotypeService } from "./home-chronotype.service";
-import type { HomeDaySplitService } from "./home-day-split.service";
-import type { HomeFirstPlayedService } from "./home-first-played.service";
-import type { HomeLifetimeTotalsService } from "./home-lifetime-totals.service";
-import type { HomeSessionLengthsService } from "./home-session-lengths.service";
-import type { HomeTodayService } from "./home-today.service";
-import type { HomeWeeklyTotalsService } from "./home-weekly-totals.service";
-import { HomeController } from "./home.controller";
+import { describe, expect, it, vi } from 'vitest';
+import type { HomeActivityIntensityService } from './home-activity-intensity.service';
+import type { HomeChronotypeService } from './home-chronotype.service';
+import type { HomeDaySplitService } from './home-day-split.service';
+import type { HomeFirstPlayedService } from './home-first-played.service';
+import type { HomeLifetimeTotalsService } from './home-lifetime-totals.service';
+import type { HomeSessionLengthsService } from './home-session-lengths.service';
+import type { HomeTodayService } from './home-today.service';
+import type { HomeWeeklyTotalsService } from './home-weekly-totals.service';
+import { HomeController } from './home.controller';
 
 function makeController() {
   const chronotype = { getChronotype: vi.fn().mockResolvedValue({ buckets: [] }) };
   const weekly = { getWeeklyTotals: vi.fn().mockResolvedValue({ totals: [] }) };
-  const first = { getFirstPlayed: vi.fn().mockResolvedValue({ kind: "none" }) };
+  const first = { getFirstPlayed: vi.fn().mockResolvedValue({ kind: 'none' }) };
   const day = { getDaySplit: vi.fn().mockResolvedValue({ weekday: 0, weekend: 0 }) };
   const sessions = { getSessionLengths: vi.fn().mockResolvedValue({ buckets: [] }) };
   const activity = {
@@ -21,7 +21,7 @@ function makeController() {
       steamMinutesToday: 0,
       intensity: 0,
       asOf: new Date().toISOString(),
-      timeZone: "Europe/Brussels",
+      timeZone: 'Europe/Brussels',
     }),
   };
   const lifetime = {
@@ -46,7 +46,7 @@ function makeController() {
       steamMinutes: 0,
       achievementUnlocks: 0,
       asOf: new Date().toISOString(),
-      timeZone: "Europe/Brussels",
+      timeZone: 'Europe/Brussels',
     }),
   };
   return {
@@ -58,7 +58,7 @@ function makeController() {
       sessions as unknown as HomeSessionLengthsService,
       activity as unknown as HomeActivityIntensityService,
       lifetime as unknown as HomeLifetimeTotalsService,
-      today as unknown as HomeTodayService
+      today as unknown as HomeTodayService,
     ),
     chronotype,
     weekly,
@@ -71,50 +71,50 @@ function makeController() {
   };
 }
 
-describe("HomeController", () => {
-  it("getChronotype forwards count to the service", async () => {
+describe('HomeController', () => {
+  it('getChronotype forwards count to the service', async () => {
     const { controller, chronotype } = makeController();
     await controller.getChronotype(100);
     expect(chronotype.getChronotype).toHaveBeenCalledWith(100);
   });
 
-  it("getWeeklyTotals delegates to the weekly-totals service", async () => {
+  it('getWeeklyTotals delegates to the weekly-totals service', async () => {
     const { controller, weekly } = makeController();
     await controller.getWeeklyTotals();
     expect(weekly.getWeeklyTotals).toHaveBeenCalled();
   });
 
-  it("getFirstPlayed delegates to the first-played service", async () => {
+  it('getFirstPlayed delegates to the first-played service', async () => {
     const { controller, first } = makeController();
     await controller.getFirstPlayed();
     expect(first.getFirstPlayed).toHaveBeenCalled();
   });
 
-  it("getDaySplit delegates to the day-split service", async () => {
+  it('getDaySplit delegates to the day-split service', async () => {
     const { controller, day } = makeController();
     await controller.getDaySplit();
     expect(day.getDaySplit).toHaveBeenCalled();
   });
 
-  it("getSessionLengths delegates to the session-lengths service", async () => {
+  it('getSessionLengths delegates to the session-lengths service', async () => {
     const { controller, sessions } = makeController();
     await controller.getSessionLengths();
     expect(sessions.getSessionLengths).toHaveBeenCalled();
   });
 
-  it("getActivityIntensity delegates to the activity-intensity service", async () => {
+  it('getActivityIntensity delegates to the activity-intensity service', async () => {
     const { controller, activity } = makeController();
     await controller.getActivityIntensity();
     expect(activity.getActivityIntensity).toHaveBeenCalled();
   });
 
-  it("getLifetimeTotals delegates to the lifetime-totals service", async () => {
+  it('getLifetimeTotals delegates to the lifetime-totals service', async () => {
     const { controller, lifetime } = makeController();
     await controller.getLifetimeTotals();
     expect(lifetime.getLifetimeTotals).toHaveBeenCalled();
   });
 
-  it("getToday delegates to the today service", async () => {
+  it('getToday delegates to the today service', async () => {
     const { controller, today } = makeController();
     await controller.getToday();
     expect(today.getToday).toHaveBeenCalled();

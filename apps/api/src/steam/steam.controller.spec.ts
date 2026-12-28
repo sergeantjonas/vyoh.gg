@@ -1,5 +1,5 @@
-import { NotFoundException } from "@nestjs/common";
-import { Test } from "@nestjs/testing";
+import { NotFoundException } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
 import type {
   SteamLibrarySummary,
   SteamPlatformMix,
@@ -10,23 +10,23 @@ import type {
   SteamTagCatalog,
   SteamUpcoming,
   SteamWishlist,
-} from "@vyoh/shared";
-import { NO_CURATION } from "@vyoh/shared";
-import { describe, expect, it, vi } from "vitest";
-import { AuthService } from "../auth/auth.service";
-import { SteamAchievementsService } from "./achievements/achievements.service";
-import { SteamTagService } from "./enrichment/tag.service";
-import { SteamGameCurationService } from "./library/game-curation.service";
-import { SteamGameRecapService } from "./library/game-recap.service";
-import { SteamOwnedGamesService } from "./library/owned-games.service";
-import { SteamPortraitService } from "./portrait/portrait.service";
-import { SteamPlayerStateService } from "./presence/player-state.service";
-import { SteamSessionsService } from "./presence/sessions.service";
-import { SteamChronotypeService } from "./presence/steam-chronotype.service";
-import { SteamController } from "./steam.controller";
-import { SteamService } from "./steam.service";
-import { SteamUpcomingService } from "./store/upcoming.service";
-import { SteamWishlistHeroService } from "./store/wishlist-hero.service";
+} from '@vyoh/shared';
+import { NO_CURATION } from '@vyoh/shared';
+import { describe, expect, it, vi } from 'vitest';
+import { AuthService } from '../auth/auth.service';
+import { SteamAchievementsService } from './achievements/achievements.service';
+import { SteamTagService } from './enrichment/tag.service';
+import { SteamGameCurationService } from './library/game-curation.service';
+import { SteamGameRecapService } from './library/game-recap.service';
+import { SteamOwnedGamesService } from './library/owned-games.service';
+import { SteamPortraitService } from './portrait/portrait.service';
+import { SteamPlayerStateService } from './presence/player-state.service';
+import { SteamSessionsService } from './presence/sessions.service';
+import { SteamChronotypeService } from './presence/steam-chronotype.service';
+import { SteamController } from './steam.controller';
+import { SteamService } from './steam.service';
+import { SteamUpcomingService } from './store/upcoming.service';
+import { SteamWishlistHeroService } from './store/wishlist-hero.service';
 
 // An empty overlay, so these delegation tests keep asserting what they always
 // did. The filtering itself is owned by each service's own spec and by the
@@ -37,14 +37,14 @@ const CURATION_STUB = {
   getCuration: vi.fn().mockResolvedValue(NO_CURATION),
 };
 
-describe("SteamController", () => {
-  it("delegates to SteamService.getOwnerSummary", async () => {
+describe('SteamController', () => {
+  it('delegates to SteamService.getOwnerSummary', async () => {
     const summary: SteamSummary = {
-      steamId: "76561198020053778",
-      personaName: "Vyoh",
-      profileUrl: "https://steamcommunity.com/id/vyoh/",
-      avatarUrl: "https://example.com/avatar_full.jpg",
-      privacyPrereqs: { profilePublic: true, gameDetailsPublic: "unknown" },
+      steamId: '76561198020053778',
+      personaName: 'Vyoh',
+      profileUrl: 'https://steamcommunity.com/id/vyoh/',
+      avatarUrl: 'https://example.com/avatar_full.jpg',
+      privacyPrereqs: { profilePublic: true, gameDetailsPublic: 'unknown' },
     };
     const stub = vi.fn().mockResolvedValue(summary);
 
@@ -74,16 +74,16 @@ describe("SteamController", () => {
     expect(stub).toHaveBeenCalledOnce();
   });
 
-  it("delegates to SteamService.getOwnerWishlist", async () => {
+  it('delegates to SteamService.getOwnerWishlist', async () => {
     const wishlist: SteamWishlist = {
-      steamId: "76561198020053778",
+      steamId: '76561198020053778',
       items: [
         {
           appid: 214490,
-          name: "Alien: Isolation",
+          name: 'Alien: Isolation',
           dateAdded: 1466884835,
           priority: 2,
-          storeUrl: "https://store.steampowered.com/app/214490/Alien_Isolation/",
+          storeUrl: 'https://store.steampowered.com/app/214490/Alien_Isolation/',
           releaseDate: 1412899200,
           comingSoon: false,
         },
@@ -118,18 +118,18 @@ describe("SteamController", () => {
     expect(stub).toHaveBeenCalledOnce();
   });
 
-  it("delegates to SteamUpcomingService.getUpcoming", async () => {
+  it('delegates to SteamUpcomingService.getUpcoming', async () => {
     const upcoming: SteamUpcoming = {
-      steamId: "76561198020053778",
+      steamId: '76561198020053778',
       items: [
         {
           appid: 2584270,
-          name: "Mortal Shell II",
-          storeUrl: "https://store.steampowered.com/app/2584270/",
+          name: 'Mortal Shell II',
+          storeUrl: 'https://store.steampowered.com/app/2584270/',
           releaseDate: 1787184000,
           comingSoon: true,
           dateAdded: 1753920000,
-          source: "owned",
+          source: 'owned',
         },
       ],
       fetchedAt: 1715688000000,
@@ -162,11 +162,11 @@ describe("SteamController", () => {
     expect(stub).toHaveBeenCalledOnce();
   });
 
-  it("delegates to SteamWishlistHeroService.getHeroMeta with the parsed appid", async () => {
+  it('delegates to SteamWishlistHeroService.getHeroMeta with the parsed appid', async () => {
     const meta = {
       appid: 1904610,
-      dominantHex: "#8b1e1e",
-      shortDescription: "A bleak action RPG.",
+      dominantHex: '#8b1e1e',
+      shortDescription: 'A bleak action RPG.',
       steamDeckCompat: 3,
       platformWindows: true,
       platformMac: false,
@@ -202,12 +202,12 @@ describe("SteamController", () => {
     expect(stub).toHaveBeenCalledWith(1904610, NO_CURATION);
   });
 
-  it("delegates to SteamOwnedGamesService.getLibrarySummary", async () => {
+  it('delegates to SteamOwnedGamesService.getLibrarySummary', async () => {
     const summary: SteamLibrarySummary = {
       ownedCount: 142,
       everLaunchedCount: 88,
       untouchedCount: 54,
-      lastSyncedAt: "2026-05-14T00:00:00.000Z",
+      lastSyncedAt: '2026-05-14T00:00:00.000Z',
     };
     const stub = vi.fn().mockResolvedValue(summary);
 
@@ -237,16 +237,16 @@ describe("SteamController", () => {
     expect(stub).toHaveBeenCalledOnce();
   });
 
-  it("delegates to SteamPortraitService.getPortrait", async () => {
+  it('delegates to SteamPortraitService.getPortrait', async () => {
     const portrait: SteamPortrait = {
       lifetime: {
         genres: [
           {
-            tag: "Souls-like",
+            tag: 'Souls-like',
             minutes: 42_000,
             share: 0.3,
             gameCount: 15,
-            examples: [{ appid: 1245620, name: "ELDEN RING", minutes: 26_040 }],
+            examples: [{ appid: 1245620, name: 'ELDEN RING', minutes: 26_040 }],
           },
         ],
         distributedMinutes: 141_000,
@@ -265,8 +265,8 @@ describe("SteamController", () => {
       backlog: {
         pick: {
           appid: 1627720,
-          name: "Lies of P",
-          matched: ["Souls-like"],
+          name: 'Lies of P',
+          matched: ['Souls-like'],
           genreCount: 2,
           score: 0.3,
           minutes: 0,
@@ -280,7 +280,7 @@ describe("SteamController", () => {
           count: 11,
           totalMinutes: 265,
           medianMinutes: 22,
-          quickest: [{ appid: 1113560, name: "NieR Replicant", minutes: 1 }],
+          quickest: [{ appid: 1113560, name: 'NieR Replicant', minutes: 1 }],
           fingerprint: {
             genres: [],
             distributedMinutes: 0,
@@ -298,7 +298,7 @@ describe("SteamController", () => {
         medianCompletion: 0.42,
         finished: [],
       },
-      lastSyncedAt: "2026-08-02T00:00:00.000Z",
+      lastSyncedAt: '2026-08-02T00:00:00.000Z',
     };
     const stub = vi.fn().mockResolvedValue(portrait);
 
@@ -326,15 +326,15 @@ describe("SteamController", () => {
     expect(stub).toHaveBeenCalledOnce();
   });
 
-  it("delegates to SteamOwnedGamesService.getPlatformMix", async () => {
+  it('delegates to SteamOwnedGamesService.getPlatformMix', async () => {
     const mix: SteamPlatformMix = {
       totalMinutes: 12_000,
       windowsMinutes: 9_500,
       macMinutes: 0,
       linuxMinutes: 500,
       deckMinutes: 2_000,
-      dominantPlatform: "windows",
-      lastSyncedAt: "2026-05-14T00:00:00.000Z",
+      dominantPlatform: 'windows',
+      lastSyncedAt: '2026-05-14T00:00:00.000Z',
     };
     const stub = vi.fn().mockResolvedValue(mix);
 
@@ -364,13 +364,13 @@ describe("SteamController", () => {
     expect(stub).toHaveBeenCalledOnce();
   });
 
-  it("delegates to SteamTagService.getCatalog", async () => {
+  it('delegates to SteamTagService.getCatalog', async () => {
     const catalog: SteamTagCatalog = {
       tags: [
-        { id: 1625, name: "Platformer" },
-        { id: 1628, name: "Metroidvania" },
+        { id: 1625, name: 'Platformer' },
+        { id: 1628, name: 'Metroidvania' },
       ],
-      lastSyncedAt: "2026-05-15T00:00:00.000Z",
+      lastSyncedAt: '2026-05-15T00:00:00.000Z',
     };
     const stub = vi.fn().mockResolvedValue(catalog);
 
@@ -400,7 +400,7 @@ describe("SteamController", () => {
     expect(stub).toHaveBeenCalledOnce();
   });
 
-  it("delegates to SteamAchievementsService.getGameAchievements", async () => {
+  it('delegates to SteamAchievementsService.getGameAchievements', async () => {
     const payload = {
       appid: 367520,
       achievements: [],
@@ -437,7 +437,7 @@ describe("SteamController", () => {
     expect(stub).toHaveBeenCalledWith(367520);
   });
 
-  it("delegates to SteamAchievementsService.getRecentUnlocks", async () => {
+  it('delegates to SteamAchievementsService.getRecentUnlocks', async () => {
     const payload = { unlocks: [] };
     const stub = vi.fn().mockResolvedValue(payload);
 
@@ -467,16 +467,16 @@ describe("SteamController", () => {
     expect(stub).toHaveBeenCalledWith(8, NO_CURATION);
   });
 
-  it("delegates to SteamPlayerStateService.getPlayerState", async () => {
+  it('delegates to SteamPlayerStateService.getPlayerState', async () => {
     const state: SteamPlayerState = {
-      steamId: "76561198020053778",
-      personaName: "Vyoh",
-      avatarUrl: "https://example.com/avatar_full.jpg",
-      personaState: "online",
+      steamId: '76561198020053778',
+      personaName: 'Vyoh',
+      avatarUrl: 'https://example.com/avatar_full.jpg',
+      personaState: 'online',
       profileVisibility: 3,
-      currentGame: { appid: 730, name: "Counter-Strike 2" },
+      currentGame: { appid: 730, name: 'Counter-Strike 2' },
       currentGamePlaytimeForeverMinutes: 4_320,
-      lastPolledAt: "2026-05-16T00:00:00.000Z",
+      lastPolledAt: '2026-05-16T00:00:00.000Z',
     };
     const stub = vi.fn().mockResolvedValue(state);
 
@@ -506,7 +506,7 @@ describe("SteamController", () => {
     expect(stub).toHaveBeenCalledOnce();
   });
 
-  it("delegates to SteamOwnedGamesService.getOwnedGames", async () => {
+  it('delegates to SteamOwnedGamesService.getOwnedGames', async () => {
     const payload = { totalCount: 0, games: [], lastSyncedAt: null } as unknown;
     const stub = vi.fn().mockResolvedValue(payload);
     const moduleRef = await Test.createTestingModule({
@@ -534,7 +534,7 @@ describe("SteamController", () => {
     expect(stub).toHaveBeenCalledOnce();
   });
 
-  it("delegates to SteamAchievementsService.getCrossGameRarest with caller-supplied limit", async () => {
+  it('delegates to SteamAchievementsService.getCrossGameRarest with caller-supplied limit', async () => {
     const payload = { unlocks: [] };
     const stub = vi.fn().mockResolvedValue(payload);
     const moduleRef = await Test.createTestingModule({
@@ -562,7 +562,7 @@ describe("SteamController", () => {
     expect(stub).toHaveBeenCalledWith(12, NO_CURATION);
   });
 
-  it("delegates to SteamAchievementsService.getLibraryCompletion", async () => {
+  it('delegates to SteamAchievementsService.getLibraryCompletion', async () => {
     const payload = { games: [] } as unknown;
     const stub = vi.fn().mockResolvedValue(payload);
     const moduleRef = await Test.createTestingModule({
@@ -590,7 +590,7 @@ describe("SteamController", () => {
     expect(stub).toHaveBeenCalledOnce();
   });
 
-  it("delegates to SteamAchievementsService.getCompletionCandidates", async () => {
+  it('delegates to SteamAchievementsService.getCompletionCandidates', async () => {
     const payload = { candidates: [] } as unknown;
     const stub = vi.fn().mockResolvedValue(payload);
     const moduleRef = await Test.createTestingModule({
@@ -621,7 +621,7 @@ describe("SteamController", () => {
     expect(stub).toHaveBeenCalledOnce();
   });
 
-  it("delegates to SteamAchievementsService.getUnlockTimeline for a given appid", async () => {
+  it('delegates to SteamAchievementsService.getUnlockTimeline for a given appid', async () => {
     const payload = { appid: 730, unlocks: [] } as unknown;
     const stub = vi.fn().mockResolvedValue(payload);
     const moduleRef = await Test.createTestingModule({
@@ -649,7 +649,7 @@ describe("SteamController", () => {
     expect(stub).toHaveBeenCalledWith(730);
   });
 
-  it("delegates to SteamChronotypeService.getChronotype with the parsed count param", async () => {
+  it('delegates to SteamChronotypeService.getChronotype with the parsed count param', async () => {
     const payload = { buckets: [] } as unknown;
     const stub = vi.fn().mockResolvedValue(payload);
     const moduleRef = await Test.createTestingModule({
@@ -677,8 +677,8 @@ describe("SteamController", () => {
     expect(stub).toHaveBeenCalledWith(250);
   });
 
-  it("delegates to SteamGameRecapService.getGameRecap for a given appid", async () => {
-    const payload = { appid: 367520, name: "Hollow Knight" } as unknown;
+  it('delegates to SteamGameRecapService.getGameRecap for a given appid', async () => {
+    const payload = { appid: 367520, name: 'Hollow Knight' } as unknown;
     const stub = vi.fn().mockResolvedValue(payload);
 
     const moduleRef = await Test.createTestingModule({
@@ -707,7 +707,7 @@ describe("SteamController", () => {
     expect(stub).toHaveBeenCalledWith(367520, NO_CURATION);
   });
 
-  it("translates a null player-state into a NotFoundException", async () => {
+  it('translates a null player-state into a NotFoundException', async () => {
     const stub = vi.fn().mockResolvedValue(null);
 
     const moduleRef = await Test.createTestingModule({
@@ -732,13 +732,11 @@ describe("SteamController", () => {
     }).compile();
 
     const controller = moduleRef.get(SteamController);
-    await expect(controller.getPlayerState(false)).rejects.toBeInstanceOf(
-      NotFoundException
-    );
+    await expect(controller.getPlayerState(false)).rejects.toBeInstanceOf(NotFoundException);
   });
 
-  it("delegates to SteamOwnedGamesService.getOwnedGame with the parsed appid", async () => {
-    const game = { appid: 440, name: "Team Fortress 2" } as unknown;
+  it('delegates to SteamOwnedGamesService.getOwnedGame with the parsed appid', async () => {
+    const game = { appid: 440, name: 'Team Fortress 2' } as unknown;
     const stub = vi.fn().mockResolvedValue(game);
     const moduleRef = await Test.createTestingModule({
       controllers: [SteamController],
@@ -763,7 +761,7 @@ describe("SteamController", () => {
     expect(stub).toHaveBeenCalledWith(440, NO_CURATION);
   });
 
-  it("answers 404 for a game row the viewer cannot see", async () => {
+  it('answers 404 for a game row the viewer cannot see', async () => {
     const stub = vi.fn().mockResolvedValue(null);
     const moduleRef = await Test.createTestingModule({
       controllers: [SteamController],
@@ -784,23 +782,21 @@ describe("SteamController", () => {
       ],
     }).compile();
     const controller = moduleRef.get(SteamController);
-    await expect(controller.getOwnedGame(440, false)).rejects.toBeInstanceOf(
-      NotFoundException
-    );
+    await expect(controller.getOwnedGame(440, false)).rejects.toBeInstanceOf(NotFoundException);
   });
 
   it("delegates to SteamSessionsService.getSessions with the viewer's curation", async () => {
     const sessions: SteamSessions = {
       window: {
-        from: "2026-06-22T00:00:00.000Z",
-        to: "2026-09-14T00:00:00.000Z",
+        from: '2026-06-22T00:00:00.000Z',
+        to: '2026-09-14T00:00:00.000Z',
         observedSince: null,
         sessionCount: 0,
       },
       live: null,
       sessions: [],
       hourMatrix: [],
-      timeZone: "Europe/Brussels",
+      timeZone: 'Europe/Brussels',
       perGame: [],
       milestones: [],
       records: {

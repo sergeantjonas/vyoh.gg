@@ -1,21 +1,21 @@
-import { render } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { render } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock("motion/react", async () => {
-  const actual = await vi.importActual<typeof import("motion/react")>("motion/react");
+vi.mock('motion/react', async () => {
+  const actual = await vi.importActual<typeof import('motion/react')>('motion/react');
   return {
     ...actual,
     useReducedMotion: vi.fn(() => false),
   };
 });
 
-import { useReducedMotion } from "motion/react";
+import { useReducedMotion } from 'motion/react';
 
-import { ChapterContainer } from "./chapter-container";
+import { ChapterContainer } from './chapter-container';
 
 const useReducedMotionMock = vi.mocked(useReducedMotion);
 
-describe("ChapterContainer", () => {
+describe('ChapterContainer', () => {
   beforeEach(() => {
     useReducedMotionMock.mockReturnValue(false);
   });
@@ -24,52 +24,52 @@ describe("ChapterContainer", () => {
     useReducedMotionMock.mockReset();
   });
 
-  it("renders its children inside the sticky pin wrapper", () => {
+  it('renders its children inside the sticky pin wrapper', () => {
     const { container } = render(
       <ChapterContainer slug="ahri">
         <div data-testid="content">content</div>
-      </ChapterContainer>
+      </ChapterContainer>,
     );
     const section = container.querySelector("[data-chapter='ahri']");
     expect(section).toBeTruthy();
-    const pin = section?.querySelector("[data-chapter-pin]");
+    const pin = section?.querySelector('[data-chapter-pin]');
     expect(pin).toBeTruthy();
     expect(pin?.querySelector("[data-testid='content']")).toBeTruthy();
   });
 
-  it("applies the pin-viewports height to the outer section", () => {
+  it('applies the pin-viewports height to the outer section', () => {
     const { container } = render(
       <ChapterContainer pinViewports={1.5}>
         <div />
-      </ChapterContainer>
+      </ChapterContainer>,
     );
-    const section = container.querySelector("section") as HTMLElement | null;
-    expect(section?.style.height).toBe("calc(1.5 * 100dvh)");
-    expect(section?.getAttribute("data-pin")).toBe("on");
+    const section = container.querySelector('section') as HTMLElement | null;
+    expect(section?.style.height).toBe('calc(1.5 * 100dvh)');
+    expect(section?.getAttribute('data-pin')).toBe('on');
   });
 
-  it("collapses the pin under reduced motion — no fixed height, no sticky", () => {
+  it('collapses the pin under reduced motion — no fixed height, no sticky', () => {
     useReducedMotionMock.mockReturnValue(true);
     const { container } = render(
       <ChapterContainer pinViewports={2}>
         <div />
-      </ChapterContainer>
+      </ChapterContainer>,
     );
-    const section = container.querySelector("section") as HTMLElement | null;
-    expect(section?.style.height).toBe("");
-    expect(section?.getAttribute("data-pin")).toBe("off");
-    const pin = container.querySelector("[data-chapter-pin]") as HTMLElement | null;
-    expect(pin?.className).not.toContain("sticky");
-    expect(pin?.className).not.toContain("h-dvh");
+    const section = container.querySelector('section') as HTMLElement | null;
+    expect(section?.style.height).toBe('');
+    expect(section?.getAttribute('data-pin')).toBe('off');
+    const pin = container.querySelector('[data-chapter-pin]') as HTMLElement | null;
+    expect(pin?.className).not.toContain('sticky');
+    expect(pin?.className).not.toContain('h-dvh');
   });
 
-  it("forwards aria-label to the section landmark when provided", () => {
+  it('forwards aria-label to the section landmark when provided', () => {
     const { container } = render(
       <ChapterContainer ariaLabel="Your Ahri">
         <div />
-      </ChapterContainer>
+      </ChapterContainer>,
     );
-    const section = container.querySelector("section");
-    expect(section?.getAttribute("aria-label")).toBe("Your Ahri");
+    const section = container.querySelector('section');
+    expect(section?.getAttribute('aria-label')).toBe('Your Ahri');
   });
 });

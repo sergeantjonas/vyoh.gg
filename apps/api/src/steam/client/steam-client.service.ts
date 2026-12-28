@@ -1,7 +1,7 @@
-import { Injectable, Logger } from "@nestjs/common";
-import { requireEnv } from "../../env";
-import { composeAchievementIconUrl } from "./achievement-icon-url";
-import { SteamRateLimiterService } from "./rate-limiter.service";
+import { Injectable, Logger } from '@nestjs/common';
+import { requireEnv } from '../../env';
+import { composeAchievementIconUrl } from './achievement-icon-url';
+import { SteamRateLimiterService } from './rate-limiter.service';
 import type {
   SteamAppDetailsResponse,
   SteamGameAchievementSchema,
@@ -26,25 +26,25 @@ import type {
   SteamStoreItemRaw,
   SteamTagListItemRaw,
   SteamWishlistItemRaw,
-} from "./types";
+} from './types';
 
-const STEAM_API_BASE = "https://api.steampowered.com";
-const STEAM_STORE_BASE = "https://store.steampowered.com";
+const STEAM_API_BASE = 'https://api.steampowered.com';
+const STEAM_STORE_BASE = 'https://store.steampowered.com';
 const FETCH_TIMEOUT_MS = 10_000;
 
 export type SteamPlayerAchievementsResult =
-  | { status: "ok"; achievements: SteamPlayerAchievementRaw[] }
-  | { status: "no-stats" }
-  | { status: "private" };
+  | { status: 'ok'; achievements: SteamPlayerAchievementRaw[] }
+  | { status: 'no-stats' }
+  | { status: 'private' };
 
 export class SteamClientError extends Error {
   constructor(
     message: string,
     readonly status: number,
-    readonly path: string
+    readonly path: string,
   ) {
     super(message);
-    this.name = "SteamClientError";
+    this.name = 'SteamClientError';
   }
 }
 
@@ -54,11 +54,11 @@ export class SteamClientService {
   private readonly apiKey: string;
 
   constructor(private readonly limiter: SteamRateLimiterService) {
-    this.apiKey = requireEnv("STEAM_API_KEY");
+    this.apiKey = requireEnv('STEAM_API_KEY');
   }
 
   async getPlayerSummary(steamId: string): Promise<SteamPlayerRaw | null> {
-    return this.limiter.schedule("player-summaries", async () => {
+    return this.limiter.schedule('player-summaries', async () => {
       const path = `/ISteamUser/GetPlayerSummaries/v0002/?key=${encodeURIComponent(this.apiKey)}&steamids=${encodeURIComponent(steamId)}`;
       const data = await this.fetchJson<SteamGetPlayerSummariesResponse>(path);
       // Empty `players` means the SteamID didn't resolve to a public profile in a way
@@ -69,9 +69,9 @@ export class SteamClientService {
   }
 
   async getProfileItemsEquipped(
-    steamId: string
-  ): Promise<SteamGetProfileItemsEquippedResponse["response"]> {
-    return this.limiter.schedule("profile-items-equipped", async () => {
+    steamId: string,
+  ): Promise<SteamGetProfileItemsEquippedResponse['response']> {
+    return this.limiter.schedule('profile-items-equipped', async () => {
       const path = `/IPlayerService/GetProfileItemsEquipped/v1/?key=${encodeURIComponent(this.apiKey)}&steamid=${encodeURIComponent(steamId)}&language=english`;
       const data = await this.fetchJson<SteamGetProfileItemsEquippedResponse>(path);
       // Accounts with the default profile return `{ response: {} }` — distinct
@@ -84,7 +84,7 @@ export class SteamClientService {
   // carry it). Returns null when the profile is privacy-locked or the field is
   // absent so the caller can render the summary without a level.
   async getSteamLevel(steamId: string): Promise<number | null> {
-    return this.limiter.schedule("steam-level", async () => {
+    return this.limiter.schedule('steam-level', async () => {
       const path = `/IPlayerService/GetSteamLevel/v1/?key=${encodeURIComponent(this.apiKey)}&steamid=${encodeURIComponent(steamId)}`;
       const data = await this.fetchJson<SteamGetSteamLevelResponse>(path);
       return data.response.player_level ?? null;
@@ -94,7 +94,7 @@ export class SteamClientService {
   // Percentile of accounts at or below `level`. Takes a level int, not a
   // steamid — no per-user privacy. Returns null if Steam omits the field.
   async getSteamLevelDistribution(level: number): Promise<number | null> {
-    return this.limiter.schedule("steam-level-distribution", async () => {
+    return this.limiter.schedule('steam-level-distribution', async () => {
       const path = `/IPlayerService/GetSteamLevelDistribution/v1/?key=${encodeURIComponent(this.apiKey)}&player_level=${level}`;
       const data = await this.fetchJson<SteamGetSteamLevelDistributionResponse>(path);
       return data.response.player_level_percentile ?? null;
@@ -102,7 +102,7 @@ export class SteamClientService {
   }
 
   async getWishlist(steamId: string): Promise<SteamWishlistItemRaw[]> {
-    return this.limiter.schedule("wishlist", async () => {
+    return this.limiter.schedule('wishlist', async () => {
       const path = `/IWishlistService/GetWishlist/v1/?key=${encodeURIComponent(this.apiKey)}&steamid=${encodeURIComponent(steamId)}`;
       const data = await this.fetchJson<SteamGetWishlistResponse>(path);
       // An owner with wishlist hidden or empty returns `{ response: {} }` — missing
@@ -112,7 +112,7 @@ export class SteamClientService {
   }
 
   async getOwnedGames(steamId: string): Promise<SteamOwnedGameRaw[]> {
-    return this.limiter.schedule("owned-games", async () => {
+    return this.limiter.schedule('owned-games', async () => {
       const path = `/IPlayerService/GetOwnedGames/v1/?key=${encodeURIComponent(this.apiKey)}&steamid=${encodeURIComponent(steamId)}&include_appinfo=1&include_played_free_games=1`;
       const data = await this.fetchJson<SteamGetOwnedGamesResponse>(path);
       // Steam returns `{ response: {} }` when the library is private — distinct
@@ -126,7 +126,7 @@ export class SteamClientService {
   // backstop poller leans on this to catch offline-play sessions the
   // session-close hook missed.
   async getRecentlyPlayedGames(steamId: string): Promise<SteamOwnedGameRaw[]> {
-    return this.limiter.schedule("recently-played", async () => {
+    return this.limiter.schedule('recently-played', async () => {
       const path = `/IPlayerService/GetRecentlyPlayedGames/v1/?key=${encodeURIComponent(this.apiKey)}&steamid=${encodeURIComponent(steamId)}`;
       const data = await this.fetchJson<SteamGetRecentlyPlayedGamesResponse>(path);
       return data.response.games ?? [];
@@ -135,10 +135,10 @@ export class SteamClientService {
 
   async getStoreItems(appids: number[]): Promise<SteamStoreItemRaw[]> {
     if (appids.length === 0) return [];
-    return this.limiter.schedule("store-items", async () => {
+    return this.limiter.schedule('store-items', async () => {
       const input = {
         ids: appids.map((appid) => ({ appid })),
-        context: { language: "english", country_code: "US" },
+        context: { language: 'english', country_code: 'US' },
         // include_release surfaces steam_release_date + is_coming_soon — used by
         // the wishlist surface to label unreleased titles. Same endpoint, no
         // extra rate-limiter budget.
@@ -158,10 +158,10 @@ export class SteamClientService {
   // reservoir, no extra Bottleneck wiring needed.
   async getStoreItemsFull(appids: number[]): Promise<SteamStoreItemFullRaw[]> {
     if (appids.length === 0) return [];
-    return this.limiter.schedule("store-items", async () => {
+    return this.limiter.schedule('store-items', async () => {
       const input = {
         ids: appids.map((appid) => ({ appid })),
-        context: { language: "english", country_code: "US" },
+        context: { language: 'english', country_code: 'US' },
         data_request: {
           include_assets: true,
           include_release: true,
@@ -206,12 +206,12 @@ export class SteamClientService {
   // after the empty TTL in `getGameDescription`. Routes through the shared
   // limiter under a dedicated family so budget bookkeeping stays unified.
   async getAboutTheGameHtml(appid: number): Promise<string | null> {
-    return this.limiter.schedule("appdetails", async () => {
+    return this.limiter.schedule('appdetails', async () => {
       const url = `${STEAM_STORE_BASE}/api/appdetails?appids=${appid}&l=en&filters=basic`;
       const data = await this.fetchJson<SteamAppDetailsResponse>(url);
       const entry = data[String(appid)];
       if (!entry || !entry.success) return null;
-      return entry.data?.about_the_game ?? "";
+      return entry.data?.about_the_game ?? '';
     });
   }
 
@@ -219,7 +219,7 @@ export class SteamClientService {
   // popover's label resolver. Pulled monthly by SteamTagPoller — Steam adds
   // tags rarely enough that a daily refresh would be wasted budget.
   async getTagList(): Promise<SteamTagListItemRaw[]> {
-    return this.limiter.schedule("tag-list", async () => {
+    return this.limiter.schedule('tag-list', async () => {
       const path = `/IStoreService/GetTagList/v1/?key=${encodeURIComponent(this.apiKey)}&language=english`;
       const data = await this.fetchJson<SteamGetTagListResponse>(path);
       return data.response.tags ?? [];
@@ -236,14 +236,14 @@ export class SteamClientService {
   // only, the old returned absolute URLs. Downstream sees the same
   // `iconUrl`/`iconGrayUrl` shape regardless.
   async getGameAchievementSchema(appid: number): Promise<SteamGameAchievementSchema[]> {
-    return this.limiter.schedule("game-schema", async () => {
+    return this.limiter.schedule('game-schema', async () => {
       const path = `/IPlayerService/GetGameAchievements/v1/?key=${encodeURIComponent(this.apiKey)}&appid=${appid}&language=english`;
       const data = await this.fetchJson<SteamGetGameAchievementsResponse>(path);
       const rows = data.response.achievements ?? [];
       return rows.map((r) => ({
         apiName: r.internal_name,
         displayName: r.localized_name,
-        description: r.localized_desc ?? "",
+        description: r.localized_desc ?? '',
         iconUrl: composeAchievementIconUrl(appid, r.icon),
         iconGrayUrl: composeAchievementIconUrl(appid, r.icon_gray),
         hidden: r.hidden,
@@ -265,20 +265,17 @@ export class SteamClientService {
   // surfacing as a failure rather than being filed as privacy.
   async getPlayerAchievements(
     steamId: string,
-    appid: number
+    appid: number,
   ): Promise<SteamPlayerAchievementsResult> {
-    return this.limiter.schedule("player-achievements", async () => {
+    return this.limiter.schedule('player-achievements', async () => {
       const path = `/ISteamUserStats/GetPlayerAchievements/v1/?key=${encodeURIComponent(this.apiKey)}&steamid=${encodeURIComponent(steamId)}&appid=${appid}&l=english`;
       const { res, redactedPath } = await this.fetchResponse(path);
       if (res.status === 403 && (await isPrivateStatsRefusal(res))) {
-        return { status: "private" };
+        return { status: 'private' };
       }
-      const data = await this.parseJson<SteamGetPlayerAchievementsResponse>(
-        res,
-        redactedPath
-      );
-      if (!data.playerstats.success) return { status: "no-stats" };
-      return { status: "ok", achievements: data.playerstats.achievements ?? [] };
+      const data = await this.parseJson<SteamGetPlayerAchievementsResponse>(res, redactedPath);
+      if (!data.playerstats.success) return { status: 'no-stats' };
+      return { status: 'ok', achievements: data.playerstats.achievements ?? [] };
     });
   }
 
@@ -286,12 +283,11 @@ export class SteamClientService {
   // but routed through the same limiter for budget bookkeeping. Returns []
   // for games with no achievements.
   async getGlobalAchievementPercentages(
-    appid: number
+    appid: number,
   ): Promise<SteamGlobalAchievementPercentageRaw[]> {
-    return this.limiter.schedule("global-rarity", async () => {
+    return this.limiter.schedule('global-rarity', async () => {
       const path = `/ISteamUserStats/GetGlobalAchievementPercentagesForApp/v0002/?gameid=${appid}`;
-      const data =
-        await this.fetchJson<SteamGetGlobalAchievementPercentagesResponse>(path);
+      const data = await this.fetchJson<SteamGetGlobalAchievementPercentagesResponse>(path);
       // Coerce `percent` from JSON string to number at the boundary. The
       // v0002 endpoint returns it as `"70.4"` despite the semantic being a
       // float; Prisma rejects strings on the `percent` Float column.
@@ -312,7 +308,7 @@ export class SteamClientService {
       throw new SteamClientError(
         `Steam Web API ${res.status} ${res.statusText}`,
         res.status,
-        redactedPath
+        redactedPath,
       );
     }
     return res.json() as Promise<T>;
@@ -323,18 +319,14 @@ export class SteamClientService {
   // same timeout/limiter wiring without forking a second helper. Returns the
   // raw response so a caller can read a non-2xx body before deciding whether
   // it is a failure; `parseJson` is the default verdict.
-  private async fetchResponse(
-    pathOrUrl: string
-  ): Promise<{ res: Response; redactedPath: string }> {
-    const url = pathOrUrl.startsWith("http")
-      ? pathOrUrl
-      : `${STEAM_API_BASE}${pathOrUrl}`;
+  private async fetchResponse(pathOrUrl: string): Promise<{ res: Response; redactedPath: string }> {
+    const url = pathOrUrl.startsWith('http') ? pathOrUrl : `${STEAM_API_BASE}${pathOrUrl}`;
     // Valve's Web API takes the key as a query parameter, so `pathOrUrl` carries
     // the secret. `path` is the redacted form and the only one that may reach a
     // log line or an error — `url` is for the fetch and nothing else.
-    const path = pathOrUrl.startsWith("http")
+    const path = pathOrUrl.startsWith('http')
       ? new URL(pathOrUrl).pathname
-      : (pathOrUrl.split("?")[0] ?? pathOrUrl);
+      : (pathOrUrl.split('?')[0] ?? pathOrUrl);
     const start = performance.now();
 
     // Same hard-timeout race as the Riot client: Node's undici fetch occasionally
@@ -343,7 +335,7 @@ export class SteamClientService {
     // unblock; the socket leaks until Node's TCP layer reaps it.
     const ctrl = new AbortController();
     const timeoutErr = new Error(`fetch timeout after ${FETCH_TIMEOUT_MS}ms`);
-    timeoutErr.name = "TimeoutError";
+    timeoutErr.name = 'TimeoutError';
     let timeoutHandle: ReturnType<typeof setTimeout> | undefined;
     const hardTimeout = new Promise<never>((_, reject) => {
       timeoutHandle = setTimeout(() => {
@@ -359,11 +351,11 @@ export class SteamClientService {
     } catch (err) {
       const duration = Math.round(performance.now() - start);
       this.logger.warn(`steam ${path} → fetch error after ${duration}ms`);
-      if (err instanceof Error && err.name === "TimeoutError") {
+      if (err instanceof Error && err.name === 'TimeoutError') {
         throw new SteamClientError(
           `Steam Web API fetch timeout after ${FETCH_TIMEOUT_MS}ms`,
           504,
-          path
+          path,
         );
       }
       throw err;

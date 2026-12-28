@@ -1,34 +1,34 @@
-import { CsIcon, GoldIcon, VisionIcon } from "@/components/game-icons";
-import { PersonalRecord } from "@/components/personal-record";
-import { TOOLTIP_CONTENT_COMPACT } from "@/lib/tooltip";
-import { cn } from "@/lib/utils";
-import { ChampionSquareIcon } from "@/lol/_shared/assets/champion-square-icon";
-import { KeystoneIcon } from "@/lol/_shared/assets/keystone-icon";
-import { SummonerSpellIcon } from "@/lol/_shared/assets/summoner-spell-icon";
-import { useChampionName } from "@/lol/champions/use-champions";
-import * as TooltipPrimitive from "@radix-ui/react-tooltip";
-import { Link } from "@tanstack/react-router";
+import { CsIcon, GoldIcon, VisionIcon } from '@/components/game-icons';
+import { PersonalRecord } from '@/components/personal-record';
+import { TOOLTIP_CONTENT_COMPACT } from '@/lib/tooltip';
+import { cn } from '@/lib/utils';
+import { ChampionSquareIcon } from '@/lol/_shared/assets/champion-square-icon';
+import { KeystoneIcon } from '@/lol/_shared/assets/keystone-icon';
+import { SummonerSpellIcon } from '@/lol/_shared/assets/summoner-spell-icon';
+import { useChampionName } from '@/lol/champions/use-champions';
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import { Link } from '@tanstack/react-router';
 import {
   type ParticipantDetail,
   RANKED_QUEUE_IDS,
   type ScoreGrade,
   type ScoreOfGame,
-} from "@vyoh/shared";
-import { m, useReducedMotion } from "motion/react";
-import { ItemSlots } from "./item-slots";
-import { teamRow } from "./recap-motion";
-import { SegmentedDamageBar } from "./segmented-damage-bar";
-import { StatBar } from "./stat-bar";
+} from '@vyoh/shared';
+import { m, useReducedMotion } from 'motion/react';
+import { ItemSlots } from './item-slots';
+import { teamRow } from './recap-motion';
+import { SegmentedDamageBar } from './segmented-damage-bar';
+import { StatBar } from './stat-bar';
 
 // Restraint on purpose: only the top three tiers get a hue, the rest fade
 // with the grade so a scoreboard never reads as ten coloured medals.
 const GRADE_CLASS: Record<ScoreGrade, string> = {
-  "S+": "text-amber-300",
-  S: "text-amber-200/90",
-  A: "text-emerald-300/90",
-  B: "text-foreground/70",
-  C: "text-foreground/50",
-  D: "text-muted-foreground/60",
+  'S+': 'text-amber-300',
+  S: 'text-amber-200/90',
+  A: 'text-emerald-300/90',
+  B: 'text-foreground/70',
+  C: 'text-foreground/50',
+  D: 'text-muted-foreground/60',
 };
 
 function GradeChip({ grade }: { grade: ScoreOfGame }) {
@@ -39,8 +39,8 @@ function GradeChip({ grade }: { grade: ScoreOfGame }) {
         <span
           aria-label={`Score of game ${grade.grade}, ${standing}`}
           className={cn(
-            "shrink-0 cursor-default font-mono text-[11px] font-semibold tabular-nums",
-            GRADE_CLASS[grade.grade]
+            'shrink-0 cursor-default font-mono text-[11px] font-semibold tabular-nums',
+            GRADE_CLASS[grade.grade],
           )}
         >
           {grade.grade}
@@ -50,7 +50,7 @@ function GradeChip({ grade }: { grade: ScoreOfGame }) {
         <TooltipPrimitive.Content
           side="top"
           sideOffset={5}
-          className={cn(TOOLTIP_CONTENT_COMPACT, "px-2.5 py-1.5 shadow-md")}
+          className={cn(TOOLTIP_CONTENT_COMPACT, 'px-2.5 py-1.5 shadow-md')}
         >
           <div>Score of game · {standing}</div>
           <div className="text-muted-foreground">
@@ -92,8 +92,7 @@ export function ParticipantRow({
   // League-V4 ("RANKED_SOLO_5x5") and Match-V5 ("Ranked Solo") both type as
   // `string`, so mixing them compiles, always tests false, and fails silently.
   const csPerMin = matchDurationSec > 0 ? p.csTotal / (matchDurationSec / 60) : 0;
-  const showCsRecord =
-    isMe && RANKED_QUEUE_IDS.includes(matchQueueId) && Number.isFinite(csPerMin);
+  const showCsRecord = isMe && RANKED_QUEUE_IDS.includes(matchQueueId) && Number.isFinite(csPerMin);
   const championName = useChampionName();
   const reduced = useReducedMotion();
   const displayName = championName(p.championName);
@@ -101,8 +100,8 @@ export function ParticipantRow({
     <m.li
       variants={teamRow}
       className={cn(
-        "flex items-center gap-2 rounded-md border bg-card/60 p-2 backdrop-blur-sm transition-colors",
-        isMe && "relative border-foreground/40 bg-card/80 ring-2 ring-foreground/30"
+        'flex items-center gap-2 rounded-md border bg-card/60 p-2 backdrop-blur-sm transition-colors',
+        isMe && 'relative border-foreground/40 bg-card/80 ring-2 ring-foreground/30',
       )}
     >
       {isMe && !reduced && (
@@ -110,15 +109,15 @@ export function ParticipantRow({
           className="pointer-events-none absolute inset-0 rounded-md"
           animate={{
             boxShadow: [
-              "0 0 0 2px rgba(255,255,255,0)",
-              "0 0 0 2px rgba(255,255,255,0.2), 0 0 14px 2px rgba(255,255,255,0.06)",
-              "0 0 0 2px rgba(255,255,255,0)",
+              '0 0 0 2px rgba(255,255,255,0)',
+              '0 0 0 2px rgba(255,255,255,0.2), 0 0 14px 2px rgba(255,255,255,0.06)',
+              '0 0 0 2px rgba(255,255,255,0)',
             ],
           }}
           transition={{
             duration: 2.8,
             repeat: Number.POSITIVE_INFINITY,
-            ease: "easeInOut",
+            ease: 'easeInOut',
             delay: 0.8,
           }}
         />
@@ -161,7 +160,7 @@ export function ParticipantRow({
                 <TooltipPrimitive.Content
                   side="top"
                   sideOffset={5}
-                  className={cn(TOOLTIP_CONTENT_COMPACT, "px-2.5 py-1.5 shadow-md")}
+                  className={cn(TOOLTIP_CONTENT_COMPACT, 'px-2.5 py-1.5 shadow-md')}
                 >
                   {badge.tip}
                 </TooltipPrimitive.Content>
@@ -204,7 +203,7 @@ export function ParticipantRow({
               <TooltipPrimitive.Content
                 side="top"
                 sideOffset={5}
-                className={cn(TOOLTIP_CONTENT_COMPACT, "px-2.5 py-1.5 shadow-md")}
+                className={cn(TOOLTIP_CONTENT_COMPACT, 'px-2.5 py-1.5 shadow-md')}
               >
                 Creep score — minions and jungle monsters killed
               </TooltipPrimitive.Content>
@@ -221,7 +220,7 @@ export function ParticipantRow({
               <TooltipPrimitive.Content
                 side="top"
                 sideOffset={5}
-                className={cn(TOOLTIP_CONTENT_COMPACT, "px-2.5 py-1.5 shadow-md")}
+                className={cn(TOOLTIP_CONTENT_COMPACT, 'px-2.5 py-1.5 shadow-md')}
               >
                 Vision score — wards placed, wards killed, and time providing vision
               </TooltipPrimitive.Content>

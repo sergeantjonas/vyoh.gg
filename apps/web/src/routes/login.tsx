@@ -1,14 +1,14 @@
-import { LoginPage } from "@/auth/login-page";
-import { type LoginError, isLoginError, safeNext } from "@/auth/login-search";
-import { routeMeta } from "@/lib/route-meta";
-import { createFileRoute } from "@tanstack/react-router";
+import { LoginPage } from '@/auth/login-page';
+import { type LoginError, isLoginError, safeNext } from '@/auth/login-search';
+import { routeMeta } from '@/lib/route-meta';
+import { createFileRoute } from '@tanstack/react-router';
 
 // `| undefined` rather than `?` — the validator always returns both keys, and
 // `exactOptionalPropertyTypes` treats "absent" and "present but undefined" as
 // different shapes.
 type LoginSearch = { error: LoginError | undefined; next: string | undefined };
 
-export const Route = createFileRoute("/login")({
+export const Route = createFileRoute('/login')({
   component: LoginRoute,
   // Both params arrive from the api's callback redirect, which means they also
   // arrive from anything that can get someone to click a link. `error` is
@@ -21,8 +21,8 @@ export const Route = createFileRoute("/login")({
   }),
   head: () =>
     routeMeta({
-      title: "Sign in · vyoh.gg",
-      description: "Owner sign-in for the vyoh.gg admin controls.",
+      title: 'Sign in · vyoh.gg',
+      description: 'Owner sign-in for the vyoh.gg admin controls.',
       // Nothing here is worth a search result, and the page exists for exactly
       // one person who already knows the URL.
       noindex: true,

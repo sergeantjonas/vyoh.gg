@@ -1,10 +1,10 @@
-import { useIsOwner } from "@/auth/use-viewer";
-import { viewerScope } from "@/auth/viewer-scope";
-import { useMe } from "@/identity/use-me";
-import { useLiveGame } from "@/lol/matches/use-live-match";
-import { useSessionsPresenceSync } from "@/steam/sessions/use-sessions-presence-sync";
-import { useSteamPlayerState } from "@/steam/use-player-state";
-import type { LolAccount } from "@vyoh/shared";
+import { useIsOwner } from '@/auth/use-viewer';
+import { viewerScope } from '@/auth/viewer-scope';
+import { useMe } from '@/identity/use-me';
+import { useLiveGame } from '@/lol/matches/use-live-match';
+import { useSessionsPresenceSync } from '@/steam/sessions/use-sessions-presence-sync';
+import { useSteamPlayerState } from '@/steam/use-player-state';
+import type { LolAccount } from '@vyoh/shared';
 
 // Root-level subscribers that keep the live-presence queries warm regardless
 // of which section the user is viewing. The favicon-dot hook reads these

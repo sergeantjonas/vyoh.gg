@@ -1,8 +1,8 @@
-import { SectionTitle } from "@/components/ui/section-title";
-import { formatPercent } from "@vyoh/shared";
-import type { ParticipantDetail } from "@vyoh/shared";
-import { m, useReducedMotion } from "motion/react";
-import { useEffect, useState } from "react";
+import { SectionTitle } from '@/components/ui/section-title';
+import { formatPercent } from '@vyoh/shared';
+import type { ParticipantDetail } from '@vyoh/shared';
+import { m, useReducedMotion } from 'motion/react';
+import { useEffect, useState } from 'react';
 
 // Y-only entrance — no opacity animation. The section body is a frosted
 // (bg-card/60 backdrop-blur-sm) card; animating opacity on this ancestor
@@ -12,7 +12,7 @@ import { useEffect, useState } from "react";
 const springIn = {
   initial: { y: 8 },
   animate: { y: 0 },
-  transition: { type: "spring", stiffness: 280, damping: 28, delay: 0.28 },
+  transition: { type: 'spring', stiffness: 280, damping: 28, delay: 0.28 },
 } as const;
 
 function fmtK(n: number) {
@@ -52,10 +52,10 @@ export function MatchDamageProfile({
 
   const dominant =
     physical >= magic && physical >= trueDmg
-      ? { label: "phys", share: dealt > 0 ? formatPercent(physical / dealt) : "0%" }
+      ? { label: 'phys', share: dealt > 0 ? formatPercent(physical / dealt) : '0%' }
       : magic >= trueDmg
-        ? { label: "magic", share: dealt > 0 ? formatPercent(magic / dealt) : "0%" }
-        : { label: "true", share: dealt > 0 ? formatPercent(trueDmg / dealt) : "0%" };
+        ? { label: 'magic', share: dealt > 0 ? formatPercent(magic / dealt) : '0%' }
+        : { label: 'true', share: dealt > 0 ? formatPercent(trueDmg / dealt) : '0%' };
 
   return (
     <m.section
@@ -79,33 +79,33 @@ export function MatchDamageProfile({
           <div className="relative flex h-2 w-full overflow-hidden rounded-full bg-muted/40">
             <m.div
               className="h-full shrink-0 bg-gradient-to-r from-orange-500/90 to-red-400/90"
-              style={{ transformOrigin: "left", width: `${physW}%` }}
+              style={{ transformOrigin: 'left', width: `${physW}%` }}
               animate={{ scaleX: playing || reduced ? 1 : 0 }}
               transition={
                 !playing || reduced
                   ? { duration: 0 }
-                  : { type: "spring", stiffness: 220, damping: 28, delay: 0.18 }
+                  : { type: 'spring', stiffness: 220, damping: 28, delay: 0.18 }
               }
             />
             <m.div
               className="h-full shrink-0 bg-gradient-to-r from-blue-500/90 to-violet-400/90"
-              style={{ transformOrigin: "left", width: `${magicW}%` }}
+              style={{ transformOrigin: 'left', width: `${magicW}%` }}
               animate={{ scaleX: playing || reduced ? 1 : 0 }}
               transition={
                 !playing || reduced
                   ? { duration: 0 }
-                  : { type: "spring", stiffness: 220, damping: 28, delay: 0.22 }
+                  : { type: 'spring', stiffness: 220, damping: 28, delay: 0.22 }
               }
             />
             {trueW > 0 && (
               <m.div
                 className="h-full shrink-0 bg-white/55"
-                style={{ transformOrigin: "left", width: `${trueW}%` }}
+                style={{ transformOrigin: 'left', width: `${trueW}%` }}
                 animate={{ scaleX: playing || reduced ? 1 : 0 }}
                 transition={
                   !playing || reduced
                     ? { duration: 0 }
-                    : { type: "spring", stiffness: 220, damping: 28, delay: 0.26 }
+                    : { type: 'spring', stiffness: 220, damping: 28, delay: 0.26 }
                 }
               />
             )}
@@ -119,12 +119,12 @@ export function MatchDamageProfile({
           <div className="relative flex h-2 w-full overflow-hidden rounded-full bg-muted/40">
             <m.div
               className="h-full shrink-0 bg-gradient-to-r from-amber-500/80 to-orange-400/80"
-              style={{ transformOrigin: "left", width: `${takenW}%` }}
+              style={{ transformOrigin: 'left', width: `${takenW}%` }}
               animate={{ scaleX: playing || reduced ? 1 : 0 }}
               transition={
                 !playing || reduced
                   ? { duration: 0 }
-                  : { type: "spring", stiffness: 220, damping: 28, delay: 0.3 }
+                  : { type: 'spring', stiffness: 220, damping: 28, delay: 0.3 }
               }
             />
           </div>
@@ -137,12 +137,12 @@ export function MatchDamageProfile({
           <div className="relative flex h-2 w-full overflow-hidden rounded-full bg-muted/40">
             <m.div
               className="h-full shrink-0 bg-gradient-to-r from-emerald-500/80 to-teal-400/80"
-              style={{ transformOrigin: "left", width: `${mitigatedW}%` }}
+              style={{ transformOrigin: 'left', width: `${mitigatedW}%` }}
               animate={{ scaleX: playing || reduced ? 1 : 0 }}
               transition={
                 !playing || reduced
                   ? { duration: 0 }
-                  : { type: "spring", stiffness: 220, damping: 28, delay: 0.34 }
+                  : { type: 'spring', stiffness: 220, damping: 28, delay: 0.34 }
               }
             />
           </div>

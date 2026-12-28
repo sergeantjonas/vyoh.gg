@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { reportError } from "./report-error";
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { reportError } from './report-error';
 
 // The real module calls `Sentry.init` at import, which installs global handlers
 // a test suite should not inherit — the same reason `early-errors.ts` is split
@@ -13,28 +13,26 @@ declare const process: {
 };
 
 const captureAppError = vi.hoisted(() => vi.fn());
-vi.mock("../instrument", () => ({ captureAppError }));
+vi.mock('../instrument', () => ({ captureAppError }));
 
-describe("reportError", () => {
+describe('reportError', () => {
   beforeEach(() => {
     captureAppError.mockClear();
   });
 
-  it("forwards the error and its tier to the lazily-loaded reporter", async () => {
-    const boom = new Error("mutation failed");
+  it('forwards the error and its tier to the lazily-loaded reporter', async () => {
+    const boom = new Error('mutation failed');
 
-    reportError(boom, "mutation");
+    reportError(boom, 'mutation');
     // The import is dynamic, so the call lands a microtask later.
-    await vi.waitFor(() =>
-      expect(captureAppError).toHaveBeenCalledWith(boom, "mutation")
-    );
+    await vi.waitFor(() => expect(captureAppError).toHaveBeenCalledWith(boom, 'mutation'));
   });
 
-  it("reports a non-Error value rather than dropping it", async () => {
-    reportError("a thrown string", "widget");
+  it('reports a non-Error value rather than dropping it', async () => {
+    reportError('a thrown string', 'widget');
 
     await vi.waitFor(() =>
-      expect(captureAppError).toHaveBeenCalledWith("a thrown string", "widget")
+      expect(captureAppError).toHaveBeenCalledWith('a thrown string', 'widget'),
     );
   });
 
@@ -43,22 +41,22 @@ describe("reportError", () => {
   // `not.toThrow()` would pass vacuously — `reportError` is synchronous and
   // ends in `void import(...)`, which cannot throw synchronously — so the
   // rejection is what has to be observed.
-  it("swallows a failed reporter chunk instead of rejecting unhandled", async () => {
-    vi.doMock("../instrument", () => {
-      throw new Error("chunk 404");
+  it('swallows a failed reporter chunk instead of rejecting unhandled', async () => {
+    vi.doMock('../instrument', () => {
+      throw new Error('chunk 404');
     });
     vi.resetModules();
-    const { reportError: fresh } = await import("./report-error");
+    const { reportError: fresh } = await import('./report-error');
     const unhandled = vi.fn();
-    process.on("unhandledRejection", unhandled);
+    process.on('unhandledRejection', unhandled);
 
     try {
-      fresh(new Error("x"), "route");
+      fresh(new Error('x'), 'route');
       // A macrotask, so a rejection settled in a microtask has already fired.
       await new Promise((resolve) => setTimeout(resolve, 0));
       expect(unhandled).not.toHaveBeenCalled();
     } finally {
-      process.off("unhandledRejection", unhandled);
+      process.off('unhandledRejection', unhandled);
     }
   });
 });

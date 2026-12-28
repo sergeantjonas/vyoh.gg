@@ -1,5 +1,5 @@
-import { excludeRemakes } from "./exclude-remakes.ts";
-import type { MatchSummary } from "./match.ts";
+import { excludeRemakes } from './exclude-remakes.ts';
+import type { MatchSummary } from './match.ts';
 
 /**
  * Single-game summary surfaced when the chapter needs a "receipt" — the one
@@ -81,7 +81,7 @@ export interface ChampionRecap {
   };
   /** Current win/loss streak, or null when the most recent state is a single
    *  result (count < 2). */
-  streak: { type: "win" | "loss"; count: number } | null;
+  streak: { type: 'win' | 'loss'; count: number } | null;
   /** Whole days since the most recent non-remake game on this champion. */
   daysSinceLastGame: number | null;
   /** Most-common hour-of-day bucket (0–23). Null when no games. */
@@ -96,7 +96,7 @@ export interface ChampionRecap {
 export function deriveChampionRecap(
   alias: string,
   matches: readonly MatchSummary[],
-  now: Date = new Date()
+  now: Date = new Date(),
 ): ChampionRecap {
   const filtered = excludeRemakes(matches).filter((m) => m.champion === alias);
   const total = filtered.length;
@@ -170,7 +170,7 @@ export function deriveChampionRecap(
   // consistent. Streak only "exists" once it reaches 2.
   const newestFirst = [...filtered].sort((a, b) => b.playedAt.localeCompare(a.playedAt));
   const latest = newestFirst[0];
-  let streak: ChampionRecap["streak"] = null;
+  let streak: ChampionRecap['streak'] = null;
   if (latest) {
     let count = 1;
     for (let i = 1; i < newestFirst.length; i++) {
@@ -179,13 +179,11 @@ export function deriveChampionRecap(
       if (next.win === latest.win) count++;
       else break;
     }
-    if (count >= 2) streak = { type: latest.win ? "win" : "loss", count };
+    if (count >= 2) streak = { type: latest.win ? 'win' : 'loss', count };
   }
 
   const daysSinceLastGame = latest
-    ? Math.floor(
-        (now.getTime() - new Date(latest.playedAt).getTime()) / (1000 * 60 * 60 * 24)
-      )
+    ? Math.floor((now.getTime() - new Date(latest.playedAt).getTime()) / (1000 * 60 * 60 * 24))
     : null;
 
   let hourMode = 0;
@@ -236,10 +234,7 @@ export function deriveChampionRecap(
   };
 }
 
-function pickSignature(
-  matches: readonly MatchSummary[],
-  now: Date
-): ChampionSignatureGame | null {
+function pickSignature(matches: readonly MatchSummary[], now: Date): ChampionSignatureGame | null {
   if (matches.length === 0) return null;
   // Sort by kills DESC, then KDA DESC, then playedAt DESC. Pick the head.
   const ordered = [...matches].sort((a, b) => {
@@ -262,7 +257,7 @@ function pickSignature(
     opponentChampion: pick.laneOpponent?.championName ?? null,
     damageShare: pick.damageShare,
     daysAgo: Math.floor(
-      (now.getTime() - new Date(pick.playedAt).getTime()) / (1000 * 60 * 60 * 24)
+      (now.getTime() - new Date(pick.playedAt).getTime()) / (1000 * 60 * 60 * 24),
     ),
   };
 }
@@ -273,11 +268,11 @@ function pickSignature(
  * slide in from below, `emphasis` blooms.
  */
 export type VerdictSegment =
-  | { kind: "text"; value: string }
-  | { kind: "number"; value: string; raw: number }
-  | { kind: "subject"; value: string }
-  | { kind: "opponent"; value: string }
-  | { kind: "emphasis"; value: string };
+  | { kind: 'text'; value: string }
+  | { kind: 'number'; value: string; raw: number }
+  | { kind: 'subject'; value: string }
+  | { kind: 'opponent'; value: string }
+  | { kind: 'emphasis'; value: string };
 
 /**
  * One clause of the verdict paragraph. Clauses are joined with a space between
@@ -303,9 +298,9 @@ export function verdictParagraph(recap: ChampionRecap): VerdictClause[] {
   if (recap.totalGames === 0) {
     return [
       [
-        { kind: "text", value: "No tracked " },
-        { kind: "subject", value: recap.alias },
-        { kind: "text", value: " games yet." },
+        { kind: 'text', value: 'No tracked ' },
+        { kind: 'subject', value: recap.alias },
+        { kind: 'text', value: ' games yet.' },
       ],
     ];
   }
@@ -334,32 +329,26 @@ export function verdictParagraph(recap: ChampionRecap): VerdictClause[] {
  * Tag for the primary verdict so the context clause can avoid double-counting
  * a signal that's already been used as an adjective.
  */
-type PrimaryVerdict =
-  | "aggressive"
-  | "surgical"
-  | "lane-dominant"
-  | "struggling"
-  | "measured";
+type PrimaryVerdict = 'aggressive' | 'surgical' | 'lane-dominant' | 'struggling' | 'measured';
 
 function pickPrimaryVerdict(recap: ChampionRecap): PrimaryVerdict {
   const { peaks, winRate, avgKda } = recap;
-  if (peaks.aboveFiveKillsRate > 0.45) return "aggressive";
-  if (peaks.perfectKdaCount >= 3) return "surgical";
-  if (peaks.avgGoldDiffAt15 > 500) return "lane-dominant";
+  if (peaks.aboveFiveKillsRate > 0.45) return 'aggressive';
+  if (peaks.perfectKdaCount >= 3) return 'surgical';
+  if (peaks.avgGoldDiffAt15 > 500) return 'lane-dominant';
   // "Struggling" — honest negative verdict when KDA is poor and win-rate is
   // low. Prevents the "Measured" fallback from praising a player who is just
   // having a rough stretch.
-  if (avgKda !== null && avgKda < 1.5 && winRate !== null && winRate < 0.4)
-    return "struggling";
-  return "measured";
+  if (avgKda !== null && avgKda < 1.5 && winRate !== null && winRate < 0.4) return 'struggling';
+  return 'measured';
 }
 
 const VERDICT_LABEL: Record<PrimaryVerdict, string> = {
-  aggressive: "Aggressive",
-  surgical: "Surgical",
-  "lane-dominant": "Lane-dominant",
-  struggling: "Struggling",
-  measured: "Measured",
+  aggressive: 'Aggressive',
+  surgical: 'Surgical',
+  'lane-dominant': 'Lane-dominant',
+  struggling: 'Struggling',
+  measured: 'Measured',
 };
 
 function verdictAdjectives(recap: ChampionRecap, primary: PrimaryVerdict): VerdictClause {
@@ -367,90 +356,84 @@ function verdictAdjectives(recap: ChampionRecap, primary: PrimaryVerdict): Verdi
   const { winRate, streak } = recap;
 
   // Secondary axis — outcome consistency
-  if (streak?.type === "win" && streak.count >= 3) adjectives.push("on form");
-  else if (winRate !== null && winRate < 0.45) adjectives.push("inconsistent");
-  else if (winRate !== null && winRate > 0.6) adjectives.push("reliable");
+  if (streak?.type === 'win' && streak.count >= 3) adjectives.push('on form');
+  else if (winRate !== null && winRate < 0.45) adjectives.push('inconsistent');
+  else if (winRate !== null && winRate > 0.6) adjectives.push('reliable');
 
   const head = adjectives[0];
   const tail = adjectives[1];
-  if (!head) return [{ kind: "text", value: "" }];
+  if (!head) return [{ kind: 'text', value: '' }];
   if (!tail) {
     return [
-      { kind: "emphasis", value: head },
-      { kind: "text", value: "." },
+      { kind: 'emphasis', value: head },
+      { kind: 'text', value: '.' },
     ];
   }
   return [
-    { kind: "emphasis", value: head },
-    { kind: "text", value: ", " },
-    { kind: "emphasis", value: tail },
-    { kind: "text", value: "." },
+    { kind: 'emphasis', value: head },
+    { kind: 'text', value: ', ' },
+    { kind: 'emphasis', value: tail },
+    { kind: 'text', value: '.' },
   ];
 }
 
 function volumeClause(recap: ChampionRecap): VerdictClause {
   const pct = recap.winRate !== null ? Math.round(recap.winRate * 100) : 0;
   return [
-    { kind: "subject", value: recap.alias },
-    { kind: "text", value: " took " },
+    { kind: 'subject', value: recap.alias },
+    { kind: 'text', value: ' took ' },
     {
-      kind: "number",
+      kind: 'number',
       value: String(recap.totalGames),
       raw: recap.totalGames,
     },
-    { kind: "text", value: " games this season; " },
-    { kind: "number", value: `${pct}%`, raw: pct },
-    { kind: "text", value: " closed out." },
+    { kind: 'text', value: ' games this season; ' },
+    { kind: 'number', value: `${pct}%`, raw: pct },
+    { kind: 'text', value: ' closed out.' },
   ];
 }
 
-function receiptClause(
-  recap: ChampionRecap,
-  primary: PrimaryVerdict
-): VerdictClause | null {
+function receiptClause(recap: ChampionRecap, primary: PrimaryVerdict): VerdictClause | null {
   const sig = recap.signatureGame;
   if (!sig) return null;
   // Struggling players don't have a "high-water mark" — that framing would
   // be melodramatic when the best game is still rough. Skip the receipt and
   // let the context clause carry the closing line.
-  if (primary === "struggling") return null;
+  if (primary === 'struggling') return null;
   const score = `${sig.kills}/${sig.deaths}/${sig.assists}`;
   const opponent = sig.opponentChampion;
   if (opponent) {
     return [
-      { kind: "text", value: "Best night so far: " },
-      { kind: "number", value: score, raw: sig.kills },
-      { kind: "text", value: " against " },
-      { kind: "opponent", value: opponent },
-      { kind: "text", value: "." },
+      { kind: 'text', value: 'Best night so far: ' },
+      { kind: 'number', value: score, raw: sig.kills },
+      { kind: 'text', value: ' against ' },
+      { kind: 'opponent', value: opponent },
+      { kind: 'text', value: '.' },
     ];
   }
   return [
-    { kind: "text", value: "Best night so far: " },
-    { kind: "number", value: score, raw: sig.kills },
-    { kind: "text", value: "." },
+    { kind: 'text', value: 'Best night so far: ' },
+    { kind: 'number', value: score, raw: sig.kills },
+    { kind: 'text', value: '.' },
   ];
 }
 
-function contextClause(
-  recap: ChampionRecap,
-  primary: PrimaryVerdict
-): VerdictClause | null {
+function contextClause(recap: ChampionRecap, primary: PrimaryVerdict): VerdictClause | null {
   const { streak, peaks, daysSinceLastGame, totalGames } = recap;
 
   // Streak first — recency beats aggregate detail.
-  if (streak?.type === "win" && streak.count >= 3) {
+  if (streak?.type === 'win' && streak.count >= 3) {
     return [
-      { kind: "text", value: "On a " },
-      { kind: "number", value: String(streak.count), raw: streak.count },
-      { kind: "text", value: "-game win streak." },
+      { kind: 'text', value: 'On a ' },
+      { kind: 'number', value: String(streak.count), raw: streak.count },
+      { kind: 'text', value: '-game win streak.' },
     ];
   }
-  if (streak?.type === "loss" && streak.count >= 3) {
+  if (streak?.type === 'loss' && streak.count >= 3) {
     return [
-      { kind: "text", value: "Cold lately — " },
-      { kind: "number", value: String(streak.count), raw: streak.count },
-      { kind: "text", value: " losses in a row." },
+      { kind: 'text', value: 'Cold lately — ' },
+      { kind: 'number', value: String(streak.count), raw: streak.count },
+      { kind: 'text', value: ' losses in a row.' },
     ];
   }
   // Avoid restating the signal the adjective already covered: skip the
@@ -465,40 +448,40 @@ function contextClause(
   // This one read `>= 0.5` until 2026-07-25 — above its own primary bar, which
   // made the branch unreachable: any rate clearing 0.5 also clears 0.45, so
   // `primary` was always "aggressive" and the guard never passed.
-  if (primary !== "aggressive" && peaks.aboveFiveKillsRate >= 0.35) {
+  if (primary !== 'aggressive' && peaks.aboveFiveKillsRate >= 0.35) {
     const pct = Math.round(peaks.aboveFiveKillsRate * 100);
     return [
-      { kind: "text", value: "Over five kills in " },
-      { kind: "number", value: `${pct}%`, raw: pct },
-      { kind: "text", value: " of games." },
+      { kind: 'text', value: 'Over five kills in ' },
+      { kind: 'number', value: `${pct}%`, raw: pct },
+      { kind: 'text', value: ' of games.' },
     ];
   }
-  if (primary !== "surgical" && peaks.perfectKdaCount >= 2) {
+  if (primary !== 'surgical' && peaks.perfectKdaCount >= 2) {
     return [
       {
-        kind: "number",
+        kind: 'number',
         value: String(peaks.perfectKdaCount),
         raw: peaks.perfectKdaCount,
       },
-      { kind: "text", value: " perfect-KDA games on the board." },
+      { kind: 'text', value: ' perfect-KDA games on the board.' },
     ];
   }
-  if (primary !== "lane-dominant" && peaks.avgGoldDiffAt15 >= 400 && totalGames >= 5) {
+  if (primary !== 'lane-dominant' && peaks.avgGoldDiffAt15 >= 400 && totalGames >= 5) {
     return [
-      { kind: "text", value: "Lane usually closes ahead — " },
+      { kind: 'text', value: 'Lane usually closes ahead — ' },
       {
-        kind: "number",
+        kind: 'number',
         value: `+${Math.round(peaks.avgGoldDiffAt15)}g`,
         raw: peaks.avgGoldDiffAt15,
       },
-      { kind: "text", value: " at 15." },
+      { kind: 'text', value: ' at 15.' },
     ];
   }
   if (daysSinceLastGame !== null && daysSinceLastGame >= 14 && totalGames >= 3) {
     return [
-      { kind: "text", value: "Quiet for " },
-      { kind: "number", value: String(daysSinceLastGame), raw: daysSinceLastGame },
-      { kind: "text", value: " days." },
+      { kind: 'text', value: 'Quiet for ' },
+      { kind: 'number', value: String(daysSinceLastGame), raw: daysSinceLastGame },
+      { kind: 'text', value: ' days.' },
     ];
   }
   return null;
@@ -509,5 +492,5 @@ function contextClause(
  * The JSX layer never calls this; it walks the structured segments directly.
  */
 export function verdictPreview(clauses: VerdictClause[]): string {
-  return clauses.map((clause) => clause.map((seg) => seg.value).join("")).join(" ");
+  return clauses.map((clause) => clause.map((seg) => seg.value).join('')).join(' ');
 }

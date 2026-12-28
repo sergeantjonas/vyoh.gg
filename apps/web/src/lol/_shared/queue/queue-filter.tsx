@@ -4,11 +4,11 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
-import { QUEUE_OPTIONS } from "@/lol/_shared/queue/queue-options";
-import { useNavigate, useSearch } from "@tanstack/react-router";
+} from '@/components/ui/select';
+import { QUEUE_OPTIONS } from '@/lol/_shared/queue/queue-options';
+import { useNavigate, useSearch } from '@tanstack/react-router';
 
-const ALL_VALUE = "__all__";
+const ALL_VALUE = '__all__';
 
 /**
  * Browse-only queue picker — writes `?queue=<id>` for the page to consume.
@@ -23,7 +23,7 @@ const ALL_VALUE = "__all__";
  */
 export function QueueFilter() {
   const navigate = useNavigate();
-  const { queue } = useSearch({ from: "/lol/$accountSlug" });
+  const { queue } = useSearch({ from: '/lol/$accountSlug' });
 
   const value = queue !== undefined ? String(queue) : ALL_VALUE;
 
@@ -33,7 +33,7 @@ export function QueueFilter() {
       onValueChange={(next) => {
         const nextQueue = next === ALL_VALUE ? undefined : Number(next);
         navigate({
-          to: ".",
+          to: '.',
           search: (prev) => {
             const { queue: _, ...rest } = prev;
             return nextQueue !== undefined ? { ...rest, queue: nextQueue } : rest;

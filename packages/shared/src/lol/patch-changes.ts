@@ -14,12 +14,7 @@ export interface DDragonVersion {
 // Best-effort classification derived from the wiki prose direction; see
 // `apps/api/src/lol/patch-parser.ts`. Null when the line had no direction
 // word the parser could read (mostly bug-fix prose).
-export type ChampionPatchChangeKind =
-  | "buff"
-  | "nerf"
-  | "adjustment"
-  | "new_effect"
-  | "removed";
+export type ChampionPatchChangeKind = 'buff' | 'nerf' | 'adjustment' | 'new_effect' | 'removed';
 
 export interface ChampionPatchChangeLine {
   // Wiki ability name verbatim (e.g. "Cunning Sweep", "Passive"), "Base" for

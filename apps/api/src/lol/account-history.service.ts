@@ -1,13 +1,13 @@
-import { Injectable } from "@nestjs/common";
-import type { AccountHistory } from "@vyoh/shared";
-import { PrismaService } from "../prisma/prisma.service";
-import { LolService } from "./lol.service";
+import { Injectable } from '@nestjs/common';
+import type { AccountHistory } from '@vyoh/shared';
+import { PrismaService } from '../prisma/prisma.service';
+import { LolService } from './lol.service';
 
 @Injectable()
 export class AccountHistoryService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly lol: LolService
+    private readonly lol: LolService,
   ) {}
 
   // Two indexed reads rather than the account's whole match list: a count and
@@ -15,7 +15,7 @@ export class AccountHistoryService {
   async getAccountHistory(
     region: string,
     gameName: string,
-    tagLine: string
+    tagLine: string,
   ): Promise<AccountHistory> {
     const { puuid } = await this.lol.resolveSummoner(region, gameName, tagLine);
     const where = { puuid, remake: false };
@@ -23,7 +23,7 @@ export class AccountHistoryService {
       this.prisma.match.count({ where }),
       this.prisma.match.findFirst({
         where,
-        orderBy: { playedAt: "asc" },
+        orderBy: { playedAt: 'asc' },
         select: {
           matchId: true,
           playedAt: true,

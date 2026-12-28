@@ -1,4 +1,4 @@
-import { IsString, Matches, MinLength } from "class-validator";
+import { IsString, Matches, MinLength } from 'class-validator';
 
 // One slug param + one Riot matchId. Used by the per-account match card. The
 // matchId pattern matches Riot's `<PLATFORM>_<NUMERIC_ID>` shape (EUW1_42…).

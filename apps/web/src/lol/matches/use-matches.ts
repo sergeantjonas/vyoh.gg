@@ -1,42 +1,37 @@
-import { HttpError } from "@/lib/http-error";
+import { HttpError } from '@/lib/http-error';
 import {
   infiniteQueryOptions,
   useInfiniteQuery,
   useMutation,
   useQuery,
   useQueryClient,
-} from "@tanstack/react-query";
-import type { QueryClient } from "@tanstack/react-query";
-import type {
-  CachedMatchesResult,
-  LolAccount,
-  MatchSummary,
-  MatchSyncResult,
-} from "@vyoh/shared";
-import { useEffect, useSyncExternalStore } from "react";
+} from '@tanstack/react-query';
+import type { QueryClient } from '@tanstack/react-query';
+import type { CachedMatchesResult, LolAccount, MatchSummary, MatchSyncResult } from '@vyoh/shared';
+import { useEffect, useSyncExternalStore } from 'react';
 
-import { API_URL } from "@/lib/api-url";
+import { API_URL } from '@/lib/api-url';
 export const MATCHES_PAGE_SIZE = 20;
 
 async function fetchMatchesPage(
   account: LolAccount,
   start: number,
   count: number = MATCHES_PAGE_SIZE,
-  queue?: number
+  queue?: number,
 ): Promise<MatchSummary[]> {
   const params = new URLSearchParams({
     start: String(start),
     count: String(count),
   });
-  if (queue !== undefined) params.set("queue", String(queue));
+  if (queue !== undefined) params.set('queue', String(queue));
   const res = await fetch(
-    `${API_URL}/lol/summoners/${encodeURIComponent(account.region)}/${encodeURIComponent(account.gameName)}/${encodeURIComponent(account.tagLine)}/matches?${params}`
+    `${API_URL}/lol/summoners/${encodeURIComponent(account.region)}/${encodeURIComponent(account.gameName)}/${encodeURIComponent(account.tagLine)}/matches?${params}`,
   );
   if (!res.ok) {
     let message = `HTTP ${res.status}`;
     try {
       const body = await res.json();
-      if (typeof body?.message === "string") message = body.message;
+      if (typeof body?.message === 'string') message = body.message;
     } catch {
       // not JSON — keep fallback
     }
@@ -47,16 +42,9 @@ async function fetchMatchesPage(
 
 export function useMatches(account: LolAccount | undefined, queue?: number) {
   return useInfiniteQuery({
-    queryKey: [
-      "lol",
-      "matches",
-      account?.region,
-      account?.gameName,
-      account?.tagLine,
-      queue,
-    ],
+    queryKey: ['lol', 'matches', account?.region, account?.gameName, account?.tagLine, queue],
     queryFn: ({ pageParam }) => {
-      if (!account) throw new Error("No account");
+      if (!account) throw new Error('No account');
       return fetchMatchesPage(account, pageParam, MATCHES_PAGE_SIZE, queue);
     },
     initialPageParam: 0,
@@ -70,10 +58,10 @@ export function useMatches(account: LolAccount | undefined, queue?: number) {
 
 function findMatchSummaryInCache(
   queryClient: QueryClient,
-  matchId: string
+  matchId: string,
 ): MatchSummary | undefined {
   const infinite = queryClient.getQueriesData<{ pages: MatchSummary[][] }>({
-    queryKey: ["lol", "matches"],
+    queryKey: ['lol', 'matches'],
   });
   for (const [, data] of infinite) {
     if (!data?.pages) continue;
@@ -85,7 +73,7 @@ function findMatchSummaryInCache(
 
   const cachedInfinite = queryClient.getQueriesData<{
     pages: CachedMatchesResult[];
-  }>({ queryKey: ["lol", "matches-cached-infinite"] });
+  }>({ queryKey: ['lol', 'matches-cached-infinite'] });
   for (const [, data] of cachedInfinite) {
     if (!data?.pages) continue;
     for (const page of data.pages) {
@@ -95,7 +83,7 @@ function findMatchSummaryInCache(
   }
 
   const cachedWindows = queryClient.getQueriesData<CachedMatchesResult>({
-    queryKey: ["lol", "matches-cached"],
+    queryKey: ['lol', 'matches-cached'],
   });
   for (const [, data] of cachedWindows) {
     const hit = data?.matches.find((m) => m.matchId === matchId);
@@ -103,7 +91,7 @@ function findMatchSummaryInCache(
   }
 
   const windows = queryClient.getQueriesData<MatchSummary[]>({
-    queryKey: ["lol", "matches-window"],
+    queryKey: ['lol', 'matches-window'],
   });
   for (const [, data] of windows) {
     if (!data) continue;
@@ -122,19 +110,15 @@ export function useCachedMatchSummary(matchId: string): MatchSummary | undefined
   return useSyncExternalStore(
     (onChange) => queryClient.getQueryCache().subscribe(onChange),
     () => findMatchSummaryInCache(queryClient, matchId),
-    () => findMatchSummaryInCache(queryClient, matchId)
+    () => findMatchSummaryInCache(queryClient, matchId),
   );
 }
 
-export function useMatchesWindow(
-  account: LolAccount | undefined,
-  count: number,
-  queue?: number
-) {
+export function useMatchesWindow(account: LolAccount | undefined, count: number, queue?: number) {
   return useQuery({
     queryKey: [
-      "lol",
-      "matches-window",
+      'lol',
+      'matches-window',
       account?.region,
       account?.gameName,
       account?.tagLine,
@@ -142,7 +126,7 @@ export function useMatchesWindow(
       queue,
     ],
     queryFn: () => {
-      if (!account) throw new Error("No account");
+      if (!account) throw new Error('No account');
       return fetchMatchesPage(account, 0, count, queue);
     },
     enabled: account !== undefined,
@@ -153,21 +137,21 @@ async function fetchCachedMatches(
   account: LolAccount,
   start: number,
   count: number,
-  queue?: number
+  queue?: number,
 ): Promise<CachedMatchesResult> {
   const params = new URLSearchParams({
     start: String(start),
     count: String(count),
   });
-  if (queue !== undefined) params.set("queue", String(queue));
+  if (queue !== undefined) params.set('queue', String(queue));
   const res = await fetch(
-    `${API_URL}/lol/summoners/${encodeURIComponent(account.region)}/${encodeURIComponent(account.gameName)}/${encodeURIComponent(account.tagLine)}/matches/cached?${params}`
+    `${API_URL}/lol/summoners/${encodeURIComponent(account.region)}/${encodeURIComponent(account.gameName)}/${encodeURIComponent(account.tagLine)}/matches/cached?${params}`,
   );
   if (!res.ok) {
     let message = `HTTP ${res.status}`;
     try {
       const body = await res.json();
-      if (typeof body?.message === "string") message = body.message;
+      if (typeof body?.message === 'string') message = body.message;
     } catch {
       // not JSON — keep fallback
     }
@@ -187,12 +171,12 @@ async function fetchCachedMatches(
 export function useCachedMatchesWindow(
   account: LolAccount | undefined,
   count: number,
-  queue?: number
+  queue?: number,
 ) {
   return useQuery({
     queryKey: [
-      "lol",
-      "matches-cached",
+      'lol',
+      'matches-cached',
       account?.region,
       account?.gameName,
       account?.tagLine,
@@ -200,7 +184,7 @@ export function useCachedMatchesWindow(
       queue,
     ],
     queryFn: () => {
-      if (!account) throw new Error("No account");
+      if (!account) throw new Error('No account');
       return fetchCachedMatches(account, 0, count, queue);
     },
     enabled: account !== undefined,
@@ -210,13 +194,13 @@ export function useCachedMatchesWindow(
 async function postSyncAccount(account: LolAccount): Promise<MatchSyncResult> {
   const res = await fetch(
     `${API_URL}/lol/summoners/${encodeURIComponent(account.region)}/${encodeURIComponent(account.gameName)}/${encodeURIComponent(account.tagLine)}/matches/sync`,
-    { method: "POST" }
+    { method: 'POST' },
   );
   if (!res.ok) {
     let message = `HTTP ${res.status}`;
     try {
       const body = await res.json();
-      if (typeof body?.message === "string") message = body.message;
+      if (typeof body?.message === 'string') message = body.message;
     } catch {
       // not JSON — keep fallback
     }
@@ -229,7 +213,7 @@ export function useSyncAccount(account: LolAccount | undefined) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: () => {
-      if (!account) throw new Error("No account");
+      if (!account) throw new Error('No account');
       return postSyncAccount(account);
     },
     onSuccess: () => {
@@ -239,18 +223,16 @@ export function useSyncAccount(account: LolAccount | undefined) {
       queryClient.invalidateQueries({
         predicate: (q) => {
           const key = q.queryKey;
-          if (!Array.isArray(key) || key[0] !== "lol") return false;
+          if (!Array.isArray(key) || key[0] !== 'lol') return false;
           const kind = key[1];
           if (
-            kind !== "matches-cached" &&
-            kind !== "matches-cached-infinite" &&
-            kind !== "champion-extras"
+            kind !== 'matches-cached' &&
+            kind !== 'matches-cached-infinite' &&
+            kind !== 'champion-extras'
           ) {
             return false;
           }
-          return (
-            key[2] === keyPrefix[0] && key[3] === keyPrefix[1] && key[4] === keyPrefix[2]
-          );
+          return key[2] === keyPrefix[0] && key[3] === keyPrefix[1] && key[4] === keyPrefix[2];
         },
       });
     },
@@ -277,9 +259,9 @@ export function useMatchEventsSubscription(account: LolAccount | undefined): voi
       queryClient.invalidateQueries({
         predicate: (q) => {
           const key = q.queryKey;
-          if (!Array.isArray(key) || key[0] !== "lol") return false;
+          if (!Array.isArray(key) || key[0] !== 'lol') return false;
           const kind = key[1];
-          if (kind !== "matches-cached" && kind !== "matches-cached-infinite") {
+          if (kind !== 'matches-cached' && kind !== 'matches-cached-infinite') {
             return false;
           }
           return key[2] === region && key[3] === gameName && key[4] === tagLine;
@@ -287,10 +269,10 @@ export function useMatchEventsSubscription(account: LolAccount | undefined): voi
       });
     };
 
-    source.addEventListener("match-updated", onMatchUpdated);
+    source.addEventListener('match-updated', onMatchUpdated);
 
     return () => {
-      source.removeEventListener("match-updated", onMatchUpdated);
+      source.removeEventListener('match-updated', onMatchUpdated);
       source.close();
     };
   }, [region, gameName, tagLine, queryClient]);
@@ -302,21 +284,18 @@ export function useMatchEventsSubscription(account: LolAccount | undefined): voi
 // itself. Two of those spellings have to agree exactly or the prefetch warms an
 // entry the list never reads, which fails silently: the data is in the cache,
 // the list still shows a spinner.
-export function cachedMatchesInfiniteQueryOptions(
-  account: LolAccount | undefined,
-  queue?: number
-) {
+export function cachedMatchesInfiniteQueryOptions(account: LolAccount | undefined, queue?: number) {
   return infiniteQueryOptions({
     queryKey: [
-      "lol",
-      "matches-cached-infinite",
+      'lol',
+      'matches-cached-infinite',
       account?.region,
       account?.gameName,
       account?.tagLine,
       queue,
     ],
     queryFn: ({ pageParam }) => {
-      if (!account) throw new Error("No account");
+      if (!account) throw new Error('No account');
       return fetchCachedMatches(account, pageParam, MATCHES_PAGE_SIZE, queue);
     },
     initialPageParam: 0,
@@ -339,7 +318,7 @@ export function useCachedMatches(account: LolAccount | undefined, queue?: number
 
 export async function prefetchCachedMatches(
   queryClient: QueryClient,
-  account: LolAccount
+  account: LolAccount,
 ): Promise<void> {
   await queryClient.prefetchInfiniteQuery(cachedMatchesInfiniteQueryOptions(account));
 }

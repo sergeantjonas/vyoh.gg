@@ -1,9 +1,9 @@
-import { excludeRemakes } from "./exclude-remakes.ts";
-import { computeHourDayStats, computeStreak, computeTiltStats } from "./match-stats.ts";
-import type { MatchSummary } from "./match.ts";
+import { excludeRemakes } from './exclude-remakes.ts';
+import { computeHourDayStats, computeStreak, computeTiltStats } from './match-stats.ts';
+import type { MatchSummary } from './match.ts';
 
-export type SignalTone = "neutral" | "positive" | "warning";
-export type SignalId = "form" | "tilt" | "slot" | "champ";
+export type SignalTone = 'neutral' | 'positive' | 'warning';
+export type SignalId = 'form' | 'tilt' | 'slot' | 'champ';
 
 const SUGGEST_DAYS = 14;
 // Bumped from 0.05 → 0.10 after the LP2 backtest showed slot warnings were
@@ -23,62 +23,54 @@ function monFirstDay(d: Date): number {
 
 export function buildFormTone(matches: MatchSummary[]): SignalTone {
   const played = excludeRemakes(matches);
-  if (played.length === 0) return "neutral";
+  if (played.length === 0) return 'neutral';
   const streak = computeStreak(played);
-  if (streak) return streak.type === "win" ? "positive" : "warning";
+  if (streak) return streak.type === 'win' ? 'positive' : 'warning';
   const last = [...played].sort((a, b) => b.playedAt.localeCompare(a.playedAt))[0];
-  if (!last) return "neutral";
-  return last.win ? "positive" : "warning";
+  if (!last) return 'neutral';
+  return last.win ? 'positive' : 'warning';
 }
 
 export function buildTiltTone(matches: MatchSummary[]): SignalTone {
   const played = excludeRemakes(matches);
-  if (played.length < 5) return "neutral";
+  if (played.length < 5) return 'neutral';
   const last = [...played].sort((a, b) => b.playedAt.localeCompare(a.playedAt))[0];
-  if (!last) return "neutral";
+  if (!last) return 'neutral';
   const tilt = computeTiltStats(played);
   const bucket = last.win ? tilt.afterWin : tilt.afterLoss;
-  if (bucket.games < 3) return "neutral";
+  if (bucket.games < 3) return 'neutral';
   const wr = bucket.wins / bucket.games;
   const overallWr = played.filter((m) => m.win).length / played.length;
   const delta = wr - overallWr;
-  if (delta >= SIGNAL_WR_DELTA) return "positive";
-  if (delta <= -SIGNAL_WR_DELTA) return "warning";
-  return "neutral";
+  if (delta >= SIGNAL_WR_DELTA) return 'positive';
+  if (delta <= -SIGNAL_WR_DELTA) return 'warning';
+  return 'neutral';
 }
 
-export function buildTimeSlotTone(
-  matches: MatchSummary[],
-  now: Date = new Date()
-): SignalTone {
+export function buildTimeSlotTone(matches: MatchSummary[], now: Date = new Date()): SignalTone {
   const played = excludeRemakes(matches);
-  if (played.length < 10) return "neutral";
+  if (played.length < 10) return 'neutral';
   const overallWr = played.filter((m) => m.win).length / played.length;
   const hourDay = computeHourDayStats(played);
   const day = monFirstDay(now);
   const hour = now.getHours();
   const slot = hourDay.find((s) => s.day === day && s.hour === hour);
-  if (!slot || slot.games < MIN_HOUR_SAMPLE) return "neutral";
+  if (!slot || slot.games < MIN_HOUR_SAMPLE) return 'neutral';
   const wr = slot.wins / slot.games;
   const delta = wr - overallWr;
-  if (delta >= TIME_SLOT_DELTA) return "positive";
+  if (delta >= TIME_SLOT_DELTA) return 'positive';
   // Warning polarity on slot was anti-predictive on the first per-account
   // calibration (Agurin: 29% directional accuracy on 41 fires — i.e. he
   // wins 71% of his supposedly off-peak hours). Falling back to neutral
   // until a second account's data either replicates the inversion or
   // shows the signal works as written.
-  return "neutral";
+  return 'neutral';
 }
 
-export function buildChampionTone(
-  matches: MatchSummary[],
-  now: Date = new Date()
-): SignalTone {
+export function buildChampionTone(matches: MatchSummary[], now: Date = new Date()): SignalTone {
   const cutoff = now.getTime() - SUGGEST_DAYS * 24 * 60 * 60 * 1000;
-  const recent = excludeRemakes(matches).filter(
-    (m) => new Date(m.playedAt).getTime() >= cutoff
-  );
-  if (recent.length === 0) return "neutral";
+  const recent = excludeRemakes(matches).filter((m) => new Date(m.playedAt).getTime() >= cutoff);
+  if (recent.length === 0) return 'neutral';
   const counts = new Map<string, { games: number; wins: number }>();
   for (const m of recent) {
     const prev = counts.get(m.champion) ?? { games: 0, wins: 0 };
@@ -88,19 +80,19 @@ export function buildChampionTone(
     });
   }
   const top = [...counts.entries()].sort((a, b) => b[1].games - a[1].games)[0];
-  if (!top) return "neutral";
+  if (!top) return 'neutral';
   const [, stat] = top;
   const wr = stat.wins / stat.games;
   const overallWr = recent.filter((m) => m.win).length / recent.length;
   const delta = wr - overallWr;
-  if (delta >= SIGNAL_WR_DELTA) return "positive";
-  if (delta <= -SIGNAL_WR_DELTA) return "warning";
-  return "neutral";
+  if (delta >= SIGNAL_WR_DELTA) return 'positive';
+  if (delta <= -SIGNAL_WR_DELTA) return 'warning';
+  return 'neutral';
 }
 
 export function toneToScore(tone: SignalTone): number {
-  if (tone === "positive") return 1;
-  if (tone === "warning") return -1;
+  if (tone === 'positive') return 1;
+  if (tone === 'warning') return -1;
   return 0;
 }
 
@@ -135,7 +127,7 @@ export interface CalibrationStats {
   bySignal: Record<SignalId, SignalAccuracy>;
 }
 
-const SIGNAL_IDS: readonly SignalId[] = ["form", "tilt", "slot", "champ"];
+const SIGNAL_IDS: readonly SignalId[] = ['form', 'tilt', 'slot', 'champ'];
 
 export function emptySignalAccuracy(): SignalAccuracy {
   return { positiveN: 0, positiveHits: 0, negativeN: 0, negativeHits: 0 };
@@ -199,9 +191,7 @@ export type PregameCalibrationByQueue = Record<number, CalibrationStats>;
 // sample (or vice-versa). The signal *inputs* still mix across queues
 // because player state (tilt, form, time-of-day) carries between ladders;
 // only the LP-delta accuracy is partitioned.
-export function computeCalibrationByQueue(
-  points: ReplayPoint[]
-): PregameCalibrationByQueue {
+export function computeCalibrationByQueue(points: ReplayPoint[]): PregameCalibrationByQueue {
   const byQueue = new Map<number, ReplayPoint[]>();
   for (const p of points) {
     const bucket = byQueue.get(p.queueId) ?? [];
@@ -248,10 +238,10 @@ export function computeCalibration(points: ReplayPoint[]): CalibrationStats {
     for (const signalId of SIGNAL_IDS) {
       const tone = p.signalTones[signalId];
       const bucket = bySignal[signalId];
-      if (tone === "positive") {
+      if (tone === 'positive') {
         bucket.positiveN += 1;
         if (actualSign === 1) bucket.positiveHits += 1;
-      } else if (tone === "warning") {
+      } else if (tone === 'warning') {
         bucket.negativeN += 1;
         if (actualSign === -1) bucket.negativeHits += 1;
       }

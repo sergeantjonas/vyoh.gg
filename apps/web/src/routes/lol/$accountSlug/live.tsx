@@ -1,25 +1,20 @@
-import { EmptyLiveGameIllustration, EmptyState } from "@/components/empty-state";
-import { ChartBoundary } from "@/components/error-boundary";
-import { meQueryOptions } from "@/identity/use-me";
-import {
-  CHART_AXIS,
-  CHART_GRID,
-  CHART_TEAM_BLUE,
-  CHART_TEAM_RED,
-} from "@/lib/chart-palette";
-import { routeMeta } from "@/lib/route-meta";
-import { TOOLTIP_CONTENT_COMPACT } from "@/lib/tooltip";
-import { useHydratedSync } from "@/lib/use-hydrated";
-import { cn } from "@/lib/utils";
-import { findAccountBySlug } from "@/lol/_shared/account/find-account-by-slug";
-import { useAccountFromSlug } from "@/lol/_shared/account/use-account-from-slug";
-import { championSquareIconUrl } from "@/lol/_shared/assets/champion-icon";
-import { KeystoneIcon } from "@/lol/_shared/assets/keystone-icon";
-import { useSplashChampion } from "@/lol/_shared/assets/splash-backdrop";
-import { SummonerSpellIcon } from "@/lol/_shared/assets/summoner-spell-icon";
-import { useDDragonVersion } from "@/lol/_shared/patch/use-ddragon-version";
-import { useChampionAliasById, useChampionInfoById } from "@/lol/champions/use-champions";
-import { type LaneAssignment, assignLanes } from "@/lol/live/lane-assignment";
+import { EmptyLiveGameIllustration, EmptyState } from '@/components/empty-state';
+import { ChartBoundary } from '@/components/error-boundary';
+import { meQueryOptions } from '@/identity/use-me';
+import { CHART_AXIS, CHART_GRID, CHART_TEAM_BLUE, CHART_TEAM_RED } from '@/lib/chart-palette';
+import { routeMeta } from '@/lib/route-meta';
+import { TOOLTIP_CONTENT_COMPACT } from '@/lib/tooltip';
+import { useHydratedSync } from '@/lib/use-hydrated';
+import { cn } from '@/lib/utils';
+import { findAccountBySlug } from '@/lol/_shared/account/find-account-by-slug';
+import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
+import { championSquareIconUrl } from '@/lol/_shared/assets/champion-icon';
+import { KeystoneIcon } from '@/lol/_shared/assets/keystone-icon';
+import { useSplashChampion } from '@/lol/_shared/assets/splash-backdrop';
+import { SummonerSpellIcon } from '@/lol/_shared/assets/summoner-spell-icon';
+import { useDDragonVersion } from '@/lol/_shared/patch/use-ddragon-version';
+import { useChampionAliasById, useChampionInfoById } from '@/lol/champions/use-champions';
+import { type LaneAssignment, assignLanes } from '@/lol/live/lane-assignment';
 import {
   COMP_AXES,
   computeTeamComp,
@@ -27,21 +22,15 @@ import {
   isUserParticipant,
   mapLabel,
   queueLabel,
-} from "@/lol/live/live-helpers";
-import { liveGameQueryOptions, useLiveGame } from "@/lol/matches/use-live-match";
-import * as TooltipPrimitive from "@radix-ui/react-tooltip";
-import { Link, createFileRoute } from "@tanstack/react-router";
-import type { LiveGameParticipant, LiveMatch, LolAccount } from "@vyoh/shared";
-import { useEffect, useRef, useState } from "react";
-import {
-  PolarAngleAxis,
-  PolarGrid,
-  Radar,
-  RadarChart,
-  ResponsiveContainer,
-} from "recharts";
+} from '@/lol/live/live-helpers';
+import { liveGameQueryOptions, useLiveGame } from '@/lol/matches/use-live-match';
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import { Link, createFileRoute } from '@tanstack/react-router';
+import type { LiveGameParticipant, LiveMatch, LolAccount } from '@vyoh/shared';
+import { useEffect, useRef, useState } from 'react';
+import { PolarAngleAxis, PolarGrid, Radar, RadarChart, ResponsiveContainer } from 'recharts';
 
-export const Route = createFileRoute("/lol/$accountSlug/live")({
+export const Route = createFileRoute('/lol/$accountSlug/live')({
   component: LivePage,
   // The live state is the page. `PresenceMounts` warms the same key from the
   // root, so without it here the server renders the skeleton and the browser
@@ -80,7 +69,7 @@ function useGameTimer(match: LiveMatch | null | undefined): string {
     };
   }, [match]);
 
-  if (!match) return "—";
+  if (!match) return '—';
   const elapsed = match.gameLength + (Date.now() - match.polledAt) / 1000;
   void tick;
   return formatSeconds(Math.max(0, elapsed));
@@ -100,7 +89,7 @@ function ChampionImg({
   const aliasById = useChampionAliasById();
   const patch = useDDragonVersion();
   const alias = aliasById(championId);
-  if (!alias) return <span className={cn(className, "bg-muted/50")} aria-hidden />;
+  if (!alias) return <span className={cn(className, 'bg-muted/50')} aria-hidden />;
   return <img src={championSquareIconUrl(alias, patch)} alt="" className={className} />;
 }
 
@@ -108,10 +97,7 @@ function FormPips({ form }: { form: boolean[] }) {
   return (
     <div className="flex gap-0.5">
       {form.map((win, i) => {
-        const cls = cn(
-          "inline-block size-2 rounded-sm",
-          win ? "bg-emerald-400" : "bg-red-400/60"
-        );
+        const cls = cn('inline-block size-2 rounded-sm', win ? 'bg-emerald-400' : 'bg-red-400/60');
         // biome-ignore lint/suspicious/noArrayIndexKey: pips are positional, no stable id
         return <span key={i} className={cls} />;
       })}
@@ -119,7 +105,7 @@ function FormPips({ form }: { form: boolean[] }) {
   );
 }
 
-function RankBadge({ rank }: { rank: LiveGameParticipant["rank"] }) {
+function RankBadge({ rank }: { rank: LiveGameParticipant['rank'] }) {
   if (!rank) return <span className="text-xs text-muted-foreground">—</span>;
   return (
     <span className="text-xs tabular-nums text-muted-foreground">
@@ -129,12 +115,10 @@ function RankBadge({ rank }: { rank: LiveGameParticipant["rank"] }) {
   );
 }
 
-function MasteryBadge({ mastery }: { mastery: LiveGameParticipant["mastery"] }) {
+function MasteryBadge({ mastery }: { mastery: LiveGameParticipant['mastery'] }) {
   if (!mastery) return null;
   const k =
-    mastery.points >= 1000
-      ? `${Math.floor(mastery.points / 1000)}k`
-      : String(mastery.points);
+    mastery.points >= 1000 ? `${Math.floor(mastery.points / 1000)}k` : String(mastery.points);
   return (
     <span className="text-xs text-muted-foreground">
       M{mastery.level} {k}
@@ -152,18 +136,18 @@ function ParticipantCard({
   uncertain = false,
 }: {
   participant: LiveGameParticipant;
-  align: "left" | "right";
+  align: 'left' | 'right';
   isUser: boolean;
   championName: string | undefined;
   uncertain?: boolean;
 }) {
-  const isLeft = align === "left";
+  const isLeft = align === 'left';
   return (
     <div
       className={cn(
-        "flex items-center gap-2 rounded-md px-3 py-2",
-        isUser ? "bg-card ring-1 ring-primary/40" : "bg-card/60 backdrop-blur-sm",
-        isLeft ? "flex-row" : "flex-row-reverse"
+        'flex items-center gap-2 rounded-md px-3 py-2',
+        isUser ? 'bg-card ring-1 ring-primary/40' : 'bg-card/60 backdrop-blur-sm',
+        isLeft ? 'flex-row' : 'flex-row-reverse',
       )}
     >
       <div className="relative shrink-0">
@@ -182,10 +166,10 @@ function ParticipantCard({
               <TooltipPrimitive.Content
                 side="top"
                 sideOffset={4}
-                className={cn(TOOLTIP_CONTENT_COMPACT, "max-w-56 rounded shadow-md")}
+                className={cn(TOOLTIP_CONTENT_COMPACT, 'max-w-56 rounded shadow-md')}
               >
-                Lane assignment uncertain — another flex pick on this team competes for
-                the same slot.
+                Lane assignment uncertain — another flex pick on this team competes for the same
+                slot.
               </TooltipPrimitive.Content>
             </TooltipPrimitive.Portal>
           </TooltipPrimitive.Root>
@@ -199,31 +183,21 @@ function ParticipantCard({
       </div>
       {/* Name / stats */}
       <div
-        className={cn(
-          "flex min-w-0 flex-1 flex-col gap-0.5",
-          isLeft ? "items-start" : "items-end"
-        )}
+        className={cn('flex min-w-0 flex-1 flex-col gap-0.5', isLeft ? 'items-start' : 'items-end')}
       >
         <span
           className={cn(
-            "truncate text-sm leading-none",
+            'truncate text-sm leading-none',
             participant.anonymous
-              ? "italic text-muted-foreground"
+              ? 'italic text-muted-foreground'
               : isUser
-                ? "font-semibold text-foreground"
-                : "font-medium"
+                ? 'font-semibold text-foreground'
+                : 'font-medium',
           )}
         >
-          {participant.anonymous
-            ? (championName ?? "Hidden")
-            : participant.riotIdGameName}
+          {participant.anonymous ? (championName ?? 'Hidden') : participant.riotIdGameName}
         </span>
-        <div
-          className={cn(
-            "flex items-center gap-1.5",
-            isLeft ? "flex-row" : "flex-row-reverse"
-          )}
-        >
+        <div className={cn('flex items-center gap-1.5', isLeft ? 'flex-row' : 'flex-row-reverse')}>
           <RankBadge rank={participant.rank} />
           <MasteryBadge mastery={participant.mastery} />
         </div>
@@ -268,11 +242,11 @@ function LiveCompositionPanel({
 }) {
   const blueComp = computeTeamComp(
     team100.map((p) => p.championId),
-    rolesByChampion
+    rolesByChampion,
   );
   const redComp = computeTeamComp(
     team200.map((p) => p.championId),
-    rolesByChampion
+    rolesByChampion,
   );
 
   const radarData = COMP_AXES.map((axis) => ({
@@ -294,10 +268,7 @@ function LiveCompositionPanel({
               aria-label="Team composition comparison: blue versus red team"
             >
               <PolarGrid stroke={CHART_GRID} />
-              <PolarAngleAxis
-                dataKey="subject"
-                tick={{ fontSize: 9, fill: CHART_AXIS }}
-              />
+              <PolarAngleAxis dataKey="subject" tick={{ fontSize: 9, fill: CHART_AXIS }} />
               <Radar
                 dataKey="blue"
                 fill={CHART_TEAM_BLUE}
@@ -324,28 +295,22 @@ function LiveCompositionPanel({
 
 // ─── main content ─────────────────────────────────────────────────────────────
 
-function LiveContent({
-  match,
-  account,
-}: {
-  match: LiveMatch;
-  account: LolAccount | undefined;
-}) {
+function LiveContent({ match, account }: { match: LiveMatch; account: LolAccount | undefined }) {
   const timer = useGameTimer(match);
 
   const allChampionIds = match.participants.map((p) => p.championId);
   const championInfoById = useChampionInfoById();
   const rolesByChampion: Record<number, string[]> = Object.fromEntries(
-    allChampionIds.map((id) => [id, championInfoById?.get(id)?.roles ?? []])
+    allChampionIds.map((id) => [id, championInfoById?.get(id)?.roles ?? []]),
   );
   const nameByChampion: Record<number, string | undefined> = Object.fromEntries(
-    allChampionIds.map((id) => [id, championInfoById?.get(id)?.name])
+    allChampionIds.map((id) => [id, championInfoById?.get(id)?.name]),
   );
   const allLoaded = championInfoById != null;
 
   const team100Raw = match.participants.filter((p) => p.teamId === 100);
   const team200Raw = match.participants.filter((p) => p.teamId === 200);
-  const isRift = match.gameMode === "CLASSIC";
+  const isRift = match.gameMode === 'CLASSIC';
   // Wait until cdragon role data has arrived before running the cost-matrix
   // assignment — without role tags every permutation has equal cost and every
   // pair gets flagged uncertain, which is noisy. Show the raw order until then.
@@ -461,7 +426,7 @@ function LivePage() {
   // when there's no live match.
   const aliasById = useChampionAliasById();
   const playingChampionId = data?.participants.find((p) =>
-    isUserParticipant(p, account)
+    isUserParticipant(p, account),
   )?.championId;
   useSplashChampion(playingChampionId ? aliasById(playingChampionId) : null);
 

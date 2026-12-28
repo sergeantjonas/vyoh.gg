@@ -1,7 +1,7 @@
-import { Injectable } from "@nestjs/common";
-import type { MatchNarrativeLifetime, MatchNarrativeWindow } from "@vyoh/shared";
-import { PrismaService } from "../prisma/prisma.service";
-import { LolService } from "./lol.service";
+import { Injectable } from '@nestjs/common';
+import type { MatchNarrativeLifetime, MatchNarrativeWindow } from '@vyoh/shared';
+import { PrismaService } from '../prisma/prisma.service';
+import { LolService } from './lol.service';
 
 const MAX_MATCH_IDS = 1000;
 // Hard cap on lifetime detail-row scan. A heavy account hits ~5000 stored
@@ -33,7 +33,7 @@ type StoredDetailJson = {
 export class MatchNarrativeService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly lol: LolService
+    private readonly lol: LolService,
   ) {}
 
   /**
@@ -46,7 +46,7 @@ export class MatchNarrativeService {
     region: string,
     gameName: string,
     tagLine: string,
-    matchIds: readonly string[]
+    matchIds: readonly string[],
   ): Promise<MatchNarrativeWindow> {
     if (matchIds.length === 0) {
       return {
@@ -129,14 +129,14 @@ export class MatchNarrativeService {
   async getLifetimeNarrative(
     region: string,
     gameName: string,
-    tagLine: string
+    tagLine: string,
   ): Promise<MatchNarrativeLifetime> {
     const summoner = await this.lol.resolveSummoner(region, gameName, tagLine);
 
     const rows = await this.prisma.match.findMany({
       where: { puuid: summoner.puuid, remake: false },
       select: { matchId: true },
-      orderBy: { playedAt: "desc" },
+      orderBy: { playedAt: 'desc' },
       take: LIFETIME_MAX_MATCHES,
     });
 

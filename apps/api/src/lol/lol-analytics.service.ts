@@ -1,4 +1,4 @@
-import { ForbiddenException, Injectable } from "@nestjs/common";
+import { ForbiddenException, Injectable } from '@nestjs/common';
 import {
   type AramProfile,
   type CarryProfile,
@@ -19,11 +19,11 @@ import {
   computeDuoLpOverlays,
   excludeRemakes,
   replayHistory,
-} from "@vyoh/shared";
-import { OWNER_TIME_ZONE } from "@vyoh/shared";
-import { IdentityService } from "../identity/identity.service";
-import { PrismaService } from "../prisma/prisma.service";
-import { ownerParticipant, storedMatchOf } from "./match-projection";
+} from '@vyoh/shared';
+import { OWNER_TIME_ZONE } from '@vyoh/shared';
+import { IdentityService } from '../identity/identity.service';
+import { PrismaService } from '../prisma/prisma.service';
+import { ownerParticipant, storedMatchOf } from './match-projection';
 
 const EMPTY_CALIBRATION: PregameCalibrationByQueue = {};
 
@@ -65,10 +65,7 @@ function hasSameSessionPair(timestamps: number[]): boolean {
 // floor AND either clusters in a session or piles up enough sheer volume to be
 // convincing on its own.
 function qualifiesAsRecurring(games: number, timestamps: number[]): boolean {
-  return (
-    games >= DUO_MIN_GAMES &&
-    (games >= DUO_STRONG_GAMES || hasSameSessionPair(timestamps))
-  );
+  return games >= DUO_MIN_GAMES && (games >= DUO_STRONG_GAMES || hasSameSessionPair(timestamps));
 }
 
 // Every subset of size ≥2 from `items`. Bounded for squad detection: a team has
@@ -103,16 +100,14 @@ interface CachedParticipant {
 // a missing `me`.
 function ownerTeammates(
   detail: unknown,
-  ownerPuuid: string
+  ownerPuuid: string,
 ): { win: boolean; ownerChampion: string; teammates: CachedParticipant[] } | null {
   const participants = (detail as { info?: { participants?: CachedParticipant[] } })?.info
     ?.participants;
   if (!participants) return null;
   const me = participants.find((p) => p.puuid === ownerPuuid);
   if (!me) return null;
-  const teammates = participants.filter(
-    (p) => p.teamId === me.teamId && p.puuid !== ownerPuuid
-  );
+  const teammates = participants.filter((p) => p.teamId === me.teamId && p.puuid !== ownerPuuid);
   return { win: me.win, ownerChampion: me.championName, teammates };
 }
 
@@ -134,19 +129,14 @@ export class LolAnalyticsService {
 
   constructor(
     private readonly prisma: PrismaService,
-    private readonly identity: IdentityService
+    private readonly identity: IdentityService,
   ) {}
 
   // Duo detection. Pure read against the existing MatchDetailCache — no Riot
   // calls. Reads up to `count` of the owner's most recent matches (any queue),
   // buckets same-team teammates by puuid, and keeps only recurring teammates
   // (the temporal-clustering gate) so a one-off random duo queue doesn't surface.
-  async getDuos(
-    region: string,
-    gameName: string,
-    tagLine: string,
-    count = 100
-  ): Promise<Duo[]> {
+  async getDuos(region: string, gameName: string, tagLine: string, count = 100): Promise<Duo[]> {
     const ctx = await this.loadOwnerMatchCache(region, gameName, tagLine, count);
     return ctx ? this.buildDuos(ctx) : [];
   }
@@ -159,7 +149,7 @@ export class LolAnalyticsService {
     region: string,
     gameName: string,
     tagLine: string,
-    count = 100
+    count = 100,
   ): Promise<DuoLpOverlay[]> {
     const ctx = await this.loadOwnerMatchCache(region, gameName, tagLine, count);
     if (!ctx) return [];
@@ -187,7 +177,7 @@ export class LolAnalyticsService {
     });
     return computeDuoLpOverlays(
       duos,
-      rows.map((r) => ({ ...r, playedAt: r.playedAt.toISOString() }))
+      rows.map((r) => ({ ...r, playedAt: r.playedAt.toISOString() })),
     );
   }
 
@@ -214,12 +204,7 @@ export class LolAnalyticsService {
       matchIds: string[];
     }
     const map = new Map<string, DuoAcc>();
-    const bumpPair = (
-      acc: DuoAcc,
-      yourChamp: string,
-      teammateChamp: string,
-      win: boolean
-    ) => {
+    const bumpPair = (acc: DuoAcc, yourChamp: string, teammateChamp: string, win: boolean) => {
       const key = `${yourChamp}|${teammateChamp}`;
       const prev = acc.pairCounts.get(key);
       if (prev) {
@@ -244,7 +229,7 @@ export class LolAnalyticsService {
           if (owner.win) prev.wins += 1;
           prev.championCounts.set(
             t.championName,
-            (prev.championCounts.get(t.championName) ?? 0) + 1
+            (prev.championCounts.get(t.championName) ?? 0) + 1,
           );
           bumpPair(prev, owner.ownerChampion, t.championName, owner.win);
           prev.matchIds.push(cache.matchId);
@@ -268,16 +253,14 @@ export class LolAnalyticsService {
 
     const TOP_N = 10;
     const timestampsOf = (matchIds: string[]): number[] =>
-      matchIds
-        .map((id) => playedAtByMatchId.get(id))
-        .filter((t): t is number => t !== undefined);
+      matchIds.map((id) => playedAtByMatchId.get(id)).filter((t): t is number => t !== undefined);
     return [...map.values()]
       .filter((d) => qualifiesAsRecurring(d.games, timestampsOf(d.matchIds)))
       .sort((a, b) => b.games - a.games)
       .slice(0, TOP_N)
       .map((d) => {
         const topChampion =
-          [...d.championCounts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? "";
+          [...d.championCounts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? '';
         const championPairs = [...d.pairCounts.values()]
           .sort((a, b) => b.games - a.games)
           .slice(0, DUO_PAIR_TOP_N);
@@ -304,10 +287,10 @@ export class LolAnalyticsService {
     region: string,
     gameName: string,
     tagLine: string,
-    count: number
+    count: number,
   ): Promise<OwnerMatchCache | null> {
     if (!this.identity.isLolAccountAllowed(gameName, tagLine, region)) {
-      throw new ForbiddenException("Account not in whitelist");
+      throw new ForbiddenException('Account not in whitelist');
     }
     const summoner = await this.prisma.summoner.findUnique({
       where: { gameName_tagLine_region: { gameName, tagLine, region } },
@@ -316,7 +299,7 @@ export class LolAnalyticsService {
 
     const userMatches = await this.prisma.match.findMany({
       where: { puuid: summoner.puuid },
-      orderBy: { playedAt: "desc" },
+      orderBy: { playedAt: 'desc' },
       take: count,
       select: { matchId: true, playedAt: true },
     });
@@ -326,12 +309,9 @@ export class LolAnalyticsService {
     const caches = await this.prisma.matchDetailCache.findMany({
       where: { matchId: { in: matchIds } },
     });
-    const playedAtByMatchId = new Map(
-      userMatches.map((m) => [m.matchId, m.playedAt.getTime()])
-    );
+    const playedAtByMatchId = new Map(userMatches.map((m) => [m.matchId, m.playedAt.getTime()]));
     const sortedCaches = [...caches].sort(
-      (a, b) =>
-        (playedAtByMatchId.get(b.matchId) ?? 0) - (playedAtByMatchId.get(a.matchId) ?? 0)
+      (a, b) => (playedAtByMatchId.get(b.matchId) ?? 0) - (playedAtByMatchId.get(a.matchId) ?? 0),
     );
     return { ownerPuuid: summoner.puuid, sortedCaches, playedAtByMatchId };
   }
@@ -346,7 +326,7 @@ export class LolAnalyticsService {
     region: string,
     gameName: string,
     tagLine: string,
-    count = 100
+    count = 100,
   ): Promise<Squad[]> {
     const ctx = await this.loadOwnerMatchCache(region, gameName, tagLine, count);
     if (!ctx) return [];
@@ -371,7 +351,7 @@ export class LolAnalyticsService {
       if (!owner || owner.teammates.length < 2) continue; // need ≥2 for a 3-stack
       for (const subset of subsetsOfAtLeast2(owner.teammates)) {
         const puuids = subset.map((t) => t.puuid).sort();
-        const key = puuids.join("|");
+        const key = puuids.join('|');
         let acc = map.get(key);
         if (!acc) {
           acc = { puuids, members: new Map(), games: 0, wins: 0, matchIds: [] };
@@ -394,16 +374,14 @@ export class LolAnalyticsService {
           }
           member.championCounts.set(
             t.championName,
-            (member.championCounts.get(t.championName) ?? 0) + 1
+            (member.championCounts.get(t.championName) ?? 0) + 1,
           );
         }
       }
     }
 
     const timestampsOf = (matchIds: string[]): number[] =>
-      matchIds
-        .map((id) => playedAtByMatchId.get(id))
-        .filter((t): t is number => t !== undefined);
+      matchIds.map((id) => playedAtByMatchId.get(id)).filter((t): t is number => t !== undefined);
 
     // Qualify by the same temporal-clustering gate as duos, then order largest-
     // and most-played-first so the dedup below keeps the bigger group when a
@@ -441,8 +419,7 @@ export class LolAnalyticsService {
             puuid: m.puuid,
             gameName: m.gameName,
             tagLine: m.tagLine,
-            topChampion:
-              [...m.championCounts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? "",
+            topChampion: [...m.championCounts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? '',
           }))
           .sort((a, b) => a.gameName.localeCompare(b.gameName));
         return {
@@ -464,14 +441,13 @@ export class LolAnalyticsService {
     region: string,
     gameName: string,
     tagLine: string,
-    count = 500
+    count = 500,
   ): Promise<Chronotype> {
     if (!this.identity.isLolAccountAllowed(gameName, tagLine, region)) {
-      throw new ForbiddenException("Account not in whitelist");
+      throw new ForbiddenException('Account not in whitelist');
     }
     const timezone = OWNER_TIME_ZONE;
-    const emptyHours = () =>
-      Array.from({ length: 24 }, (_, hour) => ({ hour, games: 0, wins: 0 }));
+    const emptyHours = () => Array.from({ length: 24 }, (_, hour) => ({ hour, games: 0, wins: 0 }));
     const summoner = await this.prisma.summoner.findUnique({
       where: { gameName_tagLine_region: { gameName, tagLine, region } },
     });
@@ -481,16 +457,16 @@ export class LolAnalyticsService {
 
     const matches = await this.prisma.match.findMany({
       where: { puuid: summoner.puuid, remake: false },
-      orderBy: { playedAt: "desc" },
+      orderBy: { playedAt: 'desc' },
       take: count,
       select: { playedAt: true, win: true },
     });
 
     const hours = emptyHours();
-    const fmt = new Intl.DateTimeFormat("en-GB", {
+    const fmt = new Intl.DateTimeFormat('en-GB', {
       timeZone: timezone,
-      hour: "2-digit",
-      hourCycle: "h23",
+      hour: '2-digit',
+      hourCycle: 'h23',
     });
     let totalGames = 0;
     let totalWins = 0;
@@ -516,10 +492,10 @@ export class LolAnalyticsService {
     region: string,
     gameName: string,
     tagLine: string,
-    count = 100
+    count = 100,
   ): Promise<ChampionPair[]> {
     if (!this.identity.isLolAccountAllowed(gameName, tagLine, region)) {
-      throw new ForbiddenException("Account not in whitelist");
+      throw new ForbiddenException('Account not in whitelist');
     }
     const summoner = await this.prisma.summoner.findUnique({
       where: { gameName_tagLine_region: { gameName, tagLine, region } },
@@ -528,7 +504,7 @@ export class LolAnalyticsService {
 
     const userMatches = await this.prisma.match.findMany({
       where: { puuid: summoner.puuid },
-      orderBy: { playedAt: "desc" },
+      orderBy: { playedAt: 'desc' },
       take: count,
       select: { matchId: true },
     });
@@ -551,7 +527,7 @@ export class LolAnalyticsService {
       const me = ownerParticipant(detail, summoner.puuid);
       if (!me) continue;
       const teammates = detail.info.participants.filter(
-        (p) => p.teamId === me.teamId && p.puuid !== me.puuid
+        (p) => p.teamId === me.teamId && p.puuid !== me.puuid,
       );
       for (const t of teammates) {
         const key = `${me.championName}|${t.championName}`;
@@ -582,7 +558,7 @@ export class LolAnalyticsService {
     region: string,
     gameName: string,
     tagLine: string,
-    count = 100
+    count = 100,
   ): Promise<ObjectiveFirsts> {
     const empty: ObjectiveFirsts = {
       games: 0,
@@ -590,7 +566,7 @@ export class LolAnalyticsService {
       firstTower: { count: 0, wins: 0 },
     };
     if (!this.identity.isLolAccountAllowed(gameName, tagLine, region)) {
-      throw new ForbiddenException("Account not in whitelist");
+      throw new ForbiddenException('Account not in whitelist');
     }
     const summoner = await this.prisma.summoner.findUnique({
       where: { gameName_tagLine_region: { gameName, tagLine, region } },
@@ -599,7 +575,7 @@ export class LolAnalyticsService {
 
     const matches = await this.prisma.match.findMany({
       where: { puuid: summoner.puuid },
-      orderBy: { playedAt: "desc" },
+      orderBy: { playedAt: 'desc' },
       take: count,
       select: { matchId: true, remake: true },
     });
@@ -647,7 +623,7 @@ export class LolAnalyticsService {
     region: string,
     gameName: string,
     tagLine: string,
-    count = 100
+    count = 100,
   ): Promise<ObjectiveParticipation> {
     const emptyTally = (): ObjectiveParticipationTally => ({
       takedowns: 0,
@@ -661,7 +637,7 @@ export class LolAnalyticsService {
       heralds: emptyTally(),
     });
     if (!this.identity.isLolAccountAllowed(gameName, tagLine, region)) {
-      throw new ForbiddenException("Account not in whitelist");
+      throw new ForbiddenException('Account not in whitelist');
     }
     const summoner = await this.prisma.summoner.findUnique({
       where: { gameName_tagLine_region: { gameName, tagLine, region } },
@@ -670,7 +646,7 @@ export class LolAnalyticsService {
 
     const matches = await this.prisma.match.findMany({
       where: { puuid: summoner.puuid },
-      orderBy: { playedAt: "desc" },
+      orderBy: { playedAt: 'desc' },
       take: count,
       select: { matchId: true, remake: true },
     });
@@ -688,7 +664,7 @@ export class LolAnalyticsService {
     const accrue = (
       tally: ObjectiveParticipationTally,
       takedowns: number | undefined,
-      teamKills: number | undefined
+      teamKills: number | undefined,
     ) => {
       const kills = teamKills ?? 0;
       if (kills <= 0) return;
@@ -704,16 +680,12 @@ export class LolAnalyticsService {
       const myTeam = detail.info.teams.find((t) => t.teamId === me.teamId);
       if (!myTeam) continue;
       result.games += 1;
-      accrue(
-        result.dragons,
-        me.challenges?.dragonTakedowns,
-        myTeam.objectives.dragon.kills
-      );
+      accrue(result.dragons, me.challenges?.dragonTakedowns, myTeam.objectives.dragon.kills);
       accrue(result.barons, me.challenges?.baronTakedowns, myTeam.objectives.baron.kills);
       accrue(
         result.heralds,
         me.challenges?.riftHeraldTakedowns,
-        myTeam.objectives.riftHerald.kills
+        myTeam.objectives.riftHerald.kills,
       );
     }
 
@@ -735,7 +707,7 @@ export class LolAnalyticsService {
     region: string,
     gameName: string,
     tagLine: string,
-    count = 100
+    count = 100,
   ): Promise<AramProfile> {
     const makeEmpty = (): AramProfile => ({
       games: 0,
@@ -750,7 +722,7 @@ export class LolAnalyticsService {
       topChampions: [],
     });
     if (!this.identity.isLolAccountAllowed(gameName, tagLine, region)) {
-      throw new ForbiddenException("Account not in whitelist");
+      throw new ForbiddenException('Account not in whitelist');
     }
     const summoner = await this.prisma.summoner.findUnique({
       where: { gameName_tagLine_region: { gameName, tagLine, region } },
@@ -759,7 +731,7 @@ export class LolAnalyticsService {
 
     const matches = await this.prisma.match.findMany({
       where: { puuid: summoner.puuid, queueId: ARAM_QUEUE_ID },
-      orderBy: { playedAt: "desc" },
+      orderBy: { playedAt: 'desc' },
       take: count,
       select: { matchId: true, remake: true },
     });
@@ -811,7 +783,7 @@ export class LolAnalyticsService {
     region: string,
     gameName: string,
     tagLine: string,
-    count = 100
+    count = 100,
   ): Promise<CarryProfile> {
     const empty: CarryProfile = {
       games: 0,
@@ -819,7 +791,7 @@ export class LolAnalyticsService {
       bottomTwo: { games: 0, wins: 0 },
     };
     if (!this.identity.isLolAccountAllowed(gameName, tagLine, region)) {
-      throw new ForbiddenException("Account not in whitelist");
+      throw new ForbiddenException('Account not in whitelist');
     }
     const summoner = await this.prisma.summoner.findUnique({
       where: { gameName_tagLine_region: { gameName, tagLine, region } },
@@ -828,7 +800,7 @@ export class LolAnalyticsService {
 
     const matches = await this.prisma.match.findMany({
       where: { puuid: summoner.puuid },
-      orderBy: { playedAt: "desc" },
+      orderBy: { playedAt: 'desc' },
       take: count,
       select: { matchId: true, remake: true },
     });
@@ -852,9 +824,7 @@ export class LolAnalyticsService {
       if (team.length < 4) continue; // skip Arena subteams / malformed rows
       const myDmg = me.totalDamageDealtToChampions ?? 0;
       // Rank = 1 + teammates with strictly more damage. Top-3 → rank ≤ 3.
-      const ahead = team.filter(
-        (p) => (p.totalDamageDealtToChampions ?? 0) > myDmg
-      ).length;
+      const ahead = team.filter((p) => (p.totalDamageDealtToChampions ?? 0) > myDmg).length;
       const bucket = ahead + 1 <= 3 ? result.topThree : result.bottomTwo;
       result.games += 1;
       bucket.games += 1;
@@ -882,7 +852,7 @@ export class LolAnalyticsService {
     gameName: string,
     tagLine: string,
     championKey?: string,
-    count = 100
+    count = 100,
   ): Promise<DamageProfile> {
     const empty: DamageProfile = {
       sampleSize: 0,
@@ -891,7 +861,7 @@ export class LolAnalyticsService {
       csShare: 0,
     };
     if (!this.identity.isLolAccountAllowed(gameName, tagLine, region)) {
-      throw new ForbiddenException("Account not in whitelist");
+      throw new ForbiddenException('Account not in whitelist');
     }
     const summoner = await this.prisma.summoner.findUnique({
       where: { gameName_tagLine_region: { gameName, tagLine, region } },
@@ -901,12 +871,10 @@ export class LolAnalyticsService {
     const matches = await this.prisma.match.findMany({
       where: {
         puuid: summoner.puuid,
-        teamPosition: { not: "" },
-        ...(championKey
-          ? { champion: { equals: championKey, mode: "insensitive" as const } }
-          : {}),
+        teamPosition: { not: '' },
+        ...(championKey ? { champion: { equals: championKey, mode: 'insensitive' as const } } : {}),
       },
-      orderBy: { playedAt: "desc" },
+      orderBy: { playedAt: 'desc' },
       take: count,
       select: { matchId: true, remake: true },
     });
@@ -931,32 +899,25 @@ export class LolAnalyticsService {
       if (team.length < 4) continue; // skip Arena subteams / malformed rows
       sampleSize += 1;
 
-      const accumulate = (
-        key: keyof typeof sums,
-        value: (p: (typeof team)[number]) => number
-      ) => {
+      const accumulate = (key: keyof typeof sums, value: (p: (typeof team)[number]) => number) => {
         const total = team.reduce((acc, p) => acc + value(p), 0);
         if (total > 0) {
           sums[key] += value(me) / total;
           counts[key] += 1;
         }
       };
-      accumulate("damage", (p) => p.totalDamageDealtToChampions ?? 0);
-      accumulate("vision", (p) => p.visionScore ?? 0);
-      accumulate(
-        "cs",
-        (p) => (p.totalMinionsKilled ?? 0) + (p.neutralMinionsKilled ?? 0)
-      );
+      accumulate('damage', (p) => p.totalDamageDealtToChampions ?? 0);
+      accumulate('vision', (p) => p.visionScore ?? 0);
+      accumulate('cs', (p) => (p.totalMinionsKilled ?? 0) + (p.neutralMinionsKilled ?? 0));
     }
 
     if (sampleSize === 0) return empty;
-    const mean = (key: keyof typeof sums) =>
-      counts[key] > 0 ? sums[key] / counts[key] : 0;
+    const mean = (key: keyof typeof sums) => (counts[key] > 0 ? sums[key] / counts[key] : 0);
     return {
       sampleSize,
-      damageShare: mean("damage"),
-      visionShare: mean("vision"),
-      csShare: mean("cs"),
+      damageShare: mean('damage'),
+      visionShare: mean('vision'),
+      csShare: mean('cs'),
     };
   }
 
@@ -964,10 +925,10 @@ export class LolAnalyticsService {
     region: string,
     gameName: string,
     tagLine: string,
-    queueIds?: readonly number[]
+    queueIds?: readonly number[],
   ): Promise<PregameCalibrationByQueue> {
     if (!this.identity.isLolAccountAllowed(gameName, tagLine, region)) {
-      throw new ForbiddenException("Account not in whitelist");
+      throw new ForbiddenException('Account not in whitelist');
     }
     const ids = queueIds?.length ? [...queueIds] : [...DEFAULT_PREGAME_QUEUE_IDS];
     const summoner = await this.prisma.summoner.findUnique({
@@ -975,12 +936,12 @@ export class LolAnalyticsService {
     });
     if (!summoner) return EMPTY_CALIBRATION;
 
-    const cacheKey = `${summoner.puuid}:${[...ids].sort((a, b) => a - b).join(",")}`;
+    const cacheKey = `${summoner.puuid}:${[...ids].sort((a, b) => a - b).join(',')}`;
 
     // Cheap staleness probe — one row by ordered index ≈ free vs the full scan.
     const latest = await this.prisma.match.findFirst({
       where: { puuid: summoner.puuid, queueId: { in: ids }, remake: false },
-      orderBy: { playedAt: "desc" },
+      orderBy: { playedAt: 'desc' },
       select: { playedAt: true },
     });
     if (!latest) return EMPTY_CALIBRATION;
@@ -994,7 +955,7 @@ export class LolAnalyticsService {
     // rehydrating the full MatchSummary shape.
     const rows = await this.prisma.match.findMany({
       where: { puuid: summoner.puuid, queueId: { in: ids } },
-      orderBy: { playedAt: "desc" },
+      orderBy: { playedAt: 'desc' },
       select: {
         matchId: true,
         playedAt: true,

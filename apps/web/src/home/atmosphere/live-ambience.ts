@@ -1,4 +1,4 @@
-import type { GradientLayer } from "@/home/ambient-hero";
+import type { GradientLayer } from '@/home/ambient-hero';
 
 /**
  * The subject the owner is playing right now, reduced to the one thing the
@@ -9,7 +9,7 @@ import type { GradientLayer } from "@/home/ambient-hero";
  * League tint from a Steam one without re-deriving it.
  */
 export type LiveAmbience = {
-  kind: "lol" | "steam";
+  kind: 'lol' | 'steam';
   /** oklch H in degrees, 0..360. */
   tintH: number;
 };
@@ -58,9 +58,7 @@ export function oklchHueFromHex(hex: string): number | null {
   const digits = match?.[1];
   if (!digits) return null;
   const full =
-    digits.length === 3
-      ? digits.replace(/./g, (character) => character + character)
-      : digits;
+    digits.length === 3 ? digits.replace(/./g, (character) => character + character) : digits;
   const int = Number.parseInt(full, 16);
   const r = srgbToLinear(((int >> 16) & 0xff) / 255);
   const g = srgbToLinear(((int >> 8) & 0xff) / 255);

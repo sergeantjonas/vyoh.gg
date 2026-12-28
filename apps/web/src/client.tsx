@@ -1,9 +1,9 @@
 // Must stay the first import: it installs the error listeners as a module side
 // effect, and everything imported above it evaluates unwatched. See the module.
-import { earlyErrors } from "@/lib/early-errors-install";
-import { StartClient } from "@tanstack/react-start/client";
-import { StrictMode, startTransition } from "react";
-import { hydrateRoot } from "react-dom/client";
+import { earlyErrors } from '@/lib/early-errors-install';
+import { StartClient } from '@tanstack/react-start/client';
+import { StrictMode, startTransition } from 'react';
+import { hydrateRoot } from 'react-dom/client';
 
 /**
  * Browser entry. Start generates this file itself when `src/client.tsx` is
@@ -27,7 +27,7 @@ import { hydrateRoot } from "react-dom/client";
 // Starts the chunk request immediately and never blocks hydration. `stop()`
 // runs on both settle paths, so a failed chunk load leaves no listeners holding
 // events nobody will drain.
-void import("./instrument")
+void import('./instrument')
   .then(({ reportEarlyErrors }) => {
     reportEarlyErrors(earlyErrors.drain());
   })
@@ -43,6 +43,6 @@ startTransition(() => {
     document,
     <StrictMode>
       <StartClient />
-    </StrictMode>
+    </StrictMode>,
   );
 });

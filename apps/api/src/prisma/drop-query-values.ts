@@ -1,4 +1,4 @@
-import type { ErrorEvent } from "@sentry/nestjs";
+import type { ErrorEvent } from '@sentry/nestjs';
 
 // Prisma prints the whole call that it refuses, `{ where: { id: "…" } }`, between
 // the name of the call and what is wrong with it. That is its form in production.
@@ -13,7 +13,7 @@ const PRINTED_CALL = /(invocation:\s*)\{\n[\s\S]*\n\}/g;
  */
 export function dropQueryValues(event: ErrorEvent): ErrorEvent {
   for (const error of event.exception?.values ?? []) {
-    if (error.value) error.value = error.value.replace(PRINTED_CALL, "$1{…}");
+    if (error.value) error.value = error.value.replace(PRINTED_CALL, '$1{…}');
   }
   return event;
 }

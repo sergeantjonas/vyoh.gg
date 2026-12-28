@@ -1,12 +1,12 @@
-import { FactCard } from "@/steam/_shared/fact-card";
-import { FactCardData } from "@/steam/_shared/fact-card-data";
-import { Link } from "@tanstack/react-router";
-import { formatPlaytime } from "@vyoh/shared";
+import { FactCard } from '@/steam/_shared/fact-card';
+import { FactCardData } from '@/steam/_shared/fact-card-data';
+import { Link } from '@tanstack/react-router';
+import { formatPlaytime } from '@vyoh/shared';
 
-import { monthAndYear } from "./month-year";
-import { useSteamPortrait } from "./use-portrait";
+import { monthAndYear } from './month-year';
+import { useSteamPortrait } from './use-portrait';
 
-const TITLE = "Coldest shelf";
+const TITLE = 'Coldest shelf';
 
 export function ColdestShelfCard() {
   const query = useSteamPortrait();

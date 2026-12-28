@@ -1,9 +1,9 @@
-import { m, motionValue, useMotionValue, useMotionValueEvent } from "motion/react";
-import { Fragment, useContext, useEffect, useRef, useState } from "react";
+import { m, motionValue, useMotionValue, useMotionValueEvent } from 'motion/react';
+import { Fragment, useContext, useEffect, useRef, useState } from 'react';
 
-import { mainScrollRef } from "@/lib/scroll-container";
+import { mainScrollRef } from '@/lib/scroll-container';
 
-import { type BeatRange, ChapterMultiBeatContext } from "./use-beat-progress";
+import { type BeatRange, ChapterMultiBeatContext } from './use-beat-progress';
 
 // Hooks must fire unconditionally; `useMotionValueEvent` takes a
 // MotionValue. When no chapter context is mounted, we feed it this
@@ -72,7 +72,7 @@ export function EditorialChrome() {
   // navigation or any mid-scroll mount until the next change event
   // fires.
   const [activeBeat, setActiveBeat] = useState(() =>
-    context ? pickActiveBeat(context.scrollYProgress.get(), context.beatRanges) : 0
+    context ? pickActiveBeat(context.scrollYProgress.get(), context.beatRanges) : 0,
   );
 
   // Hard visibility gate. The opacity-via-scrollYProgress fade and an
@@ -139,8 +139,8 @@ export function EditorialChrome() {
       const chrome = chromeRef.current;
       const main = mainScrollRef.current;
       if (chrome && main) {
-        const section = chrome.closest<HTMLElement>("[data-chapter-multi-beat]");
-        const stage = section?.querySelector<HTMLElement>("[data-chapter-stage]");
+        const section = chrome.closest<HTMLElement>('[data-chapter-multi-beat]');
+        const stage = section?.querySelector<HTMLElement>('[data-chapter-stage]');
         if (section && stage) {
           const sectionRect = section.getBoundingClientRect();
           const stageRect = stage.getBoundingClientRect();
@@ -149,8 +149,7 @@ export function EditorialChrome() {
           // Pixel overlap between section and main, clamped to non-negative.
           const overlap = Math.max(
             0,
-            Math.min(sectionRect.bottom, mainRect.bottom) -
-              Math.max(sectionRect.top, mainRect.top)
+            Math.min(sectionRect.bottom, mainRect.bottom) - Math.max(sectionRect.top, mainRect.top),
           );
           const mainHeight = mainRect.bottom - mainRect.top;
           const dominant = overlap >= mainHeight * DOMINANT_FRACTION;
@@ -178,7 +177,7 @@ export function EditorialChrome() {
     // Always subscribe to a MotionValue so hooks fire unconditionally —
     // we just no-op the update when context is missing.
     context?.scrollYProgress ?? FALLBACK_PROGRESS,
-    "change",
+    'change',
     (progress) => {
       if (!context) return;
       const next = pickActiveBeat(progress, context.beatRanges);
@@ -189,7 +188,7 @@ export function EditorialChrome() {
         const local = span > 0 ? (progress - range.enterStart) / span : 0;
         activeBeatProgress.set(Math.max(0, Math.min(1, local)));
       }
-    }
+    },
   );
 
   // Compute the main scrollTop that puts beat `i`'s dwell midpoint at
@@ -202,15 +201,14 @@ export function EditorialChrome() {
     if (!range) return;
     const chrome = chromeRef.current;
     if (!chrome) return;
-    const chapterSection = chrome.closest<HTMLElement>("[data-chapter-multi-beat]");
+    const chapterSection = chrome.closest<HTMLElement>('[data-chapter-multi-beat]');
     const main = mainScrollRef.current;
     if (!chapterSection || !main) return;
     const sectionRect = chapterSection.getBoundingClientRect();
     const sectionTopInMain = sectionRect.top + main.scrollTop;
     const dwellMid = (range.dwellStart + range.dwellEnd) / 2;
-    const targetScroll =
-      sectionTopInMain + dwellMid * (sectionRect.height - main.clientHeight);
-    main.scrollTo({ top: targetScroll, behavior: "smooth" });
+    const targetScroll = sectionTopInMain + dwellMid * (sectionRect.height - main.clientHeight);
+    main.scrollTo({ top: targetScroll, behavior: 'smooth' });
   };
 
   if (!context) return null;
@@ -238,7 +236,7 @@ export function EditorialChrome() {
       // is in its pin range and disappears the moment it isn't.
       className="pointer-events-none absolute bottom-4 left-6 z-10 select-none sm:bottom-6 sm:left-10"
       style={{
-        display: chapterInViewport ? undefined : "none",
+        display: chapterInViewport ? undefined : 'none',
       }}
     >
       <div
@@ -258,17 +256,17 @@ export function EditorialChrome() {
                 type="button"
                 onClick={() => navigateToBeat(i)}
                 aria-label={`Go to beat ${i + 1} of ${beatCount}`}
-                aria-current={isActive ? "true" : undefined}
-                data-active={isActive ? "" : undefined}
+                aria-current={isActive ? 'true' : undefined}
+                data-active={isActive ? '' : undefined}
                 // Active beat: enlarged, accent-tinted, bold. Inactive:
                 // small, dim, monospace. Transitions tween between
                 // states when active beat changes.
                 className={[
-                  "pointer-events-auto cursor-pointer tabular-nums font-medium transition-all duration-300 ease-out focus-visible:outline-2 focus-visible:outline-white/80 focus-visible:outline-offset-2",
+                  'pointer-events-auto cursor-pointer tabular-nums font-medium transition-all duration-300 ease-out focus-visible:outline-2 focus-visible:outline-white/80 focus-visible:outline-offset-2',
                   isActive
-                    ? "text-2xl font-bold leading-none text-[var(--accent,white)]"
-                    : "text-[11px] leading-none text-white/55 hover:text-white/85",
-                ].join(" ")}
+                    ? 'text-2xl font-bold leading-none text-[var(--accent,white)]'
+                    : 'text-[11px] leading-none text-white/55 hover:text-white/85',
+                ].join(' ')}
               >
                 {pad(i + 1)}
               </button>
@@ -285,7 +283,7 @@ export function EditorialChrome() {
                   aria-hidden="true"
                   className="my-2 w-px origin-top bg-[var(--accent,white)]"
                   style={{
-                    height: "1.5rem",
+                    height: '1.5rem',
                     scaleY: activeBeatProgress,
                   }}
                 />

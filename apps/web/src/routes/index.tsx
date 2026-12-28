@@ -1,21 +1,21 @@
-import { AmbientHero } from "@/home/ambient-hero";
-import { AtmosphereProvider } from "@/home/atmosphere/atmosphere-provider";
-import { useLiveAmbience } from "@/home/atmosphere/use-live-ambience";
-import { ConclusionChapter } from "@/home/conclusion/conclusion-chapter";
-import { LandingHeading } from "@/home/landing-heading";
-import { AhriChapter } from "@/home/recap/ahri-chapter";
-import { LolMomentsAggregator } from "@/home/recap/lol-moments-aggregator";
-import { NextChapterCaret } from "@/home/recap/next-chapter-caret";
-import { SteamChapter } from "@/home/recap/steam-chapter";
-import { SteamMomentsAggregator } from "@/home/recap/steam-moments-aggregator";
-import { useChapters } from "@/home/recap/use-chapters";
-import { useHomeActivityIntensity } from "@/home/use-home-activity-intensity";
-import { usePrimaryAccount } from "@/home/use-primary-account";
-import { routeMeta } from "@/lib/route-meta";
-import { createFileRoute } from "@tanstack/react-router";
-import { useRef } from "react";
+import { AmbientHero } from '@/home/ambient-hero';
+import { AtmosphereProvider } from '@/home/atmosphere/atmosphere-provider';
+import { useLiveAmbience } from '@/home/atmosphere/use-live-ambience';
+import { ConclusionChapter } from '@/home/conclusion/conclusion-chapter';
+import { LandingHeading } from '@/home/landing-heading';
+import { AhriChapter } from '@/home/recap/ahri-chapter';
+import { LolMomentsAggregator } from '@/home/recap/lol-moments-aggregator';
+import { NextChapterCaret } from '@/home/recap/next-chapter-caret';
+import { SteamChapter } from '@/home/recap/steam-chapter';
+import { SteamMomentsAggregator } from '@/home/recap/steam-moments-aggregator';
+import { useChapters } from '@/home/recap/use-chapters';
+import { useHomeActivityIntensity } from '@/home/use-home-activity-intensity';
+import { usePrimaryAccount } from '@/home/use-primary-account';
+import { routeMeta } from '@/lib/route-meta';
+import { createFileRoute } from '@tanstack/react-router';
+import { useRef } from 'react';
 
-export const Route = createFileRoute("/")({
+export const Route = createFileRoute('/')({
   component: HomePage,
   // Skip the global scope-fade in <RootLayout> for the landing mount — the
   // landing owns its own entrance via <LandingHeading>'s editorial cascade and
@@ -24,9 +24,9 @@ export const Route = createFileRoute("/")({
   // Brand-only title on the landing; nested routes prefix their own scope.
   head: () =>
     routeMeta({
-      title: "vyoh.gg",
+      title: 'vyoh.gg',
       description:
-        "Personal cross-platform gaming dashboard — League of Legends and Steam, in one editorial recap.",
+        'Personal cross-platform gaming dashboard — League of Legends and Steam, in one editorial recap.',
     }),
 });
 
@@ -85,8 +85,8 @@ function HomePage() {
         {(() => {
           const lolMoments =
             chapters?.filter(
-              (c): c is typeof c & { kind: "lol-moment" } =>
-                c.kind === "lol-moment" && Boolean(c.championAlias)
+              (c): c is typeof c & { kind: 'lol-moment' } =>
+                c.kind === 'lol-moment' && Boolean(c.championAlias),
             ) ?? [];
           return account && lolMoments.length > 0 ? (
             <LolMomentsAggregator moments={lolMoments} account={account} />
@@ -98,7 +98,7 @@ function HomePage() {
             handled by the aggregator above; Steam moments stay
             single-pin until R-12.6 groups them. */}
         {chapters?.map((c, index) => {
-          if (c.kind === "steam-subject") {
+          if (c.kind === 'steam-subject') {
             return (
               <SteamChapter
                 key={c.slug}
@@ -108,7 +108,7 @@ function HomePage() {
                 // is critical: its hero asset gets a `<link rel="preload">`
                 // injected so the bg snap-in isn't visible. Subsequent
                 // chapters gate their preload on viewport proximity. R-9.
-                priority={index === 0 ? "critical" : "lazy"}
+                priority={index === 0 ? 'critical' : 'lazy'}
               />
             );
           }
@@ -125,11 +125,9 @@ function HomePage() {
         {(() => {
           const steamMoments =
             chapters?.filter(
-              (c): c is typeof c & { kind: "steam-moment" } => c.kind === "steam-moment"
+              (c): c is typeof c & { kind: 'steam-moment' } => c.kind === 'steam-moment',
             ) ?? [];
-          return steamMoments.length > 0 ? (
-            <SteamMomentsAggregator moments={steamMoments} />
-          ) : null;
+          return steamMoments.length > 0 ? <SteamMomentsAggregator moments={steamMoments} /> : null;
         })()}
         {/* R-15: conclusion as a multi-beat SUBJECT chapter about the
             owner. Closes the "subject portrait" arc that opens with

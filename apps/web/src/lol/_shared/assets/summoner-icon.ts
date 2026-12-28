@@ -6,7 +6,7 @@
 // Public base, mirroring the rest of `champion-icon.ts` — this string is
 // rendered into an <img src>, so it must not vary between the server and the
 // browser the way the fetch origin does.
-import { API_PUBLIC_URL } from "@/lib/api-url";
+import { API_PUBLIC_URL } from '@/lib/api-url';
 
 export function profileIconUrl(iconId: number, patch: string): string {
   return `${API_PUBLIC_URL}/img/lol/profile-icon/${iconId}/${patch}.webp`;

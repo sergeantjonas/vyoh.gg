@@ -1,8 +1,8 @@
-import { useQueryClient } from "@tanstack/react-query";
-import type { LiveMatch, SteamPlayerState } from "@vyoh/shared";
-import { useEffect, useRef } from "react";
+import { useQueryClient } from '@tanstack/react-query';
+import type { LiveMatch, SteamPlayerState } from '@vyoh/shared';
+import { useEffect, useRef } from 'react';
 
-const FAVICON_DEFAULT = "/vyoh-orb-favicon.svg";
+const FAVICON_DEFAULT = '/vyoh-orb-favicon.svg';
 // Badge position in the bottom-right of a 64×64 canvas.
 const SIZE = 64;
 const DOT_R = 9;
@@ -27,10 +27,10 @@ function loadOrb(): Promise<HTMLImageElement> {
 
 async function buildBadgedFavicon(fill: string, glow: string): Promise<string> {
   const img = await loadOrb();
-  const canvas = document.createElement("canvas");
+  const canvas = document.createElement('canvas');
   canvas.width = SIZE;
   canvas.height = SIZE;
-  const ctx = canvas.getContext("2d");
+  const ctx = canvas.getContext('2d');
   if (!ctx) return FAVICON_DEFAULT;
   ctx.drawImage(img, 0, 0, SIZE, SIZE);
   // Soft glow ring behind the dot
@@ -43,7 +43,7 @@ async function buildBadgedFavicon(fill: string, glow: string): Promise<string> {
   ctx.arc(DOT_X, DOT_Y, DOT_R, 0, Math.PI * 2);
   ctx.fillStyle = fill;
   ctx.fill();
-  return canvas.toDataURL("image/png");
+  return canvas.toDataURL('image/png');
 }
 
 function setFaviconHref(href: string) {
@@ -61,13 +61,10 @@ export function useFaviconDot() {
 
   useEffect(() => {
     function isCurrentlyLive(): boolean {
-      const playerState = queryClient.getQueryData<SteamPlayerState>([
-        "steam",
-        "player-state",
-      ]);
+      const playerState = queryClient.getQueryData<SteamPlayerState>(['steam', 'player-state']);
       if (playerState?.currentGame != null) return true;
       const lolQueries = queryClient.getQueriesData<LiveMatch | null>({
-        queryKey: ["lol", "live"],
+        queryKey: ['lol', 'live'],
       });
       return lolQueries.some(([, data]) => data != null);
     }
@@ -81,14 +78,14 @@ export function useFaviconDot() {
           finishedTimerRef.current = null;
         }
         if (!prevLiveRef.current) {
-          void buildBadgedFavicon("#22c55e", "rgba(34,197,94,0.35)").then(setFaviconHref);
+          void buildBadgedFavicon('#22c55e', 'rgba(34,197,94,0.35)').then(setFaviconHref);
         }
         prevLiveRef.current = true;
         return;
       }
 
       if (prevLiveRef.current && finishedTimerRef.current === null) {
-        void buildBadgedFavicon("#60a5fa", "rgba(96,165,250,0.35)").then(setFaviconHref);
+        void buildBadgedFavicon('#60a5fa', 'rgba(96,165,250,0.35)').then(setFaviconHref);
         finishedTimerRef.current = setTimeout(() => {
           finishedTimerRef.current = null;
           setFaviconHref(FAVICON_DEFAULT);

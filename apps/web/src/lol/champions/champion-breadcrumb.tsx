@@ -1,6 +1,6 @@
-import { useActiveChampion } from "@/lol/champions/active-champion-context";
-import { Link } from "@tanstack/react-router";
-import { ChevronLeft } from "lucide-react";
+import { useActiveChampion } from '@/lol/champions/active-champion-context';
+import { Link } from '@tanstack/react-router';
+import { ChevronLeft } from 'lucide-react';
 
 // Mirror of MatchBreadcrumb: clicking back captures the hero's current rect so
 // the destination list row can morph back to it. The hero exposes that rect
@@ -29,7 +29,7 @@ export function ChampionBreadcrumb({
             championAlias,
             position: activePosition,
             rect: heroEl.getBoundingClientRect(),
-            direction: "backward",
+            direction: 'backward',
           });
         }
       }}

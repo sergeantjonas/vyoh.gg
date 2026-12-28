@@ -3,7 +3,7 @@ import type {
   RiotMatchParticipantOther,
   RiotMatchParticipantOwner,
   StoredMatch,
-} from "../riot/types";
+} from '../riot/types';
 
 // The MatchDetailCache JSON column holds exactly what projectMatchForStorage
 // wrote, so this is the one place aggregations trust the Prisma `Json` to be
@@ -22,17 +22,14 @@ export function storedMatchOf(detail: unknown): StoredMatch {
 // as if it were.
 export function ownerParticipant(
   match: StoredMatch,
-  puuid: string
+  puuid: string,
 ): RiotMatchParticipantOwner | undefined {
   const row = match.info.participants.find((p) => p.puuid === puuid);
   if (row === undefined || row.isOwner === false) return undefined;
   return row as RiotMatchParticipantOwner;
 }
 
-export function projectMatchForStorage(
-  raw: RiotMatch,
-  ownerPuuids: Set<string>
-): StoredMatch {
+export function projectMatchForStorage(raw: RiotMatch, ownerPuuids: Set<string>): StoredMatch {
   const { participants: _, ...infoRest } = raw.info;
 
   return {
@@ -83,8 +80,7 @@ export function projectMatchForStorage(
               firstStyle !== undefined
                 ? [
                     {
-                      selections:
-                        keystoneSelection !== undefined ? [keystoneSelection] : [],
+                      selections: keystoneSelection !== undefined ? [keystoneSelection] : [],
                     },
                   ]
                 : [],

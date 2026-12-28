@@ -1,7 +1,7 @@
-import { type MotionStyle, m, useTransform } from "motion/react";
-import type { CSSProperties, ReactNode } from "react";
+import { type MotionStyle, m, useTransform } from 'motion/react';
+import type { CSSProperties, ReactNode } from 'react';
 
-import { useBeatProgress } from "./use-beat-progress";
+import { useBeatProgress } from './use-beat-progress';
 
 type Props = {
   /** Beat index this layer belongs to. Drives scroll-coupled motion via `useBeatProgress`. */
@@ -85,12 +85,12 @@ export function BeatParallaxLayer({
     [enterProgress, exitProgress],
     ([enter, exit]) =>
       yRange * depthMultiplier * (1 - (enter as number)) -
-      yRange * depthMultiplier * (exit as number)
+      yRange * depthMultiplier * (exit as number),
   );
   const yBackground = useTransform(
     combinedProgress,
     [0, 1],
-    [yRange * depthMultiplier * 0.5, -yRange * depthMultiplier * 0.5]
+    [yRange * depthMultiplier * 0.5, -yRange * depthMultiplier * 0.5],
   );
   const y = depth === 1 ? yBackground : yForeground;
 
@@ -98,11 +98,7 @@ export function BeatParallaxLayer({
   // their content isn't subtly distorted during dwell — important for
   // text and 3D card surfaces that read worst when nominally-static
   // elements have a slow zoom.
-  const scale = useTransform(
-    dwellProgress,
-    [0, 1],
-    [1, depth === 1 ? 1 + scaleDelta : 1]
-  );
+  const scale = useTransform(dwellProgress, [0, 1], [1, depth === 1 ? 1 + scaleDelta : 1]);
 
   const motionStyle: MotionStyle = { ...(style as MotionStyle), y, scale };
 

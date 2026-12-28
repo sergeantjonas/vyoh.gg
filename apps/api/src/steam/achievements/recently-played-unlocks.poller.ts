@@ -1,14 +1,14 @@
-import { Injectable, Logger } from "@nestjs/common";
-import { Cron } from "@nestjs/schedule";
-import { OWNER_TIME_ZONE } from "@vyoh/shared";
-import { PrismaService } from "../../prisma/prisma.service";
-import { SyncJobRegistry } from "../../sync-jobs/sync-job-registry.service";
-import { SYNC_JOBS } from "../../sync-jobs/sync-jobs.catalog";
-import { SteamClientService } from "../client/steam-client.service";
-import { STEAM_OWNER_ID } from "../client/steam.config";
-import { SteamOwnedGamesService } from "../library/owned-games.service";
-import { SteamAchievementSchemaService } from "./achievement-schema.service";
-import { SteamPlayerUnlocksService } from "./player-unlocks.service";
+import { Injectable, Logger } from '@nestjs/common';
+import { Cron } from '@nestjs/schedule';
+import { OWNER_TIME_ZONE } from '@vyoh/shared';
+import { PrismaService } from '../../prisma/prisma.service';
+import { SyncJobRegistry } from '../../sync-jobs/sync-job-registry.service';
+import { SYNC_JOBS } from '../../sync-jobs/sync-jobs.catalog';
+import { SteamClientService } from '../client/steam-client.service';
+import { STEAM_OWNER_ID } from '../client/steam.config';
+import { SteamOwnedGamesService } from '../library/owned-games.service';
+import { SteamAchievementSchemaService } from './achievement-schema.service';
+import { SteamPlayerUnlocksService } from './player-unlocks.service';
 
 // Hourly backstop using `GetRecentlyPlayedGames` (≤10 rows, one Steam
 // call). Covers three gaps:
@@ -30,7 +30,7 @@ import { SteamPlayerUnlocksService } from "./player-unlocks.service";
 // (CS2, demos, Dota 2) at one wasted call per day rather than one per tick.
 const ZERO_SCHEMA_RECHECK_MS = 24 * 60 * 60 * 1000;
 
-const JOB = "steam-recently-played-unlocks";
+const JOB = 'steam-recently-played-unlocks';
 
 @Injectable()
 export class SteamRecentlyPlayedUnlocksPoller {
@@ -42,7 +42,7 @@ export class SteamRecentlyPlayedUnlocksPoller {
     private readonly ownedGames: SteamOwnedGamesService,
     private readonly playerUnlocks: SteamPlayerUnlocksService,
     private readonly achievementSchema: SteamAchievementSchemaService,
-    private readonly jobs: SyncJobRegistry
+    private readonly jobs: SyncJobRegistry,
   ) {}
 
   @Cron(SYNC_JOBS[JOB].cron, { name: JOB, timeZone: OWNER_TIME_ZONE })
@@ -53,7 +53,7 @@ export class SteamRecentlyPlayedUnlocksPoller {
   private async backstop(): Promise<void> {
     const recent = await this.client.getRecentlyPlayedGames(STEAM_OWNER_ID);
     const candidates = recent.filter(
-      (g) => typeof g.playtime_2weeks === "number" && g.playtime_2weeks > 0
+      (g) => typeof g.playtime_2weeks === 'number' && g.playtime_2weeks > 0,
     );
     if (candidates.length === 0) return;
 
@@ -72,7 +72,7 @@ export class SteamRecentlyPlayedUnlocksPoller {
     const unknown = appids.filter((id) => !known.has(id));
     if (unknown.length > 0) {
       this.logger.log(
-        `recently-played reports ${unknown.length} unknown appid(s) — triggering owned-games resync: ${unknown.join(", ")}`
+        `recently-played reports ${unknown.length} unknown appid(s) — triggering owned-games resync: ${unknown.join(', ')}`,
       );
       try {
         await this.ownedGames.syncOwnedGames();
@@ -118,9 +118,7 @@ export class SteamRecentlyPlayedUnlocksPoller {
       try {
         await this.playerUnlocks.refreshUnlocksForGame(appid);
       } catch (err) {
-        this.logger.warn(
-          `recently-played unlock refresh for appid=${appid} failed: ${err}`
-        );
+        this.logger.warn(`recently-played unlock refresh for appid=${appid} failed: ${err}`);
       }
     }
   }

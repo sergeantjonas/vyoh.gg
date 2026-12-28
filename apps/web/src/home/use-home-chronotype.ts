@@ -1,8 +1,8 @@
-import { HttpError } from "@/lib/http-error";
-import { useQuery } from "@tanstack/react-query";
-import type { HomeChronotype } from "@vyoh/shared";
+import { HttpError } from '@/lib/http-error';
+import { useQuery } from '@tanstack/react-query';
+import type { HomeChronotype } from '@vyoh/shared';
 
-import { API_URL } from "@/lib/api-url";
+import { API_URL } from '@/lib/api-url';
 
 async function fetchHomeChronotype(count: number): Promise<HomeChronotype> {
   const res = await fetch(`${API_URL}/home/chronotype?count=${count}`);
@@ -10,7 +10,7 @@ async function fetchHomeChronotype(count: number): Promise<HomeChronotype> {
     let message = `HTTP ${res.status}`;
     try {
       const body = (await res.json()) as { message?: string };
-      if (typeof body?.message === "string") message = body.message;
+      if (typeof body?.message === 'string') message = body.message;
     } catch {
       // not JSON — keep fallback
     }
@@ -21,7 +21,7 @@ async function fetchHomeChronotype(count: number): Promise<HomeChronotype> {
 
 export function useHomeChronotype(count = 500) {
   return useQuery({
-    queryKey: ["home", "chronotype", count],
+    queryKey: ['home', 'chronotype', count],
     queryFn: () => fetchHomeChronotype(count),
     staleTime: 30 * 60 * 1_000,
   });

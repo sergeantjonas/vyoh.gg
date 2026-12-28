@@ -1,8 +1,8 @@
-import { useCardDensity } from "@/components/card-density";
-import { CardTitle } from "@/components/ui/card-title";
-import { cn } from "@/lib/utils";
-import { AnimatePresence, m, useReducedMotion } from "motion/react";
-import type { ReactNode } from "react";
+import { useCardDensity } from '@/components/card-density';
+import { CardTitle } from '@/components/ui/card-title';
+import { cn } from '@/lib/utils';
+import { AnimatePresence, m, useReducedMotion } from 'motion/react';
+import type { ReactNode } from 'react';
 
 // Motion's `layout` projection on the outer shell left transient transform /
 // projection state after a route remount, breaking pointer hit-testing on
@@ -59,14 +59,14 @@ export interface CardShellProps {
 // reads as padding.
 const DENSITY = {
   comfortable: {
-    shell: "gap-3 px-4 py-4",
-    verdict: "text-base",
-    prescription: "mt-auto pt-2.5 text-xs",
+    shell: 'gap-3 px-4 py-4',
+    verdict: 'text-base',
+    prescription: 'mt-auto pt-2.5 text-xs',
   },
   compact: {
-    shell: "gap-2 px-3.5 py-3",
-    verdict: "text-sm",
-    prescription: "pt-2 text-[0.6875rem]",
+    shell: 'gap-2 px-3.5 py-3',
+    verdict: 'text-sm',
+    prescription: 'pt-2 text-[0.6875rem]',
   },
 } as const;
 
@@ -90,7 +90,7 @@ export function CardShell({
         // decision, not the card's. A stretch grid (the default) fills the row
         // without it, while `h-full` would override an `items-start` grid that
         // wants each card sized to its own content.
-        "flex flex-col rounded-lg border",
+        'flex flex-col rounded-lg border',
         density.shell,
         // `view-entry` is a scroll-driven opacity-0→1 entrance keyed on
         // `animation-timeline: view(block)`. It's a nice polish in
@@ -101,9 +101,9 @@ export function CardShell({
         // partial opacity — looks like a vignette / progressive-transparency
         // gradient. See motion.css `.view-entry` and the 2026-06-08 vignette
         // diagnosis.
-        !frosted && "view-entry",
-        frosted ? "bg-card/60 backdrop-blur-sm" : "bg-card/50",
-        className
+        !frosted && 'view-entry',
+        frosted ? 'bg-card/60 backdrop-blur-sm' : 'bg-card/50',
+        className,
       )}
     >
       <div className="flex items-start justify-between gap-2">
@@ -114,31 +114,24 @@ export function CardShell({
         <m.p
           key={verdict}
           initial={reduced ? false : { opacity: 0, y: 4 }}
-          {...(!reduced
-            ? { animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: -4 } }
-            : {})}
+          {...(!reduced ? { animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: -4 } } : {})}
           transition={{ duration: 0.22, ease: [0.32, 0.72, 0, 1] }}
           className={cn(
-            "font-semibold leading-snug",
+            'font-semibold leading-snug',
             density.verdict,
-            empty ? "text-muted-foreground/70" : "text-foreground/90"
+            empty ? 'text-muted-foreground/70' : 'text-foreground/90',
           )}
         >
           {verdict}
         </m.p>
       </AnimatePresence>
       {evidence !== undefined && (
-        <div className={cn("mt-0.5", evidenceFills && "flex min-h-0 flex-1 flex-col")}>
+        <div className={cn('mt-0.5', evidenceFills && 'flex min-h-0 flex-1 flex-col')}>
           {evidence}
         </div>
       )}
       {prescription !== undefined && (
-        <p
-          className={cn(
-            "border-border/40 border-t text-muted-foreground",
-            density.prescription
-          )}
-        >
+        <p className={cn('border-border/40 border-t text-muted-foreground', density.prescription)}>
           {prescription}
         </p>
       )}

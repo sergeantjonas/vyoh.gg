@@ -1,6 +1,6 @@
-import "dotenv/config";
-import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient } from "@prisma/client";
+import 'dotenv/config';
+import { PrismaPg } from '@prisma/adapter-pg';
+import { PrismaClient } from '@prisma/client';
 
 async function main() {
   const prisma = new PrismaClient({
@@ -32,11 +32,11 @@ async function main() {
     LIMIT 10
   `;
 
-  console.log("Totals:", totals[0]);
-  console.log("\nDistinct truncated patches (most recent first):");
+  console.log('Totals:', totals[0]);
+  console.log('\nDistinct truncated patches (most recent first):');
   for (const p of patches) {
     console.log(
-      `  ${p.patch}: ${p.rows} matches  (${p.oldest.toISOString().slice(0, 10)} → ${p.newest.toISOString().slice(0, 10)})`
+      `  ${p.patch}: ${p.rows} matches  (${p.oldest.toISOString().slice(0, 10)} → ${p.newest.toISOString().slice(0, 10)})`,
     );
   }
 
@@ -55,7 +55,7 @@ async function main() {
     UNION ALL
     SELECT 'all', COUNT(*)::bigint FROM "Match" WHERE "gameVersion" = ''
   `;
-  console.log("\nEmpty-gameVersion rows by recency window:");
+  console.log('\nEmpty-gameVersion rows by recency window:');
   for (const e of emptyByWindow) {
     console.log(`  ${e.window}: ${e.rows} matches`);
   }

@@ -1,20 +1,20 @@
-import type { RecapChapterDescriptor } from "@vyoh/shared";
-import { describe, expect, it, vi } from "vitest";
+import type { RecapChapterDescriptor } from '@vyoh/shared';
+import { describe, expect, it, vi } from 'vitest';
 
-import type { RecapSubjectsService } from "./recap-subjects.service";
-import { RecapController } from "./recap.controller";
+import type { RecapSubjectsService } from './recap-subjects.service';
+import { RecapController } from './recap.controller';
 
-describe("RecapController.getChapters", () => {
-  it("wraps the selector output in the `chapters` envelope", async () => {
+describe('RecapController.getChapters', () => {
+  it('wraps the selector output in the `chapters` envelope', async () => {
     const fake: RecapChapterDescriptor[] = [
       {
-        kind: "steam-subject",
-        slug: "steam-42",
+        kind: 'steam-subject',
+        slug: 'steam-42',
         appid: 42,
-        name: "Test",
+        name: 'Test',
         score: 40,
         daysSince: 0,
-        ageBucket: "current",
+        ageBucket: 'current',
         framing: null,
       },
     ];

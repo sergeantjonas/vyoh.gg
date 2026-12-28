@@ -1,18 +1,18 @@
-import type { RitualSignal } from "@/lol/profile/ritual-tile";
-import { type CalibrationStats, MIN_CALIBRATION_SAMPLE } from "@vyoh/shared";
+import type { RitualSignal } from '@/lol/profile/ritual-tile';
+import { type CalibrationStats, MIN_CALIBRATION_SAMPLE } from '@vyoh/shared';
 
 export interface CompositeRead {
   band: string;
   confidence: string;
-  tone: RitualSignal["tone"];
+  tone: RitualSignal['tone'];
   empty: boolean;
   firing: number;
-  bandSource: "calibration" | "heuristic";
+  bandSource: 'calibration' | 'heuristic';
 }
 
-export function toneToScore(tone: RitualSignal["tone"]): number {
-  if (tone === "positive") return 1;
-  if (tone === "warning") return -1;
+export function toneToScore(tone: RitualSignal['tone']): number {
+  if (tone === 'positive') return 1;
+  if (tone === 'warning') return -1;
   return 0;
 }
 
@@ -37,7 +37,7 @@ function calibratedCenter(mean: number, calibration: CalibrationStats): number |
 
 export function buildComposite(
   signals: RitualSignal[],
-  calibration?: CalibrationStats
+  calibration?: CalibrationStats,
 ): CompositeRead {
   const scores = signals.map((s) => toneToScore(s.tone));
   const firing = scores.filter((s) => s !== 0).length;
@@ -45,11 +45,11 @@ export function buildComposite(
   if (firing === 0) {
     return {
       band: "Play a few games and we'll have a read.",
-      confidence: "",
-      tone: "neutral",
+      confidence: '',
+      tone: 'neutral',
       empty: true,
       firing: 0,
-      bandSource: "heuristic",
+      bandSource: 'heuristic',
     };
   }
 
@@ -63,21 +63,21 @@ export function buildComposite(
       ? calibratedCenter(mean, calibration)
       : null;
   const center = calibratedC ?? mean * 20;
-  const bandSource: CompositeRead["bandSource"] =
-    calibratedC !== null ? "calibration" : "heuristic";
+  const bandSource: CompositeRead['bandSource'] =
+    calibratedC !== null ? 'calibration' : 'heuristic';
   const band = formatBand(center, 5);
 
   // Confidence reflects how many signals had a non-neutral read.
   // Phase LP1 is intentionally naive — we don't yet weight by sample-size
   // inside each signal, only by how many signals fired at all.
   let confidence: string;
-  if (firing >= 3) confidence = "";
-  else if (firing === 2) confidence = "directional only";
-  else confidence = "low confidence — small sample";
+  if (firing >= 3) confidence = '';
+  else if (firing === 2) confidence = 'directional only';
+  else confidence = 'low confidence — small sample';
 
-  let tone: RitualSignal["tone"] = "neutral";
-  if (mean >= 0.25) tone = "positive";
-  else if (mean <= -0.25) tone = "warning";
+  let tone: RitualSignal['tone'] = 'neutral';
+  if (mean >= 0.25) tone = 'positive';
+  else if (mean <= -0.25) tone = 'warning';
 
   return { band, confidence, tone, empty: false, firing, bandSource };
 }

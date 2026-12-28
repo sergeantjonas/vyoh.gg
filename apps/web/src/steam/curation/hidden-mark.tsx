@@ -1,5 +1,5 @@
-import { cn } from "@/lib/utils";
-import { EyeOff } from "lucide-react";
+import { cn } from '@/lib/utils';
+import { EyeOff } from 'lucide-react';
 
 // Says "visitors cannot see this" on an owner-visible surface.
 //
@@ -16,8 +16,8 @@ export function HiddenMark({ className }: { className?: string | undefined }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-full bg-black/70 px-1.5 py-0.5 font-semibold text-[0.5rem] text-amber-300/95 uppercase tracking-[0.12em]",
-        className
+        'inline-flex items-center gap-1 rounded-full bg-black/70 px-1.5 py-0.5 font-semibold text-[0.5rem] text-amber-300/95 uppercase tracking-[0.12em]',
+        className,
       )}
     >
       {/* Decorative: the word carries it, and callers put the full sentence in
@@ -40,4 +40,4 @@ export function HiddenNote() {
 }
 
 /** The sentence that goes in an accessible name or a tooltip, said once. */
-export const HIDDEN_FROM_VISITORS = "hidden from visitors";
+export const HIDDEN_FROM_VISITORS = 'hidden from visitors';

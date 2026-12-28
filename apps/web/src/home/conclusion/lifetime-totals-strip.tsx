@@ -1,9 +1,9 @@
-import { SHADOW_BODY, SHADOW_LABEL } from "@/home/recap/chapter-shadows";
-import { useHomeLifetimeTotals } from "@/home/use-home-lifetime-totals";
-import { fixedDateFormat } from "@/lib/fixed-date-format";
-import { OWNER_TIME_ZONE, formatHoursMinutes } from "@vyoh/shared";
+import { SHADOW_BODY, SHADOW_LABEL } from '@/home/recap/chapter-shadows';
+import { useHomeLifetimeTotals } from '@/home/use-home-lifetime-totals';
+import { fixedDateFormat } from '@/lib/fixed-date-format';
+import { OWNER_TIME_ZONE, formatHoursMinutes } from '@vyoh/shared';
 
-const SINCE_FMT = fixedDateFormat("MMM y", OWNER_TIME_ZONE);
+const SINCE_FMT = fixedDateFormat('MMM y', OWNER_TIME_ZONE);
 
 function Chip({ label, value }: { label: string; value: React.ReactNode }) {
   return (
@@ -25,15 +25,13 @@ function Chip({ label, value }: { label: string; value: React.ReactNode }) {
 }
 
 function ChipPlaceholder({ label }: { label: string }) {
-  return (
-    <Chip label={label} value={<span className="text-muted-foreground/70">—</span>} />
-  );
+  return <Chip label={label} value={<span className="text-muted-foreground/70">—</span>} />;
 }
 
 function formatCompactInt(n: number): string {
   // Compact alltime counts so a 5-digit match count doesn't break the chip
   // shape. Below 10k stays exact; above 10k drops to "12.3k", "108k" form.
-  if (n < 10_000) return n.toLocaleString("en-GB");
+  if (n < 10_000) return n.toLocaleString('en-GB');
   if (n < 1_000_000) {
     const k = n / 1000;
     return `${k.toFixed(k < 100 ? 1 : 0)}k`;
@@ -53,7 +51,7 @@ function formatCompactHours(minutes: number): string {
 }
 
 function formatSinceDate(iso: string | null): string {
-  if (iso === null) return "—";
+  if (iso === null) return '—';
   // Single-line "Jan 2024" — chip is too tight for a full date and the
   // year/month is what carries the "how long has this been tracked"
   // signal.
@@ -111,9 +109,7 @@ export function LifetimeTotalsStrip() {
             />
             <Chip
               label="Tracking since"
-              value={formatSinceDate(
-                pickEarliest(data.oldestMatchAt, data.oldestUnlockAt)
-              )}
+              value={formatSinceDate(pickEarliest(data.oldestMatchAt, data.oldestUnlockAt))}
             />
           </>
         ) : (

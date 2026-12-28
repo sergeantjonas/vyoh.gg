@@ -1,22 +1,22 @@
-import { Injectable, Logger } from "@nestjs/common";
-import { Prisma } from "@prisma/client";
+import { Injectable, Logger } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import type {
   SteamGameRating,
   SteamGameTrailer,
   SteamReviewSummary,
   SteamScreenshotEntry,
-} from "@vyoh/shared";
-import { PrismaService } from "../../prisma/prisma.service";
-import { SteamClientService } from "../client/steam-client.service";
+} from '@vyoh/shared';
+import { PrismaService } from '../../prisma/prisma.service';
+import { SteamClientService } from '../client/steam-client.service';
 import type {
   SteamStoreItemFullRaw,
   SteamStoreItemGameRatingRaw,
   SteamStoreItemReviewSummaryRaw,
   SteamStoreItemTrailerHighlightRaw,
-} from "../client/types";
-import { SteamGridDbService } from "./griddb.service";
-import { SteamPicsService } from "./pics.service";
-import { SteamSubjectAnchorService } from "./subject-anchor.service";
+} from '../client/types';
+import { SteamGridDbService } from './griddb.service';
+import { SteamPicsService } from './pics.service';
+import { SteamSubjectAnchorService } from './subject-anchor.service';
 
 // Steam's IStoreBrowseService accepts many ids per call. Empirical batch size
 // of 50 keeps the input_json payload well under any documented URL ceiling
@@ -86,7 +86,7 @@ export interface EnrichmentUpsert {
 // `logoPath` is merged in separately (PICS), not derived from `raw`.
 export function projectEnrichment(
   raw: SteamStoreItemFullRaw,
-  logoPath: string | null = null
+  logoPath: string | null = null,
 ): EnrichmentUpsert | null {
   if (raw.success !== 1) return null;
 
@@ -166,7 +166,7 @@ function mapMicrotrailer(
         screenshot_medium?: string;
         trailer_name?: string;
       }
-    | undefined
+    | undefined,
 ): {
   microtrailerWebm: string | null;
   microtrailerMp4: string | null;
@@ -179,8 +179,8 @@ function mapMicrotrailer(
   for (const source of sources) {
     const filename = source.filename?.trim();
     if (!filename) continue;
-    if (webm === null && source.type === "video/webm") webm = filename;
-    else if (mp4 === null && source.type === "video/mp4") mp4 = filename;
+    if (webm === null && source.type === 'video/webm') webm = filename;
+    else if (mp4 === null && source.type === 'video/mp4') mp4 = filename;
   }
   const poster = highlight?.screenshot_medium?.trim();
   const name = highlight?.trailer_name?.trim();
@@ -203,7 +203,7 @@ function mapMicrotrailer(
 // codecs are picked the same way as `mapMicrotrailer` so the per-row flat
 // columns and the per-entry trailers array stay byte-identical at index 0.
 function mapTrailers(
-  highlights: SteamStoreItemTrailerHighlightRaw[] | undefined
+  highlights: SteamStoreItemTrailerHighlightRaw[] | undefined,
 ): SteamGameTrailer[] | null {
   if (!highlights) return null;
   return highlights.map((h) => {
@@ -213,10 +213,10 @@ function mapTrailers(
     for (const source of sources) {
       const filename = source.filename?.trim();
       if (!filename) continue;
-      if (webm === null && source.type === "video/webm") webm = filename;
-      else if (mp4 === null && source.type === "video/mp4") mp4 = filename;
+      if (webm === null && source.type === 'video/webm') webm = filename;
+      else if (mp4 === null && source.type === 'video/mp4') mp4 = filename;
     }
-    const adaptive: SteamGameTrailer["adaptiveTrailers"] = [];
+    const adaptive: SteamGameTrailer['adaptiveTrailers'] = [];
     for (const a of h.adaptive_trailers ?? []) {
       const cdnPath = a.cdn_path?.trim();
       const encoding = a.encoding?.trim();
@@ -244,7 +244,7 @@ function mapTrailers(
 // half-populated entry would surface as a broken thumbnail. Persisting only
 // well-formed entries keeps the read path branchless.
 function mapScreenshots(
-  raw: { filename?: string; ordinal?: number }[] | undefined
+  raw: { filename?: string; ordinal?: number }[] | undefined,
 ): SteamScreenshotEntry[] {
   if (!raw) return [];
   const out: SteamScreenshotEntry[] = [];
@@ -272,7 +272,7 @@ function mapEntityNames(raw: { name?: string }[] | undefined): string[] {
 }
 
 function mapGameRating(
-  raw: SteamStoreItemGameRatingRaw | null | undefined
+  raw: SteamStoreItemGameRatingRaw | null | undefined,
 ): SteamGameRating | null {
   // Upstream returns explicit `null` for AO-rated games that skip ESRB
   // submission, or `undefined` when the include flag wasn't honoured. Both
@@ -295,7 +295,7 @@ function mapGameRating(
 }
 
 function mapReviewSummary(
-  raw: SteamStoreItemReviewSummaryRaw | undefined
+  raw: SteamStoreItemReviewSummaryRaw | undefined,
 ): SteamReviewSummary | null {
   if (
     !raw ||
@@ -326,7 +326,7 @@ export class SteamEnrichmentService {
     private readonly client: SteamClientService,
     private readonly pics: SteamPicsService,
     private readonly anchors: SteamSubjectAnchorService,
-    private readonly sgdb: SteamGridDbService
+    private readonly sgdb: SteamGridDbService,
   ) {}
 
   // Fetches IStoreBrowseService/GetItems for the supplied appids in batches
@@ -396,7 +396,7 @@ export class SteamEnrichmentService {
 
     const duration = Date.now() - start;
     this.logger.log(
-      `enriched ${written}/${appids.length} apps (skipped=${skipped}) in ${duration}ms`
+      `enriched ${written}/${appids.length} apps (skipped=${skipped}) in ${duration}ms`,
     );
 
     // Saliency anchors run after the upserts so new rows can be picked up
@@ -433,7 +433,7 @@ export class SteamEnrichmentService {
       this.logger.log(`PICS resolved ${map.size}/${appids.length} logo hashes`);
     } catch (err) {
       this.logger.warn(
-        `PICS logo fetch failed, continuing with logoPath=null: ${describeError(err)}`
+        `PICS logo fetch failed, continuing with logoPath=null: ${describeError(err)}`,
       );
     }
     return map;

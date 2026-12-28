@@ -1,38 +1,38 @@
-import { Link } from "@tanstack/react-router";
-import { motion } from "motion/react";
-import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { Link } from '@tanstack/react-router';
+import { motion } from 'motion/react';
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 
-import { currentBrusselsHour, paletteForHour } from "@/home/ambient-hero";
-import type { AtmosphereClaim } from "@/home/atmosphere/use-atmosphere-claim";
-import { usePrimaryAccount } from "@/home/use-primary-account";
-import { rankEmblemUrl } from "@/lol/_shared/assets/champion-icon";
-import { profileIconUrl } from "@/lol/_shared/assets/summoner-icon";
-import { useDDragonVersion } from "@/lol/_shared/patch/use-ddragon-version";
-import { useRankedEmblemYear } from "@/lol/_shared/use-ranked-emblem-year";
-import { useSteamSummary } from "@/steam/use-steam-summary";
-import { formatRank } from "@vyoh/shared/lol/rank-history";
+import { currentBrusselsHour, paletteForHour } from '@/home/ambient-hero';
+import type { AtmosphereClaim } from '@/home/atmosphere/use-atmosphere-claim';
+import { usePrimaryAccount } from '@/home/use-primary-account';
+import { rankEmblemUrl } from '@/lol/_shared/assets/champion-icon';
+import { profileIconUrl } from '@/lol/_shared/assets/summoner-icon';
+import { useDDragonVersion } from '@/lol/_shared/patch/use-ddragon-version';
+import { useRankedEmblemYear } from '@/lol/_shared/use-ranked-emblem-year';
+import { useSteamSummary } from '@/steam/use-steam-summary';
+import { formatRank } from '@vyoh/shared/lol/rank-history';
 
-import { BeatAccentSlash } from "../recap/beat-accent-slash";
-import { ChapterDetail, ChapterOpener, ChapterStats } from "../recap/chapter-bands";
-import { ChapterMultiBeat } from "../recap/chapter-multi-beat";
-import { useChapterGroupNudge } from "../recap/chapter-nudge-contexts";
-import { ChapterReveal } from "../recap/chapter-reveal";
+import { BeatAccentSlash } from '../recap/beat-accent-slash';
+import { ChapterDetail, ChapterOpener, ChapterStats } from '../recap/chapter-bands';
+import { ChapterMultiBeat } from '../recap/chapter-multi-beat';
+import { useChapterGroupNudge } from '../recap/chapter-nudge-contexts';
+import { ChapterReveal } from '../recap/chapter-reveal';
 import {
   SHADOW_ACCENT,
   SHADOW_LABEL,
   SHADOW_MASTHEAD,
   STROKE_ACCENT,
-} from "../recap/chapter-shadows";
-import { ChapterShareButton } from "../recap/chapter-share-button";
-import { MultiBeat } from "../recap/multi-beat";
-import { useAssetClaim } from "../recap/use-asset-claim";
-import { EditorialCloser } from "./editorial-closer";
-import { ConclusionFooterChips } from "./footer-chips";
-import { LifetimeTotalsStrip } from "./lifetime-totals-strip";
-import { NowPlayingStrip } from "./now-playing-strip";
-import { RankTrajectoryStrip } from "./rank-trajectory-strip";
-import { ConclusionRhythmBand } from "./rhythm-band";
-import { TodayStrip } from "./today-strip";
+} from '../recap/chapter-shadows';
+import { ChapterShareButton } from '../recap/chapter-share-button';
+import { MultiBeat } from '../recap/multi-beat';
+import { useAssetClaim } from '../recap/use-asset-claim';
+import { EditorialCloser } from './editorial-closer';
+import { ConclusionFooterChips } from './footer-chips';
+import { LifetimeTotalsStrip } from './lifetime-totals-strip';
+import { NowPlayingStrip } from './now-playing-strip';
+import { RankTrajectoryStrip } from './rank-trajectory-strip';
+import { ConclusionRhythmBand } from './rhythm-band';
+import { TodayStrip } from './today-strip';
 
 /**
  * Conclusion chapter masthead — owner-as-subject identity slot. Closes
@@ -76,8 +76,8 @@ function ConclusionMasthead() {
         <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-medium uppercase tracking-[0.18em]">
           <span
             style={{
-              color: "var(--accent, currentColor)",
-              paintOrder: "stroke",
+              color: 'var(--accent, currentColor)',
+              paintOrder: 'stroke',
               WebkitTextStroke: STROKE_ACCENT,
               textShadow: SHADOW_ACCENT,
             }}
@@ -127,10 +127,7 @@ function ConclusionMasthead() {
           >
             ·
           </span>
-          <ChapterShareButton
-            chapter="conclusion"
-            title={`${account.gameName}'s portrait`}
-          />
+          <ChapterShareButton chapter="conclusion" title={`${account.gameName}'s portrait`} />
         </p>
       </ChapterReveal>
       <ChapterReveal active={hasEntered} delay={0.18} duration={1.1} blur={16} rise={20}>
@@ -221,15 +218,15 @@ export function ConclusionChapter() {
   // muted slate token (which reads as low-contrast purple on the dark
   // palette-only backdrop). Closer / sign-off register asks for a warm
   // tone, not the cool tones the chapter-subject accents tend to be.
-  const ACCENT_HEX = "#f0c878";
+  const ACCENT_HEX = '#f0c878';
   const claim = useMemo<AtmosphereClaim>(
     () => ({ palette, intensity: 0.85, accentHex: ACCENT_HEX }),
-    [palette]
+    [palette],
   );
   useAssetClaim(outerRef, claim);
 
   const BEAT_LAYOUT =
-    "flex flex-col items-center justify-start [&>[data-band]]:!max-w-4xl [&>[data-band]]:!w-full [&>[data-band]]:!px-6 sm:[&>[data-band]]:!px-10 [&>[data-band]]:!pt-8 [&>[data-band]]:!pb-6";
+    'flex flex-col items-center justify-start [&>[data-band]]:!max-w-4xl [&>[data-band]]:!w-full [&>[data-band]]:!px-6 sm:[&>[data-band]]:!px-10 [&>[data-band]]:!pt-8 [&>[data-band]]:!pb-6';
 
   // Beat bodies — per-beat `nudged` (from <MultiBeat>) threads each
   // strip's entrance through `ChapterReveal` so content blur-rises in
@@ -247,12 +244,7 @@ export function ConclusionChapter() {
     // Beat 0 — "How you play right now". Live presence + rhythm.
     (nudged) => (
       <ChapterOpener>
-        <BeatAccentSlash
-          beatIndex={0}
-          delay={0.05}
-          className="self-center"
-          width="14rem"
-        />
+        <BeatAccentSlash beatIndex={0} delay={0.05} className="self-center" width="14rem" />
         <ChapterReveal active={nudged} delay={0.2}>
           <NowPlayingStrip />
         </ChapterReveal>

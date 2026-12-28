@@ -1,8 +1,8 @@
-import { runIdentityRectMorph } from "@/_shared/identity-morph-flip";
-import { getNavigationType } from "@/lib/navigation-type";
-import { mainScrollRef } from "@/lib/scroll-container";
-import { supportsViewTransitions } from "@/lib/view-transition-nav";
-import { IDENTITY_AVATAR_MORPH_ID, IDENTITY_NAME_MORPH_ID } from "./identity-layout";
+import { runIdentityRectMorph } from '@/_shared/identity-morph-flip';
+import { getNavigationType } from '@/lib/navigation-type';
+import { mainScrollRef } from '@/lib/scroll-container';
+import { supportsViewTransitions } from '@/lib/view-transition-nav';
+import { IDENTITY_AVATAR_MORPH_ID, IDENTITY_NAME_MORPH_ID } from './identity-layout';
 
 // Cross-navigation identity morph for the LoL section (M2b of the nav-
 // condensation arc). The same avatar + name that the M2 scroll-collapse morph
@@ -51,15 +51,14 @@ interface MarkedIdentity {
 
 function readMarkedIdentity(): MarkedIdentity {
   return {
-    avatar: document.querySelector<HTMLElement>("[data-identity-avatar]"),
-    name: document.querySelector<HTMLElement>("[data-identity-name]"),
+    avatar: document.querySelector<HTMLElement>('[data-identity-avatar]'),
+    name: document.querySelector<HTMLElement>('[data-identity-name]'),
   };
 }
 
 function setIdentityNames(els: MarkedIdentity, on: boolean): void {
-  if (els.avatar)
-    els.avatar.style.viewTransitionName = on ? IDENTITY_AVATAR_MORPH_ID : "";
-  if (els.name) els.name.style.viewTransitionName = on ? IDENTITY_NAME_MORPH_ID : "";
+  if (els.avatar) els.avatar.style.viewTransitionName = on ? IDENTITY_AVATAR_MORPH_ID : '';
+  if (els.name) els.name.style.viewTransitionName = on ? IDENTITY_NAME_MORPH_ID : '';
 }
 
 // list↔detail subroute pairs (matches↔match-detail, champions↔champion-
@@ -67,11 +66,11 @@ function setIdentityNames(els: MarkedIdentity, on: boolean): void {
 // the rule from `navigation-type.ts`'s `isLolListDetailPair` so the rect-
 // FLIP path doesn't depend on the VT-gated `getNavigationType`.
 function isLolListDetailPair(from: string, to: string): boolean {
-  if (!from.startsWith("/lol/") || !to.startsWith("/lol/")) return false;
-  const fromSlug = from.slice("/lol/".length).split("/")[0];
-  const toSlug = to.slice("/lol/".length).split("/")[0];
+  if (!from.startsWith('/lol/') || !to.startsWith('/lol/')) return false;
+  const fromSlug = from.slice('/lol/'.length).split('/')[0];
+  const toSlug = to.slice('/lol/'.length).split('/')[0];
   if (!fromSlug || fromSlug !== toSlug) return false;
-  for (const sub of ["matches", "champions"]) {
+  for (const sub of ['matches', 'champions']) {
     const root = `/lol/${fromSlug}/${sub}`;
     const fromIn = from === root || from.startsWith(`${root}/`);
     const toIn = to === root || to.startsWith(`${root}/`);
@@ -103,7 +102,7 @@ export function runIdentityMorphNav(opts: IdentityMorphNavOptions): boolean {
   // classification in `navigation-type.ts` so the rect-FLIP fallback can
   // run on Firefox without depending on `getNavigationType` (which gates
   // itself on VT support and returns false on Firefox).
-  if (!opts.toPathname.startsWith("/lol/") || !opts.fromPathname.startsWith("/lol/")) {
+  if (!opts.toPathname.startsWith('/lol/') || !opts.fromPathname.startsWith('/lol/')) {
     return false;
   }
   if (isLolListDetailPair(opts.fromPathname, opts.toPathname)) return false;
@@ -116,8 +115,7 @@ export function runIdentityMorphNav(opts: IdentityMorphNavOptions): boolean {
   // (any tab → Profile). Strip→strip navs (tab→tab, or compact-Profile→tab)
   // leave the persistent header strip in place — nothing to morph.
   const sourceIsHero =
-    !!source.avatar?.closest("[data-vt-main]") ||
-    !!source.name?.closest("[data-vt-main]");
+    !!source.avatar?.closest('[data-vt-main]') || !!source.name?.closest('[data-vt-main]');
   if (!opts.toIsProfileIndex && !sourceIsHero) return false;
 
   // Capture source rects synchronously — used by the rect-FLIP fallback.
@@ -129,21 +127,18 @@ export function runIdentityMorphNav(opts: IdentityMorphNavOptions): boolean {
 
   if (start) {
     // VT path.
-    const types = getNavigationType(
-      { pathname: opts.fromPathname },
-      { pathname: opts.toPathname }
-    );
+    const types = getNavigationType({ pathname: opts.fromPathname }, { pathname: opts.toPathname });
     const slideType =
-      Array.isArray(types) && types.includes("slide-left")
-        ? "slide-left"
-        : Array.isArray(types) && types.includes("slide-right")
-          ? "slide-right"
+      Array.isArray(types) && types.includes('slide-left')
+        ? 'slide-left'
+        : Array.isArray(types) && types.includes('slide-right')
+          ? 'slide-right'
           : null;
     if (!slideType) return false;
 
     setIdentityNames(source, true);
     // Drive the section slide ourselves (router VT is opted out on this nav).
-    document.body.dataset.vtShell = "on";
+    document.body.dataset.vtShell = 'on';
     if (mainScrollRef.current) mainScrollRef.current.scrollTop = 0;
 
     const transition = start.call(doc, async () => {
@@ -167,7 +162,7 @@ export function runIdentityMorphNav(opts: IdentityMorphNavOptions): boolean {
     void Promise.resolve(transition?.finished)
       .catch(() => {})
       .finally(() => {
-        document.body.dataset.vtShell = "off";
+        document.body.dataset.vtShell = 'off';
         setIdentityNames(readMarkedIdentity(), false);
         setIdentityNames(source, false);
       });

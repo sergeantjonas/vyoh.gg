@@ -4,22 +4,14 @@ import {
   ROLE_VISION_SCORE,
   aggregateByRole,
   primaryRole,
-} from "@/lol/_shared/analytics/role-baselines";
-import { ConclusionCard } from "@/lol/_shared/ui/conclusion-card";
-import type { MatchSummary } from "@vyoh/shared";
-import { useMemo } from "react";
+} from '@/lol/_shared/analytics/role-baselines';
+import { ConclusionCard } from '@/lol/_shared/ui/conclusion-card';
+import type { MatchSummary } from '@vyoh/shared';
+import { useMemo } from 'react';
 
 const MIN_SAMPLE = 5;
 
-function VisionBar({
-  user,
-  expected,
-  label,
-}: {
-  user: number;
-  expected: number;
-  label: string;
-}) {
+function VisionBar({ user, expected, label }: { user: number; expected: number; label: string }) {
   // Axis spans 0 → 1.5× expected so a slightly-above value still has visible
   // headroom. Clamp at 100% so extreme support games don't blow the layout.
   const axisMax = expected * 1.5;
@@ -103,9 +95,7 @@ export function TrendVisionInvestment({
   }
 
   const prescription =
-    ratio < 0.7
-      ? "Buy a control ward on every back, sweep before objectives."
-      : undefined;
+    ratio < 0.7 ? 'Buy a control ward on every back, sweep before objectives.' : undefined;
 
   return (
     <ConclusionCard

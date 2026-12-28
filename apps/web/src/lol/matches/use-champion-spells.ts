@@ -1,6 +1,6 @@
-import { abilityIconUrl } from "@/lol/_shared/assets/champion-icon";
-import { useLolStaticSelect } from "@/lol/_shared/static/use-lol-static";
-import type { LolStaticBundle } from "@vyoh/shared";
+import { abilityIconUrl } from '@/lol/_shared/assets/champion-icon';
+import { useLolStaticSelect } from '@/lol/_shared/static/use-lol-static';
+import type { LolStaticBundle } from '@vyoh/shared';
 
 // Identity-only spell row. Descriptions are fetched per-spell via
 // `useAbilityDescription` (lazy endpoint with patch-watermark caching) so
@@ -17,7 +17,7 @@ export interface SpellInfo {
 // Slot ordering matches match-skill-order's row layout: Q, W, E, R. The
 // passive row is rendered separately and is not part of the four-spell array
 // the consumer iterates over.
-const SLOTS_IN_ORDER = ["Q", "W", "E", "R"] as const;
+const SLOTS_IN_ORDER = ['Q', 'W', 'E', 'R'] as const;
 
 function buildChampionSpellsIndex(bundle: LolStaticBundle): Map<string, SpellInfo[]> {
   const idByAlias = new Map<string, number>();
@@ -32,7 +32,7 @@ function buildChampionSpellsIndex(bundle: LolStaticBundle): Map<string, SpellInf
   // Proxy URLs use the bundle's patchVersion as a cache key. Falls back to
   // "0" on cold-start (before the first static sync) — the proxy ignores the
   // value anyway since wiki URLs are stable.
-  const patch = bundle.patchVersion ?? "0";
+  const patch = bundle.patchVersion ?? '0';
 
   const result = new Map<string, SpellInfo[]>();
   for (const [aliasOrName, id] of idByAlias.entries()) {
@@ -42,7 +42,7 @@ function buildChampionSpellsIndex(bundle: LolStaticBundle): Map<string, SpellInf
     const spells: SpellInfo[] = SLOTS_IN_ORDER.map((slot) => {
       const ability = abilities.find((a) => a.slot === slot);
       if (!ability) {
-        return { championId: id, slot, abilityIndex: 0, iconUrl: "", name: "" };
+        return { championId: id, slot, abilityIndex: 0, iconUrl: '', name: '' };
       }
       return {
         championId: id,

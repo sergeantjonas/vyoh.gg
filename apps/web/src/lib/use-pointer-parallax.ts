@@ -1,5 +1,5 @@
-import { type MotionValue, useMotionValue } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import { type MotionValue, useMotionValue } from 'motion/react';
+import { useEffect, useRef, useState } from 'react';
 
 export type PointerParallaxOptions = {
   damping?: number;
@@ -17,14 +17,14 @@ export type PointerParallaxValues = {
 // devices, returning idle motion values that stay at 0.
 function useHasFinePointer(): boolean {
   const [fine, setFine] = useState(() => {
-    if (typeof window === "undefined") return false;
-    return window.matchMedia("(pointer: fine)").matches;
+    if (typeof window === 'undefined') return false;
+    return window.matchMedia('(pointer: fine)').matches;
   });
   useEffect(() => {
-    const mql = window.matchMedia("(pointer: fine)");
+    const mql = window.matchMedia('(pointer: fine)');
     const handle = (e: MediaQueryListEvent) => setFine(e.matches);
-    mql.addEventListener("change", handle);
-    return () => mql.removeEventListener("change", handle);
+    mql.addEventListener('change', handle);
+    return () => mql.removeEventListener('change', handle);
   }, []);
   return fine;
 }
@@ -63,11 +63,11 @@ export function usePointerParallax({
       targetX.current = 0;
       targetY.current = 0;
     };
-    window.addEventListener("pointermove", handle, { passive: true });
-    window.addEventListener("pointerleave", reset);
+    window.addEventListener('pointermove', handle, { passive: true });
+    window.addEventListener('pointerleave', reset);
     return () => {
-      window.removeEventListener("pointermove", handle);
-      window.removeEventListener("pointerleave", reset);
+      window.removeEventListener('pointermove', handle);
+      window.removeEventListener('pointerleave', reset);
     };
   }, [maxOffset, finePointer]);
 

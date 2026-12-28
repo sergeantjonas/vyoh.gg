@@ -1,22 +1,22 @@
-import { EMPTY_FRAME_CLASS } from "@/components/empty-state";
+import { EMPTY_FRAME_CLASS } from '@/components/empty-state';
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
-} from "@/components/ui/accordion";
-import { SectionTitle } from "@/components/ui/section-title";
-import { cn } from "@/lib/utils";
-import { useAccountFromSlug } from "@/lol/_shared/account/use-account-from-slug";
-import { ChampionSquareIcon } from "@/lol/_shared/assets/champion-square-icon";
-import { wrAccent } from "@/lol/_shared/wr-accent";
-import { useChampionName } from "@/lol/champions/use-champions";
-import { useChampionPairs } from "@/lol/profile/use-champion-pairs";
-import { Link } from "@tanstack/react-router";
-import { type ChampionPair, formatPercent } from "@vyoh/shared";
-import { ArrowRight } from "lucide-react";
-import { type Variants, m } from "motion/react";
-import { useMemo } from "react";
+} from '@/components/ui/accordion';
+import { SectionTitle } from '@/components/ui/section-title';
+import { cn } from '@/lib/utils';
+import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
+import { ChampionSquareIcon } from '@/lol/_shared/assets/champion-square-icon';
+import { wrAccent } from '@/lol/_shared/wr-accent';
+import { useChampionName } from '@/lol/champions/use-champions';
+import { useChampionPairs } from '@/lol/profile/use-champion-pairs';
+import { Link } from '@tanstack/react-router';
+import { type ChampionPair, formatPercent } from '@vyoh/shared';
+import { ArrowRight } from 'lucide-react';
+import { type Variants, m } from 'motion/react';
+import { useMemo } from 'react';
 
 const MIN_GAMES_PER_TEAMMATE = 2;
 const MIN_TOTAL_GAMES_PER_CHAMP = 6;
@@ -93,8 +93,8 @@ function ChampionSynergyCard({
           <div className="min-w-0 flex-1">
             <div className="truncate text-sm font-medium">{displayName}</div>
             <div className="text-xs text-muted-foreground">
-              with {entry.teammates.length}{" "}
-              {entry.teammates.length === 1 ? "teammate" : "teammates"}
+              with {entry.teammates.length}{' '}
+              {entry.teammates.length === 1 ? 'teammate' : 'teammates'}
             </div>
           </div>
           <div className="text-right tabular-nums">
@@ -103,7 +103,7 @@ function ChampionSynergyCard({
               <span className="text-muted-foreground/40">–</span>
               <span className="text-rose-500/80">{overallLosses}</span>
             </div>
-            <div className={cn("text-xs", overallAccent.text)}>
+            <div className={cn('text-xs', overallAccent.text)}>
               {entry.totalGames}g · {overallWrPct}
             </div>
           </div>
@@ -118,15 +118,11 @@ function ChampionSynergyCard({
                 <li
                   key={t.champ}
                   className={cn(
-                    "flex items-center gap-2 rounded border border-l-2 bg-background/30 px-2 py-1.5",
-                    accent.rowBorder
+                    'flex items-center gap-2 rounded border border-l-2 bg-background/30 px-2 py-1.5',
+                    accent.rowBorder,
                   )}
                 >
-                  <ChampionSquareIcon
-                    championName={t.champ}
-                    alt=""
-                    className="size-6 rounded"
-                  />
+                  <ChampionSquareIcon championName={t.champ} alt="" className="size-6 rounded" />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">
                       <span className="truncate text-xs">{championName(t.champ)}</span>
@@ -135,24 +131,16 @@ function ChampionSynergyCard({
                       </span>
                     </div>
                     <div
-                      className={cn("relative mt-1 h-1 rounded-full", accent.rail)}
+                      className={cn('relative mt-1 h-1 rounded-full', accent.rail)}
                       role="presentation"
                     >
                       <div
-                        className={cn(
-                          "absolute inset-y-0 left-0 rounded-full",
-                          accent.bar
-                        )}
+                        className={cn('absolute inset-y-0 left-0 rounded-full', accent.bar)}
                         style={{ width: barWidth }}
                       />
                     </div>
                   </div>
-                  <div
-                    className={cn(
-                      "w-9 shrink-0 text-right text-xs tabular-nums",
-                      accent.text
-                    )}
-                  >
+                  <div className={cn('w-9 shrink-0 text-right text-xs tabular-nums', accent.text)}>
                     {wrPct}
                   </div>
                 </li>
@@ -183,9 +171,7 @@ export function ProfileSynergy({ accountSlug }: { accountSlug: string }) {
     return (
       <section className="flex flex-col gap-2">
         <SectionTitle>Synergy</SectionTitle>
-        <p
-          className={cn(EMPTY_FRAME_CLASS, "px-3 py-3 text-xs text-muted-foreground/70")}
-        >
+        <p className={cn(EMPTY_FRAME_CLASS, 'px-3 py-3 text-xs text-muted-foreground/70')}>
           Not enough team data to map champion synergy yet.
         </p>
       </section>
@@ -203,11 +189,7 @@ export function ProfileSynergy({ accountSlug }: { accountSlug: string }) {
       <m.div initial="hidden" animate="show" variants={containerVariants}>
         <Accordion type="single" collapsible className="flex flex-col gap-2">
           {entries.map((entry) => (
-            <ChampionSynergyCard
-              key={entry.yourChamp}
-              entry={entry}
-              accountSlug={accountSlug}
-            />
+            <ChampionSynergyCard key={entry.yourChamp} entry={entry} accountSlug={accountSlug} />
           ))}
         </Accordion>
       </m.div>
@@ -225,6 +207,6 @@ const rowVariants: Variants = {
   show: {
     opacity: 1,
     y: 0,
-    transition: { type: "spring", stiffness: 320, damping: 30 },
+    transition: { type: 'spring', stiffness: 320, damping: 30 },
   },
 };

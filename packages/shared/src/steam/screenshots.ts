@@ -22,7 +22,7 @@ export interface SteamScreenshotEntry {
 // Steam serves storefront screenshots under one CDN host with two size
 // derivatives. The `?t=` cache-buster lives inside the stored filename
 // (publisher refreshes bump it), so we don't add or strip it here.
-const SCREENSHOT_BASE = "https://shared.cloudflare.steamstatic.com/store_item_assets";
+const SCREENSHOT_BASE = 'https://shared.cloudflare.steamstatic.com/store_item_assets';
 
 // `ss_<hash>.600x338.jpg` is Steam's standard preview thumbnail (16:9).
 // `ss_<hash>.1920x1080.jpg` is the full-size variant the storefront lightbox
@@ -33,13 +33,13 @@ function withSizeSuffix(filename: string, size: string): string {
   if (/\.\d+x\d+\./.test(filename)) return filename;
   // Split off query string so the size lands before the extension, not
   // before the `?`.
-  const qIdx = filename.indexOf("?");
+  const qIdx = filename.indexOf('?');
   const path = qIdx === -1 ? filename : filename.slice(0, qIdx);
-  const query = qIdx === -1 ? "" : filename.slice(qIdx);
+  const query = qIdx === -1 ? '' : filename.slice(qIdx);
   // Inject `.{size}` between the basename and the extension. If the filename
   // has no extension (unexpected), return as-is rather than risking a broken
   // URL — the renderer will just 404 and silently fall back.
-  const dot = path.lastIndexOf(".");
+  const dot = path.lastIndexOf('.');
   if (dot === -1) return filename;
   return `${path.slice(0, dot)}.${size}${path.slice(dot)}${query}`;
 }
@@ -48,9 +48,9 @@ function withSizeSuffix(filename: string, size: string): string {
 // (and it's useful for future per-app proxy rewrites), but it's NOT used to
 // compose the URL — the appid segment is already inside `filename`.
 export function steamScreenshotThumbUrl(_appid: number, filename: string): string {
-  return `${SCREENSHOT_BASE}/${withSizeSuffix(filename, "600x338")}`;
+  return `${SCREENSHOT_BASE}/${withSizeSuffix(filename, '600x338')}`;
 }
 
 export function steamScreenshotFullUrl(_appid: number, filename: string): string {
-  return `${SCREENSHOT_BASE}/${withSizeSuffix(filename, "1920x1080")}`;
+  return `${SCREENSHOT_BASE}/${withSizeSuffix(filename, '1920x1080')}`;
 }

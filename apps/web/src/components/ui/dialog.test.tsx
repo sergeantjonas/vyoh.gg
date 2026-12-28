@@ -1,15 +1,9 @@
-import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-  DialogTrigger,
-} from "./dialog";
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from './dialog';
 
-describe("Dialog", () => {
-  it("renders nothing when closed", () => {
+describe('Dialog', () => {
+  it('renders nothing when closed', () => {
     render(
       <Dialog>
         <DialogTrigger>Open</DialogTrigger>
@@ -17,12 +11,12 @@ describe("Dialog", () => {
           <DialogTitle>Title</DialogTitle>
           <DialogDescription>Desc</DialogDescription>
         </DialogContent>
-      </Dialog>
+      </Dialog>,
     );
-    expect(screen.queryByText("Title")).toBeNull();
+    expect(screen.queryByText('Title')).toBeNull();
   });
 
-  it("opens the dialog when the trigger is clicked", () => {
+  it('opens the dialog when the trigger is clicked', () => {
     render(
       <Dialog>
         <DialogTrigger>Open</DialogTrigger>
@@ -30,23 +24,23 @@ describe("Dialog", () => {
           <DialogTitle>The title</DialogTitle>
           <DialogDescription>The description</DialogDescription>
         </DialogContent>
-      </Dialog>
+      </Dialog>,
     );
-    fireEvent.click(screen.getByText("Open"));
-    expect(screen.getByText("The title")).toBeTruthy();
-    expect(screen.getByText("The description")).toBeTruthy();
-    expect(screen.getByRole("dialog")).toBeTruthy();
-    expect(screen.getByText("Close")).toBeTruthy();
+    fireEvent.click(screen.getByText('Open'));
+    expect(screen.getByText('The title')).toBeTruthy();
+    expect(screen.getByText('The description')).toBeTruthy();
+    expect(screen.getByRole('dialog')).toBeTruthy();
+    expect(screen.getByText('Close')).toBeTruthy();
   });
 
-  it("opens by default when defaultOpen is true", () => {
+  it('opens by default when defaultOpen is true', () => {
     render(
       <Dialog defaultOpen>
         <DialogContent aria-describedby={undefined}>
           <DialogTitle>Always</DialogTitle>
         </DialogContent>
-      </Dialog>
+      </Dialog>,
     );
-    expect(screen.getByText("Always")).toBeTruthy();
+    expect(screen.getByText('Always')).toBeTruthy();
   });
 });

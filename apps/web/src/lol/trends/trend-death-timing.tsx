@@ -1,9 +1,9 @@
 // Baseline: personal — your death-timing histogram; peak window is internal to your data, no external floor.
-import { TOOLTIP_CONTENT_COMPACT } from "@/lib/tooltip";
-import { ConclusionCard } from "@/lol/_shared/ui/conclusion-card";
-import * as TooltipPrimitive from "@radix-ui/react-tooltip";
-import { type MatchSummary, excludeRemakes, formatPercent } from "@vyoh/shared";
-import { useMemo } from "react";
+import { TOOLTIP_CONTENT_COMPACT } from '@/lib/tooltip';
+import { ConclusionCard } from '@/lol/_shared/ui/conclusion-card';
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import { type MatchSummary, excludeRemakes, formatPercent } from '@vyoh/shared';
+import { useMemo } from 'react';
 
 const MIN_SAMPLE = 5;
 // Bucket deaths into 3-minute bands. Game ends rarely happen past 35 min so
@@ -76,34 +76,28 @@ function bucketLabel(index: number): string {
   return `${index * 3}–${(index + 1) * 3}`;
 }
 
-function PhaseStrip({
-  phases,
-  total,
-}: {
-  phases: PhaseStats;
-  total: number;
-}) {
+function PhaseStrip({ phases, total }: { phases: PhaseStats; total: number }) {
   // Segmented bar showing the early/mid/late split — same visual rhythm as
   // the histogram below it, but rolled up to phases. Tooltip exposes the
   // raw counts for each segment.
   const cells: Array<{ label: string; share: number; count: number; cls: string }> = [
     {
-      label: "Early (0–15)",
+      label: 'Early (0–15)',
       share: total === 0 ? 0 : phases.early / total,
       count: phases.early,
-      cls: "bg-rose-500/70",
+      cls: 'bg-rose-500/70',
     },
     {
-      label: "Mid (15–25)",
+      label: 'Mid (15–25)',
       share: total === 0 ? 0 : phases.mid / total,
       count: phases.mid,
-      cls: "bg-amber-500/70",
+      cls: 'bg-amber-500/70',
     },
     {
-      label: "Late (25+)",
+      label: 'Late (25+)',
       share: total === 0 ? 0 : phases.late / total,
       count: phases.late,
-      cls: "bg-sky-500/70",
+      cls: 'bg-sky-500/70',
     },
   ];
   return (
@@ -177,11 +171,7 @@ function Histogram({ bins }: { bins: number[] }) {
           const label = bucketLabel(i);
           return (
             <span key={label} className="flex-1 text-center">
-              {i % 3 === 0
-                ? i === BUCKETS - 1
-                  ? `${(BUCKETS - 1) * 3}+`
-                  : `${i * 3}`
-                : ""}
+              {i % 3 === 0 ? (i === BUCKETS - 1 ? `${(BUCKETS - 1) * 3}+` : `${i * 3}`) : ''}
             </span>
           );
         })}
@@ -237,22 +227,21 @@ export function TrendDeathTiming({
   let prescription: string | undefined;
   if (earlyShare >= DOMINANT_PHASE_SHARE) {
     verdict = `${formatPercent(earlyShare)} of your deaths happen in the first 15 minutes — ${stats.phases.early} of ${stats.total} across ${stats.matchesWithProjection} games.`;
-    prescription = "Early-game safety: ward early and respect lane swap-ins.";
+    prescription = 'Early-game safety: ward early and respect lane swap-ins.';
   } else if (lateShare >= DOMINANT_PHASE_SHARE) {
     verdict = `${formatPercent(lateShare)} of your deaths happen after 25 minutes — ${stats.phases.late} of ${stats.total} across ${stats.matchesWithProjection} games.`;
-    prescription =
-      "Late-game positioning: hold tempo, group for objectives, avoid solo picks.";
+    prescription = 'Late-game positioning: hold tempo, group for objectives, avoid solo picks.';
   } else if (midShare >= DOMINANT_PHASE_SHARE) {
     verdict = `${formatPercent(midShare)} of your deaths fall in the 15–25 minute window — ${stats.phases.mid} of ${stats.total} across ${stats.matchesWithProjection} games.`;
-    prescription = "Be cautious during transition — prefer farm over fight.";
+    prescription = 'Be cautious during transition — prefer farm over fight.';
   } else if (peakShare >= 0.25) {
     // No single phase dominates but the peak 3-min bin still clusters
     // meaningfully (≥25%) — use the fine-grained bucket framing.
     verdict = `Deaths cluster at minutes ${peakLabel} — ${peakValue} of ${stats.total} (${formatPercent(peakShare)}).`;
     if (stats.peakIndex >= 4 && stats.peakIndex <= 5) {
-      prescription = "Be cautious during transition — prefer farm over fight.";
+      prescription = 'Be cautious during transition — prefer farm over fight.';
     } else if (stats.peakIndex >= 0 && stats.peakIndex <= 1) {
-      prescription = "Early-game safety: ward early and respect lane swap-ins.";
+      prescription = 'Early-game safety: ward early and respect lane swap-ins.';
     }
   } else {
     verdict = `Deaths spread evenly across the game — no single transition phase stands out (${stats.total} deaths in ${stats.matchesWithProjection} games).`;

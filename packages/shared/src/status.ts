@@ -10,22 +10,22 @@ export interface LimiterCounts {
   DONE?: number;
 }
 
-export type Regional = "americas" | "europe" | "asia" | "sea";
+export type Regional = 'americas' | 'europe' | 'asia' | 'sea';
 
 export type MethodFamily =
-  | "account-by-riot-id"
-  | "match-ids-by-puuid"
-  | "match-by-id"
-  | "match-timeline-by-id"
-  | "league-entries-by-puuid"
-  | "summoner-by-puuid"
-  | "active-game-by-puuid"
-  | "champion-mastery-by-champion"
-  | "champion-masteries-by-puuid";
+  | 'account-by-riot-id'
+  | 'match-ids-by-puuid'
+  | 'match-by-id'
+  | 'match-timeline-by-id'
+  | 'league-entries-by-puuid'
+  | 'summoner-by-puuid'
+  | 'active-game-by-puuid'
+  | 'champion-mastery-by-champion'
+  | 'champion-masteries-by-puuid';
 
 export interface AppWindowSnapshot {
   regional: Regional;
-  role: "fast" | "slow";
+  role: 'fast' | 'slow';
   windowSec: number;
   capacity: number;
   reservoir: number | null;
@@ -82,7 +82,7 @@ export interface SyncTriggerResult {
 // Every stream's cron jobs report through one registry, so a job's identity has
 // to say which stream it belongs to — the status board groups by it, and the two
 // streams have nothing else in common.
-export type SyncJobStream = "lol" | "steam";
+export type SyncJobStream = 'lol' | 'steam';
 
 // One completed run. `error` carries the failure the job swallowed: a poller
 // that logs and lets the scheduler fire again is invisible from the outside
@@ -91,7 +91,7 @@ export interface SyncJobRun {
   startedAt: string;
   finishedAt: string;
   durationMs: number;
-  outcome: "ok" | "error";
+  outcome: 'ok' | 'error';
   error?: string;
 }
 
@@ -116,7 +116,7 @@ export interface SyncJobTriggerResult {
   job: SyncJobStatus;
 }
 
-export type SyncJobHealth = "running" | "ok" | "error" | "pending";
+export type SyncJobHealth = 'running' | 'ok' | 'error' | 'pending';
 
 /**
  * The single reading of a job's state that display code is allowed to make.
@@ -127,9 +127,9 @@ export type SyncJobHealth = "running" | "ok" | "error" | "pending";
  * succeeded.
  */
 export function syncJobHealth(job: SyncJobStatus): SyncJobHealth {
-  if (job.running) return "running";
-  if (!job.lastRun) return "pending";
-  return job.lastRun.outcome === "error" ? "error" : "ok";
+  if (job.running) return 'running';
+  if (!job.lastRun) return 'pending';
+  return job.lastRun.outcome === 'error' ? 'error' : 'ok';
 }
 
 export interface StatusSnapshot {

@@ -1,30 +1,30 @@
-import { useIsOwner } from "@/auth/use-viewer";
-import { SheenOverlay } from "@/components/sheen-overlay";
-import { Sparkline } from "@/components/ui/sparkline";
-import { useHoverPrefetch } from "@/lib/use-hover-prefetch";
-import { cn } from "@/lib/utils";
-import { supportsViewTransitions } from "@/lib/view-transition-nav";
+import { useIsOwner } from '@/auth/use-viewer';
+import { SheenOverlay } from '@/components/sheen-overlay';
+import { Sparkline } from '@/components/ui/sparkline';
+import { useHoverPrefetch } from '@/lib/use-hover-prefetch';
+import { cn } from '@/lib/utils';
+import { supportsViewTransitions } from '@/lib/view-transition-nav';
 import {
   makeHeroFallbackHandlers,
   steamCapsuleUrl,
   steamLibraryCapsuleUrl,
   steamLibraryHeroUrl,
   steamLibraryLogoUrl,
-} from "@/steam/_shared/steam-image";
-import { gameAchievementsQueryOptions } from "@/steam/game/use-game-achievements";
-import { useActiveGame } from "@/steam/library/active-game-context";
-import { prefetchSteamGameBackdrop } from "@/steam/profile-backdrop";
-import * as HoverCardPrimitive from "@radix-ui/react-hover-card";
-import { useQueryClient } from "@tanstack/react-query";
-import { Link, useNavigate } from "@tanstack/react-router";
-import { formatPlaytime } from "@vyoh/shared";
-import type { SteamOwnedGame } from "@vyoh/shared";
-import type { CSSProperties, Ref } from "react";
-import { useRef, useState } from "react";
+} from '@/steam/_shared/steam-image';
+import { gameAchievementsQueryOptions } from '@/steam/game/use-game-achievements';
+import { useActiveGame } from '@/steam/library/active-game-context';
+import { prefetchSteamGameBackdrop } from '@/steam/profile-backdrop';
+import * as HoverCardPrimitive from '@radix-ui/react-hover-card';
+import { useQueryClient } from '@tanstack/react-query';
+import { Link, useNavigate } from '@tanstack/react-router';
+import { formatPlaytime } from '@vyoh/shared';
+import type { SteamOwnedGame } from '@vyoh/shared';
+import type { CSSProperties, Ref } from 'react';
+import { useRef, useState } from 'react';
 import {
   LIBRARY_HOVERCARD_CONTENT_CLASS,
   LibraryTileHovercardContent,
-} from "./library-tile-hovercard";
+} from './library-tile-hovercard';
 
 export function LibraryTile({
   game,
@@ -86,7 +86,7 @@ export function LibraryTile({
       style={liStyle}
       data-index={dataIndex}
       data-list-item-vt
-      data-mount-stagger={mountStagger ? "" : undefined}
+      data-mount-stagger={mountStagger ? '' : undefined}
       className="library-tile group/tile"
     >
       <HoverCardPrimitive.Root
@@ -131,10 +131,8 @@ export function LibraryTile({
               // Drop every list-item VT name before snapshot capture so
               // non-clicked tiles fall into the root group's unified
               // crossfade. See LibraryRow's onClick for the rationale.
-              for (const target of document.querySelectorAll<HTMLElement>(
-                "[data-list-item-vt]"
-              )) {
-                target.style.viewTransitionName = "";
+              for (const target of document.querySelectorAll<HTMLElement>('[data-list-item-vt]')) {
+                target.style.viewTransitionName = '';
               }
               const name = `steam-game-${game.appid}-hero`;
               el.style.viewTransitionName = name;
@@ -142,14 +140,13 @@ export function LibraryTile({
                 startViewTransition?: (cb: () => Promise<void>) => unknown;
               };
               doc.startViewTransition?.(async () => {
-                if (morphLayerRef.current)
-                  morphLayerRef.current.style.viewTransitionName = "";
+                if (morphLayerRef.current) morphLayerRef.current.style.viewTransitionName = '';
                 // Opt out of router-level `defaultViewTransition` (router.tsx) —
                 // this click already drives its own startViewTransition for the
                 // per-element morph. Nesting the two collides the snapshot
                 // pairs and breaks the forward morph.
                 await navigate({
-                  to: "/steam/library/$appid",
+                  to: '/steam/library/$appid',
                   params: { appid: String(game.appid) },
                   viewTransition: false,
                 });
@@ -224,7 +221,7 @@ export function LibraryTile({
               </span>
               <span className="flex items-center gap-2 truncate text-xs text-muted-foreground">
                 <span className="truncate">
-                  {lifetime ? `${lifetime} lifetime` : "Never launched"}
+                  {lifetime ? `${lifetime} lifetime` : 'Never launched'}
                 </span>
                 {game.recentPlaytimeMinutes.length >= 5 &&
                   Math.max(...game.recentPlaytimeMinutes) > 0 && (
@@ -314,8 +311,8 @@ function HeroFallback({ game }: { game: SteamOwnedGame }) {
         onLoad={handleHeroLoad}
         onError={() => setHeroFailed(true)}
         className={cn(
-          "absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ease-out",
-          heroLoaded ? "opacity-100" : "opacity-0"
+          'absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ease-out',
+          heroLoaded ? 'opacity-100' : 'opacity-0',
         )}
       />
       <div className="absolute inset-0 bg-linear-to-t from-black/85 via-black/40 to-transparent" />
@@ -331,8 +328,8 @@ function HeroFallback({ game }: { game: SteamOwnedGame }) {
           onLoad={handleLogoLoad}
           onError={() => setLogoFailed(true)}
           className={cn(
-            "absolute right-3 bottom-3 left-3 max-h-1/3 object-contain object-bottom drop-shadow-lg transition-opacity duration-500 ease-out",
-            logoLoaded ? "opacity-100" : "opacity-0"
+            'absolute right-3 bottom-3 left-3 max-h-1/3 object-contain object-bottom drop-shadow-lg transition-opacity duration-500 ease-out',
+            logoLoaded ? 'opacity-100' : 'opacity-0',
           )}
         />
       )}

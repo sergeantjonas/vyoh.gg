@@ -4,12 +4,9 @@
 // Edit by hand; commit the change. Promotes to an admin surface later only
 // if editing weekly becomes annoying.
 
-import type {
-  LolMomentChapterDescriptor,
-  SteamMomentChapterDescriptor,
-} from "@vyoh/shared";
+import type { LolMomentChapterDescriptor, SteamMomentChapterDescriptor } from '@vyoh/shared';
 
-import { wikiSplashUrl } from "@/lol/_shared/assets/champion-icon";
+import { wikiSplashUrl } from '@/lol/_shared/assets/champion-icon';
 
 export type AhriSkinEntry = {
   /** Display name for the skin (used as the lede chip while the chapter
@@ -29,26 +26,26 @@ export type AhriSkinEntry = {
 // adjacent skins. Owner can extend by adding `{ name, imageUrl }` pairs;
 // the cycle picks them up automatically.
 export const AHRI_SKIN_ROTATION: readonly AhriSkinEntry[] = [
-  { name: "Base", imageUrl: wikiSplashUrl("Ahri_OriginalSkin_HD.jpg") },
+  { name: 'Base', imageUrl: wikiSplashUrl('Ahri_OriginalSkin_HD.jpg') },
   {
-    name: "Spirit Blossom",
-    imageUrl: wikiSplashUrl("Ahri_SpiritBlossomSkin_HD.jpg"),
+    name: 'Spirit Blossom',
+    imageUrl: wikiSplashUrl('Ahri_SpiritBlossomSkin_HD.jpg'),
   },
   {
-    name: "After Hours Spirit Blossom Springs",
-    imageUrl: wikiSplashUrl("Ahri_AfterHoursSpiritBlossomSpringsSkin_HD.jpg"),
+    name: 'After Hours Spirit Blossom Springs',
+    imageUrl: wikiSplashUrl('Ahri_AfterHoursSpiritBlossomSpringsSkin_HD.jpg'),
   },
   {
-    name: "Immortalized Legend",
-    imageUrl: wikiSplashUrl("Ahri_ImmortalizedLegendSkin_HD.jpg"),
+    name: 'Immortalized Legend',
+    imageUrl: wikiSplashUrl('Ahri_ImmortalizedLegendSkin_HD.jpg'),
   },
   {
-    name: "Risen Legend",
-    imageUrl: wikiSplashUrl("Ahri_RisenLegendSkin_HD.jpg"),
+    name: 'Risen Legend',
+    imageUrl: wikiSplashUrl('Ahri_RisenLegendSkin_HD.jpg'),
   },
   {
-    name: "Midnight",
-    imageUrl: wikiSplashUrl("Ahri_MidnightSkin_HD.jpg"),
+    name: 'Midnight',
+    imageUrl: wikiSplashUrl('Ahri_MidnightSkin_HD.jpg'),
   },
 ];
 
@@ -87,10 +84,7 @@ export const PINNED_CHAPTER: string | null = null;
 // title (currently the game name for steam-subject). Keyed by chapter
 // `slug` — for Steam subjects that's `steam-{appid}`. Empty by default;
 // add entries as needed.
-export const CHAPTER_COPY_OVERRIDES: Record<
-  string,
-  { eyebrow?: string; title?: string }
-> = {};
+export const CHAPTER_COPY_OVERRIDES: Record<string, { eyebrow?: string; title?: string }> = {};
 
 // Dev override: when populated, prepends synthetic LoL-moment descriptors at
 // the head of the algorithmic chapter stream so the chapter visuals can be

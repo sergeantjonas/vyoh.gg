@@ -1,15 +1,15 @@
-import { EditorialHeading } from "@/components/ui/editorial-heading";
+import { EditorialHeading } from '@/components/ui/editorial-heading';
 import {
   SECTION_CHILD_WILL_CHANGE,
   sectionChildVariants,
   sectionContainerVariants,
   sectionReducedContainerVariants,
-} from "@/components/ui/section-variants";
-import { type GenreShare, formatPlaytime } from "@vyoh/shared";
-import { m, useReducedMotion } from "motion/react";
-import { joinGenres, leadingGenres, shareOf } from "./leading-genres";
-import { ExampleGames, StatRow } from "./stat-row";
-import { useSteamPortrait } from "./use-portrait";
+} from '@/components/ui/section-variants';
+import { type GenreShare, formatPlaytime } from '@vyoh/shared';
+import { m, useReducedMotion } from 'motion/react';
+import { joinGenres, leadingGenres, shareOf } from './leading-genres';
+import { ExampleGames, StatRow } from './stat-row';
+import { useSteamPortrait } from './use-portrait';
 
 // The section's opening statement rather than the first of five equal tiles:
 // one genre names the player, the sentence under it earns the name, and the
@@ -32,9 +32,7 @@ export function PortraitHero() {
   return (
     <m.div
       className="flex flex-col gap-4"
-      variants={
-        reducedMotion ? sectionReducedContainerVariants : sectionContainerVariants
-      }
+      variants={reducedMotion ? sectionReducedContainerVariants : sectionContainerVariants}
       initial="hidden"
       animate="visible"
     >
@@ -54,7 +52,7 @@ export function PortraitHero() {
       >
         {data === undefined || anchor === undefined
           ? proseFor({ isPending, isError })
-          : `${Math.round(shareOf(leading) * 100)}% of your ${formatPlaytime(data.lifetime.distributedMinutes)} sit in ${joinGenres(leading)} — and ${anchor.tag} alone is ${anchor.gameCount} ${anchor.gameCount === 1 ? "game" : "games"} and ${formatPlaytime(anchor.minutes)} of it.`}
+          : `${Math.round(shareOf(leading) * 100)}% of your ${formatPlaytime(data.lifetime.distributedMinutes)} sit in ${joinGenres(leading)} — and ${anchor.tag} alone is ${anchor.gameCount} ${anchor.gameCount === 1 ? 'game' : 'games'} and ${formatPlaytime(anchor.minutes)} of it.`}
       </m.p>
 
       {leading.length > 0 && data !== undefined && (
@@ -77,27 +75,21 @@ export function PortraitHero() {
 }
 
 function headlineFor({ isPending, isError }: { isPending: boolean; isError: boolean }) {
-  if (isPending) return "Reading the shelf";
-  if (isError) return "Unavailable";
-  return "No genre yet";
+  if (isPending) return 'Reading the shelf';
+  if (isError) return 'Unavailable';
+  return 'No genre yet';
 }
 
 function proseFor({ isPending, isError }: { isPending: boolean; isError: boolean }) {
-  if (isPending) return "Weighing every played hour against the tags behind it…";
-  if (isError) return "The genre fingerprint is unavailable right now.";
-  return "No played game carries a genre tag yet — community tags arrive with the enrichment poller.";
+  if (isPending) return 'Weighing every played hour against the tags behind it…';
+  if (isError) return 'The genre fingerprint is unavailable right now.';
+  return 'No played game carries a genre tag yet — community tags arrive with the enrichment poller.';
 }
 
 // The bar is what makes the three comparable at a glance: the leading genre's
 // share only means something next to the ones it beat.
-function GenreRow({
-  genre,
-  trackedMinutes,
-}: {
-  genre: GenreShare;
-  trackedMinutes: number;
-}) {
-  const games = `${genre.gameCount} ${genre.gameCount === 1 ? "game" : "games"}`;
+function GenreRow({ genre, trackedMinutes }: { genre: GenreShare; trackedMinutes: number }) {
+  const games = `${genre.gameCount} ${genre.gameCount === 1 ? 'game' : 'games'}`;
   return (
     <StatRow
       label={genre.tag}
@@ -107,8 +99,8 @@ function GenreRow({
         <>
           <p className="font-medium text-foreground">{genre.tag}</p>
           <p className="mt-1 text-muted-foreground text-xs leading-relaxed">
-            {formatPlaytime(genre.minutes)} across {games}, out of{" "}
-            {formatPlaytime(trackedMinutes)} that carry any genre.
+            {formatPlaytime(genre.minutes)} across {games}, out of {formatPlaytime(trackedMinutes)}{' '}
+            that carry any genre.
           </p>
           <ExampleGames
             examples={genre.examples}

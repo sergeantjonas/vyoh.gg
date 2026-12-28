@@ -1,14 +1,14 @@
-import { ChapterLabel } from "@/components/ui/chapter-label";
-import { computeHourDayStats, computeTiltStats } from "@/lol/profile/use-habits-stats";
-import { ChapterShell } from "@/lol/recap/chapter-shell";
-import { computeStreak } from "@/lol/trends/trend-stats";
-import { type MatchSummary, excludeRemakes, formatPercent } from "@vyoh/shared";
-import { useMemo } from "react";
+import { ChapterLabel } from '@/components/ui/chapter-label';
+import { computeHourDayStats, computeTiltStats } from '@/lol/profile/use-habits-stats';
+import { ChapterShell } from '@/lol/recap/chapter-shell';
+import { computeStreak } from '@/lol/trends/trend-stats';
+import { type MatchSummary, excludeRemakes, formatPercent } from '@vyoh/shared';
+import { useMemo } from 'react';
 
-const DAY_LABELS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const;
+const DAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as const;
 
 interface Insight {
-  kind: "tilt" | "streak" | "hour";
+  kind: 'tilt' | 'streak' | 'hour';
   headline: string;
   detail: string;
   /** Higher = more prominent. Used to pick the headline. */
@@ -24,7 +24,7 @@ function tiltInsight(matches: MatchSummary[]): Insight | null {
   const deltaPp = Math.round((wrWin - wrLoss) * 100);
   if (Math.abs(deltaPp) < 8) return null;
   return {
-    kind: "tilt",
+    kind: 'tilt',
     headline:
       deltaPp > 0
         ? `Your win rate drops ${deltaPp}% after a loss.`
@@ -39,9 +39,7 @@ function streakInsight(matches: MatchSummary[]): Insight | null {
   let bestLoss = 0;
   let runWin = 0;
   let runLoss = 0;
-  const ordered = [...excludeRemakes(matches)].sort((a, b) =>
-    a.playedAt.localeCompare(b.playedAt)
-  );
+  const ordered = [...excludeRemakes(matches)].sort((a, b) => a.playedAt.localeCompare(b.playedAt));
   for (const m of ordered) {
     if (m.win) {
       runWin += 1;
@@ -57,17 +55,17 @@ function streakInsight(matches: MatchSummary[]): Insight | null {
   if (bestWin >= 4 || bestLoss >= 4 || (liveStreak && liveStreak.count >= 3)) {
     if (bestWin >= bestLoss && bestWin >= 4) {
       return {
-        kind: "streak",
+        kind: 'streak',
         headline: `Your longest win streak this window: ${bestWin} games.`,
-        detail: "Worth knowing what worked there.",
+        detail: 'Worth knowing what worked there.',
         weight: bestWin * 5,
       };
     }
     if (bestLoss >= 4) {
       return {
-        kind: "streak",
+        kind: 'streak',
         headline: `Your longest loss streak this window: ${bestLoss} games.`,
-        detail: "Worth knowing what changed during it.",
+        detail: 'Worth knowing what changed during it.',
         weight: bestLoss * 4,
       };
     }
@@ -91,10 +89,10 @@ function hourInsight(matches: MatchSummary[]): Insight | null {
   if (!bestSlot) return null;
   const deltaPp = Math.round((bestSlot.wr - overallWr) * 100);
   if (deltaPp < 10) return null;
-  const dayLabel = DAY_LABELS[bestSlot.day] ?? "?";
+  const dayLabel = DAY_LABELS[bestSlot.day] ?? '?';
   const wrPct = formatPercent(bestSlot.wr);
   return {
-    kind: "hour",
+    kind: 'hour',
     headline: `Your strongest slot is ${dayLabel} ${bestSlot.hour}:00 — ${wrPct} WR.`,
     detail: `${bestSlot.games} games at this hour, +${deltaPp}% above your average.`,
     weight: deltaPp + 5,

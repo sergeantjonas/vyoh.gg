@@ -1,20 +1,20 @@
-import { Injectable, Logger } from "@nestjs/common";
+import { Injectable, Logger } from '@nestjs/common';
 import type {
   SteamCurationSets,
   SteamSummary,
   SteamWishlist,
   SteamWishlistItem,
-} from "@vyoh/shared";
-import { excludeHiddenGames } from "@vyoh/shared";
-import { PrismaService } from "../prisma/prisma.service";
-import { SteamClientService } from "./client/steam-client.service";
-import { STEAM_OWNER_ID } from "./client/steam.config";
+} from '@vyoh/shared';
+import { excludeHiddenGames } from '@vyoh/shared';
+import { PrismaService } from '../prisma/prisma.service';
+import { SteamClientService } from './client/steam-client.service';
+import { STEAM_OWNER_ID } from './client/steam.config';
 import type {
   SteamGetProfileItemsEquippedResponse,
   SteamPlayerRaw,
   SteamStoreItemFullRaw,
   SteamWishlistItemRaw,
-} from "./client/types";
+} from './client/types';
 
 // Steam community CDN base for equipped profile items. `image_large` and the
 // `movie_*` fields on GetProfileItemsEquipped are already prefixed with
@@ -22,7 +22,7 @@ import type {
 // `items/` produces a doubled-segment URL that 404s. Both the Cloudflare and
 // Akamai subdomains resolve to the same backend.
 const STEAM_COMMUNITY_ITEMS_CDN =
-  "https://cdn.cloudflare.steamstatic.com/steamcommunity/public/images/";
+  'https://cdn.cloudflare.steamstatic.com/steamcommunity/public/images/';
 
 const WISHLIST_TTL_MS = 60 * 60 * 1_000;
 const NAME_TTL_MS = 24 * 60 * 60 * 1_000;
@@ -57,7 +57,7 @@ export class SteamService {
 
   constructor(
     private readonly client: SteamClientService,
-    private readonly prisma: PrismaService
+    private readonly prisma: PrismaService,
   ) {}
 
   async getOwnerSummary(): Promise<SteamSummary> {
@@ -72,7 +72,7 @@ export class SteamService {
         this.logger.warn(
           `steam profile items fetch failed; continuing without cosmetics: ${
             err instanceof Error ? err.message : String(err)
-          }`
+          }`,
         );
         return null;
       }),
@@ -80,7 +80,7 @@ export class SteamService {
         this.logger.warn(
           `steam level fetch failed; continuing without level: ${
             err instanceof Error ? err.message : String(err)
-          }`
+          }`,
         );
         return null;
       }),
@@ -100,7 +100,7 @@ export class SteamService {
             this.logger.warn(
               `steam level distribution fetch failed; continuing without percentile: ${
                 err instanceof Error ? err.message : String(err)
-              }`
+              }`,
             );
             return null;
           })
@@ -116,7 +116,7 @@ export class SteamService {
     const raw = excludeHiddenGames(await this.loadWishlist(now), curation);
     const names = await this.resolveNames(
       raw.map((item) => item.appid),
-      now
+      now,
     );
 
     const items: SteamWishlistItem[] = raw.map((row) => {
@@ -159,10 +159,7 @@ export class SteamService {
     return items;
   }
 
-  private async resolveNames(
-    appids: number[],
-    now: number
-  ): Promise<Map<number, CachedName>> {
+  private async resolveNames(appids: number[], now: number): Promise<Map<number, CachedName>> {
     const stale: number[] = [];
     for (const appid of appids) {
       const hit = this.nameCache.get(appid);
@@ -254,7 +251,7 @@ function storeItemToCacheEntry(row: SteamStoreItemFullRaw, now: number): CachedN
   // defaults to false when omitted — Steam only sets it on titles still
   // labelled "Coming soon" in the store.
   const rawDate = row.release?.steam_release_date;
-  const releaseDate = typeof rawDate === "number" && rawDate > 0 ? rawDate : null;
+  const releaseDate = typeof rawDate === 'number' && rawDate > 0 ? rawDate : null;
   return {
     name: resolved,
     storeUrlPath: row.store_url_path ?? null,
@@ -274,9 +271,9 @@ export function buildStoreUrl(appid: number, storeUrlPath: string | null): strin
 
 function mapPlayerToSummary(
   player: SteamPlayerRaw,
-  items: SteamGetProfileItemsEquippedResponse["response"] | null,
+  items: SteamGetProfileItemsEquippedResponse['response'] | null,
   steamLevel: number | null,
-  steamLevelPercentile: number | null
+  steamLevelPercentile: number | null,
 ): SteamSummary {
   const profilePublic = player.communityvisibilitystate === 3;
   // Steam serves animated avatars as a .gif at `image_small` (the name refers
@@ -318,7 +315,7 @@ function mapPlayerToSummary(
       // Game-details visibility can't be verified from GetPlayerSummaries —
       // that probe requires GetOwnedGames, which lands in S3. Surface
       // "unknown" rather than guessing so the frontend can render honest copy.
-      gameDetailsPublic: "unknown",
+      gameDetailsPublic: 'unknown',
     },
   };
 }

@@ -38,7 +38,7 @@ export function isUnlockWithin(session: SessionInterval, unlock: UnlockInstant):
 /** Unlocks inside the session's window, in unlock order. */
 export function unlocksWithin<U extends UnlockInstant>(
   session: SessionInterval,
-  unlocks: readonly U[]
+  unlocks: readonly U[],
 ): U[] {
   return unlocks
     .filter((u) => isUnlockWithin(session, u))
@@ -53,7 +53,7 @@ export function unlocksWithin<U extends UnlockInstant>(
  */
 export function unlocksOffCamera<U extends UnlockInstant>(
   sessions: readonly SessionInterval[],
-  unlocks: readonly U[]
+  unlocks: readonly U[],
 ): U[] {
   const byApp = new Map<number, SessionInterval[]>();
   for (const s of sessions) {

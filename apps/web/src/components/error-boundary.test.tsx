@@ -1,16 +1,16 @@
-import { render, screen } from "@testing-library/react";
-import { configureAxe } from "jest-axe";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { render, screen } from '@testing-library/react';
+import { configureAxe } from 'jest-axe';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   AppErrorFallback,
   ChartBoundary,
   ErrorBoundary,
   WidgetBoundary,
   WidgetErrorFallback,
-} from "./error-boundary";
+} from './error-boundary';
 
 const reportError = vi.hoisted(() => vi.fn());
-vi.mock("@/lib/report-error", () => ({ reportError }));
+vi.mock('@/lib/report-error', () => ({ reportError }));
 
 function Bomb({ message }: { message: string }): never {
   throw new Error(message);
@@ -18,58 +18,58 @@ function Bomb({ message }: { message: string }): never {
 
 const axe = configureAxe({
   rules: {
-    "color-contrast": { enabled: false },
-    "aria-hidden-focus": { enabled: false },
+    'color-contrast': { enabled: false },
+    'aria-hidden-focus': { enabled: false },
   },
 });
 
 beforeEach(() => {
   reportError.mockClear();
   // ErrorBoundary intentionally logs to console.error; silence it for clean test output.
-  vi.spyOn(console, "error").mockImplementation(() => {});
+  vi.spyOn(console, 'error').mockImplementation(() => {});
 });
 
 afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("ErrorBoundary", () => {
-  it("renders children when no error is thrown", () => {
+describe('ErrorBoundary', () => {
+  it('renders children when no error is thrown', () => {
     render(
       <ErrorBoundary tier="widget">
         <span>OK</span>
-      </ErrorBoundary>
+      </ErrorBoundary>,
     );
-    expect(screen.getByText("OK")).toBeTruthy();
+    expect(screen.getByText('OK')).toBeTruthy();
   });
 
-  it("renders a static ReactNode fallback when a child throws", () => {
+  it('renders a static ReactNode fallback when a child throws', () => {
     render(
       <ErrorBoundary tier="widget" fallback={<span>fallback</span>}>
         <Bomb message="boom" />
-      </ErrorBoundary>
+      </ErrorBoundary>,
     );
-    expect(screen.getByText("fallback")).toBeTruthy();
+    expect(screen.getByText('fallback')).toBeTruthy();
   });
 
-  it("calls the fallback render function with the caught error", () => {
+  it('calls the fallback render function with the caught error', () => {
     const fallback = vi.fn((e: Error) => <span>err: {e.message}</span>);
     render(
       <ErrorBoundary tier="widget" fallback={fallback}>
         <Bomb message="kaboom" />
-      </ErrorBoundary>
+      </ErrorBoundary>,
     );
-    expect(screen.getByText("err: kaboom")).toBeTruthy();
+    expect(screen.getByText('err: kaboom')).toBeTruthy();
     expect(fallback).toHaveBeenCalled();
   });
 
-  it("reports the error under its tier", () => {
+  it('reports the error under its tier', () => {
     render(
       <ErrorBoundary tier="app-root" fallback={<span>x</span>}>
         <Bomb message="tiered" />
-      </ErrorBoundary>
+      </ErrorBoundary>,
     );
-    expect(reportError).toHaveBeenCalledWith(expect.any(Error), "app-root");
+    expect(reportError).toHaveBeenCalledWith(expect.any(Error), 'app-root');
   });
 
   // The root boundary's onError plays a sound. Reporting has to survive it
@@ -79,138 +79,136 @@ describe("ErrorBoundary", () => {
     render(
       <ErrorBoundary tier="page" fallback={<span>x</span>} onError={onError}>
         <Bomb message="both" />
-      </ErrorBoundary>
+      </ErrorBoundary>,
     );
-    expect(reportError).toHaveBeenCalledWith(expect.any(Error), "page");
+    expect(reportError).toHaveBeenCalledWith(expect.any(Error), 'page');
     expect(onError).toHaveBeenCalled();
     // Order is the point: a throwing onError must not be able to swallow it.
     expect(reportError.mock.invocationCallOrder[0]).toBeLessThan(
-      onError.mock.invocationCallOrder[0] as number
+      onError.mock.invocationCallOrder[0] as number,
     );
   });
 
-  it("reports widget-tier for a WidgetBoundary", () => {
+  it('reports widget-tier for a WidgetBoundary', () => {
     render(
       <WidgetBoundary>
         <Bomb message="leaf" />
-      </WidgetBoundary>
+      </WidgetBoundary>,
     );
-    expect(reportError).toHaveBeenCalledWith(expect.any(Error), "widget");
+    expect(reportError).toHaveBeenCalledWith(expect.any(Error), 'widget');
   });
 
-  it("invokes onError when a child throws", () => {
+  it('invokes onError when a child throws', () => {
     const onError = vi.fn();
     render(
       <ErrorBoundary tier="widget" fallback={<span>x</span>} onError={onError}>
         <Bomb message="z" />
-      </ErrorBoundary>
+      </ErrorBoundary>,
     );
     expect(onError).toHaveBeenCalled();
   });
 
-  it("renders null when no fallback is provided", () => {
+  it('renders null when no fallback is provided', () => {
     const { container } = render(
       <ErrorBoundary tier="widget">
         <Bomb message="silent" />
-      </ErrorBoundary>
+      </ErrorBoundary>,
     );
     expect(container.firstChild).toBeNull();
   });
 });
 
-describe("WidgetBoundary", () => {
-  it("renders children when no error is thrown", () => {
+describe('WidgetBoundary', () => {
+  it('renders children when no error is thrown', () => {
     render(
       <WidgetBoundary>
         <span>OK</span>
-      </WidgetBoundary>
+      </WidgetBoundary>,
     );
-    expect(screen.getByText("OK")).toBeTruthy();
+    expect(screen.getByText('OK')).toBeTruthy();
   });
 
-  it("fails small to the compact fallback when a child throws", () => {
+  it('fails small to the compact fallback when a child throws', () => {
     render(
       <WidgetBoundary>
         <Bomb message="boom" />
-      </WidgetBoundary>
+      </WidgetBoundary>,
     );
-    expect(screen.getByText("This section is unavailable.")).toBeTruthy();
+    expect(screen.getByText('This section is unavailable.')).toBeTruthy();
   });
 
-  it("renders a custom message in the compact fallback", () => {
+  it('renders a custom message in the compact fallback', () => {
     render(
       <WidgetBoundary message="This chart is unavailable.">
         <Bomb message="boom" />
-      </WidgetBoundary>
+      </WidgetBoundary>,
     );
-    expect(screen.getByText("This chart is unavailable.")).toBeTruthy();
+    expect(screen.getByText('This chart is unavailable.')).toBeTruthy();
   });
 
-  it("fails silently to null for decorative leaves (fallback={null})", () => {
+  it('fails silently to null for decorative leaves (fallback={null})', () => {
     const { container } = render(
       <WidgetBoundary fallback={null}>
         <Bomb message="silent" />
-      </WidgetBoundary>
+      </WidgetBoundary>,
     );
     expect(container.firstChild).toBeNull();
   });
 });
 
-describe("AppErrorFallback", () => {
-  it("renders the title and a reload affordance", () => {
+describe('AppErrorFallback', () => {
+  it('renders the title and a reload affordance', () => {
     render(<AppErrorFallback />);
-    expect(screen.getByText("Something went wrong.")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Reload" })).toBeTruthy();
+    expect(screen.getByText('Something went wrong.')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Reload' })).toBeTruthy();
   });
 
-  it("shows the error message when an error is threaded through", () => {
-    render(<AppErrorFallback error={new Error("downstream blew up")} />);
-    expect(screen.getByText("downstream blew up")).toBeTruthy();
+  it('shows the error message when an error is threaded through', () => {
+    render(<AppErrorFallback error={new Error('downstream blew up')} />);
+    expect(screen.getByText('downstream blew up')).toBeTruthy();
   });
 
-  it("omits the error message for the static root fallback", () => {
+  it('omits the error message for the static root fallback', () => {
     render(<AppErrorFallback title="static root fallback" />);
-    expect(screen.getByText("static root fallback")).toBeTruthy();
+    expect(screen.getByText('static root fallback')).toBeTruthy();
     expect(screen.queryByText(/blew up/)).toBeNull();
   });
 
-  it("has no axe violations", async () => {
-    const { container } = render(<AppErrorFallback error={new Error("x")} />);
+  it('has no axe violations', async () => {
+    const { container } = render(<AppErrorFallback error={new Error('x')} />);
     const results = await axe(container);
     expect(results.violations).toHaveLength(0);
   });
 });
 
-describe("ChartBoundary", () => {
-  it("renders children when no error is thrown", () => {
+describe('ChartBoundary', () => {
+  it('renders children when no error is thrown', () => {
     render(
       <ChartBoundary>
         <span>chart</span>
-      </ChartBoundary>
+      </ChartBoundary>,
     );
-    expect(screen.getByText("chart")).toBeTruthy();
+    expect(screen.getByText('chart')).toBeTruthy();
   });
 
-  it("fails small to the chart-specific message when a child throws", () => {
+  it('fails small to the chart-specific message when a child throws', () => {
     render(
       <ChartBoundary>
         <Bomb message="recharts blew up" />
-      </ChartBoundary>
+      </ChartBoundary>,
     );
-    expect(screen.getByText("This chart is unavailable.")).toBeTruthy();
+    expect(screen.getByText('This chart is unavailable.')).toBeTruthy();
   });
 });
 
-describe("WidgetErrorFallback", () => {
-  it("renders the default message", () => {
+describe('WidgetErrorFallback', () => {
+  it('renders the default message', () => {
     render(<WidgetErrorFallback />);
-    expect(screen.getByText("This section is unavailable.")).toBeTruthy();
+    expect(screen.getByText('This section is unavailable.')).toBeTruthy();
   });
 
-  it("has no axe violations", async () => {
-    const { container } = render(
-      <WidgetErrorFallback message="This chart is unavailable." />
-    );
+  it('has no axe violations', async () => {
+    const { container } = render(<WidgetErrorFallback message="This chart is unavailable." />);
     const results = await axe(container);
     expect(results.violations).toHaveLength(0);
   });

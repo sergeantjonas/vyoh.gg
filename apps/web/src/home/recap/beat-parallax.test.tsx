@@ -1,24 +1,19 @@
-import { render } from "@testing-library/react";
-import { motionValue } from "motion/react";
-import type { ReactNode } from "react";
-import { describe, expect, it } from "vitest";
+import { render } from '@testing-library/react';
+import { motionValue } from 'motion/react';
+import type { ReactNode } from 'react';
+import { describe, expect, it } from 'vitest';
 
-import { BeatParallaxLayer } from "./beat-parallax";
-import {
-  ChapterMultiBeatContext,
-  type ChapterMultiBeatContextValue,
-} from "./use-beat-progress";
+import { BeatParallaxLayer } from './beat-parallax';
+import { ChapterMultiBeatContext, type ChapterMultiBeatContextValue } from './use-beat-progress';
 
 function wrap(value: ChapterMultiBeatContextValue) {
   return ({ children }: { children: ReactNode }) => (
-    <ChapterMultiBeatContext.Provider value={value}>
-      {children}
-    </ChapterMultiBeatContext.Provider>
+    <ChapterMultiBeatContext.Provider value={value}>{children}</ChapterMultiBeatContext.Provider>
   );
 }
 
-describe("BeatParallaxLayer", () => {
-  it("renders an m.div carrying the depth data attribute and children", () => {
+describe('BeatParallaxLayer', () => {
+  it('renders an m.div carrying the depth data attribute and children', () => {
     const Wrapper = wrap({
       scrollYProgress: motionValue(0.2),
       beatCount: 1,
@@ -30,26 +25,26 @@ describe("BeatParallaxLayer", () => {
         <BeatParallaxLayer beatIndex={0} depth={2}>
           <span>fg</span>
         </BeatParallaxLayer>
-      </Wrapper>
+      </Wrapper>,
     );
-    const layer = container.querySelector("[data-beat-parallax-depth]");
+    const layer = container.querySelector('[data-beat-parallax-depth]');
     expect(layer).not.toBeNull();
-    expect(layer?.getAttribute("data-beat-parallax-depth")).toBe("2");
-    expect(layer?.textContent).toBe("fg");
+    expect(layer?.getAttribute('data-beat-parallax-depth')).toBe('2');
+    expect(layer?.textContent).toBe('fg');
   });
 
-  it("renders motionlessly outside a ChapterMultiBeat context", () => {
+  it('renders motionlessly outside a ChapterMultiBeat context', () => {
     // No provider → useBeatProgress short-circuits to static values, so
     // the layer renders without crashing and emits a stable structure.
     const { container } = render(
       <BeatParallaxLayer beatIndex={0} depth={1}>
         <span>bg</span>
-      </BeatParallaxLayer>
+      </BeatParallaxLayer>,
     );
-    expect(container.querySelector("[data-beat-parallax-depth]")?.textContent).toBe("bg");
+    expect(container.querySelector('[data-beat-parallax-depth]')?.textContent).toBe('bg');
   });
 
-  it("accepts depth 1 (background) and 3 (foreground)", () => {
+  it('accepts depth 1 (background) and 3 (foreground)', () => {
     // Smoke test — render both depths, verify they tag the data
     // attribute correctly. Numeric depth verification is the only
     // public observable here; the underlying transforms are exercised
@@ -65,7 +60,7 @@ describe("BeatParallaxLayer", () => {
         <BeatParallaxLayer beatIndex={0} depth={1}>
           <span>bg</span>
         </BeatParallaxLayer>
-      </Wrapper>
+      </Wrapper>,
     );
     expect(container.querySelector("[data-beat-parallax-depth='1']")).not.toBeNull();
     rerender(
@@ -73,7 +68,7 @@ describe("BeatParallaxLayer", () => {
         <BeatParallaxLayer beatIndex={0} depth={3}>
           <span>fg</span>
         </BeatParallaxLayer>
-      </Wrapper>
+      </Wrapper>,
     );
     expect(container.querySelector("[data-beat-parallax-depth='3']")).not.toBeNull();
   });

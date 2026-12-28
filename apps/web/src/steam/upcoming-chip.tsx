@@ -1,10 +1,10 @@
-import { Link } from "@tanstack/react-router";
-import { useMemo } from "react";
-import { FactCard } from "./_shared/fact-card";
-import { FactCardData } from "./_shared/fact-card-data";
-import { steamCapsuleLargeUrl } from "./_shared/steam-image";
-import { formatUpcomingFact, pickUpcomingFact } from "./upcoming/upcoming-fact";
-import { useSteamUpcoming } from "./use-upcoming";
+import { Link } from '@tanstack/react-router';
+import { useMemo } from 'react';
+import { FactCard } from './_shared/fact-card';
+import { FactCardData } from './_shared/fact-card-data';
+import { steamCapsuleLargeUrl } from './_shared/steam-image';
+import { formatUpcomingFact, pickUpcomingFact } from './upcoming/upcoming-fact';
+import { useSteamUpcoming } from './use-upcoming';
 
 // The forward-looking half of the wishlist pair, and the reason the two are
 // separate cards: this one counts and names things the wishlist does not hold.
@@ -37,12 +37,10 @@ export function UpcomingChip() {
           <FactCard
             title="On the radar"
             metric={data.items.length}
-            metricLabel={{ singular: "release", plural: "releases" }}
+            metricLabel={{ singular: 'release', plural: 'releases' }}
             // Every tier of the picker needs a date or a TBA title to speak; with
             // neither, the honest line is the horizon it just failed to fill.
-            verdict={
-              fact ? formatUpcomingFact(fact) : "Nothing lands in the next 90 days."
-            }
+            verdict={fact ? formatUpcomingFact(fact) : 'Nothing lands in the next 90 days.'}
             evidence={
               <div className="flex flex-col gap-2">
                 {fact ? (

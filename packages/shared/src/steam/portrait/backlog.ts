@@ -8,8 +8,8 @@
 // against whichever fingerprint the caller hands over, and the service hands
 // over the lifetime one until the recency window holds a shape worth matching.
 
-import type { GenreFingerprint } from "./fingerprint.ts";
-import { selectGenreTags } from "./genre-tags.ts";
+import type { GenreFingerprint } from './fingerprint.ts';
+import { selectGenreTags } from './genre-tags.ts';
 
 /** Beyond this, an unplayed game with nothing in common is shelf furniture. */
 export const ANCIENT_RELEASE_YEARS = 10;
@@ -62,7 +62,7 @@ export type ScoredCandidate = {
  */
 export function scoreCandidate(
   candidate: BacklogCandidate,
-  { fingerprint, referenceYear }: BacklogContext
+  { fingerprint, referenceYear }: BacklogContext,
 ): ScoredCandidate {
   const shareByTag = new Map(fingerprint.genres.map((genre) => [genre.tag, genre.share]));
   const genres = selectGenreTags(candidate.tags);
@@ -72,9 +72,7 @@ export function scoreCandidate(
 
   const overlap = matched.reduce((sum, tag) => sum + (shareByTag.get(tag) ?? 0), 0);
   const penalty =
-    overlap === 0 && isAncient(candidate.releaseDate, referenceYear)
-      ? ANCIENT_PENALTY
-      : 0;
+    overlap === 0 && isAncient(candidate.releaseDate, referenceYear) ? ANCIENT_PENALTY : 0;
 
   return { candidate, score: overlap - penalty, matched, genreCount: genres.length };
 }
@@ -85,11 +83,9 @@ function isAncient(releaseDate: Date | null, referenceYear: number | null): bool
 }
 
 /** Owned, never launched, and carrying at least one genre to match on. */
-export function selectBacklogCandidates<T extends BacklogCandidate>(
-  games: Iterable<T>
-): T[] {
+export function selectBacklogCandidates<T extends BacklogCandidate>(games: Iterable<T>): T[] {
   return [...games].filter(
-    (game) => game.playtimeForeverMinutes === 0 && selectGenreTags(game.tags).length > 0
+    (game) => game.playtimeForeverMinutes === 0 && selectGenreTags(game.tags).length > 0,
   );
 }
 
@@ -98,22 +94,21 @@ export function selectBacklogCandidates<T extends BacklogCandidate>(
 // and differ only in what is handed in.
 function bestMatch(
   games: Iterable<BacklogCandidate>,
-  context: BacklogContext
+  context: BacklogContext,
 ): ScoredCandidate | null {
   return (
     [...games]
       .map((candidate) => scoreCandidate(candidate, context))
       .filter((entry) => entry.matched.length > 0)
-      .sort(
-        (a, b) => b.score - a.score || a.candidate.name.localeCompare(b.candidate.name)
-      )[0] ?? null
+      .sort((a, b) => b.score - a.score || a.candidate.name.localeCompare(b.candidate.name))[0] ??
+    null
   );
 }
 
 /** The single strongest recommendation, or null when nothing overlaps at all. */
 export function selectPickUpNext(
   candidates: Iterable<BacklogCandidate>,
-  context: BacklogContext
+  context: BacklogContext,
 ): ScoredCandidate | null {
   return bestMatch(candidates, context);
 }
@@ -124,7 +119,7 @@ export function selectPickUpNext(
  */
 export function selectHighestRegret(
   tasted: Iterable<BacklogCandidate>,
-  context: BacklogContext
+  context: BacklogContext,
 ): ScoredCandidate | null {
   return bestMatch(tasted, context);
 }
@@ -165,7 +160,7 @@ export function selectSleepingGenre(
    * usually the strongest match in the strongest genre. Naming it in both
    * spends a slot saying nothing new.
    */
-  excludeAppid?: number
+  excludeAppid?: number,
 ): SleepingGenre | null {
   const waiting = new Map<string, BacklogCandidate[]>();
   for (const candidate of candidates) {

@@ -1,5 +1,5 @@
-import { rewriteWikiImageSrc } from "@/lol/_shared/assets/champion-icon";
-import { sanitizeRichHtml } from "@vyoh/shared";
+import { rewriteWikiImageSrc } from '@/lol/_shared/assets/champion-icon';
+import { sanitizeRichHtml } from '@vyoh/shared';
 
 // Wiki's `{{ft|long|short}}` template emits both arms with bracket padding
 // and toggles visibility with a `.active` class:
@@ -14,7 +14,7 @@ const FLIP_LONG =
   /<span class="flipText1[^"]*">\s*「(?:&#160;|&nbsp;| |\s)*([\s\S]*?)(?:&#160;|&nbsp;| |\s)*」\s*<\/span>/g;
 
 function unwrapFlipTemplate(html: string): string {
-  return html.replace(FLIP_SHORT, "").replace(FLIP_LONG, "$1");
+  return html.replace(FLIP_SHORT, '').replace(FLIP_LONG, '$1');
 }
 
 // Turns wiki `action=parse` HTML into safe, image-proxied HTML suitable for

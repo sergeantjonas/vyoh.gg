@@ -62,7 +62,7 @@ export function lockedAchievementCost(globalPercent: number | null): number {
 export function buildCompletionCandidates(
   totals: readonly { appid: number; total: number }[],
   locked: readonly LockedAchievementRow[],
-  privateAppids: ReadonlySet<number>
+  privateAppids: ReadonlySet<number>,
 ): SteamCompletionCandidate[] {
   const byAppid = new Map<
     number,
@@ -87,8 +87,7 @@ export function buildCompletionCandidates(
     if (row.globalPercent !== null) {
       acc.ratedSum += row.globalPercent;
       acc.rated += 1;
-      acc.min =
-        acc.min === null ? row.globalPercent : Math.min(acc.min, row.globalPercent);
+      acc.min = acc.min === null ? row.globalPercent : Math.min(acc.min, row.globalPercent);
     }
     byAppid.set(row.appid, acc);
   }

@@ -1,5 +1,5 @@
-import { excludeRemakes } from "./exclude-remakes.ts";
-import type { MatchSummary } from "./match.ts";
+import { excludeRemakes } from './exclude-remakes.ts';
+import type { MatchSummary } from './match.ts';
 
 export interface TrendSummary {
   games: number;
@@ -30,9 +30,7 @@ export function computeTrendSummary(matches: MatchSummary[]): TrendSummary {
     totalDeaths,
     totalAssists,
     avgKda:
-      totalDeaths === 0
-        ? totalKills + totalAssists
-        : (totalKills + totalAssists) / totalDeaths,
+      totalDeaths === 0 ? totalKills + totalAssists : (totalKills + totalAssists) / totalDeaths,
     totalDurationSec,
   };
 }

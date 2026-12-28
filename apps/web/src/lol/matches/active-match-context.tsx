@@ -1,4 +1,4 @@
-import { mainScrollRef } from "@/lib/scroll-container";
+import { mainScrollRef } from '@/lib/scroll-container';
 import {
   type ReactNode,
   createContext,
@@ -7,12 +7,12 @@ import {
   useMemo,
   useRef,
   useState,
-} from "react";
+} from 'react';
 
 export type CardOrigin = {
   matchId: string;
   rect: DOMRect;
-  direction: "forward" | "backward";
+  direction: 'forward' | 'backward';
 };
 
 type Ctx = {
@@ -52,22 +52,13 @@ export function ActiveMatchProvider({ children }: { children: ReactNode }) {
       originRectRef,
       setOriginRect,
     }),
-    [
-      activeMatch,
-      setActiveMatch,
-      saveListScroll,
-      readListScroll,
-      clearListScroll,
-      setOriginRect,
-    ]
+    [activeMatch, setActiveMatch, saveListScroll, readListScroll, clearListScroll, setOriginRect],
   );
-  return (
-    <ActiveMatchContext.Provider value={value}>{children}</ActiveMatchContext.Provider>
-  );
+  return <ActiveMatchContext.Provider value={value}>{children}</ActiveMatchContext.Provider>;
 }
 
 export function useActiveMatch(): Ctx {
   const ctx = useContext(ActiveMatchContext);
-  if (!ctx) throw new Error("useActiveMatch must be used within ActiveMatchProvider");
+  if (!ctx) throw new Error('useActiveMatch must be used within ActiveMatchProvider');
   return ctx;
 }

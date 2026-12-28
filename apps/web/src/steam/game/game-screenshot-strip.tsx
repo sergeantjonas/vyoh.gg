@@ -4,26 +4,26 @@ import {
   CarouselContent,
   CarouselItem,
   useCarousel,
-} from "@/components/ui/carousel";
-import { isWebKit } from "@/lib/is-webkit";
-import { supportsAv1 } from "@/lib/supports-av1";
-import { supportsViewTransitions } from "@/lib/view-transition-nav";
-import { steamMicrotrailerPosterUrl } from "@/steam/_shared/steam-image";
-import { useMatureScreenshotsPref } from "@/steam/_shared/use-mature-screenshots-pref";
-import { useGameScreenshots } from "@/steam/game/use-game-screenshots";
-import * as DialogPrimitive from "@radix-ui/react-dialog";
+} from '@/components/ui/carousel';
+import { isWebKit } from '@/lib/is-webkit';
+import { supportsAv1 } from '@/lib/supports-av1';
+import { supportsViewTransitions } from '@/lib/view-transition-nav';
+import { steamMicrotrailerPosterUrl } from '@/steam/_shared/steam-image';
+import { useMatureScreenshotsPref } from '@/steam/_shared/use-mature-screenshots-pref';
+import { useGameScreenshots } from '@/steam/game/use-game-screenshots';
+import * as DialogPrimitive from '@radix-ui/react-dialog';
 import {
   type SteamGameTrailer,
   pickAdaptiveTrailer,
   steamScreenshotFullUrl,
   steamScreenshotThumbUrl,
   steamTrailerCdnUrl,
-} from "@vyoh/shared";
-import Autoplay from "embla-carousel-autoplay";
-import Fade from "embla-carousel-fade";
-import { ChevronLeft, ChevronRight, Play, X } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { flushSync } from "react-dom";
+} from '@vyoh/shared';
+import Autoplay from 'embla-carousel-autoplay';
+import Fade from 'embla-carousel-fade';
+import { ChevronLeft, ChevronRight, Play, X } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 
 // The carousel renders a discriminated union of trailer + screenshot items
 // (trailer thumbs sit at index 0..N before the screenshot tail). Click
@@ -51,7 +51,7 @@ const SCREENSHOT_ROTATION_MS = 3_500;
 // fields (preferred quality? playback rate?) can join without a key
 // migration. localStorage may be unavailable (Safari private mode);
 // reads + writes are try/catch'd at the use site.
-const TRAILER_VOLUME_KEY = "vyoh:steam-trailer-volume";
+const TRAILER_VOLUME_KEY = 'vyoh:steam-trailer-volume';
 
 interface PersistedVolume {
   volume?: number;
@@ -130,12 +130,12 @@ export function GameScreenshotStrip({
   const trailerItems = useMemo(() => {
     if (!trailers)
       return [] as Array<{
-        kind: "trailer";
+        kind: 'trailer';
         trailer: SteamGameTrailer;
         thumbUrl: string;
       }>;
     const out: Array<{
-      kind: "trailer";
+      kind: 'trailer';
       trailer: SteamGameTrailer;
       thumbUrl: string;
     }> = [];
@@ -144,7 +144,7 @@ export function GameScreenshotStrip({
         ? steamMicrotrailerPosterUrl(trailer.screenshotMedium)
         : null;
       if (!poster) continue;
-      out.push({ kind: "trailer", trailer, thumbUrl: poster });
+      out.push({ kind: 'trailer', trailer, thumbUrl: poster });
     }
     return out;
   }, [trailers]);
@@ -157,13 +157,13 @@ export function GameScreenshotStrip({
       ...screenshots.map(
         (s) =>
           ({
-            kind: "screenshot",
+            kind: 'screenshot',
             thumbUrl: s.thumbUrl,
             fullUrl: s.fullUrl,
-          }) as const
+          }) as const,
       ),
     ],
-    [trailerItems, screenshots]
+    [trailerItems, screenshots],
   );
   const [api, setApi] = useState<CarouselApi>();
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -174,7 +174,7 @@ export function GameScreenshotStrip({
   // early-return guards below catch that case for the render path.
   const activeItem = items[currentIndex];
   const activeTrailerManifestUrl =
-    activeItem?.kind === "trailer"
+    activeItem?.kind === 'trailer'
       ? (() => {
           const variant = pickAdaptiveTrailer(activeItem.trailer.adaptiveTrailers, {
             isSafari: isWebKit(),
@@ -184,11 +184,11 @@ export function GameScreenshotStrip({
         })()
       : null;
   const activeTrailerFallbackUrl =
-    activeItem?.kind === "trailer" && activeItem.trailer.microtrailerMp4
+    activeItem?.kind === 'trailer' && activeItem.trailer.microtrailerMp4
       ? steamTrailerCdnUrl(activeItem.trailer.microtrailerMp4)
       : null;
   const activeTrailerPosterUrl =
-    activeItem?.kind === "trailer"
+    activeItem?.kind === 'trailer'
       ? activeItem.trailer.screenshotFull
         ? steamTrailerCdnUrl(activeItem.trailer.screenshotFull)
         : activeItem.trailer.screenshotMedium
@@ -225,8 +225,8 @@ export function GameScreenshotStrip({
     lightboxVideoRef.current = video;
     if (!video) return;
     const stored = loadPersistedVolume();
-    if (typeof stored.volume === "number") video.volume = stored.volume;
-    if (typeof stored.muted === "boolean") video.muted = stored.muted;
+    if (typeof stored.volume === 'number') video.volume = stored.volume;
+    if (typeof stored.muted === 'boolean') video.muted = stored.muted;
   }, []);
   // Outer aspect-video wrapper — what the user perceives as "the carousel"
   // chrome (border, image area, chevron overlays). Used as the hover
@@ -243,7 +243,7 @@ export function GameScreenshotStrip({
       if (el) slideRefs.current.set(i, el);
       else slideRefs.current.delete(i);
     },
-    []
+    [],
   );
 
   // Plugins must keep stable identity across renders — Embla re-initialises
@@ -265,7 +265,7 @@ export function GameScreenshotStrip({
     Autoplay({
       delay: SCREENSHOT_ROTATION_MS,
       stopOnInteraction: false,
-    })
+    }),
   );
   const fade = useRef(Fade());
   const plugins = useMemo(() => [autoplay.current, fade.current], []);
@@ -282,10 +282,10 @@ export function GameScreenshotStrip({
     if (!api) return;
     const onSelect = () => setCurrentIndex(api.selectedScrollSnap());
     onSelect();
-    api.on("select", onSelect);
-    api.on("reInit", onSelect);
+    api.on('select', onSelect);
+    api.on('reInit', onSelect);
     return () => {
-      api.off("select", onSelect);
+      api.off('select', onSelect);
     };
   }, [api]);
 
@@ -304,9 +304,7 @@ export function GameScreenshotStrip({
   // everything that's screenshot-specific needs to translate out of the
   // mixed items[] index space.
   const screenshotIdxFromCarousel =
-    items[currentIndex]?.kind === "screenshot"
-      ? currentIndex - trailerItems.length
-      : null;
+    items[currentIndex]?.kind === 'screenshot' ? currentIndex - trailerItems.length : null;
 
   // Single source of truth for "is autoplay currently allowed to run":
   // modal closed AND cursor not over the visible card. Listeners drive
@@ -331,13 +329,13 @@ export function GameScreenshotStrip({
     const onLeave = () => {
       if (!modalOpen) plugin.play();
     };
-    card.addEventListener("mouseenter", onEnter);
-    card.addEventListener("mouseleave", onLeave);
+    card.addEventListener('mouseenter', onEnter);
+    card.addEventListener('mouseleave', onLeave);
     // Initial state: modal open OR cursor already inside the card →
     // pause. Otherwise resume. Probing `:hover` covers the "strip
     // mounted under a stationary cursor" case that the DOM
     // mouseenter event can't catch.
-    const initiallyHovered = card.matches(":hover");
+    const initiallyHovered = card.matches(':hover');
     if (modalOpen || initiallyHovered) {
       plugin.stop();
     } else {
@@ -345,16 +343,16 @@ export function GameScreenshotStrip({
     }
     if (modalOpen) {
       const onPlay = () => plugin.stop();
-      api.on("autoplay:play", onPlay);
+      api.on('autoplay:play', onPlay);
       return () => {
-        card.removeEventListener("mouseenter", onEnter);
-        card.removeEventListener("mouseleave", onLeave);
-        api.off("autoplay:play", onPlay);
+        card.removeEventListener('mouseenter', onEnter);
+        card.removeEventListener('mouseleave', onLeave);
+        api.off('autoplay:play', onPlay);
       };
     }
     return () => {
-      card.removeEventListener("mouseenter", onEnter);
-      card.removeEventListener("mouseleave", onLeave);
+      card.removeEventListener('mouseenter', onEnter);
+      card.removeEventListener('mouseleave', onLeave);
     };
   }, [modalOpen, api, items.length]);
 
@@ -367,9 +365,7 @@ export function GameScreenshotStrip({
     if (screenshotIdxFromCarousel === null) return;
     const next = screenshots[(screenshotIdxFromCarousel + 1) % screenshots.length];
     const prev =
-      screenshots[
-        (screenshotIdxFromCarousel - 1 + screenshots.length) % screenshots.length
-      ];
+      screenshots[(screenshotIdxFromCarousel - 1 + screenshots.length) % screenshots.length];
     for (const s of [next, prev]) {
       if (s) {
         const img = new Image();
@@ -401,16 +397,16 @@ export function GameScreenshotStrip({
   useEffect(() => {
     if (!modalOpen || !api || items.length <= 1) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "ArrowRight") {
+      if (e.key === 'ArrowRight') {
         e.preventDefault();
         api.scrollTo((currentIndex + 1) % items.length);
-      } else if (e.key === "ArrowLeft") {
+      } else if (e.key === 'ArrowLeft') {
         e.preventDefault();
         api.scrollTo((currentIndex - 1 + items.length) % items.length);
       }
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
   }, [modalOpen, api, items.length, currentIndex]);
 
   // Shaka load/destroy cycle for the active lightbox trailer. Re-runs
@@ -423,14 +419,14 @@ export function GameScreenshotStrip({
   // preference on mount) lives in `setLightboxVideoRef` so it can happen
   // synchronously before autoplay; this effect only writes.
   useEffect(() => {
-    if (!modalOpen || activeItem?.kind !== "trailer") return;
+    if (!modalOpen || activeItem?.kind !== 'trailer') return;
     const video = lightboxVideoRef.current;
     if (!video) return;
     const onVolumeChange = () => {
       persistVolume({ volume: video.volume, muted: video.muted });
     };
-    video.addEventListener("volumechange", onVolumeChange);
-    return () => video.removeEventListener("volumechange", onVolumeChange);
+    video.addEventListener('volumechange', onVolumeChange);
+    return () => video.removeEventListener('volumechange', onVolumeChange);
   }, [modalOpen, activeItem]);
 
   useEffect(() => {
@@ -440,7 +436,7 @@ export function GameScreenshotStrip({
     let player: { destroy: () => Promise<void> } | null = null;
     (async () => {
       try {
-        const shaka = (await import("shaka-player/dist/shaka-player.compiled")).default;
+        const shaka = (await import('shaka-player/dist/shaka-player.compiled')).default;
         if (!mounted || !lightboxVideoRef.current) return;
         const next = new shaka.Player();
         await next.attach(lightboxVideoRef.current);
@@ -480,13 +476,11 @@ export function GameScreenshotStrip({
         setModalOpen(next);
         return;
       }
-      if (activeItem?.kind !== "screenshot") {
+      if (activeItem?.kind !== 'screenshot') {
         setModalOpen(next);
         return;
       }
-      const sourceEl = next
-        ? slideRefs.current.get(currentIndex)
-        : lightboxImgRef.current;
+      const sourceEl = next ? slideRefs.current.get(currentIndex) : lightboxImgRef.current;
       if (!sourceEl) {
         setModalOpen(next);
         return;
@@ -494,21 +488,17 @@ export function GameScreenshotStrip({
       const name = `screenshot-${appid}`;
       sourceEl.style.viewTransitionName = name;
       const transition = doc.startViewTransition(() => {
-        sourceEl.style.viewTransitionName = "";
+        sourceEl.style.viewTransitionName = '';
         flushSync(() => setModalOpen(next));
-        const destEl = next
-          ? lightboxImgRef.current
-          : slideRefs.current.get(currentIndex);
+        const destEl = next ? lightboxImgRef.current : slideRefs.current.get(currentIndex);
         if (destEl) destEl.style.viewTransitionName = name;
       });
       transition.finished.finally(() => {
-        const destEl = next
-          ? lightboxImgRef.current
-          : slideRefs.current.get(currentIndex);
-        if (destEl) destEl.style.viewTransitionName = "";
+        const destEl = next ? lightboxImgRef.current : slideRefs.current.get(currentIndex);
+        if (destEl) destEl.style.viewTransitionName = '';
       });
     },
-    [appid, currentIndex, activeItem?.kind]
+    [appid, currentIndex, activeItem?.kind],
   );
 
   // Defer carousel mount until the screenshots query has settled — even
@@ -525,13 +515,11 @@ export function GameScreenshotStrip({
   if (items.length === 0) return null;
   if (!activeItem) return null;
   const activeScreenshot =
-    screenshotIdxFromCarousel !== null
-      ? (screenshots[screenshotIdxFromCarousel] ?? null)
-      : null;
+    screenshotIdxFromCarousel !== null ? (screenshots[screenshotIdxFromCarousel] ?? null) : null;
   const hasMultiple = items.length > 1;
   const triggerAriaLabel =
-    activeItem.kind === "trailer"
-      ? `Play ${activeItem.trailer.trailerName ?? "trailer"}`
+    activeItem.kind === 'trailer'
+      ? `Play ${activeItem.trailer.trailerName ?? 'trailer'}`
       : `View screenshot ${(screenshotIdxFromCarousel ?? 0) + 1} of ${screenshots.length} fullscreen`;
 
   return (
@@ -555,8 +543,8 @@ export function GameScreenshotStrip({
                 key={item.thumbUrl}
                 className="relative h-full basis-full pl-0"
                 aria-label={
-                  item.kind === "trailer"
-                    ? `Trailer: ${item.trailer.trailerName ?? "Unnamed"}`
+                  item.kind === 'trailer'
+                    ? `Trailer: ${item.trailer.trailerName ?? 'Unnamed'}`
                     : `Screenshot ${i - trailerItems.length + 1} of ${screenshots.length}`
                 }
               >
@@ -567,10 +555,10 @@ export function GameScreenshotStrip({
                   // Prime the first two so the strip's opening frame and its
                   // immediate next are already decoded by the time autoplay
                   // ticks. The rest stay lazy.
-                  loading={i <= 1 ? "eager" : "lazy"}
+                  loading={i <= 1 ? 'eager' : 'lazy'}
                   className="h-full w-full object-cover"
                 />
-                {item.kind === "trailer" && (
+                {item.kind === 'trailer' && (
                   // Centered play badge tells the viewer this slot is a
                   // trailer, not a screenshot. `pointer-events-none` keeps
                   // the click target as the overlay button below.
@@ -598,24 +586,22 @@ export function GameScreenshotStrip({
             className="absolute inset-0 z-10 cursor-pointer rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
           />
 
-          {hasMultiple && (
-            <StripControls totalCount={items.length} currentIndex={currentIndex} />
-          )}
+          {hasMultiple && <StripControls totalCount={items.length} currentIndex={currentIndex} />}
         </div>
       </Carousel>
 
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0" />
         <DialogPrimitive.Content
-          className={`fixed top-1/2 left-1/2 z-50 max-h-[95vh] max-w-[95vw] -translate-x-1/2 -translate-y-1/2 shadow-none outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95${vtSupported ? "" : " data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"}`}
+          className={`fixed top-1/2 left-1/2 z-50 max-h-[95vh] max-w-[95vw] -translate-x-1/2 -translate-y-1/2 shadow-none outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95${vtSupported ? '' : ' data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95'}`}
         >
           {/* Visually hidden — Radix Dialog requires an accessible name.
               Title text adapts to the active media kind so screen readers
               announce the right thing when prev/next steps between
               trailers and screenshots. */}
           <DialogPrimitive.Title className="sr-only">
-            {activeItem.kind === "trailer"
-              ? (activeItem.trailer.trailerName ?? "Trailer")
+            {activeItem.kind === 'trailer'
+              ? (activeItem.trailer.trailerName ?? 'Trailer')
               : `Game screenshot ${(screenshotIdxFromCarousel ?? 0) + 1} of ${screenshots.length}`}
           </DialogPrimitive.Title>
           {/* Discriminated render: trailers get a Shaka-driven <video>
@@ -625,7 +611,7 @@ export function GameScreenshotStrip({
               video wants 16:9 viewport-filling, img wants object-contain
               within the same — so we render either/or rather than
               double-mounting. */}
-          {activeItem.kind === "trailer" ? (
+          {activeItem.kind === 'trailer' ? (
             // Match the screenshot path's sizing — width/height set on the
             // element reserve the 16:9 layout box, then max-h-[95vh] +
             // max-w-[95vw] cap the rendered size to the viewport bounds.
@@ -639,7 +625,7 @@ export function GameScreenshotStrip({
                 controls
                 playsInline
                 poster={activeTrailerPosterUrl}
-                aria-label={activeItem.trailer.trailerName ?? "Trailer"}
+                aria-label={activeItem.trailer.trailerName ?? 'Trailer'}
                 width={1920}
                 height={1080}
                 className="block max-h-[95vh] max-w-[95vw] rounded-lg bg-black shadow-2xl"
@@ -654,7 +640,7 @@ export function GameScreenshotStrip({
                 loop
                 playsInline
                 poster={activeTrailerPosterUrl}
-                aria-label={activeItem.trailer.trailerName ?? "Trailer"}
+                aria-label={activeItem.trailer.trailerName ?? 'Trailer'}
                 width={1920}
                 height={1080}
                 className="block max-h-[95vh] max-w-[95vw] rounded-lg bg-black shadow-2xl"
@@ -666,7 +652,7 @@ export function GameScreenshotStrip({
               activeTrailerPosterUrl && (
                 <img
                   src={activeTrailerPosterUrl}
-                  alt={activeItem.trailer.trailerName ?? "Trailer"}
+                  alt={activeItem.trailer.trailerName ?? 'Trailer'}
                   width={1920}
                   height={1080}
                   className="block max-h-[95vh] max-w-[95vw] rounded-lg object-contain shadow-2xl"
@@ -703,9 +689,7 @@ export function GameScreenshotStrip({
               <button
                 type="button"
                 aria-label="Previous"
-                onClick={() =>
-                  api?.scrollTo((currentIndex - 1 + items.length) % items.length)
-                }
+                onClick={() => api?.scrollTo((currentIndex - 1 + items.length) % items.length)}
                 className="absolute top-1/2 left-2 flex size-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-black/60 text-white opacity-80 transition-opacity hover:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
               >
                 <ChevronLeft className="size-6" />
@@ -737,13 +721,7 @@ export function GameScreenshotStrip({
   );
 }
 
-function StripControls({
-  totalCount,
-  currentIndex,
-}: {
-  totalCount: number;
-  currentIndex: number;
-}) {
+function StripControls({ totalCount, currentIndex }: { totalCount: number; currentIndex: number }) {
   const { scrollPrev, scrollNext } = useCarousel();
   return (
     <>

@@ -5,8 +5,8 @@
 // data loads or for an unknown alias; the dispatcher upstream handles that
 // by rendering no preview at all.
 
-import { ChampionSquareIcon } from "@/lol/_shared/assets/champion-square-icon";
-import { useChampionInfo, useChampionName } from "@/lol/champions/use-champions";
+import { ChampionSquareIcon } from '@/lol/_shared/assets/champion-square-icon';
+import { useChampionInfo, useChampionName } from '@/lol/champions/use-champions';
 
 type Props = {
   alias: string;
@@ -27,14 +27,11 @@ export function CommandPalettePreviewChampion({ alias }: Props) {
       className="pointer-events-none flex w-64 flex-col gap-2 rounded-md border bg-popover/85 px-3 py-3 text-xs text-popover-foreground shadow-xl backdrop-blur-md"
     >
       <div className="flex items-start gap-3">
-        <ChampionSquareIcon
-          championName={info.alias}
-          className="size-12 shrink-0 rounded-md"
-        />
+        <ChampionSquareIcon championName={info.alias} className="size-12 shrink-0 rounded-md" />
         <div className="min-w-0 flex-1">
           <div className="text-sm font-medium text-foreground">{championName(alias)}</div>
           {info.roles.length > 0 && (
-            <div className="text-muted-foreground">{info.roles.join(" · ")}</div>
+            <div className="text-muted-foreground">{info.roles.join(' · ')}</div>
           )}
         </div>
       </div>

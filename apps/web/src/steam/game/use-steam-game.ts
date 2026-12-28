@@ -1,18 +1,18 @@
-import { useIsOwner } from "@/auth/use-viewer";
-import { viewerScope, viewerScopedQuery } from "@/auth/viewer-scope";
-import { HttpError } from "@/lib/http-error";
-import { queryOptions, useQuery } from "@tanstack/react-query";
-import type { SteamOwnedGame } from "@vyoh/shared";
+import { useIsOwner } from '@/auth/use-viewer';
+import { viewerScope, viewerScopedQuery } from '@/auth/viewer-scope';
+import { HttpError } from '@/lib/http-error';
+import { queryOptions, useQuery } from '@tanstack/react-query';
+import type { SteamOwnedGame } from '@vyoh/shared';
 
-import { API_URL } from "@/lib/api-url";
+import { API_URL } from '@/lib/api-url';
 
 async function fetchSteamGame(appid: number): Promise<SteamOwnedGame> {
-  const res = await fetch(`${API_URL}/steam/game/${appid}`, { credentials: "include" });
+  const res = await fetch(`${API_URL}/steam/game/${appid}`, { credentials: 'include' });
   if (!res.ok) {
     let message = `HTTP ${res.status}`;
     try {
       const body = (await res.json()) as { message?: string };
-      if (typeof body?.message === "string") message = body.message;
+      if (typeof body?.message === 'string') message = body.message;
     } catch {
       // not JSON — keep fallback
     }
@@ -26,16 +26,13 @@ async function fetchSteamGame(appid: number): Promise<SteamOwnedGame> {
 // list, so the same stale-time.
 export function steamGameQueryOptions(appid: number, isOwner = false) {
   return queryOptions({
-    queryKey: ["steam", "game", appid, "row", viewerScope(isOwner)],
+    queryKey: ['steam', 'game', appid, 'row', viewerScope(isOwner)],
     queryFn: () => fetchSteamGame(appid),
     staleTime: 30 * 60 * 1_000,
     ...viewerScopedQuery,
   });
 }
 
-export function useSteamGame(
-  appid: number,
-  { enabled = true }: { enabled?: boolean } = {}
-) {
+export function useSteamGame(appid: number, { enabled = true }: { enabled?: boolean } = {}) {
   return useQuery({ ...steamGameQueryOptions(appid, useIsOwner()), enabled });
 }

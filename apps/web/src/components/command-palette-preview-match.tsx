@@ -4,10 +4,10 @@
 // data) stays where it already lives in CommandPaletteDialog, instead of
 // re-deriving it here.
 
-import { RelativeTime } from "@/lib/relative-time";
-import { ChampionSquareIcon } from "@/lol/_shared/assets/champion-square-icon";
-import { useChampionName } from "@/lol/champions/use-champions";
-import { type MatchSummary, formatDuration, formatKda, queueLabel } from "@vyoh/shared";
+import { RelativeTime } from '@/lib/relative-time';
+import { ChampionSquareIcon } from '@/lol/_shared/assets/champion-square-icon';
+import { useChampionName } from '@/lol/champions/use-champions';
+import { type MatchSummary, formatDuration, formatKda, queueLabel } from '@vyoh/shared';
 
 type Props = {
   match: MatchSummary;
@@ -16,9 +16,7 @@ type Props = {
 export function CommandPalettePreviewMatch({ match }: Props) {
   const championName = useChampionName();
   const kdaRatio =
-    match.deaths === 0
-      ? match.kills + match.assists
-      : (match.kills + match.assists) / match.deaths;
+    match.deaths === 0 ? match.kills + match.assists : (match.kills + match.assists) / match.deaths;
 
   return (
     <aside
@@ -28,10 +26,7 @@ export function CommandPalettePreviewMatch({ match }: Props) {
       className="pointer-events-none flex w-64 flex-col gap-2 rounded-md border bg-popover/85 px-3 py-3 text-xs text-popover-foreground shadow-xl backdrop-blur-md"
     >
       <div className="flex items-start gap-3">
-        <ChampionSquareIcon
-          championName={match.champion}
-          className="size-12 shrink-0 rounded-md"
-        />
+        <ChampionSquareIcon championName={match.champion} className="size-12 shrink-0 rounded-md" />
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
             <span className="text-sm font-medium text-foreground">
@@ -41,11 +36,11 @@ export function CommandPalettePreviewMatch({ match }: Props) {
               data-testid="match-outcome"
               className={
                 match.win
-                  ? "rounded-full bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-emerald-300"
-                  : "rounded-full bg-rose-500/15 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-rose-300"
+                  ? 'rounded-full bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-emerald-300'
+                  : 'rounded-full bg-rose-500/15 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-rose-300'
               }
             >
-              {match.win ? "Win" : "Loss"}
+              {match.win ? 'Win' : 'Loss'}
             </span>
           </div>
           <div className="text-muted-foreground">{queueLabel(match.queueId)}</div>

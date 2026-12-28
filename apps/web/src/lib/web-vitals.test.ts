@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // One callback per web-vitals helper; the bus retains them so we can fire
 // synthetic metrics from a test without standing up a real browser.
@@ -10,7 +10,7 @@ const reporters: Record<string, ((metric: unknown) => void) | undefined> = {
   TTFB: undefined,
 };
 
-vi.mock("web-vitals", () => ({
+vi.mock('web-vitals', () => ({
   onCLS: (cb: (m: unknown) => void) => {
     reporters.CLS = cb;
   },
@@ -28,7 +28,7 @@ vi.mock("web-vitals", () => ({
   },
 }));
 
-describe("subscribeWebVitals / reportWebVitals", () => {
+describe('subscribeWebVitals / reportWebVitals', () => {
   beforeEach(() => {
     vi.resetModules();
     for (const k of Object.keys(reporters)) reporters[k] = undefined;
@@ -38,19 +38,19 @@ describe("subscribeWebVitals / reportWebVitals", () => {
     vi.restoreAllMocks();
   });
 
-  it("broadcasts metrics to every subscribed reporter", async () => {
-    const { subscribeWebVitals } = await import("./web-vitals");
+  it('broadcasts metrics to every subscribed reporter', async () => {
+    const { subscribeWebVitals } = await import('./web-vitals');
     const sub = vi.fn();
     subscribeWebVitals(sub);
-    const sample = { name: "CLS", value: 0.05, rating: "good" };
+    const sample = { name: 'CLS', value: 0.05, rating: 'good' };
     reporters.CLS?.(sample);
     expect(sub).toHaveBeenCalledWith(sample);
   });
 
-  it("replays the latest metric for late subscribers", async () => {
-    const { subscribeWebVitals } = await import("./web-vitals");
+  it('replays the latest metric for late subscribers', async () => {
+    const { subscribeWebVitals } = await import('./web-vitals');
     subscribeWebVitals(vi.fn());
-    const sample = { name: "LCP", value: 1234, rating: "good" };
+    const sample = { name: 'LCP', value: 1234, rating: 'good' };
     reporters.LCP?.(sample);
 
     const lateSub = vi.fn();
@@ -58,17 +58,17 @@ describe("subscribeWebVitals / reportWebVitals", () => {
     expect(lateSub).toHaveBeenCalledWith(sample);
   });
 
-  it("returns an unsubscribe function that stops broadcasts to that reporter", async () => {
-    const { subscribeWebVitals } = await import("./web-vitals");
+  it('returns an unsubscribe function that stops broadcasts to that reporter', async () => {
+    const { subscribeWebVitals } = await import('./web-vitals');
     const sub = vi.fn();
     const unsubscribe = subscribeWebVitals(sub);
     unsubscribe();
-    reporters.FCP?.({ name: "FCP", value: 800, rating: "good" });
+    reporters.FCP?.({ name: 'FCP', value: 800, rating: 'good' });
     expect(sub).not.toHaveBeenCalled();
   });
 
-  it("only initializes the web-vitals listeners once across many subscribe calls", async () => {
-    const { subscribeWebVitals } = await import("./web-vitals");
+  it('only initializes the web-vitals listeners once across many subscribe calls', async () => {
+    const { subscribeWebVitals } = await import('./web-vitals');
     subscribeWebVitals(vi.fn());
     const firstCls = reporters.CLS;
     subscribeWebVitals(vi.fn());
@@ -76,13 +76,13 @@ describe("subscribeWebVitals / reportWebVitals", () => {
     expect(reporters.CLS).toBe(firstCls);
   });
 
-  it("reportWebVitals defaults to a console reporter that logs without throwing", async () => {
-    const info = vi.spyOn(console, "info").mockImplementation(() => {});
-    const { reportWebVitals } = await import("./web-vitals");
+  it('reportWebVitals defaults to a console reporter that logs without throwing', async () => {
+    const info = vi.spyOn(console, 'info').mockImplementation(() => {});
+    const { reportWebVitals } = await import('./web-vitals');
     reportWebVitals();
-    reporters.CLS?.({ name: "CLS", value: 0.123, rating: "good" });
-    reporters.LCP?.({ name: "LCP", value: 1500, rating: "needs-improvement" });
-    reporters.TTFB?.({ name: "TTFB", value: 100, rating: "poor" });
+    reporters.CLS?.({ name: 'CLS', value: 0.123, rating: 'good' });
+    reporters.LCP?.({ name: 'LCP', value: 1500, rating: 'needs-improvement' });
+    reporters.TTFB?.({ name: 'TTFB', value: 100, rating: 'poor' });
     expect(info).toHaveBeenCalled();
   });
 });

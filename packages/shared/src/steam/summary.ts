@@ -4,7 +4,7 @@
 // honest "we can't tell yet" copy instead of false certainty.
 export interface SteamPrivacyPrereqs {
   profilePublic: boolean;
-  gameDetailsPublic: boolean | "unknown";
+  gameDetailsPublic: boolean | 'unknown';
 }
 
 // No presence here, neither persona state nor the current game: it lives on

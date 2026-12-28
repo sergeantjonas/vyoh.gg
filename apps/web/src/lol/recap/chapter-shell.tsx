@@ -1,6 +1,6 @@
-import { cn } from "@/lib/utils";
-import { m } from "motion/react";
-import type * as React from "react";
+import { cn } from '@/lib/utils';
+import { m } from 'motion/react';
+import type * as React from 'react';
 
 // Chapter wrappers carry the frosted recipe — each sits directly over the
 // splash backdrop (the recap claims a champion splash via useSplashChampion
@@ -16,9 +16,9 @@ import type * as React from "react";
 // cascade (recap-signature-game) and can't take the component's viewport
 // entrance; everything else renders <ChapterShell>.
 const CHAPTER_SHELL_CLASS =
-  "flex flex-col gap-4 rounded-xl corner-squircle border bg-card/60 p-6 backdrop-blur-sm sm:p-8";
+  'flex flex-col gap-4 rounded-xl corner-squircle border bg-card/60 p-6 backdrop-blur-sm sm:p-8';
 const CHAPTER_SHELL_EMPTY_CLASS =
-  "flex flex-col gap-3 rounded-xl corner-squircle border bg-card/60 p-6 backdrop-blur-sm";
+  'flex flex-col gap-3 rounded-xl corner-squircle border bg-card/60 p-6 backdrop-blur-sm';
 
 /**
  * Recap chapter outer: frosted m.section with the shared viewport-entry
@@ -42,14 +42,12 @@ function ChapterShell({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.2 }}
       transition={
-        populated
-          ? { duration: 0.7, ease: [0.32, 0.72, 0, 1] }
-          : { duration: 0.6, ease: "easeOut" }
+        populated ? { duration: 0.7, ease: [0.32, 0.72, 0, 1] } : { duration: 0.6, ease: 'easeOut' }
       }
       className={cn(
-        "motion-entrance",
+        'motion-entrance',
         populated ? CHAPTER_SHELL_CLASS : CHAPTER_SHELL_EMPTY_CLASS,
-        className
+        className,
       )}
     >
       {children}

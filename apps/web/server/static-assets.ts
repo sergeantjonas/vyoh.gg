@@ -1,4 +1,4 @@
-import { extname, join, sep } from "node:path";
+import { extname, join, sep } from 'node:path';
 
 /**
  * Static-file policy for `dist/client`, split out from the adapter because
@@ -13,7 +13,7 @@ const YEAR_SECONDS = 31_536_000;
 export const IMMUTABLE_CACHE_CONTROL = `public, max-age=${YEAR_SECONDS}, immutable`;
 
 /** For everything else in `dist/client` — the filename is stable across deploys. */
-export const MUTABLE_CACHE_CONTROL = "public, max-age=3600";
+export const MUTABLE_CACHE_CONTROL = 'public, max-age=3600';
 
 /**
  * Only `/assets/**` is content-hashed. `robots.txt`, `manifest.json` and the
@@ -21,9 +21,7 @@ export const MUTABLE_CACHE_CONTROL = "public, max-age=3600";
  * a stale copy in every browser that ever loaded the site.
  */
 export function cacheControlFor(pathname: string): string {
-  return pathname.startsWith("/assets/")
-    ? IMMUTABLE_CACHE_CONTROL
-    : MUTABLE_CACHE_CONTROL;
+  return pathname.startsWith('/assets/') ? IMMUTABLE_CACHE_CONTROL : MUTABLE_CACHE_CONTROL;
 }
 
 /**
@@ -43,16 +41,16 @@ export function resolveClientAsset(clientDir: string, pathname: string): string 
     // this branch is a lone `%` or a truncated escape.
     return null;
   }
-  if (decoded.includes("\0")) return null;
+  if (decoded.includes('\0')) return null;
 
-  const segments = decoded.split("/").filter(Boolean);
+  const segments = decoded.split('/').filter(Boolean);
   // "/" is the document, not an asset.
   if (segments.length === 0) return null;
   // Any dot-prefixed segment. This is the `..` traversal guard, and it also
   // keeps `.vite/manifest.json` unreachable — Vite writes it next to the
   // assets (`build.manifest` is on for `.size-limit.cjs`) and it describes the
   // whole chunk graph.
-  if (segments.some((segment) => segment.startsWith("."))) return null;
+  if (segments.some((segment) => segment.startsWith('.'))) return null;
 
   const file = join(clientDir, ...segments);
   // `join` normalises, so the guard above already rules this out. Kept because
@@ -67,26 +65,26 @@ export function resolveClientAsset(clientDir: string, pathname: string): string 
  * execute or render.
  */
 const CONTENT_TYPES: Record<string, string> = {
-  ".avif": "image/avif",
-  ".css": "text/css; charset=utf-8",
-  ".ico": "image/x-icon",
-  ".jpeg": "image/jpeg",
-  ".jpg": "image/jpeg",
-  ".js": "text/javascript; charset=utf-8",
-  ".json": "application/json; charset=utf-8",
-  ".map": "application/json; charset=utf-8",
-  ".mp4": "video/mp4",
-  ".png": "image/png",
-  ".svg": "image/svg+xml",
-  ".txt": "text/plain; charset=utf-8",
-  ".webm": "video/webm",
-  ".webmanifest": "application/manifest+json",
-  ".webp": "image/webp",
-  ".woff": "font/woff",
-  ".woff2": "font/woff2",
-  ".xml": "application/xml; charset=utf-8",
+  '.avif': 'image/avif',
+  '.css': 'text/css; charset=utf-8',
+  '.ico': 'image/x-icon',
+  '.jpeg': 'image/jpeg',
+  '.jpg': 'image/jpeg',
+  '.js': 'text/javascript; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.map': 'application/json; charset=utf-8',
+  '.mp4': 'video/mp4',
+  '.png': 'image/png',
+  '.svg': 'image/svg+xml',
+  '.txt': 'text/plain; charset=utf-8',
+  '.webm': 'video/webm',
+  '.webmanifest': 'application/manifest+json',
+  '.webp': 'image/webp',
+  '.woff': 'font/woff',
+  '.woff2': 'font/woff2',
+  '.xml': 'application/xml; charset=utf-8',
 };
 
 export function contentTypeFor(filePath: string): string {
-  return CONTENT_TYPES[extname(filePath).toLowerCase()] ?? "application/octet-stream";
+  return CONTENT_TYPES[extname(filePath).toLowerCase()] ?? 'application/octet-stream';
 }

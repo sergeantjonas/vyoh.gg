@@ -1,6 +1,6 @@
-import "dotenv/config";
-import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient } from "@prisma/client";
+import 'dotenv/config';
+import { PrismaPg } from '@prisma/adapter-pg';
+import { PrismaClient } from '@prisma/client';
 
 async function main() {
   const prisma = new PrismaClient({
@@ -8,7 +8,7 @@ async function main() {
   });
 
   const summoner = await prisma.summoner.findFirst({
-    where: { gameName: "Agurin" },
+    where: { gameName: 'Agurin' },
     select: {
       puuid: true,
       gameName: true,
@@ -29,7 +29,7 @@ async function main() {
   console.log(`Agurin (${summoner.puuid})`);
   console.log(`  Summoner row fetchedAt:     ${summoner.fetchedAt.toISOString()}`);
   console.log(
-    `  Summoner row historicalDoneAt: ${summoner.historicalDoneAt?.toISOString() ?? "(null)"}`
+    `  Summoner row historicalDoneAt: ${summoner.historicalDoneAt?.toISOString() ?? '(null)'}`,
   );
   console.log(`  Total Match rows:           ${totals._count.matchId}`);
   console.log(`  Oldest playedAt:            ${totals._min.playedAt?.toISOString()}`);
@@ -45,7 +45,7 @@ async function main() {
     ORDER BY 1 ASC
     LIMIT 24
   `;
-  console.log("\nMatches per month (oldest 24 buckets):");
+  console.log('\nMatches per month (oldest 24 buckets):');
   for (const m of monthly) {
     console.log(`  ${m.month}: ${m.rows}`);
   }

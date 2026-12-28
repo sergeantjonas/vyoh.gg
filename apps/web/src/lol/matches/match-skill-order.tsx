@@ -1,39 +1,39 @@
-import { ShimmerBlock } from "@/components/shimmer-block";
-import { SectionTitle } from "@/components/ui/section-title";
-import { TOOLTIP_CONTENT_COMPACT } from "@/lib/tooltip";
-import { cn } from "@/lib/utils";
-import { toRichDescription } from "@/lol/_shared/static/rich-description";
-import { useAbilityDescription } from "@/lol/matches/use-ability-description";
-import type { SpellInfo } from "@/lol/matches/use-champion-spells";
-import { useChampionSpells } from "@/lol/matches/use-champion-spells";
-import { useMatchTimeline } from "@/lol/matches/use-match-timeline";
-import * as TooltipPrimitive from "@radix-ui/react-tooltip";
-import { type ParticipantDetail, stripWikitext } from "@vyoh/shared";
-import { m, useReducedMotion } from "motion/react";
-import type { CSSProperties } from "react";
-import { useState } from "react";
+import { ShimmerBlock } from '@/components/shimmer-block';
+import { SectionTitle } from '@/components/ui/section-title';
+import { TOOLTIP_CONTENT_COMPACT } from '@/lib/tooltip';
+import { cn } from '@/lib/utils';
+import { toRichDescription } from '@/lol/_shared/static/rich-description';
+import { useAbilityDescription } from '@/lol/matches/use-ability-description';
+import type { SpellInfo } from '@/lol/matches/use-champion-spells';
+import { useChampionSpells } from '@/lol/matches/use-champion-spells';
+import { useMatchTimeline } from '@/lol/matches/use-match-timeline';
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import { type ParticipantDetail, stripWikitext } from '@vyoh/shared';
+import { m, useReducedMotion } from 'motion/react';
+import type { CSSProperties } from 'react';
+import { useState } from 'react';
 
 const springIn = {
   initial: { opacity: 0, y: 8 },
   animate: { opacity: 1, y: 0 },
-  transition: { type: "spring", stiffness: 280, damping: 28, delay: 0.26 },
+  transition: { type: 'spring', stiffness: 280, damping: 28, delay: 0.26 },
 } as const;
 
 const SKILL_COLORS = [
-  "bg-violet-500/70",
-  "bg-sky-500/70",
-  "bg-amber-500/70",
-  "bg-rose-500/70",
+  'bg-violet-500/70',
+  'bg-sky-500/70',
+  'bg-amber-500/70',
+  'bg-rose-500/70',
 ] as const;
 
 const SKILL_TEXT_COLORS = [
-  "text-violet-400",
-  "text-sky-400",
-  "text-amber-400",
-  "text-rose-400",
+  'text-violet-400',
+  'text-sky-400',
+  'text-amber-400',
+  'text-rose-400',
 ] as const;
 
-const SKILL_LABELS = ["Q", "W", "E", "R"] as const;
+const SKILL_LABELS = ['Q', 'W', 'E', 'R'] as const;
 
 function skillName(slot: number): string {
   return SKILL_LABELS[slot - 1] ?? `${slot}`;
@@ -53,7 +53,7 @@ function Cell({
   const cell = (
     <span
       className={`block h-5 rounded-sm cursor-default ${
-        filled ? SKILL_COLORS[skillIdx] : "bg-muted/20"
+        filled ? SKILL_COLORS[skillIdx] : 'bg-muted/20'
       }`}
     />
   );
@@ -68,13 +68,12 @@ function Cell({
           side="top"
           sideOffset={5}
           collisionPadding={8}
-          className={cn(TOOLTIP_CONTENT_COMPACT, "rounded bg-popover/90 shadow-md")}
+          className={cn(TOOLTIP_CONTENT_COMPACT, 'rounded bg-popover/90 shadow-md')}
         >
           Level {level} — {skillName(skillIdx + 1)}
           {ts !== undefined && (
             <span className="ml-1.5 font-mono text-muted-foreground">
-              {Math.floor(ts / 60000)}:
-              {String(Math.floor((ts % 60000) / 1000)).padStart(2, "0")}
+              {Math.floor(ts / 60000)}:{String(Math.floor((ts % 60000) / 1000)).padStart(2, '0')}
             </span>
           )}
         </TooltipPrimitive.Content>
@@ -99,16 +98,16 @@ function SpellRowLabel({
   const enabled = !!spell && spell.name.length > 0;
   const descriptionQuery = useAbilityDescription(
     spell?.championId ?? 0,
-    spell?.slot ?? "",
+    spell?.slot ?? '',
     spell?.abilityIndex ?? 0,
-    { enabled }
+    { enabled },
   );
   const rawHtml = descriptionQuery.data?.descriptionHtml ?? null;
   const descriptionRich = toRichDescription(rawHtml);
   // Plain-text fallback path used when the wiki sync hasn't populated
   // descriptionHtml yet — the lazy endpoint may return wikitext only on
   // cold-start, and we still want a useful tooltip body.
-  const rawFallback = rawHtml ?? descriptionQuery.data?.descriptionWikitext ?? "";
+  const rawFallback = rawHtml ?? descriptionQuery.data?.descriptionWikitext ?? '';
   const description = stripWikitext(rawFallback);
 
   if (spell && !failed) {
@@ -131,7 +130,7 @@ function SpellRowLabel({
             collisionPadding={8}
             className={cn(
               TOOLTIP_CONTENT_COMPACT,
-              "max-w-xs rounded bg-popover/90 py-1.5 shadow-md"
+              'max-w-xs rounded bg-popover/90 py-1.5 shadow-md',
             )}
           >
             <div className="flex flex-col gap-1">
@@ -176,7 +175,7 @@ export function MatchSkillOrder({
   const reduced = useReducedMotion();
 
   const myParticipant = detail.participants.find((p) => p.puuid === myPuuid);
-  const spellIcons = useChampionSpells(myParticipant?.championName ?? "");
+  const spellIcons = useChampionSpells(myParticipant?.championName ?? '');
 
   if (!myPuuid) return null;
 
@@ -191,14 +190,13 @@ export function MatchSkillOrder({
   if (timeline.isError) return null;
 
   const myParticipantId = timeline.data.participants.find(
-    (p) => p.puuid === myPuuid
+    (p) => p.puuid === myPuuid,
   )?.participantId;
 
   if (myParticipantId === undefined) return null;
 
   const slots =
-    timeline.data.skillOrders.find((so) => so.participantId === myParticipantId)?.slots ??
-    [];
+    timeline.data.skillOrders.find((so) => so.participantId === myParticipantId)?.slots ?? [];
 
   if (slots.length === 0) return null;
 
@@ -207,10 +205,10 @@ export function MatchSkillOrder({
   const displayLevelCount = Math.max(slots.length, 18);
 
   const gridRowStyle: CSSProperties = {
-    display: "grid",
+    display: 'grid',
     gridTemplateColumns: `20px repeat(${displayLevelCount}, minmax(16px, 1fr))`,
-    gap: "0 6px",
-    alignItems: "center",
+    gap: '0 6px',
+    alignItems: 'center',
   };
 
   return (
@@ -231,7 +229,7 @@ export function MatchSkillOrder({
               key={colIdx}
               className="text-center font-mono text-[9px] text-muted-foreground"
             >
-              {(colIdx + 1) % 3 === 1 ? colIdx + 1 : ""}
+              {(colIdx + 1) % 3 === 1 ? colIdx + 1 : ''}
             </span>
           ))}
         </div>
@@ -242,7 +240,7 @@ export function MatchSkillOrder({
               <SpellRowLabel
                 label={label}
                 spell={spellIcons?.[rowIdx]}
-                colorClass={SKILL_TEXT_COLORS[rowIdx] ?? ""}
+                colorClass={SKILL_TEXT_COLORS[rowIdx] ?? ''}
               />
               {Array.from({ length: displayLevelCount }, (_, colIdx) => {
                 const slotAtLevel = slots[colIdx];

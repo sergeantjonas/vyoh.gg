@@ -5,7 +5,7 @@
 // toggle. Empty arrays mean either the enrichment row is missing or the
 // upstream bucket was empty; renderers treat both identically.
 
-import type { SteamScreenshotEntry } from "./screenshots.ts";
+import type { SteamScreenshotEntry } from './screenshots.ts';
 
 export interface SteamGameScreenshots {
   appid: number;

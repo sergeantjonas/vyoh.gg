@@ -1,10 +1,10 @@
-import { routeMeta } from "@/lib/route-meta";
-import { UpcomingPanel } from "@/steam/upcoming/upcoming-panel";
-import { UpcomingSkeleton } from "@/steam/upcoming/upcoming-skeleton";
-import { steamUpcomingQueryOptions } from "@/steam/use-upcoming";
-import { createFileRoute } from "@tanstack/react-router";
+import { routeMeta } from '@/lib/route-meta';
+import { UpcomingPanel } from '@/steam/upcoming/upcoming-panel';
+import { UpcomingSkeleton } from '@/steam/upcoming/upcoming-skeleton';
+import { steamUpcomingQueryOptions } from '@/steam/use-upcoming';
+import { createFileRoute } from '@tanstack/react-router';
 
-export const Route = createFileRoute("/steam/upcoming")({
+export const Route = createFileRoute('/steam/upcoming')({
   component: UpcomingPage,
   pendingComponent: UpcomingSkeleton,
   // Fatal, like the wishlist and achievement feeds: the timeline is the whole
@@ -14,7 +14,7 @@ export const Route = createFileRoute("/steam/upcoming")({
     queryClient.ensureQueryData(steamUpcomingQueryOptions()),
   head: () =>
     routeMeta({
-      title: "Upcoming · Steam · vyoh.gg",
+      title: 'Upcoming · Steam · vyoh.gg',
       description: "Unreleased Steam games I'm tracking, on one timeline.",
     }),
 });
@@ -25,8 +25,8 @@ function UpcomingPage() {
       <header className="flex flex-col gap-1">
         <h1 className="text-2xl font-bold tracking-tight">Upcoming</h1>
         <p className="text-sm text-muted-foreground">
-          Everything still unreleased that I'm tracking — wishlisted or already bought —
-          from dated launches down to the year-unknown pile.
+          Everything still unreleased that I'm tracking — wishlisted or already bought — from dated
+          launches down to the year-unknown pile.
         </p>
       </header>
 

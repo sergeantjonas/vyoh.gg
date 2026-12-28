@@ -4,7 +4,7 @@ export class RiotError extends Error {
 
   constructor(message: string, status: number, path: string) {
     super(message);
-    this.name = "RiotError";
+    this.name = 'RiotError';
     this.status = status;
     this.path = path;
   }
@@ -17,9 +17,9 @@ export class RateLimiterTimeoutError extends RiotError {
     super(
       `Rate limiter deadline exceeded after ${waitedMs}ms on ${regional}:${family}`,
       503,
-      `${regional}:${family}`
+      `${regional}:${family}`,
     );
-    this.name = "RateLimiterTimeoutError";
+    this.name = 'RateLimiterTimeoutError';
     this.waitedMs = waitedMs;
   }
 }

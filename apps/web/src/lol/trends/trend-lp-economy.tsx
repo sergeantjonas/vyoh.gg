@@ -1,8 +1,8 @@
-import { ConclusionCard } from "@/lol/_shared/ui/conclusion-card";
+import { ConclusionCard } from '@/lol/_shared/ui/conclusion-card';
 // Baseline: personal — average LP gain vs average LP loss from your ranked games.
-import { computeLpDeltaMap } from "@vyoh/shared";
-import { type MatchSummary, excludeRemakes } from "@vyoh/shared";
-import { useMemo } from "react";
+import { computeLpDeltaMap } from '@vyoh/shared';
+import { type MatchSummary, excludeRemakes } from '@vyoh/shared';
+import { useMemo } from 'react';
 
 const MIN_SAMPLE = 4; // min wins+losses with computable LP delta
 
@@ -65,7 +65,7 @@ export function TrendLpEconomy({
 }) {
   const rankedCount = useMemo(
     () => excludeRemakes(current).filter((m) => m.snapshotTier !== undefined).length,
-    [current]
+    [current],
   );
 
   const stats = useMemo(() => {
@@ -113,7 +113,7 @@ export function TrendLpEconomy({
 
   const prescription =
     net <= 0
-      ? "Your MMR may be below your rank — expect harder games until it equalises."
+      ? 'Your MMR may be below your rank — expect harder games until it equalises.'
       : undefined;
 
   return (
@@ -125,12 +125,7 @@ export function TrendLpEconomy({
       prescription={prescription}
       prescriptionMarkdown={prescription}
       evidence={
-        <LpBars
-          avgGain={avgGain}
-          avgLoss={avgLoss}
-          winCount={winCount}
-          lossCount={lossCount}
-        />
+        <LpBars avgGain={avgGain} avgLoss={avgLoss} winCount={winCount} lossCount={lossCount} />
       }
     />
   );

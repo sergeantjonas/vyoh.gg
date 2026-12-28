@@ -1,5 +1,5 @@
-import { usePrefersReducedMotion } from "@/lib/use-prefers-reduced-motion";
-import { m, useScroll, useTransform } from "motion/react";
+import { usePrefersReducedMotion } from '@/lib/use-prefers-reduced-motion';
+import { m, useScroll, useTransform } from 'motion/react';
 import {
   Children,
   type ReactNode,
@@ -11,18 +11,18 @@ import {
   useMemo,
   useRef,
   useState,
-} from "react";
+} from 'react';
 
-import { mainScrollRef } from "@/lib/scroll-container";
+import { mainScrollRef } from '@/lib/scroll-container';
 
-import { ChapterGroupNudgeContext } from "./chapter-nudge-contexts";
-import { EditorialChrome } from "./editorial-chrome";
+import { ChapterGroupNudgeContext } from './chapter-nudge-contexts';
+import { EditorialChrome } from './editorial-chrome';
 import {
   ChapterMultiBeatContext,
   type ChapterMultiBeatContextValue,
   computeBeatRanges,
-} from "./use-beat-progress";
-import { useChapterNudge } from "./use-chapter-nudge";
+} from './use-beat-progress';
+import { useChapterNudge } from './use-chapter-nudge';
 
 const SCROLL_RUNWAY_MULTIPLIER = 2.3;
 
@@ -126,7 +126,7 @@ function ChapterMultiBeatImpl(
     edgeDwellUnits,
     children,
   }: Props,
-  ref: Ref<HTMLElement>
+  ref: Ref<HTMLElement>,
 ) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const reducedMotion = usePrefersReducedMotion();
@@ -146,11 +146,9 @@ function ChapterMultiBeatImpl(
   }, [containerReady]);
 
   const { scrollYProgress } = useScroll({
-    ...(containerReady
-      ? { container: mainScrollRef as unknown as RefObject<HTMLElement> }
-      : {}),
+    ...(containerReady ? { container: mainScrollRef as unknown as RefObject<HTMLElement> } : {}),
     target: sectionRef,
-    offset: ["start start", "end end"],
+    offset: ['start start', 'end end'],
   });
 
   // Linear scroll-to-horizontal mapping. Each scroll tick advances the
@@ -190,7 +188,7 @@ function ChapterMultiBeatImpl(
       }
     } else {
       s.push(0, 1);
-      v.push("0%", "0%");
+      v.push('0%', '0%');
     }
     return { stops: s, values: v };
   }, [beatCount, edgeDwellUnits]);
@@ -200,10 +198,7 @@ function ChapterMultiBeatImpl(
   // uses. Exposed via `ChapterMultiBeatContext` so beats can derive their
   // own enter/dwell/exit progress via `useBeatProgress(index)` without
   // each beat re-deriving the partitioning from scratch.
-  const beatRanges = useMemo(
-    () => computeBeatRanges(stops, beatCount),
-    [stops, beatCount]
-  );
+  const beatRanges = useMemo(() => computeBeatRanges(stops, beatCount), [stops, beatCount]);
   const contextValue = useMemo<ChapterMultiBeatContextValue>(
     () => ({
       scrollYProgress,
@@ -211,7 +206,7 @@ function ChapterMultiBeatImpl(
       beatRanges,
       reducedMotion,
     }),
-    [scrollYProgress, beatCount, beatRanges, reducedMotion]
+    [scrollYProgress, beatCount, beatRanges, reducedMotion],
   );
 
   // Programmatic snap on scroll-end was tried (commit history) and
@@ -229,7 +224,7 @@ function ChapterMultiBeatImpl(
 
   const assignRef = (node: HTMLElement | null) => {
     sectionRef.current = node;
-    if (typeof ref === "function") ref(node);
+    if (typeof ref === 'function') ref(node);
     else if (ref) (ref as { current: HTMLElement | null }).current = node;
   };
 
@@ -245,7 +240,7 @@ function ChapterMultiBeatImpl(
             data-chapter-multi-beat=""
             data-chapter-beat-count={beatCount}
             data-reduced-motion=""
-            className={["relative w-full", className].filter(Boolean).join(" ")}
+            className={['relative w-full', className].filter(Boolean).join(' ')}
           >
             {identity ? (
               <div data-chapter-masthead="" className="w-full">
@@ -300,10 +295,10 @@ function ChapterMultiBeatImpl(
           // a horizontal page scrollbar.
           style={{
             height: `calc(${beatCount * (scrollRunwayMultiplier ?? SCROLL_RUNWAY_MULTIPLIER)} * var(--main-h, 100dvh))`,
-            width: "100vw",
-            marginLeft: "calc(50% - 50vw)",
+            width: '100vw',
+            marginLeft: 'calc(50% - 50vw)',
           }}
-          className={["relative", className].filter(Boolean).join(" ")}
+          className={['relative', className].filter(Boolean).join(' ')}
         >
           <div
             data-chapter-stage=""
@@ -313,7 +308,7 @@ function ChapterMultiBeatImpl(
             // title card actually rendered into — the leftover showed up
             // as dead space between masthead and beat content.
             className="sticky top-0 flex w-full flex-col overflow-hidden"
-            style={{ height: "var(--main-h, 100dvh)" }}
+            style={{ height: 'var(--main-h, 100dvh)' }}
           >
             {identity ? (
               <header

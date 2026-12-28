@@ -18,14 +18,12 @@
  * gating, no critical-path budget impact.
  */
 export function preloadLinkAsImage(href: string | null | undefined): () => void {
-  if (typeof document === "undefined" || !href) return () => {};
-  const existing = document.head.querySelector(
-    `link[rel="preload"][href="${CSS.escape(href)}"]`
-  );
+  if (typeof document === 'undefined' || !href) return () => {};
+  const existing = document.head.querySelector(`link[rel="preload"][href="${CSS.escape(href)}"]`);
   if (existing) return () => {};
-  const link = document.createElement("link");
-  link.rel = "preload";
-  link.as = "image";
+  const link = document.createElement('link');
+  link.rel = 'preload';
+  link.as = 'image';
   link.href = href;
   document.head.appendChild(link);
   return () => {

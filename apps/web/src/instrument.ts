@@ -1,12 +1,8 @@
-import * as Sentry from "@sentry/react";
-import { DATA_COLLECTION, scrubPayload } from "@vyoh/shared";
-import { API_URL } from "./lib/api-url";
-import {
-  BENIGN_ERROR_PATTERNS,
-  type EarlyError,
-  earlyErrorValue,
-} from "./lib/early-errors";
-import type { ErrorTier } from "./lib/report-error";
+import * as Sentry from '@sentry/react';
+import { DATA_COLLECTION, scrubPayload } from '@vyoh/shared';
+import { API_URL } from './lib/api-url';
+import { BENIGN_ERROR_PATTERNS, type EarlyError, earlyErrorValue } from './lib/early-errors';
+import type { ErrorTier } from './lib/report-error';
 
 /**
  * Error reporting for the browser. Imported first in `client.tsx` for its side
@@ -33,7 +29,7 @@ import type { ErrorTier } from "./lib/report-error";
 // agent is checked as well as the flag because a crawler can clear `webdriver`
 // while still announcing itself.
 const isAutomatedBrowser = (nav: Navigator | undefined = globalThis.navigator) =>
-  nav?.webdriver === true || /HeadlessChrome/.test(nav?.userAgent ?? "");
+  nav?.webdriver === true || /HeadlessChrome/.test(nav?.userAgent ?? '');
 
 // The messages a browser gives a fetch that got no answer at all, which the SDK
 // then suffixes with the host it was bound for. A down api reaches the browser
@@ -62,7 +58,7 @@ Sentry.init({
   // is no git to ask. That is a useful string on the status page and a bad
   // release name here — it would collect every unversioned build into one
   // bucket — so it maps to undefined, matching the SSR tier's `|| undefined`.
-  release: __BUILD_COMMIT__ === "dev" ? undefined : __BUILD_COMMIT__,
+  release: __BUILD_COMMIT__ === 'dev' ? undefined : __BUILD_COMMIT__,
   // Browser notices that reach `window.onerror` without anything being wrong.
   // `early-errors.ts` drops them before they can fill the pre-init buffer; this
   // covers the same events once the SDK's own handler is the one catching them.
@@ -103,7 +99,7 @@ export function reportEarlyErrors(events: readonly EarlyError[]): void {
   for (const event of events) {
     Sentry.captureException(earlyErrorValue(event), {
       mechanism: {
-        type: "reason" in event ? "onunhandledrejection" : "onerror",
+        type: 'reason' in event ? 'onunhandledrejection' : 'onerror',
         handled: false,
       },
     });
@@ -125,13 +121,13 @@ export function captureAppError(error: unknown, tier: ErrorTier): void {
   // *exclusive* union, so `tags` (scope context) and `mechanism` (event hint)
   // cannot travel together in a single call.
   Sentry.withScope((scope) => {
-    scope.setTag("tier", tier);
+    scope.setTag('tier', tier);
     if (isApiUnreachable(error)) {
-      scope.setFingerprint(["api-unreachable"]);
-      scope.setLevel("warning");
+      scope.setFingerprint(['api-unreachable']);
+      scope.setLevel('warning');
     }
     Sentry.captureException(error, {
-      mechanism: { type: "generic", handled: true },
+      mechanism: { type: 'generic', handled: true },
     });
   });
 }

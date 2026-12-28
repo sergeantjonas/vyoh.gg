@@ -1,10 +1,10 @@
-import { CvSection } from "@/_shared/cv-section";
-import { SectionTitle } from "@/components/ui/section-title";
-import { ChampionSquareIcon } from "@/lol/_shared/assets/champion-square-icon";
-import { useChampionName } from "@/lol/champions/use-champions";
-import { Link } from "@tanstack/react-router";
-import { type Variants, m } from "motion/react";
-import { useChampionMasteryList } from "./use-champion-mastery-list";
+import { CvSection } from '@/_shared/cv-section';
+import { SectionTitle } from '@/components/ui/section-title';
+import { ChampionSquareIcon } from '@/lol/_shared/assets/champion-square-icon';
+import { useChampionName } from '@/lol/champions/use-champions';
+import { Link } from '@tanstack/react-router';
+import { type Variants, m } from 'motion/react';
+import { useChampionMasteryList } from './use-champion-mastery-list';
 
 const container: Variants = {
   hidden: { opacity: 0 },
@@ -13,10 +13,10 @@ const container: Variants = {
 
 const row: Variants = {
   hidden: { opacity: 0, x: -8 },
-  show: { opacity: 1, x: 0, transition: { type: "spring", stiffness: 380, damping: 30 } },
+  show: { opacity: 1, x: 0, transition: { type: 'spring', stiffness: 380, damping: 30 } },
 };
 
-const POINTS = new Intl.NumberFormat("en-GB");
+const POINTS = new Intl.NumberFormat('en-GB');
 
 const SHOWN = 3;
 
@@ -34,12 +34,7 @@ export function ProfileMostMastered({ accountSlug }: { accountSlug: string }) {
     <CvSection minHeight={220}>
       <div className="flex flex-col gap-2">
         <SectionTitle>Most mastered</SectionTitle>
-        <m.div
-          initial="hidden"
-          animate="show"
-          variants={container}
-          className="flex flex-col gap-2"
-        >
+        <m.div initial="hidden" animate="show" variants={container} className="flex flex-col gap-2">
           {champions.map((c) => (
             <m.div key={c.alias} variants={row}>
               <Link

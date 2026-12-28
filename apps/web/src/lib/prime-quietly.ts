@@ -15,8 +15,6 @@
 // The caller passes promises rather than a thunk, so every prime is already
 // in flight by the time this runs — the handler `allSettled` attaches lands in
 // the same tick, which is what keeps a rejection from surfacing as unhandled.
-export async function primeQuietly(
-  ...primes: readonly Promise<unknown>[]
-): Promise<void> {
+export async function primeQuietly(...primes: readonly Promise<unknown>[]): Promise<void> {
   await Promise.allSettled(primes);
 }

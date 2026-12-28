@@ -1,8 +1,8 @@
-import type { SteamWishlistHeroMeta } from "@vyoh/shared";
-import { type Variants, m, useInView } from "motion/react";
-import { useRef } from "react";
+import type { SteamWishlistHeroMeta } from '@vyoh/shared';
+import { type Variants, m, useInView } from 'motion/react';
+import { useRef } from 'react';
 
-import { CountUp } from "@/components/count-up";
+import { CountUp } from '@/components/count-up';
 import {
   SHADOW_ACCENT,
   SHADOW_BODY,
@@ -10,16 +10,16 @@ import {
   SHADOW_MASTHEAD,
   STROKE_ACCENT,
   STROKE_LABEL,
-} from "@/home/recap/chapter-shadows";
-import { usePrefersReducedMotion } from "@/lib/use-prefers-reduced-motion";
-import { GameRatingBadge } from "@/steam/_shared/game-rating-badge";
-import { PlatformIconRow } from "@/steam/_shared/platform-icon-row";
-import { HiddenNote } from "@/steam/curation/hidden-mark";
-import { useGameCuration } from "@/steam/curation/use-game-curation";
-import { useSteamGameBackdrop } from "@/steam/profile-backdrop";
-import { type DayRelease, isPreOrdered } from "@/steam/upcoming/bucketing";
-import { useWishlistHeroMeta } from "@/steam/upcoming/use-wishlist-hero-meta";
-import { formatWishlistReleaseLabel } from "@/steam/wishlist/format";
+} from '@/home/recap/chapter-shadows';
+import { usePrefersReducedMotion } from '@/lib/use-prefers-reduced-motion';
+import { GameRatingBadge } from '@/steam/_shared/game-rating-badge';
+import { PlatformIconRow } from '@/steam/_shared/platform-icon-row';
+import { HiddenNote } from '@/steam/curation/hidden-mark';
+import { useGameCuration } from '@/steam/curation/use-game-curation';
+import { useSteamGameBackdrop } from '@/steam/profile-backdrop';
+import { type DayRelease, isPreOrdered } from '@/steam/upcoming/bucketing';
+import { useWishlistHeroMeta } from '@/steam/upcoming/use-wishlist-hero-meta';
+import { formatWishlistReleaseLabel } from '@/steam/wishlist/format';
 
 // The Upcoming view's cover story (§ Art direction — "temporal certainty maps
 // to visual prominence"): the nearest day-precise release rendered as a single
@@ -45,15 +45,15 @@ const REVEAL: Variants = {
 };
 const BEAT: Variants = {
   hidden: { opacity: 0, y: 14 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.5, ease: "easeOut" } },
+  show: { opacity: 1, y: 0, transition: { duration: 0.5, ease: 'easeOut' } },
 };
 const BEAT_HERO: Variants = {
-  hidden: { opacity: 0, y: 20, filter: "blur(14px)" },
+  hidden: { opacity: 0, y: 20, filter: 'blur(14px)' },
   show: {
     opacity: 1,
     y: 0,
-    filter: "blur(0px)",
-    transition: { duration: 1, ease: "easeOut" },
+    filter: 'blur(0px)',
+    transition: { duration: 1, ease: 'easeOut' },
   },
 };
 // The days-until line is the 3rd beat (eyebrow, masthead, count line); fire the
@@ -81,7 +81,7 @@ export function ImminentHero({ release }: { release: DayRelease }) {
   // observer has to go with the element it watches.
   return (
     <HeroCascade
-      key={reduced ? "still" : "cascade"}
+      key={reduced ? 'still' : 'cascade'}
       release={release}
       meta={meta}
       reduced={reduced}
@@ -107,13 +107,13 @@ function HeroCascade({
   const active = inView || reduced;
 
   const accent = meta?.dominantHex ?? null;
-  const name = item.name ?? "Untitled";
+  const name = item.name ?? 'Untitled';
   const dateLabel = formatWishlistReleaseLabel(item);
   // The eyebrow states the owner's relationship to the release, and the two are
   // different stories: a wishlisted title is anticipation, a pre-ordered one is a
   // commitment already made. Calling a pre-order "next on the wishlist" would also
   // be factually wrong — Steam deleted that wishlist row at purchase.
-  const eyebrow = isPreOrdered(item) ? "Next up — already yours" : "Next on the wishlist";
+  const eyebrow = isPreOrdered(item) ? 'Next up — already yours' : 'Next on the wishlist';
 
   // Accent text needs a true outline to survive hue collision on the leased
   // hero art (red-on-red); fall back to the plain masthead shadow when the
@@ -122,7 +122,7 @@ function HeroCascade({
   const accentStyle = accent
     ? {
         color: accent,
-        paintOrder: "stroke" as const,
+        paintOrder: 'stroke' as const,
         WebkitTextStroke: STROKE_ACCENT,
         textShadow: SHADOW_ACCENT,
       }
@@ -131,13 +131,11 @@ function HeroCascade({
   return (
     <m.section
       ref={ref}
-      aria-label={
-        hidden ? `Next release: ${name} — hidden from visitors` : `Next release: ${name}`
-      }
+      aria-label={hidden ? `Next release: ${name} — hidden from visitors` : `Next release: ${name}`}
       className="relative flex flex-col gap-4 py-6 sm:py-8"
       variants={REVEAL}
-      initial={reduced ? false : "hidden"}
-      animate={active ? "show" : "hidden"}
+      initial={reduced ? false : 'hidden'}
+      animate={active ? 'show' : 'hidden'}
     >
       <m.p
         variants={BEAT}
@@ -145,7 +143,7 @@ function HeroCascade({
         style={{
           textShadow: SHADOW_LABEL,
           WebkitTextStroke: STROKE_LABEL,
-          paintOrder: "stroke",
+          paintOrder: 'stroke',
         }}
       >
         {eyebrow}
@@ -220,10 +218,10 @@ function Countdown({
   if (daysUntil === 1) return <span style={accentStyle}>Out tomorrow</span>;
   return (
     <span>
-      in{" "}
+      in{' '}
       <span style={accentStyle}>
         <CountUp to={daysUntil} start={active} delay={COUNTUP_DELAY} duration={0.9} />
-      </span>{" "}
+      </span>{' '}
       days
     </span>
   );

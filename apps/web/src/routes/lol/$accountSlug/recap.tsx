@@ -1,23 +1,23 @@
-import { CvSection } from "@/_shared/cv-section";
-import { routeMeta } from "@/lib/route-meta";
-import { useAccountFromSlug } from "@/lol/_shared/account/use-account-from-slug";
-import { useSplashChampion } from "@/lol/_shared/assets/splash-backdrop";
-import { useSeriousMatches } from "@/lol/_shared/serious-queues/serious-queues";
-import { RecapChampion, selectChampionOfYear } from "@/lol/recap/recap-champion";
-import { RecapDuoOfYear } from "@/lol/recap/recap-duo-of-year";
-import { RecapMostImproved } from "@/lol/recap/recap-most-improved";
-import { RecapPatchVerdict } from "@/lol/recap/recap-patch-verdict";
-import { RecapRankArc } from "@/lol/recap/recap-rank-arc";
-import { RecapSeasonThread } from "@/lol/recap/recap-season-thread";
-import { RecapSignatureGame } from "@/lol/recap/recap-signature-game";
-import { RecapTopInsight } from "@/lol/recap/recap-top-insight";
-import { Link, createFileRoute } from "@tanstack/react-router";
-import { excludeRemakes } from "@vyoh/shared";
-import { ChevronLeft } from "lucide-react";
-import { m } from "motion/react";
-import { useEffect } from "react";
+import { CvSection } from '@/_shared/cv-section';
+import { routeMeta } from '@/lib/route-meta';
+import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
+import { useSplashChampion } from '@/lol/_shared/assets/splash-backdrop';
+import { useSeriousMatches } from '@/lol/_shared/serious-queues/serious-queues';
+import { RecapChampion, selectChampionOfYear } from '@/lol/recap/recap-champion';
+import { RecapDuoOfYear } from '@/lol/recap/recap-duo-of-year';
+import { RecapMostImproved } from '@/lol/recap/recap-most-improved';
+import { RecapPatchVerdict } from '@/lol/recap/recap-patch-verdict';
+import { RecapRankArc } from '@/lol/recap/recap-rank-arc';
+import { RecapSeasonThread } from '@/lol/recap/recap-season-thread';
+import { RecapSignatureGame } from '@/lol/recap/recap-signature-game';
+import { RecapTopInsight } from '@/lol/recap/recap-top-insight';
+import { Link, createFileRoute } from '@tanstack/react-router';
+import { excludeRemakes } from '@vyoh/shared';
+import { ChevronLeft } from 'lucide-react';
+import { m } from 'motion/react';
+import { useEffect } from 'react';
 
-export const Route = createFileRoute("/lol/$accountSlug/recap")({
+export const Route = createFileRoute('/lol/$accountSlug/recap')({
   component: RecapPage,
   head: ({ params }) =>
     routeMeta({
@@ -64,12 +64,8 @@ function RecapPage() {
         transition={{ duration: 0.7, ease: [0.32, 0.72, 0, 1] }}
         className="motion-entrance flex flex-col gap-2"
       >
-        <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground/60">
-          Recap
-        </p>
-        <h1 className="text-3xl font-semibold leading-tight sm:text-4xl">
-          Your year so far
-        </h1>
+        <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground/60">Recap</p>
+        <h1 className="text-3xl font-semibold leading-tight sm:text-4xl">Your year so far</h1>
         <p className="text-sm text-muted-foreground/80">
           A calm summary of what your last {playedCount} games look like.
         </p>
@@ -112,7 +108,7 @@ function RecapPage() {
         initial={{ opacity: 0 }}
         whileInView={{ opacity: 1 }}
         viewport={{ once: true, amount: 0.2 }}
-        transition={{ duration: 0.6, ease: "easeOut" }}
+        transition={{ duration: 0.6, ease: 'easeOut' }}
         className="motion-entrance pt-4 text-center text-xs text-muted-foreground/50"
       >
         End of recap.

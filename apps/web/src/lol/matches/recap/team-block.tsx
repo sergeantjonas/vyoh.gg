@@ -1,9 +1,9 @@
-import { SectionTitle } from "@/components/ui/section-title";
-import { cn } from "@/lib/utils";
-import type { ParticipantDetail, ScoreOfGame } from "@vyoh/shared";
-import { m } from "motion/react";
-import { ParticipantRow } from "./participant-row";
-import { teamContainer } from "./recap-motion";
+import { SectionTitle } from '@/components/ui/section-title';
+import { cn } from '@/lib/utils';
+import type { ParticipantDetail, ScoreOfGame } from '@vyoh/shared';
+import { m } from 'motion/react';
+import { ParticipantRow } from './participant-row';
+import { teamContainer } from './recap-motion';
 
 export function TeamBlock({
   title,
@@ -39,26 +39,26 @@ export function TeamBlock({
         <span>{title}</span>
         <span
           className={cn(
-            "text-xs font-semibold uppercase tracking-wider",
-            win ? "text-emerald-400" : "text-red-400"
+            'text-xs font-semibold uppercase tracking-wider',
+            win ? 'text-emerald-400' : 'text-red-400',
           )}
         >
-          {win ? "Win" : "Loss"}
+          {win ? 'Win' : 'Loss'}
         </span>
         {goldLead !== 0 && (
           <span
             className={cn(
-              "font-mono text-xs tabular-nums",
-              goldLead > 0 ? "text-amber-400/70" : "text-muted-foreground/50"
+              'font-mono text-xs tabular-nums',
+              goldLead > 0 ? 'text-amber-400/70' : 'text-muted-foreground/50',
             )}
           >
-            {goldLead > 0 ? "+" : ""}
+            {goldLead > 0 ? '+' : ''}
             {(goldLead / 1000).toFixed(1)}k gold
           </span>
         )}
       </SectionTitle>
       <m.ul
-        initial={skipAnimation ? "show" : "hidden"}
+        initial={skipAnimation ? 'show' : 'hidden'}
         animate="show"
         variants={teamContainer}
         className="flex flex-col gap-2"

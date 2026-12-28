@@ -1,13 +1,10 @@
-import { groupByPatch } from "@/lol/_shared/patch/patch-version";
-import {
-  filterToSerious,
-  useSeriousQueues,
-} from "@/lol/_shared/serious-queues/serious-queues";
-import { useCachedMatchesWindow } from "@/lol/matches/use-matches";
-import { usePatchList } from "@/lol/patches/use-patch-list";
-import type { LolAccount, MatchSummary } from "@vyoh/shared";
-import { useMemo } from "react";
-import type { TrendsRangeId } from "./trends-range-selector";
+import { groupByPatch } from '@/lol/_shared/patch/patch-version';
+import { filterToSerious, useSeriousQueues } from '@/lol/_shared/serious-queues/serious-queues';
+import { useCachedMatchesWindow } from '@/lol/matches/use-matches';
+import { usePatchList } from '@/lol/patches/use-patch-list';
+import type { LolAccount, MatchSummary } from '@vyoh/shared';
+import { useMemo } from 'react';
+import type { TrendsRangeId } from './trends-range-selector';
 
 // Default fetch covers ~30d at typical play rates. The Patch range needs to
 // span at least two patches' worth of games for the previous-patch comparison
@@ -19,26 +16,26 @@ const TRENDS_FETCH_PATCH = 800;
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
 function getFetchCount(rangeId: TrendsRangeId): number {
-  return rangeId === "patch" ? TRENDS_FETCH_PATCH : TRENDS_FETCH_DEFAULT;
+  return rangeId === 'patch' ? TRENDS_FETCH_PATCH : TRENDS_FETCH_DEFAULT;
 }
 
 function splitWindows(
   matches: MatchSummary[],
   rangeId: TrendsRangeId,
   livePatch: string | undefined,
-  livePreviousPatch: string | undefined
+  livePreviousPatch: string | undefined,
 ): { current: MatchSummary[]; previous: MatchSummary[] } {
   // Newest first so slice(0, 100) gives the most recent 100 games.
   const sorted = [...matches].sort((a, b) => b.playedAt.localeCompare(a.playedAt));
 
-  if (rangeId === "100g") {
+  if (rangeId === '100g') {
     return {
       current: sorted.slice(0, 100),
       previous: sorted.slice(100, 200),
     };
   }
 
-  if (rangeId === "patch") {
+  if (rangeId === 'patch') {
     // Look the buckets up by *live* patch keys (from /lol/patches) rather than
     // taking the last bucket the user has played in. Otherwise a freshly
     // shipped patch with zero games would silently render the previous patch
@@ -52,7 +49,7 @@ function splitWindows(
     };
   }
 
-  const days = rangeId === "7d" ? 7 : 30;
+  const days = rangeId === '7d' ? 7 : 30;
   const now = Date.now();
   const currentCutoff = now - days * MS_PER_DAY;
   const previousCutoff = now - days * 2 * MS_PER_DAY;
@@ -68,7 +65,7 @@ function splitWindows(
 
 export function useTrendsWindows(
   rangeId: TrendsRangeId,
-  account: LolAccount | undefined
+  account: LolAccount | undefined,
 ): {
   current: MatchSummary[];
   previous: MatchSummary[];
@@ -90,7 +87,7 @@ export function useTrendsWindows(
 
   const { current, previous } = useMemo(
     () => splitWindows(seriousMatches, rangeId, livePatch, livePreviousPatch),
-    [seriousMatches, rangeId, livePatch, livePreviousPatch]
+    [seriousMatches, rangeId, livePatch, livePreviousPatch],
   );
 
   return { current, previous, isPending, livePatch };

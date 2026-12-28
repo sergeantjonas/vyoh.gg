@@ -1,8 +1,8 @@
-import { Injectable } from "@nestjs/common";
-import type { HomeDaySplit, HomeDaySplitHour } from "@vyoh/shared";
-import { OWNER_TIME_ZONE, excludeBlipSessions } from "@vyoh/shared";
-import { IdentityService } from "../identity/identity.service";
-import { PrismaService } from "../prisma/prisma.service";
+import { Injectable } from '@nestjs/common';
+import type { HomeDaySplit, HomeDaySplitHour } from '@vyoh/shared';
+import { OWNER_TIME_ZONE, excludeBlipSessions } from '@vyoh/shared';
+import { IdentityService } from '../identity/identity.service';
+import { PrismaService } from '../prisma/prisma.service';
 
 const MINUTE_MS = 60_000;
 
@@ -24,15 +24,12 @@ export interface DaySplitInterval {
  * minute fractions are rounded to the nearest whole minute on the *interval*
  * before walking, so a 90.4-second interval contributes 2 min, not zero.
  */
-export function splitIntervalsByHour(
-  intervals: DaySplitInterval[],
-  timeZone: string
-): number[] {
+export function splitIntervalsByHour(intervals: DaySplitInterval[], timeZone: string): number[] {
   const buckets = new Array<number>(24).fill(0);
-  const fmt = new Intl.DateTimeFormat("en-GB", {
+  const fmt = new Intl.DateTimeFormat('en-GB', {
     timeZone,
-    hour: "2-digit",
-    hourCycle: "h23",
+    hour: '2-digit',
+    hourCycle: 'h23',
   });
   for (const iv of intervals) {
     const startMs = iv.startedAt.getTime();
@@ -62,7 +59,7 @@ function emptyHours(): HomeDaySplitHour[] {
 export class HomeDaySplitService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly identity: IdentityService
+    private readonly identity: IdentityService,
   ) {}
 
   async getDaySplit(): Promise<HomeDaySplit> {

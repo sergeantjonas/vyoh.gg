@@ -1,22 +1,17 @@
-import * as TooltipPrimitive from "@radix-ui/react-tooltip";
-import { render, screen } from "@testing-library/react";
-import type { MatchSummary } from "@vyoh/shared";
-import { MotionConfig } from "motion/react";
-import { describe, expect, it } from "vitest";
-import { TrendSessionFatigue } from "./trend-session-fatigue";
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import { render, screen } from '@testing-library/react';
+import type { MatchSummary } from '@vyoh/shared';
+import { MotionConfig } from 'motion/react';
+import { describe, expect, it } from 'vitest';
+import { TrendSessionFatigue } from './trend-session-fatigue';
 
 // Sessions cluster when gaps between matches are < 30 min. Inside a session,
 // games at positions 0,1,2,3+ get bucketed into G1/G2/G3/G4+.
-function match(
-  isoStart: string,
-  win: boolean,
-  idx: number,
-  durationSec = 1800
-): MatchSummary {
+function match(isoStart: string, win: boolean, idx: number, durationSec = 1800): MatchSummary {
   return {
     matchId: `M_${idx}`,
     queueId: 420,
-    champion: "Ahri",
+    champion: 'Ahri',
     kills: 0,
     deaths: 0,
     assists: 0,
@@ -24,8 +19,8 @@ function match(
     durationSec,
     playedAt: isoStart,
     remake: false,
-    teamPosition: "MIDDLE",
-    gameVersion: "16.9.1.1",
+    teamPosition: 'MIDDLE',
+    gameVersion: '16.9.1.1',
     visionScore: 0,
     damageShare: 0,
     firstBloodKill: false,
@@ -48,14 +43,14 @@ function match(
 function session(
   sessionIdx: number,
   wins: boolean[],
-  baseStartMs = Date.UTC(2026, 0, 1, 12)
+  baseStartMs = Date.UTC(2026, 0, 1, 12),
 ): MatchSummary[] {
   // Each session starts 1 day apart so gaps are > 30 min between sessions
   // but games within a session are stamped 31 min apart with 30-min durations
   // (i.e. gap=1min < SESSION_GAP_MS).
   const startMs = baseStartMs + sessionIdx * 24 * 60 * 60 * 1000;
   return wins.map((w, i) =>
-    match(new Date(startMs + i * 31 * 60 * 1000).toISOString(), w, sessionIdx * 100 + i)
+    match(new Date(startMs + i * 31 * 60 * 1000).toISOString(), w, sessionIdx * 100 + i),
   );
 }
 
@@ -65,12 +60,12 @@ function renderTile(matches: MatchSummary[]) {
       <TooltipPrimitive.Provider>
         <TrendSessionFatigue current={matches} previous={[]} />
       </TooltipPrimitive.Provider>
-    </MotionConfig>
+    </MotionConfig>,
   );
 }
 
-describe("TrendSessionFatigue", () => {
-  it("renders the not-enough-sessions empty state under MIN_LONG_SESSIONS", () => {
+describe('TrendSessionFatigue', () => {
+  it('renders the not-enough-sessions empty state under MIN_LONG_SESSIONS', () => {
     // 2 long sessions (need 3+).
     const matches = [
       ...session(0, [true, true, true, true]),
@@ -78,7 +73,7 @@ describe("TrendSessionFatigue", () => {
     ];
     renderTile(matches);
     expect(
-      screen.getByText("Need 3+ sessions of 4 games or more to detect fatigue patterns.")
+      screen.getByText('Need 3+ sessions of 4 games or more to detect fatigue patterns.'),
     ).toBeTruthy();
   });
 
@@ -91,12 +86,12 @@ describe("TrendSessionFatigue", () => {
     ];
     renderTile(matches);
     expect(
-      screen.getByText("Win rate holds at 100% in game 4+ — no clear fatigue pattern.")
+      screen.getByText('Win rate holds at 100% in game 4+ — no clear fatigue pattern.'),
     ).toBeTruthy();
-    expect(screen.queryByText("Three-game cap?")).toBeNull();
+    expect(screen.queryByText('Three-game cap?')).toBeNull();
   });
 
-  it("emits the fatigue verdict and three-game-cap prescription on a clear drop", () => {
+  it('emits the fatigue verdict and three-game-cap prescription on a clear drop', () => {
     // G1 all wins, G2/G3/G4+ all losses → big drop.
     const matches = [
       ...session(0, [true, false, false, false]),
@@ -105,10 +100,8 @@ describe("TrendSessionFatigue", () => {
     ];
     renderTile(matches);
     expect(
-      screen.getByText(
-        "Win rate drops to 0% from game 4 onward — down from 100% at game 1."
-      )
+      screen.getByText('Win rate drops to 0% from game 4 onward — down from 100% at game 1.'),
     ).toBeTruthy();
-    expect(screen.getByText("Three-game cap?")).toBeTruthy();
+    expect(screen.getByText('Three-game cap?')).toBeTruthy();
   });
 });

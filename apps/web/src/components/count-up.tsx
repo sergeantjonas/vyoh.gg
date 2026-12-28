@@ -1,9 +1,8 @@
-import { useHydratedSync } from "@/lib/use-hydrated";
-import { animate, useMotionValue, useReducedMotion } from "motion/react";
-import { useEffect, useState } from "react";
+import { useHydratedSync } from '@/lib/use-hydrated';
+import { animate, useMotionValue, useReducedMotion } from 'motion/react';
+import { useEffect, useState } from 'react';
 
-const SHOULD_ANIMATE =
-  typeof import.meta === "undefined" || import.meta.env?.MODE !== "test";
+const SHOULD_ANIMATE = typeof import.meta === 'undefined' || import.meta.env?.MODE !== 'test';
 
 export function CountUp({
   to,
@@ -62,10 +61,8 @@ export function CountUp({
       return;
     }
     const factor = 10 ** decimals;
-    const unsubscribe = value.on("change", (v) =>
-      setDisplay(Math.round(v * factor) / factor)
-    );
-    const controls = animate(value, to, { duration, ease: "easeOut", delay });
+    const unsubscribe = value.on('change', (v) => setDisplay(Math.round(v * factor) / factor));
+    const controls = animate(value, to, { duration, ease: 'easeOut', delay });
     return () => {
       unsubscribe();
       controls.stop();

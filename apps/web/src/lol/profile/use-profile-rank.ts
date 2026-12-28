@@ -1,18 +1,18 @@
-import { HttpError } from "@/lib/http-error";
-import { queryOptions, useQuery } from "@tanstack/react-query";
-import type { LolAccount, SummonerProfile } from "@vyoh/shared";
+import { HttpError } from '@/lib/http-error';
+import { queryOptions, useQuery } from '@tanstack/react-query';
+import type { LolAccount, SummonerProfile } from '@vyoh/shared';
 
-import { API_URL } from "@/lib/api-url";
+import { API_URL } from '@/lib/api-url';
 
 async function fetchSummonerProfile(account: LolAccount): Promise<SummonerProfile> {
   const res = await fetch(
-    `${API_URL}/lol/summoners/${encodeURIComponent(account.region)}/${encodeURIComponent(account.gameName)}/${encodeURIComponent(account.tagLine)}/rank`
+    `${API_URL}/lol/summoners/${encodeURIComponent(account.region)}/${encodeURIComponent(account.gameName)}/${encodeURIComponent(account.tagLine)}/rank`,
   );
   if (!res.ok) {
     let message = `HTTP ${res.status}`;
     try {
       const body = (await res.json()) as { message?: string };
-      if (typeof body?.message === "string") message = body.message;
+      if (typeof body?.message === 'string') message = body.message;
     } catch {
       // not JSON — keep fallback
     }
@@ -30,15 +30,9 @@ async function fetchSummonerProfile(account: LolAccount): Promise<SummonerProfil
  */
 export function profileRankQueryOptions(account: LolAccount | undefined) {
   return queryOptions({
-    queryKey: [
-      "lol",
-      "rank",
-      account?.region,
-      account?.gameName,
-      account?.tagLine,
-    ] as const,
+    queryKey: ['lol', 'rank', account?.region, account?.gameName, account?.tagLine] as const,
     queryFn: (): Promise<SummonerProfile> => {
-      if (!account) throw new Error("No account");
+      if (!account) throw new Error('No account');
       return fetchSummonerProfile(account);
     },
     enabled: account !== undefined,

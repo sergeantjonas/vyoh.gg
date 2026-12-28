@@ -1,16 +1,12 @@
-import { fixedDateFormat } from "@/lib/fixed-date-format";
-import { FactCard } from "@/steam/_shared/fact-card";
-import { FactCardData } from "@/steam/_shared/fact-card-data";
-import {
-  OWNER_TIME_ZONE,
-  type SteamSessionRecord,
-  formatHoursMinutes,
-} from "@vyoh/shared";
-import { ChipBand } from "../portrait/chip-band";
-import { clockOf } from "./session-copy";
-import { useSteamSessions } from "./use-sessions";
+import { fixedDateFormat } from '@/lib/fixed-date-format';
+import { FactCard } from '@/steam/_shared/fact-card';
+import { FactCardData } from '@/steam/_shared/fact-card-data';
+import { OWNER_TIME_ZONE, type SteamSessionRecord, formatHoursMinutes } from '@vyoh/shared';
+import { ChipBand } from '../portrait/chip-band';
+import { clockOf } from './session-copy';
+import { useSteamSessions } from './use-sessions';
 
-const DATE = fixedDateFormat("d MMM", OWNER_TIME_ZONE);
+const DATE = fixedDateFormat('d MMM', OWNER_TIME_ZONE);
 
 function when(r: SteamSessionRecord): string {
   return `${r.game.name}, ${DATE.format(new Date(r.startedAt))}`;
@@ -24,8 +20,8 @@ function when(r: SteamSessionRecord): string {
 // something on a week without a single achievement.
 export function RecordsBand() {
   const query = useSteamSessions();
-  const errorLabel = "Session records are unavailable right now.";
-  const pendingLabel = "Reading the log…";
+  const errorLabel = 'Session records are unavailable right now.';
+  const pendingLabel = 'Reading the log…';
 
   return (
     <ChipBand columns={3}>
@@ -68,7 +64,7 @@ export function RecordsBand() {
           return (
             <FactCard
               title="Latest finish"
-              verdict={`${clockOf(s.endedAt)}${morningAfter ? ", the morning after" : ""}.`}
+              verdict={`${clockOf(s.endedAt)}${morningAfter ? ', the morning after' : ''}.`}
               prescription={when(r)}
             />
           );
@@ -88,7 +84,7 @@ export function RecordsBand() {
             <FactCard
               title="Busiest"
               metric={records.mostUnlocks.value}
-              metricLabel={{ singular: "unlock", plural: "unlocks" }}
+              metricLabel={{ singular: 'unlock', plural: 'unlocks' }}
               verdict={`${records.mostUnlocks.value} achievements in one session.`}
               prescription={when(records.mostUnlocks)}
             />
@@ -129,7 +125,7 @@ export function RecordsBand() {
               <FactCard
                 title="Milestones"
                 metric={milestones.length}
-                metricLabel={{ singular: "crossing", plural: "crossings" }}
+                metricLabel={{ singular: 'crossing', plural: 'crossings' }}
                 verdict={`${latest.game.name} passed ${latest.hours} hours.`}
                 prescription={DATE.format(new Date(latest.crossedAt))}
                 evidence={
@@ -137,8 +133,7 @@ export function RecordsBand() {
                     <ul className="flex flex-col gap-0.5 text-muted-foreground/80 text-xs tabular-nums">
                       {milestones.slice(1, 4).map((m) => (
                         <li key={m.sessionId}>
-                          {m.game.name} · {m.hours}h ·{" "}
-                          {DATE.format(new Date(m.crossedAt))}
+                          {m.game.name} · {m.hours}h · {DATE.format(new Date(m.crossedAt))}
                         </li>
                       ))}
                       {milestones.length > 4 && <li>and {milestones.length - 4} more</li>}

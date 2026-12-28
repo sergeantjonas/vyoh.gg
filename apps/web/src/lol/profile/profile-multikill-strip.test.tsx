@@ -1,31 +1,31 @@
-import { useAccountFromSlug } from "@/lol/_shared/account/use-account-from-slug";
-import { useNarrativeLifetime } from "@/lol/profile/use-narrative-lifetime";
-import { render, screen } from "@testing-library/react";
-import type { LolAccount, MatchNarrativeLifetime } from "@vyoh/shared";
-import { configureAxe } from "jest-axe";
-import { MotionConfig } from "motion/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { ProfileMultikillStrip } from "./profile-multikill-strip";
+import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
+import { useNarrativeLifetime } from '@/lol/profile/use-narrative-lifetime';
+import { render, screen } from '@testing-library/react';
+import type { LolAccount, MatchNarrativeLifetime } from '@vyoh/shared';
+import { configureAxe } from 'jest-axe';
+import { MotionConfig } from 'motion/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { ProfileMultikillStrip } from './profile-multikill-strip';
 
-vi.mock("@/lol/_shared/account/use-account-from-slug", () => ({
+vi.mock('@/lol/_shared/account/use-account-from-slug', () => ({
   useAccountFromSlug: vi.fn(),
 }));
 
-vi.mock("@/lol/profile/use-narrative-lifetime", () => ({
+vi.mock('@/lol/profile/use-narrative-lifetime', () => ({
   useNarrativeLifetime: vi.fn(),
 }));
 
 const account: LolAccount = {
-  region: "euw1",
-  gameName: "Jonas",
-  tagLine: "EUW",
-  slug: "jonas-euw",
+  region: 'euw1',
+  gameName: 'Jonas',
+  tagLine: 'EUW',
+  slug: 'jonas-euw',
 };
 
 const axe = configureAxe({
   rules: {
-    "color-contrast": { enabled: false },
-    "aria-hidden-focus": { enabled: false },
+    'color-contrast': { enabled: false },
+    'aria-hidden-focus': { enabled: false },
   },
 });
 
@@ -35,7 +35,7 @@ function mockLifetime(value: {
 }): void {
   vi.mocked(useAccountFromSlug).mockReturnValue(account);
   vi.mocked(useNarrativeLifetime).mockReturnValue(
-    value as unknown as ReturnType<typeof useNarrativeLifetime>
+    value as unknown as ReturnType<typeof useNarrativeLifetime>,
   );
 }
 
@@ -43,7 +43,7 @@ function renderStrip() {
   return render(
     <MotionConfig reducedMotion="always">
       <ProfileMultikillStrip accountSlug="jonas-euw" />
-    </MotionConfig>
+    </MotionConfig>,
   );
 }
 
@@ -52,14 +52,14 @@ afterEach(() => {
   vi.mocked(useNarrativeLifetime).mockReset();
 });
 
-describe("ProfileMultikillStrip", () => {
-  it("renders nothing while the lifetime query is pending", () => {
+describe('ProfileMultikillStrip', () => {
+  it('renders nothing while the lifetime query is pending', () => {
     mockLifetime({ data: undefined, isPending: true });
     const { container } = renderStrip();
     expect(container.firstChild).toBeNull();
   });
 
-  it("renders nothing when the player has no multikills (the strip would be all zeros)", () => {
+  it('renders nothing when the player has no multikills (the strip would be all zeros)', () => {
     mockLifetime({
       data: {
         matchCount: 50,
@@ -77,7 +77,7 @@ describe("ProfileMultikillStrip", () => {
     expect(container.firstChild).toBeNull();
   });
 
-  it("renders the five-cell strip with the labels and counts", () => {
+  it('renders the five-cell strip with the labels and counts', () => {
     mockLifetime({
       data: {
         matchCount: 500,
@@ -92,20 +92,20 @@ describe("ProfileMultikillStrip", () => {
       isPending: false,
     });
     renderStrip();
-    expect(screen.getByText("Pentas")).toBeTruthy();
-    expect(screen.getByText("Quadras")).toBeTruthy();
-    expect(screen.getByText("Triples")).toBeTruthy();
-    expect(screen.getByText("Doubles")).toBeTruthy();
-    expect(screen.getByText("Best Spree")).toBeTruthy();
+    expect(screen.getByText('Pentas')).toBeTruthy();
+    expect(screen.getByText('Quadras')).toBeTruthy();
+    expect(screen.getByText('Triples')).toBeTruthy();
+    expect(screen.getByText('Doubles')).toBeTruthy();
+    expect(screen.getByText('Best Spree')).toBeTruthy();
     // CountUp animates from 0; with reduced motion it lands on the target.
-    expect(screen.getByText("2")).toBeTruthy();
-    expect(screen.getByText("14")).toBeTruthy();
-    expect(screen.getByText("58")).toBeTruthy();
-    expect(screen.getByText("312")).toBeTruthy();
-    expect(screen.getByText("11")).toBeTruthy();
+    expect(screen.getByText('2')).toBeTruthy();
+    expect(screen.getByText('14')).toBeTruthy();
+    expect(screen.getByText('58')).toBeTruthy();
+    expect(screen.getByText('312')).toBeTruthy();
+    expect(screen.getByText('11')).toBeTruthy();
   });
 
-  it("passes an axe scan when rendering the populated strip", async () => {
+  it('passes an axe scan when rendering the populated strip', async () => {
     mockLifetime({
       data: {
         matchCount: 100,

@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 
 type Props = {
   children: ReactNode;
@@ -31,7 +31,7 @@ export function DeferredMount({
   children,
   eager,
   minHeight = 200,
-  rootMargin = "200px",
+  rootMargin = '200px',
   className,
 }: Props) {
   const [mounted, setMounted] = useState(eager ?? false);
@@ -48,7 +48,7 @@ export function DeferredMount({
           io.disconnect();
         }
       },
-      { rootMargin }
+      { rootMargin },
     );
     io.observe(el);
     return () => io.disconnect();

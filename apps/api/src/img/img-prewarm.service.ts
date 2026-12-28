@@ -1,8 +1,8 @@
-import { Injectable, Logger } from "@nestjs/common";
-import { NO_CURATION } from "@vyoh/shared";
-import type { OnListening } from "../background/background-work.service";
-import { PrismaService } from "../prisma/prisma.service";
-import { SteamService } from "../steam/steam.service";
+import { Injectable, Logger } from '@nestjs/common';
+import { NO_CURATION } from '@vyoh/shared';
+import type { OnListening } from '../background/background-work.service';
+import { PrismaService } from '../prisma/prisma.service';
+import { SteamService } from '../steam/steam.service';
 
 // Boot-time loop that walks every asset path the owner cares about (LoL
 // roster × variants, Steam owned + wishlist × routes) and hits the image
@@ -17,8 +17,8 @@ import { SteamService } from "../steam/steam.service";
 // capped at 2 in-flight requests with a small inter-request delay; the loop
 // is deliberately slow because the upstream CDNs are shared infrastructure.
 
-const STEAM_ROUTES = ["capsule", "library-capsule", "hero", "logo", "backdrop"] as const;
-const LOL_CHAMPION_VARIANTS = ["square", "card", "backdrop"] as const;
+const STEAM_ROUTES = ['capsule', 'library-capsule', 'hero', 'logo', 'backdrop'] as const;
+const LOL_CHAMPION_VARIANTS = ['square', 'card', 'backdrop'] as const;
 const MAX_IN_FLIGHT = 2;
 const INTER_REQUEST_DELAY_MS = 50;
 // Wait this long after app bootstrap before starting — gives the Nest HTTP
@@ -26,9 +26,8 @@ const INTER_REQUEST_DELAY_MS = 50;
 // racing against the first user request.
 const BOOT_DELAY_MS = 30_000;
 
-const CDRAGON_CHAMPION_SUMMARY =
-  "https://cdn.communitydragon.org/latest/champion-summary.json";
-const DDRAGON_VERSIONS = "https://ddragon.leagueoflegends.com/api/versions.json";
+const CDRAGON_CHAMPION_SUMMARY = 'https://cdn.communitydragon.org/latest/champion-summary.json';
+const DDRAGON_VERSIONS = 'https://ddragon.leagueoflegends.com/api/versions.json';
 
 interface ChampionSummaryEntry {
   id: number;
@@ -41,19 +40,19 @@ export class ImgPrewarmService implements OnListening {
 
   constructor(
     private readonly prisma: PrismaService,
-    private readonly steam: SteamService
+    private readonly steam: SteamService,
   ) {}
 
   onListening(): void {
-    const steam = process.env.STEAM_PREWARM === "1";
-    const lol = process.env.LOL_PREWARM === "1";
+    const steam = process.env.STEAM_PREWARM === '1';
+    const lol = process.env.LOL_PREWARM === '1';
     if (!steam && !lol) return;
     setTimeout(() => {
       const tasks: Promise<void>[] = [];
       if (steam) tasks.push(this.prewarmSteam());
       if (lol) tasks.push(this.prewarmLol());
       Promise.all(tasks).catch((err) => {
-        this.logger.error("prewarm loop crashed", err);
+        this.logger.error('prewarm loop crashed', err);
       });
     }, BOOT_DELAY_MS);
   }
@@ -61,13 +60,13 @@ export class ImgPrewarmService implements OnListening {
   private async prewarmSteam(): Promise<void> {
     const appids = await this.collectSteamAppids();
     if (appids.length === 0) {
-      this.logger.log("steam prewarm: no appids to warm, skipping");
+      this.logger.log('steam prewarm: no appids to warm, skipping');
       return;
     }
     const baseUrl = this.baseUrl();
     const total = appids.length * STEAM_ROUTES.length;
     this.logger.log(
-      `steam prewarm: ${appids.length} appids × ${STEAM_ROUTES.length} routes = ${total} requests`
+      `steam prewarm: ${appids.length} appids × ${STEAM_ROUTES.length} routes = ${total} requests`,
     );
     const urls: string[] = [];
     for (const appid of appids) {
@@ -83,22 +82,19 @@ export class ImgPrewarmService implements OnListening {
     let aliases: string[];
     let patch: string;
     try {
-      [aliases, patch] = await Promise.all([
-        this.fetchChampionAliases(),
-        this.fetchLatestPatch(),
-      ]);
+      [aliases, patch] = await Promise.all([this.fetchChampionAliases(), this.fetchLatestPatch()]);
     } catch (err) {
       this.logger.warn(`lol prewarm: bootstrap fetch failed (${String(err)}); skipping`);
       return;
     }
     if (aliases.length === 0) {
-      this.logger.log("lol prewarm: empty roster, skipping");
+      this.logger.log('lol prewarm: empty roster, skipping');
       return;
     }
     const baseUrl = this.baseUrl();
     const total = aliases.length * LOL_CHAMPION_VARIANTS.length;
     this.logger.log(
-      `lol prewarm: ${aliases.length} champions × ${LOL_CHAMPION_VARIANTS.length} variants = ${total} requests`
+      `lol prewarm: ${aliases.length} champions × ${LOL_CHAMPION_VARIANTS.length} variants = ${total} requests`,
     );
     const urls: string[] = [];
     for (const alias of aliases) {
@@ -151,7 +147,7 @@ export class ImgPrewarmService implements OnListening {
       wishlistAppids = wishlist.items.map((i) => i.appid);
     } catch (err) {
       this.logger.warn(
-        `steam prewarm: wishlist fetch failed (${String(err)}); proceeding with owned only`
+        `steam prewarm: wishlist fetch failed (${String(err)}); proceeding with owned only`,
       );
     }
     return Array.from(new Set([...ownedAppids, ...wishlistAppids]));
@@ -169,11 +165,11 @@ export class ImgPrewarmService implements OnListening {
     const res = await fetch(DDRAGON_VERSIONS);
     if (!res.ok) throw new Error(`versions HTTP ${res.status}`);
     const versions = (await res.json()) as string[];
-    return versions[0] ?? "latest";
+    return versions[0] ?? 'latest';
   }
 
   private baseUrl(): string {
-    const port = process.env.PORT ?? "2010";
+    const port = process.env.PORT ?? '2010';
     return `http://127.0.0.1:${port}`;
   }
 }

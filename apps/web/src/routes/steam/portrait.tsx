@@ -1,13 +1,13 @@
-import { primeQuietly } from "@/lib/prime-quietly";
-import { routeMeta } from "@/lib/route-meta";
-import { AntiPortraitSection } from "@/steam/portrait/anti-portrait-section";
-import { BacklogBand } from "@/steam/portrait/backlog-band";
-import { PortraitSection } from "@/steam/portrait/portrait-section";
-import { portraitQueryOptions } from "@/steam/portrait/use-portrait";
-import { platformMixQueryOptions } from "@/steam/use-platform-mix";
-import { createFileRoute } from "@tanstack/react-router";
+import { primeQuietly } from '@/lib/prime-quietly';
+import { routeMeta } from '@/lib/route-meta';
+import { AntiPortraitSection } from '@/steam/portrait/anti-portrait-section';
+import { BacklogBand } from '@/steam/portrait/backlog-band';
+import { PortraitSection } from '@/steam/portrait/portrait-section';
+import { portraitQueryOptions } from '@/steam/portrait/use-portrait';
+import { platformMixQueryOptions } from '@/steam/use-platform-mix';
+import { createFileRoute } from '@tanstack/react-router';
 
-export const Route = createFileRoute("/steam/portrait")({
+export const Route = createFileRoute('/steam/portrait')({
   component: SteamPortraitPage,
   // Both endpoints read our own Postgres — 3.6 kB in ~15 ms and 166 B in ~2 ms
   // — and between them they answer every claim this page makes, so the whole
@@ -19,11 +19,11 @@ export const Route = createFileRoute("/steam/portrait")({
   loader: ({ context: { queryClient } }) =>
     primeQuietly(
       queryClient.ensureQueryData(portraitQueryOptions()),
-      queryClient.ensureQueryData(platformMixQueryOptions())
+      queryClient.ensureQueryData(platformMixQueryOptions()),
     ),
   head: () =>
     routeMeta({
-      title: "Steam portrait · vyoh.gg",
+      title: 'Steam portrait · vyoh.gg',
       description:
         "What 186 owned games say about how one player actually plays: genre anchor, completion posture, and the half Steam doesn't show you.",
     }),

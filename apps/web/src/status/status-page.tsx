@@ -1,12 +1,12 @@
-import { CuratedGamesSection } from "@/admin/curated-games-section";
-import { TrackedAccountsSection } from "@/admin/tracked-accounts-section";
-import { OwnerAction } from "@/auth/owner-action";
-import { useIsOwner } from "@/auth/use-viewer";
-import { Button } from "@/components/ui/button";
-import { useMe } from "@/identity/use-me";
-import { toastError, toastInfo, toastSuccess } from "@/lib/toast";
-import { cn } from "@/lib/utils";
-import { Link } from "@tanstack/react-router";
+import { CuratedGamesSection } from '@/admin/curated-games-section';
+import { TrackedAccountsSection } from '@/admin/tracked-accounts-section';
+import { OwnerAction } from '@/auth/owner-action';
+import { useIsOwner } from '@/auth/use-viewer';
+import { Button } from '@/components/ui/button';
+import { useMe } from '@/identity/use-me';
+import { toastError, toastInfo, toastSuccess } from '@/lib/toast';
+import { cn } from '@/lib/utils';
+import { Link } from '@tanstack/react-router';
 import {
   type AppWindowSnapshot,
   type LolAccount,
@@ -15,26 +15,26 @@ import {
   type SyncJobStatus,
   type SyncTick,
   type SyncTickAccountResult,
-} from "@vyoh/shared";
+} from '@vyoh/shared';
 
-const TICK_TIME_FMT = new Intl.DateTimeFormat("en-GB", {
-  hour: "2-digit",
-  minute: "2-digit",
-  second: "2-digit",
+const TICK_TIME_FMT = new Intl.DateTimeFormat('en-GB', {
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
   timeZone: OWNER_TIME_ZONE,
 });
-import { Lock, Pause, Play, RefreshCw } from "lucide-react";
-import { DisclaimersCard } from "./disclaimers-card";
-import { FieldVitalsCard } from "./field-vitals-card";
+import { Lock, Pause, Play, RefreshCw } from 'lucide-react';
+import { DisclaimersCard } from './disclaimers-card';
+import { FieldVitalsCard } from './field-vitals-card';
 import {
   Badge,
   Metric,
   STATUS_ROW_CLASS,
   STATUS_TABLE_HEAD_CLASS,
   StatusCard,
-} from "./status-primitives";
-import { StatusSkeleton } from "./status-skeleton";
-import { SyncJobsCard } from "./sync-jobs-card";
+} from './status-primitives';
+import { StatusSkeleton } from './status-skeleton';
+import { SyncJobsCard } from './sync-jobs-card';
 import {
   type StatusStreamState,
   useSetSyncEnabled,
@@ -43,7 +43,7 @@ import {
   useSyncAccount,
   useSyncNow,
   useSyncPatches,
-} from "./use-status";
+} from './use-status';
 
 export function StatusPage() {
   const stream = useStatusStream();
@@ -73,30 +73,26 @@ export function StatusPage() {
           <StreamPill state={stream} />
         </div>
         <p className="text-sm text-muted-foreground">
-          Live view of the match-sync cron, the Steam pollers, and the Riot rate-limiter
-          chain. Streams every 2 s; falls back to a 5 s poll when the stream drops.
+          Live view of the match-sync cron, the Steam pollers, and the Riot rate-limiter chain.
+          Streams every 2 s; falls back to a 5 s poll when the stream drops.
         </p>
       </header>
 
-      <SyncCard
-        tick={data.sync.lastTick}
-        enabled={data.sync.enabled}
-        running={data.sync.running}
-      />
+      <SyncCard tick={data.sync.lastTick} enabled={data.sync.enabled} running={data.sync.running} />
 
       <SyncJobsCard
         title="LoL data sync"
         description="Patch notes and static data, on their own six-hourly crons — separate from the match sync above."
-        jobs={data.jobs.filter((job) => job.stream === "lol")}
+        jobs={data.jobs.filter((job) => job.stream === 'lol')}
         renderAction={(job) =>
-          job.name === "lol-patch-notes" ? <PatchSyncAction job={job} /> : null
+          job.name === 'lol-patch-notes' ? <PatchSyncAction job={job} /> : null
         }
       />
 
       <SyncJobsCard
         title="Steam sync"
         description="Cron-driven pollers, each reconciling on its own schedule and on boot, plus the owner's on-demand per-game refresh."
-        jobs={data.jobs.filter((job) => job.stream === "steam")}
+        jobs={data.jobs.filter((job) => job.stream === 'steam')}
       />
 
       <TrackedAccountsSection />
@@ -120,8 +116,8 @@ export function StatusPage() {
       >
         {data.rateLimiter.method.length === 0 ? (
           <p className="text-sm text-muted-foreground">
-            No method limiters initialised yet — limiters are created lazily on the first
-            request per (regional, family) pair.
+            No method limiters initialised yet — limiters are created lazily on the first request
+            per (regional, family) pair.
           </p>
         ) : (
           <div className="overflow-x-auto">
@@ -156,8 +152,8 @@ export function StatusPage() {
 
 const STREAM_PILL: Record<StatusStreamState, { label: string; dot: string } | null> = {
   connecting: null,
-  live: { label: "Live", dot: "bg-emerald-500 animate-pulse" },
-  polling: { label: "Polling", dot: "bg-amber-500" },
+  live: { label: 'Live', dot: 'bg-emerald-500 animate-pulse' },
+  polling: { label: 'Polling', dot: 'bg-amber-500' },
 };
 
 // The pill only says what the EventSource has actually reported, and stays
@@ -170,7 +166,7 @@ function StreamPill({ state }: { state: StatusStreamState }) {
       aria-live="polite"
       className="inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 font-medium text-[10px] uppercase tracking-[0.18em] text-muted-foreground"
     >
-      <span aria-hidden="true" className={cn("size-1.5 rounded-full", pill.dot)} />
+      <span aria-hidden="true" className={cn('size-1.5 rounded-full', pill.dot)} />
       {pill.label}
     </span>
   );
@@ -193,7 +189,7 @@ function TickHistory({ ticks }: { ticks: SyncTick[] }) {
             key={tick.startedAt}
             className={cn(
               STATUS_ROW_CLASS,
-              "relative isolate grid grid-cols-3 gap-0 overflow-hidden text-muted-foreground"
+              'relative isolate grid grid-cols-3 gap-0 overflow-hidden text-muted-foreground',
             )}
           >
             {banded && (
@@ -209,7 +205,7 @@ function TickHistory({ ticks }: { ticks: SyncTick[] }) {
             </span>
             <span className="text-center font-mono">{tick.durationMs} ms</span>
             <span className="text-right">
-              {sumBackfilled(tick)} new match{sumBackfilled(tick) === 1 ? "" : "es"}
+              {sumBackfilled(tick)} new match{sumBackfilled(tick) === 1 ? '' : 'es'}
             </span>
           </li>
         ))}
@@ -230,13 +226,11 @@ function StatusUnavailable({
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col items-center gap-3 py-24">
       <p className="text-sm text-destructive">Status is unavailable right now.</p>
-      <p className="font-mono text-xs text-muted-foreground">
-        {reason ?? "unknown error"}
-      </p>
+      <p className="font-mono text-xs text-muted-foreground">{reason ?? 'unknown error'}</p>
       {/* A retry re-enters React Query's three-attempt backoff, so the button
           stays down for the several seconds it takes to answer either way. */}
       <Button variant="outline" size="sm" onClick={onRetry} disabled={retrying}>
-        <RefreshCw className={cn(retrying && "animate-spin")} />
+        <RefreshCw className={cn(retrying && 'animate-spin')} />
         Try again
       </Button>
     </div>
@@ -262,9 +256,9 @@ function SyncCard({
     syncNow.mutate(undefined, {
       onSuccess: (result) => {
         if (result.triggered) {
-          void toastInfo("Sync triggered");
+          void toastInfo('Sync triggered');
         } else {
-          void toastError(`Sync skipped: ${result.reason ?? "unknown"}`);
+          void toastError(`Sync skipped: ${result.reason ?? 'unknown'}`);
         }
       },
       onError: (err) => void toastError(`Sync failed: ${err.message}`),
@@ -274,7 +268,7 @@ function SyncCard({
   const onToggleEnabled = () => {
     const next = !enabled;
     setEnabled.mutate(next, {
-      onSuccess: () => void toastInfo(next ? "Sync resumed" : "Sync paused"),
+      onSuccess: () => void toastInfo(next ? 'Sync resumed' : 'Sync paused'),
       onError: (err) => void toastError(`Toggle failed: ${err.message}`),
     });
   };
@@ -287,7 +281,7 @@ function SyncCard({
     }
     syncAccount.mutate(account, {
       onSuccess: (result) => {
-        const word = result.backfilled === 1 ? "match" : "matches";
+        const word = result.backfilled === 1 ? 'match' : 'matches';
         void toastSuccess(`+${result.backfilled} new ${word} (${result.idCount} ids)`);
       },
       onError: (err) => void toastError(`Sync failed: ${err.message}`),
@@ -315,7 +309,7 @@ function SyncCard({
                 disabled={!isOwner || syncNow.isPending || running || !enabled}
               >
                 {isOwner ? (
-                  <RefreshCw className={cn(syncNow.isPending && "animate-spin")} />
+                  <RefreshCw className={cn(syncNow.isPending && 'animate-spin')} />
                 ) : (
                   <Lock />
                 )}
@@ -324,7 +318,7 @@ function SyncCard({
             </OwnerAction>
             <OwnerAction
               isOwner={isOwner}
-              label={enabled ? "Pause the sync cron" : "Resume the sync cron"}
+              label={enabled ? 'Pause the sync cron' : 'Resume the sync cron'}
             >
               <Button
                 variant="outline"
@@ -333,7 +327,7 @@ function SyncCard({
                 disabled={!isOwner || setEnabled.isPending}
               >
                 {!isOwner ? <Lock /> : enabled ? <Pause /> : <Play />}
-                {enabled ? "Pause" : "Resume"}
+                {enabled ? 'Pause' : 'Resume'}
               </Button>
             </OwnerAction>
           </div>
@@ -345,7 +339,7 @@ function SyncCard({
           {!isOwner && (
             <Link
               to="/login"
-              search={{ error: undefined, next: "/status" }}
+              search={{ error: undefined, next: '/status' }}
               className="text-xs text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
             >
               Owner-only — sign in
@@ -361,10 +355,7 @@ function SyncCard({
       ) : (
         <>
           <div className="grid grid-cols-3 gap-3 text-sm">
-            <Metric
-              label="Started"
-              value={TICK_TIME_FMT.format(new Date(tick.startedAt))}
-            />
+            <Metric label="Started" value={TICK_TIME_FMT.format(new Date(tick.startedAt))} />
             <Metric label="Duration" value={`${tick.durationMs} ms`} />
             <Metric label="New matches" value={String(sumBackfilled(tick))} />
           </div>
@@ -374,9 +365,7 @@ function SyncCard({
                 key={acc.slug || acc.label}
                 account={acc}
                 onSync={() => onSyncAccount(acc.slug)}
-                syncing={
-                  syncAccount.isPending && syncAccount.variables?.slug === acc.slug
-                }
+                syncing={syncAccount.isPending && syncAccount.variables?.slug === acc.slug}
                 resolvable={Boolean(me?.lol.some((a: LolAccount) => a.slug === acc.slug))}
                 isOwner={isOwner}
               />
@@ -402,31 +391,31 @@ function AccountRow({
   isOwner: boolean;
 }) {
   const head =
-    "error" in account.head
+    'error' in account.head
       ? `error: ${account.head.error}`
       : `+${account.head.backfilled} of ${account.head.idCount}`;
   const historical =
-    "error" in account.historical
+    'error' in account.historical
       ? `error: ${account.historical.error}`
       : account.historical.skipped
         ? account.historical.done
-          ? "done"
-          : "waiting"
-        : `+${account.historical.backfilled} of ${account.historical.idCount}${account.historical.done ? " (done)" : ""}`;
+          ? 'done'
+          : 'waiting'
+        : `+${account.historical.backfilled} of ${account.historical.idCount}${account.historical.done ? ' (done)' : ''}`;
 
-  const headError = "error" in account.head;
-  const histError = "error" in account.historical;
+  const headError = 'error' in account.head;
+  const histError = 'error' in account.historical;
 
   return (
     <li className="flex items-center justify-between rounded-md bg-muted/30 px-3 py-1.5 text-xs">
       <span className="font-medium text-foreground">{account.label}</span>
       <span className="flex items-center gap-3 text-muted-foreground">
-        <span className={cn(headError && "text-destructive")}>head {head}</span>
-        <span className={cn(histError && "text-destructive")}>hist {historical}</span>
+        <span className={cn(headError && 'text-destructive')}>head {head}</span>
+        <span className={cn(histError && 'text-destructive')}>hist {historical}</span>
         <OwnerAction
           isOwner={isOwner}
           side="top"
-          label={resolvable ? "Sync this account now" : "Account no longer on the roster"}
+          label={resolvable ? 'Sync this account now' : 'Account no longer on the roster'}
         >
           <Button
             variant="ghost"
@@ -435,7 +424,7 @@ function AccountRow({
             disabled={!isOwner || syncing || !resolvable}
             aria-label={`Sync ${account.label}`}
           >
-            {isOwner ? <RefreshCw className={cn(syncing && "animate-spin")} /> : <Lock />}
+            {isOwner ? <RefreshCw className={cn(syncing && 'animate-spin')} /> : <Lock />}
           </Button>
         </OwnerAction>
       </span>
@@ -454,9 +443,9 @@ function PatchSyncAction({ job }: { job: SyncJobStatus }) {
     syncPatches.mutate(undefined, {
       onSuccess: (result) => {
         if (result.triggered) {
-          void toastInfo("Patch fetch triggered");
+          void toastInfo('Patch fetch triggered');
         } else {
-          void toastError(`Patch fetch skipped: ${result.reason ?? "unknown"}`);
+          void toastError(`Patch fetch skipped: ${result.reason ?? 'unknown'}`);
         }
       },
       onError: (err) => void toastError(`Patch fetch failed: ${err.message}`),
@@ -473,9 +462,7 @@ function PatchSyncAction({ job }: { job: SyncJobStatus }) {
         aria-label="Fetch patch notes"
       >
         {isOwner ? (
-          <RefreshCw
-            className={cn((syncPatches.isPending || job.running) && "animate-spin")}
-          />
+          <RefreshCw className={cn((syncPatches.isPending || job.running) && 'animate-spin')} />
         ) : (
           <Lock />
         )}
@@ -495,13 +482,12 @@ function ReservoirBar({
   capacity: number;
   className?: string;
 }) {
-  const pct =
-    reservoir === null ? 100 : Math.max(0, Math.min(100, (reservoir / capacity) * 100));
-  const tone = pct < 20 ? "bg-destructive" : pct < 50 ? "bg-amber-500" : "bg-emerald-500";
+  const pct = reservoir === null ? 100 : Math.max(0, Math.min(100, (reservoir / capacity) * 100));
+  const tone = pct < 20 ? 'bg-destructive' : pct < 50 ? 'bg-amber-500' : 'bg-emerald-500';
   return (
-    <div className={cn("h-1.5 overflow-hidden rounded-full bg-muted", className)}>
+    <div className={cn('h-1.5 overflow-hidden rounded-full bg-muted', className)}>
       <div
-        className={cn("h-full transition-all duration-500 ease-out", tone)}
+        className={cn('h-full transition-all duration-500 ease-out', tone)}
         style={{ width: `${pct}%` }}
       />
     </div>
@@ -515,12 +501,12 @@ function AppWindowRow({ window }: { window: AppWindowSnapshot }) {
         <span className="font-medium">
           {window.regional}
           <span className="text-muted-foreground">
-            {" "}
+            {' '}
             · {window.role} ({window.windowSec}s)
           </span>
         </span>
         <span className="font-mono text-muted-foreground">
-          {window.reservoir ?? "—"} / {window.capacity}
+          {window.reservoir ?? '—'} / {window.capacity}
         </span>
       </div>
       <ReservoirBar reservoir={window.reservoir} capacity={window.capacity} />
@@ -541,13 +527,9 @@ function MethodRow({ method }: { method: MethodLimiterSnapshot }) {
       <td className="px-2 py-2">
         <div className="flex flex-col items-end gap-1">
           <span className="font-mono">
-            {method.reservoir ?? "—"} / {method.capacity}
+            {method.reservoir ?? '—'} / {method.capacity}
           </span>
-          <ReservoirBar
-            reservoir={method.reservoir}
-            capacity={method.capacity}
-            className="w-24"
-          />
+          <ReservoirBar reservoir={method.reservoir} capacity={method.capacity} className="w-24" />
         </div>
       </td>
       <td className="px-2 py-2 text-right font-mono">{method.counts.QUEUED}</td>
@@ -558,8 +540,8 @@ function MethodRow({ method }: { method: MethodLimiterSnapshot }) {
 
 function sumBackfilled(tick: SyncTick): number {
   return tick.accounts.reduce((acc, a) => {
-    const head = "backfilled" in a.head ? a.head.backfilled : 0;
-    const hist = "backfilled" in a.historical ? a.historical.backfilled : 0;
+    const head = 'backfilled' in a.head ? a.head.backfilled : 0;
+    const hist = 'backfilled' in a.historical ? a.historical.backfilled : 0;
     return acc + head + hist;
   }, 0);
 }

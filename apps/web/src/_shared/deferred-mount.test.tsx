@@ -1,6 +1,6 @@
-import { act, render, screen } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { DeferredMount } from "./deferred-mount";
+import { act, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { DeferredMount } from './deferred-mount';
 
 type Observer = {
   observe: ReturnType<typeof vi.fn>;
@@ -25,71 +25,71 @@ class FakeIntersectionObserver implements Observer {
   trigger(isIntersecting: boolean) {
     this.callback(
       [{ isIntersecting } as unknown as IntersectionObserverEntry],
-      this as unknown as IntersectionObserver
+      this as unknown as IntersectionObserver,
     );
   }
 }
 
 beforeEach(() => {
   observers.length = 0;
-  vi.stubGlobal("IntersectionObserver", FakeIntersectionObserver);
+  vi.stubGlobal('IntersectionObserver', FakeIntersectionObserver);
 });
 
 afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("DeferredMount", () => {
-  it("renders a sized placeholder before the wrapper intersects the viewport", () => {
+describe('DeferredMount', () => {
+  it('renders a sized placeholder before the wrapper intersects the viewport', () => {
     const { container } = render(
       <DeferredMount minHeight={300}>
         <p>real content</p>
-      </DeferredMount>
+      </DeferredMount>,
     );
-    expect(screen.queryByText("real content")).toBeNull();
+    expect(screen.queryByText('real content')).toBeNull();
     const placeholder = container.firstElementChild as HTMLElement;
-    expect(placeholder.style.minHeight).toBe("300px");
+    expect(placeholder.style.minHeight).toBe('300px');
   });
 
-  it("mounts the child when the observer fires with isIntersecting=true", () => {
+  it('mounts the child when the observer fires with isIntersecting=true', () => {
     render(
       <DeferredMount>
         <p>real content</p>
-      </DeferredMount>
+      </DeferredMount>,
     );
-    expect(screen.queryByText("real content")).toBeNull();
+    expect(screen.queryByText('real content')).toBeNull();
     const io = observers[0];
-    if (!io) throw new Error("IO not created");
+    if (!io) throw new Error('IO not created');
     act(() => io.trigger(true));
-    expect(screen.getByText("real content")).toBeTruthy();
+    expect(screen.getByText('real content')).toBeTruthy();
     // Observer disconnects after the first intersection so further
     // visibility changes don't churn React state.
     expect(io.disconnect).toHaveBeenCalled();
   });
 
-  it("keeps the child mounted after a subsequent non-intersecting tick", () => {
+  it('keeps the child mounted after a subsequent non-intersecting tick', () => {
     render(
       <DeferredMount>
         <p>real content</p>
-      </DeferredMount>
+      </DeferredMount>,
     );
     const io = observers[0];
-    if (!io) throw new Error("IO not created");
+    if (!io) throw new Error('IO not created');
     act(() => io.trigger(true));
     // No new observer is created after mount, so calling trigger(false)
     // through the original observer ref is the only path back — and the
     // mount stays. Reads from the disconnected observer are inert.
     act(() => io.trigger(false));
-    expect(screen.getByText("real content")).toBeTruthy();
+    expect(screen.getByText('real content')).toBeTruthy();
   });
 
-  it("mounts immediately and skips the observer entirely when eager is true", () => {
+  it('mounts immediately and skips the observer entirely when eager is true', () => {
     render(
       <DeferredMount eager>
         <p>real content</p>
-      </DeferredMount>
+      </DeferredMount>,
     );
-    expect(screen.getByText("real content")).toBeTruthy();
+    expect(screen.getByText('real content')).toBeTruthy();
     expect(observers.length).toBe(0);
   });
 });

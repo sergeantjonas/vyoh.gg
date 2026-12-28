@@ -1,21 +1,21 @@
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
-import type { SteamOwnedGame } from "@vyoh/shared";
-import { LayoutGrid, List, Search } from "lucide-react";
-import { TagFilterPopover } from "./tag-filter-popover";
+} from '@/components/ui/select';
+import type { SteamOwnedGame } from '@vyoh/shared';
+import { LayoutGrid, List, Search } from 'lucide-react';
+import { TagFilterPopover } from './tag-filter-popover';
 import type {
   LibraryAppTypeFilter,
   LibraryLayout,
   LibraryPlayedFilter,
   LibrarySort,
-} from "./use-library-prefs";
+} from './use-library-prefs';
 
 interface LibraryControlsProps {
   games: SteamOwnedGame[];
@@ -121,9 +121,9 @@ export function LibraryControls({
             type="button"
             size="icon"
             variant="ghost"
-            aria-pressed={layout === "rows"}
+            aria-pressed={layout === 'rows'}
             aria-label="Row layout"
-            onClick={() => onLayoutChange("rows")}
+            onClick={() => onLayoutChange('rows')}
             className="rounded-r-none aria-pressed:bg-muted aria-pressed:text-foreground"
           >
             <List />
@@ -132,9 +132,9 @@ export function LibraryControls({
             type="button"
             size="icon"
             variant="ghost"
-            aria-pressed={layout === "tiles"}
+            aria-pressed={layout === 'tiles'}
             aria-label="Tile layout"
-            onClick={() => onLayoutChange("tiles")}
+            onClick={() => onLayoutChange('tiles')}
             className="rounded-l-none aria-pressed:bg-muted aria-pressed:text-foreground"
           >
             <LayoutGrid />
@@ -152,14 +152,11 @@ export function LibraryControls({
 function countLabel(
   appTypeFilter: LibraryAppTypeFilter,
   visibleCount: number,
-  totalCount: number
+  totalCount: number,
 ): string {
-  const unit =
-    appTypeFilter === "app" ? "tool" : appTypeFilter === "game" ? "game" : "item";
+  const unit = appTypeFilter === 'app' ? 'tool' : appTypeFilter === 'game' ? 'game' : 'item';
   const noun = totalCount === 1 ? unit : `${unit}s`;
-  const visible = visibleCount.toLocaleString("en-US");
-  const total = totalCount.toLocaleString("en-US");
-  return visibleCount === totalCount
-    ? `${total} ${noun}`
-    : `${visible} of ${total} ${noun}`;
+  const visible = visibleCount.toLocaleString('en-US');
+  const total = totalCount.toLocaleString('en-US');
+  return visibleCount === totalCount ? `${total} ${noun}` : `${visible} of ${total} ${noun}`;
 }

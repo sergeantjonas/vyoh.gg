@@ -11,9 +11,6 @@
 // `durationSec` against `REMAKE_DURATION_S` alone.
 export const REMAKE_DURATION_S = 210;
 
-export function isRemakeMatch(
-  durationSec: number,
-  gameEndedInEarlySurrender: boolean
-): boolean {
+export function isRemakeMatch(durationSec: number, gameEndedInEarlySurrender: boolean): boolean {
   return gameEndedInEarlySurrender && durationSec < REMAKE_DURATION_S;
 }

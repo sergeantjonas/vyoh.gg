@@ -1,6 +1,6 @@
-import { Injectable, Logger } from "@nestjs/common";
-import { Cron, CronExpression } from "@nestjs/schedule";
-import * as Sentry from "@sentry/nestjs";
+import { Injectable, Logger } from '@nestjs/common';
+import { Cron, CronExpression } from '@nestjs/schedule';
+import * as Sentry from '@sentry/nestjs';
 import {
   RUM_RETENTION_DAYS,
   RUM_SUMMARY_MIN_SAMPLES,
@@ -10,8 +10,8 @@ import {
   type WebVitalName,
   type WebVitalsRouteSummary,
   type WebVitalsSummary,
-} from "@vyoh/shared";
-import { PrismaService } from "../prisma/prisma.service";
+} from '@vyoh/shared';
+import { PrismaService } from '../prisma/prisma.service';
 
 const DAY_MS = 86_400_000;
 
@@ -52,8 +52,8 @@ export class RumService {
           // Only the reading moves on a re-report; the page it was taken on
           // cannot change.
           update: { value, rating, recordedAt: new Date() },
-        })
-      )
+        }),
+      ),
     );
   }
 
@@ -99,17 +99,17 @@ export class RumService {
     return value;
   }
 
-  @Cron(CronExpression.EVERY_HOUR, { name: "rum-prune" })
+  @Cron(CronExpression.EVERY_HOUR, { name: 'rum-prune' })
   async prune(now = new Date()): Promise<number> {
     // As in `MatchSyncService.syncAll`.
-    Sentry.getIsolationScope().setTag("syncJob", "rum-prune");
+    Sentry.getIsolationScope().setTag('syncJob', 'rum-prune');
     const cutoff = new Date(now.getTime() - RUM_RETENTION_DAYS * DAY_MS);
     const aged = await this.prisma.webVitalSample.deleteMany({
       where: { recordedAt: { lt: cutoff } },
     });
     // The newest row past the ceiling; it and everything older go.
     const boundary = await this.prisma.webVitalSample.findFirst({
-      orderBy: { recordedAt: "desc" },
+      orderBy: { recordedAt: 'desc' },
       skip: RUM_MAX_ROWS,
       select: { recordedAt: true },
     });
@@ -121,7 +121,7 @@ export class RumService {
     const count = aged.count + capped.count;
     if (count > 0) {
       this.logger.log(
-        `pruned ${aged.count} web-vital samples past ${RUM_RETENTION_DAYS} days and ${capped.count} past the ${RUM_MAX_ROWS}-row ceiling`
+        `pruned ${aged.count} web-vital samples past ${RUM_RETENTION_DAYS} days and ${capped.count} past the ${RUM_MAX_ROWS}-row ceiling`,
       );
     }
     return count;

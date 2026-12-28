@@ -1,10 +1,10 @@
-import { FactCard } from "@/steam/_shared/fact-card";
-import { FactCardData } from "@/steam/_shared/fact-card-data";
-import { Link } from "@tanstack/react-router";
-import { formatPlaytime } from "@vyoh/shared";
-import { useSteamPortrait } from "./use-portrait";
+import { FactCard } from '@/steam/_shared/fact-card';
+import { FactCardData } from '@/steam/_shared/fact-card-data';
+import { Link } from '@tanstack/react-router';
+import { formatPlaytime } from '@vyoh/shared';
+import { useSteamPortrait } from './use-portrait';
 
-const TITLE = "Library posture";
+const TITLE = 'Library posture';
 
 export function LibraryPostureCard() {
   const query = useSteamPortrait();
@@ -20,15 +20,13 @@ export function LibraryPostureCard() {
     >
       {({ posture }) => {
         const share =
-          posture.totalMinutes === 0
-            ? 0
-            : (posture.meaningfulMinutes / posture.totalMinutes) * 100;
+          posture.totalMinutes === 0 ? 0 : (posture.meaningfulMinutes / posture.totalMinutes) * 100;
 
         return (
           <FactCard
             title={TITLE}
             metric={posture.meaningfulCount}
-            metricLabel={{ singular: "game", plural: "games" }}
+            metricLabel={{ singular: 'game', plural: 'games' }}
             verdict={`${posture.meaningfulCount} of ${posture.ownedCount} owned games have had more than an hour.`}
             // The never-launched count belongs to the Anti-Portrait's masthead
             // and is the page's sharpest number; restating it here spent this

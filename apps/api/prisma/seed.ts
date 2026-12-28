@@ -1,23 +1,23 @@
-import "dotenv/config";
-import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient } from "@prisma/client";
+import 'dotenv/config';
+import { PrismaPg } from '@prisma/adapter-pg';
+import { PrismaClient } from '@prisma/client';
 
-const FAKE_PUUID = "fake-puuid-vyoh";
+const FAKE_PUUID = 'fake-puuid-vyoh';
 const FAKE_SUMMONER = {
   puuid: FAKE_PUUID,
-  gameName: "Vyoh",
-  tagLine: "FAKE",
-  region: "euw1",
+  gameName: 'Vyoh',
+  tagLine: 'FAKE',
+  region: 'euw1',
 };
 
 const hoursAgo = (h: number): Date => new Date(Date.now() - h * 3_600_000);
 
 const matches = [
   {
-    matchId: "EUW1_7234521894",
+    matchId: 'EUW1_7234521894',
     puuid: FAKE_PUUID,
     queueId: 420,
-    champion: "Ahri",
+    champion: 'Ahri',
     kills: 8,
     deaths: 3,
     assists: 12,
@@ -26,10 +26,10 @@ const matches = [
     playedAt: hoursAgo(2),
   },
   {
-    matchId: "EUW1_7234518332",
+    matchId: 'EUW1_7234518332',
     puuid: FAKE_PUUID,
     queueId: 420,
-    champion: "Jhin",
+    champion: 'Jhin',
     kills: 4,
     deaths: 7,
     assists: 5,
@@ -38,10 +38,10 @@ const matches = [
     playedAt: hoursAgo(5),
   },
   {
-    matchId: "EUW1_7234511027",
+    matchId: 'EUW1_7234511027',
     puuid: FAKE_PUUID,
     queueId: 440,
-    champion: "Lulu",
+    champion: 'Lulu',
     kills: 2,
     deaths: 4,
     assists: 19,
@@ -50,10 +50,10 @@ const matches = [
     playedAt: hoursAgo(28),
   },
   {
-    matchId: "EUW1_7234503991",
+    matchId: 'EUW1_7234503991',
     puuid: FAKE_PUUID,
     queueId: 450,
-    champion: "Jinx",
+    champion: 'Jinx',
     kills: 21,
     deaths: 9,
     assists: 14,
@@ -62,10 +62,10 @@ const matches = [
     playedAt: hoursAgo(53),
   },
   {
-    matchId: "EUW1_7234492210",
+    matchId: 'EUW1_7234492210',
     puuid: FAKE_PUUID,
     queueId: 400,
-    champion: "Lee Sin",
+    champion: 'Lee Sin',
     kills: 6,
     deaths: 6,
     assists: 11,
@@ -74,10 +74,10 @@ const matches = [
     playedAt: hoursAgo(72),
   },
   {
-    matchId: "EUW1_7234481105",
+    matchId: 'EUW1_7234481105',
     puuid: FAKE_PUUID,
     queueId: 420,
-    champion: "Akali",
+    champion: 'Akali',
     kills: 11,
     deaths: 5,
     assists: 7,
@@ -107,7 +107,7 @@ async function main() {
   }
 
   console.log(
-    `Seeded ${matches.length} matches for ${FAKE_SUMMONER.gameName}#${FAKE_SUMMONER.tagLine}.`
+    `Seeded ${matches.length} matches for ${FAKE_SUMMONER.gameName}#${FAKE_SUMMONER.tagLine}.`,
   );
   await prisma.$disconnect();
 }

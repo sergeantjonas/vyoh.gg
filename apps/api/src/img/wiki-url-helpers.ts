@@ -4,7 +4,7 @@
 // only boundary that should know wiki URL shapes. See
 // docs/working-notes/lol/unified-image-fallback.md.
 
-const WIKI_IMAGES = "https://wiki.leagueoflegends.com/en-us/images";
+const WIKI_IMAGES = 'https://wiki.leagueoflegends.com/en-us/images';
 
 // wiki.leagueoflegends.com serves uploaded files flat under
 // `/en-us/images/<filename>` — MediaWiki's default `<a>/<ab>/<filename>` hash
@@ -22,10 +22,10 @@ function wikiImageSlug(name: string): string {
   // `:` in an ability/item name is replaced with `-` by the wiki's file
   // upload convention (Orianna's "Command: Shockwave" → `Orianna_Command-_Shockwave.png`).
   // Apply before the space-to-underscore step so "Foo: Bar" → "Foo-_Bar".
-  return name.replace(/:/g, "-").replace(/ /g, "_").replace(/'/g, "%27");
+  return name.replace(/:/g, '-').replace(/ /g, '_').replace(/'/g, '%27');
 }
 
-export function wikiEntryIconUrl(name: string, kind: "item" | "rune"): string {
+export function wikiEntryIconUrl(name: string, kind: 'item' | 'rune'): string {
   return `${WIKI_IMAGES}/${wikiImageSlug(name)}_${kind}.png`;
 }
 
@@ -53,7 +53,7 @@ export function wikiProfileIconUrl(title: string): string {
 // Other `&`-containing display names would need a separate probe before
 // assuming the convention extends.
 function wikiChampionPrefix(championDisplayName: string): string {
-  if (championDisplayName === "Nunu & Willump") return "Nunu";
+  if (championDisplayName === 'Nunu & Willump') return 'Nunu';
   return championDisplayName;
 }
 
@@ -99,7 +99,7 @@ export function wikiChampionOriginalSplashUrl(championDisplayName: string): stri
 
 export function wikiAbilityIconUrl(
   championDisplayName: string,
-  abilityDisplayName: string
+  abilityDisplayName: string,
 ): string {
   const champ = wikiImageSlug(wikiChampionPrefix(championDisplayName));
   const ability = wikiImageSlug(abilityDisplayName);
@@ -108,7 +108,7 @@ export function wikiAbilityIconUrl(
 
 const MINIMAP_NAME_BY_MAP_ID: Record<number, string> = {
   11: "Summoner's Rift",
-  12: "Howling Abyss",
+  12: 'Howling Abyss',
 };
 
 export function wikiMinimapUrl(mapId: number): string | null {
@@ -142,12 +142,7 @@ export function wikiWardIconUrl(): string {
 // rows that surface the actual numeric stat — *not* used for the kills icon,
 // which would clash with the AD stat semantics. Kills use `wikiAttackIconUrl`.
 export type WikiStatIcon =
-  | "Attack_damage"
-  | "Ability_power"
-  | "Armor"
-  | "Health"
-  | "Magic_resistance"
-  | "Mana";
+  'Attack_damage' | 'Ability_power' | 'Armor' | 'Health' | 'Magic_resistance' | 'Mana';
 
 export function wikiStatIconUrl(stat: WikiStatIcon): string {
   return `${WIKI_IMAGES}/${stat}_colored_icon.svg`;
@@ -165,11 +160,11 @@ export function wikiAttackIconUrl(): string {
 // `Support_icon.png` because wiki uses the Riot client's "Support" label
 // rather than the `UTILITY` Match-V5 slug.
 const ROLE_WIKI_TITLE: Record<string, string> = {
-  top: "Top",
-  jungle: "Jungle",
-  middle: "Middle",
-  bottom: "Bottom",
-  utility: "Support",
+  top: 'Top',
+  jungle: 'Jungle',
+  middle: 'Middle',
+  bottom: 'Bottom',
+  utility: 'Support',
 };
 
 export function wikiRoleIconUrl(positionSlug: string): string | null {
@@ -186,13 +181,13 @@ export function wikiRoleIconUrl(positionSlug: string): string | null {
 // legacy `tags` (assassin/support) are intentionally not accepted here —
 // callers should source modern slugs from the bundle's `modernClasses`.
 const CLASS_WIKI_TITLE: Record<string, string> = {
-  fighter: "Fighter",
-  mage: "Mage",
-  marksman: "Marksman",
-  tank: "Tank",
-  slayer: "Slayer",
-  controller: "Controller",
-  specialist: "Specialist",
+  fighter: 'Fighter',
+  mage: 'Mage',
+  marksman: 'Marksman',
+  tank: 'Tank',
+  slayer: 'Slayer',
+  controller: 'Controller',
+  specialist: 'Specialist',
 };
 
 export function wikiClassIconUrl(classSlug: string): string | null {
@@ -204,13 +199,7 @@ export function wikiClassIconUrl(classSlug: string): string | null {
 // In-game ping icons. Kept for future surfaces (live-tab markers, ping-rate
 // stats). Not used for the kills stat-row icon — see `wikiStatIconUrl`.
 export type WikiPing =
-  | "All_In"
-  | "Assist_Me"
-  | "Bait"
-  | "Enemy_Missing"
-  | "Enemy_Vision"
-  | "On_My_Way"
-  | "Push";
+  'All_In' | 'Assist_Me' | 'Bait' | 'Enemy_Missing' | 'Enemy_Vision' | 'On_My_Way' | 'Push';
 
 export function wikiPingUrl(ping: WikiPing): string {
   return `${WIKI_IMAGES}/${ping}_ping.png`;

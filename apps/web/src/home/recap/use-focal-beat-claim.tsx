@@ -1,10 +1,10 @@
-import { useMotionValueEvent } from "motion/react";
-import { type RefObject, useContext, useMemo, useState } from "react";
+import { useMotionValueEvent } from 'motion/react';
+import { type RefObject, useContext, useMemo, useState } from 'react';
 
-import type { AtmosphereClaim } from "@/home/atmosphere/use-atmosphere-claim";
+import type { AtmosphereClaim } from '@/home/atmosphere/use-atmosphere-claim';
 
-import { useAssetClaim } from "./use-asset-claim";
-import { ChapterMultiBeatContext } from "./use-beat-progress";
+import { useAssetClaim } from './use-asset-claim';
+import { ChapterMultiBeatContext } from './use-beat-progress';
 
 /**
  * Per-beat atmosphere claim publisher for multi-beat aggregator chapters.
@@ -50,9 +50,7 @@ export function FocalBeatAtmosphereClaim({
   // misplacing the component gets a clear error rather than a silent
   // claim that never updates.
   if (!ctx) {
-    throw new Error(
-      "FocalBeatAtmosphereClaim must be rendered inside <ChapterMultiBeat>"
-    );
+    throw new Error('FocalBeatAtmosphereClaim must be rendered inside <ChapterMultiBeat>');
   }
   return (
     <FocalBeatAtmosphereClaimInner
@@ -72,14 +70,14 @@ function FocalBeatAtmosphereClaimInner({
   claims: readonly AtmosphereClaim[];
   scrollYProgress: NonNullable<
     React.ContextType<typeof ChapterMultiBeatContext>
-  >["scrollYProgress"];
+  >['scrollYProgress'];
 }) {
   const [focalIndex, setFocalIndex] = useState(0);
   // Watch chapter progress and update the focal index when it crosses a
   // transition midpoint. `useMotionValueEvent` runs in a scroll-thread
   // callback so the setState here is gated on actual progress changes,
   // not every animation tick.
-  useMotionValueEvent(scrollYProgress, "change", (latest: number) => {
+  useMotionValueEvent(scrollYProgress, 'change', (latest: number) => {
     if (claims.length <= 1) return;
     const idx = Math.round(latest * (claims.length - 1));
     const clamped = Math.max(0, Math.min(claims.length - 1, idx));
@@ -87,7 +85,7 @@ function FocalBeatAtmosphereClaimInner({
   });
   const activeClaim = useMemo<AtmosphereClaim | null>(
     () => claims[focalIndex] ?? claims[0] ?? null,
-    [claims, focalIndex]
+    [claims, focalIndex],
   );
   // Defensive guard: render-time null claim never publishes (the hook
   // call still runs to keep render-order stable across re-renders).
@@ -100,6 +98,6 @@ function FocalBeatAtmosphereClaimInner({
 // atmosphere layer falls back to its background. Only reached if the
 // caller passes an empty `claims` array, which the aggregators gate on.
 const EMPTY_CLAIM: AtmosphereClaim = {
-  palette: { timeOfDay: "day", layers: [] },
+  palette: { timeOfDay: 'day', layers: [] },
   intensity: 0,
 };

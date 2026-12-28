@@ -7,18 +7,18 @@
 //   node dist/src/scripts/backfill-team-gold-diff-series.js
 // Lives under src/ so SWC emits decorator metadata for Nest DI.
 
-import "dotenv/config";
-import { Logger } from "@nestjs/common";
-import { NestFactory } from "@nestjs/core";
-import { AppModule } from "../app.module";
-import { riotTimelineToSummaryMetrics } from "../lol/timeline-summary-mapper";
-import { PrismaService } from "../prisma/prisma.service";
-import type { RiotMatchTimeline } from "../riot/types";
+import 'dotenv/config';
+import { Logger } from '@nestjs/common';
+import { NestFactory } from '@nestjs/core';
+import { AppModule } from '../app.module';
+import { riotTimelineToSummaryMetrics } from '../lol/timeline-summary-mapper';
+import { PrismaService } from '../prisma/prisma.service';
+import type { RiotMatchTimeline } from '../riot/types';
 
 async function main() {
-  const logger = new Logger("BackfillTeamGoldDiffSeries");
+  const logger = new Logger('BackfillTeamGoldDiffSeries');
   const app = await NestFactory.createApplicationContext(AppModule, {
-    logger: ["log", "warn", "error"],
+    logger: ['log', 'warn', 'error'],
   });
 
   try {
@@ -59,7 +59,7 @@ async function main() {
 
         if (updated % 100 === 0) {
           logger.log(
-            `  progress ${updated} / ${targets.length} (cache missed: ${cacheMissed}, failed: ${failed})`
+            `  progress ${updated} / ${targets.length} (cache missed: ${cacheMissed}, failed: ${failed})`,
           );
         }
       } catch (err) {
@@ -68,9 +68,7 @@ async function main() {
       }
     }
 
-    logger.log(
-      `Done. Updated ${updated} (cache missed: ${cacheMissed}, failed: ${failed}).`
-    );
+    logger.log(`Done. Updated ${updated} (cache missed: ${cacheMissed}, failed: ${failed}).`);
   } finally {
     await app.close();
   }

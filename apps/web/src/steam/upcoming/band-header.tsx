@@ -1,4 +1,4 @@
-import { SectionTitle } from "@/components/ui/section-title";
+import { SectionTitle } from '@/components/ui/section-title';
 
 interface BandHeaderProps {
   title: string;
@@ -13,8 +13,8 @@ interface BandHeaderProps {
 // crowding story visible even when the crowded quarter isn't inside the calendar
 // window. Bands are bare sections (their capsule children carry the visual
 // weight), so the header does the dividing — see § glass table.
-export function BandHeader({ title, count, unit = "titles" }: BandHeaderProps) {
-  const noun = count === 1 ? unit.replace(/s$/, "") : unit;
+export function BandHeader({ title, count, unit = 'titles' }: BandHeaderProps) {
+  const noun = count === 1 ? unit.replace(/s$/, '') : unit;
   return (
     <div className="flex items-baseline gap-2">
       <SectionTitle as="h3">{title}</SectionTitle>

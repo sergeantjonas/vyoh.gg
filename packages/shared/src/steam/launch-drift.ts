@@ -8,10 +8,7 @@
 // Pure: the api detector queries the rows and calls in here, the same split as
 // `deriveSteamGameRecap`.
 
-import type {
-  SteamLaunchDriftStats,
-  SteamLaunchDriftUnlock,
-} from "../home/recap-chapter.ts";
+import type { SteamLaunchDriftStats, SteamLaunchDriftUnlock } from '../home/recap-chapter.ts';
 
 /**
  * A rarity reading only counts as "what it was when you earned it" if it was
@@ -85,7 +82,7 @@ function relativeGain(unlock: SteamLaunchDriftUnlock): number {
 /** Latest reading at or before `at` in an ascending series, or null. */
 function sampleBefore(
   series: readonly LaunchDriftObservation[],
-  at: Date
+  at: Date,
 ): LaunchDriftObservation | null {
   let found: LaunchDriftObservation | null = null;
   for (const observation of series) {
@@ -134,9 +131,7 @@ export function deriveLaunchDrift(input: LaunchDriftInput): SteamLaunchDriftStat
     });
   }
 
-  const moved = bracketed.filter(
-    (unlock) => deltaPp(unlock) >= LAUNCH_DRIFT_MIN_DELTA_PP
-  );
+  const moved = bracketed.filter((unlock) => deltaPp(unlock) >= LAUNCH_DRIFT_MIN_DELTA_PP);
   if (moved.length < LAUNCH_DRIFT_MIN_RECEIPT_ROWS) return null;
 
   // Relative gain is the story ("thirty times rarer when you got it"); the

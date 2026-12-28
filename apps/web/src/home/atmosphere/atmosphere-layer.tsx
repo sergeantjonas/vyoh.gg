@@ -1,14 +1,14 @@
-import { BackdropPortal } from "@/_shared/backdrop/backdrop-portal";
+import { BackdropPortal } from '@/_shared/backdrop/backdrop-portal';
 import {
   VIGNETTE_MASK,
   intensityToChromaMultiplier,
   layerToCssGradient,
-} from "@/home/ambient-hero";
-import { mainScrollRef } from "@/lib/scroll-container";
-import { m, useMotionValue } from "motion/react";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { type LiveAmbience, applyLiveAmbience } from "./live-ambience";
-import type { AtmosphereClaim, AtmosphereClaimEntry } from "./use-atmosphere-claim";
+} from '@/home/ambient-hero';
+import { mainScrollRef } from '@/lib/scroll-container';
+import { m, useMotionValue } from 'motion/react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { type LiveAmbience, applyLiveAmbience } from './live-ambience';
+import type { AtmosphereClaim, AtmosphereClaimEntry } from './use-atmosphere-claim';
 
 // Viewport-intersection weight: 1.0 when the band fully covers the viewport
 // (or vice-versa for short bands), proportional otherwise. The earlier
@@ -72,7 +72,7 @@ const DEFAULT_BLUR_PX = 80;
 
 function resolveAtmosphere(
   entries: Iterable<{ claim: AtmosphereClaim; weight: number }>,
-  live: LiveAmbience | null = null
+  live: LiveAmbience | null = null,
 ): ResolvedAtmosphere | null {
   let total = 0;
   let bestWeight = -1;
@@ -108,15 +108,13 @@ function resolveAtmosphere(
       tintH: baseTintH,
       intensity: blendedIntensity / total,
     },
-    live
+    live,
   );
   // Palette interpolation between two claims is non-trivial (per-layer cx/cy/
   // radius/lch all differ). For A-1 we render the dominant claim's palette
   // at the blended intensity. Mixing palettes lands in a later chunk when a
   // second band claims and we can see how harsh the snap reads in practice.
-  const backgroundImage = layers
-    .map((layer) => layerToCssGradient(layer, intensity))
-    .join(", ");
+  const backgroundImage = layers.map((layer) => layerToCssGradient(layer, intensity)).join(', ');
   const imageUrl = bestClaim.image ?? null;
   // Image alpha scales with the dominant claim's contribution. A claim that's
   // half-weighted (band edges entering viewport) fades its image in to match.
@@ -129,7 +127,7 @@ function resolveAtmosphere(
   const bloomBlurPx = bestClaim.bloomBlurPx?.get() ?? 0;
   const imageBlurPx = baseBlurPx + bloomBlurPx;
   const accentHex = bestClaim.accentHex ?? null;
-  const imagePosition = bestClaim.subjectPosition ?? "center";
+  const imagePosition = bestClaim.subjectPosition ?? 'center';
   return {
     backgroundImage,
     imageUrl,
@@ -142,8 +140,7 @@ function resolveAtmosphere(
   };
 }
 
-const LAYER_CLASS =
-  "pointer-events-none fixed inset-0 -z-20 overflow-hidden bg-background";
+const LAYER_CLASS = 'pointer-events-none fixed inset-0 -z-20 overflow-hidden bg-background';
 
 type Props = {
   claims: Map<number, AtmosphereClaimEntry>;
@@ -161,7 +158,7 @@ type Props = {
  * surface. Becomes the bg colour as the page scrolls past the last claim.
  */
 export function AtmosphereLayer({ claims, live = null }: Props) {
-  const backgroundImage = useMotionValue<string>("none");
+  const backgroundImage = useMotionValue<string>('none');
   const imageOpacity = useMotionValue<number>(0);
   const imageFilter = useMotionValue<string>(`blur(${DEFAULT_BLUR_PX}px) saturate(1.1)`);
   // Two-layer image stack for URL crossfades (skin rotation, claim handoff).
@@ -223,9 +220,9 @@ export function AtmosphereLayer({ claims, live = null }: Props) {
       const root = document.documentElement.style;
       if (!resolved) {
         imageOpacity.set(0);
-        root.removeProperty("--atmosphere-tint-h");
-        root.removeProperty("--atmosphere-intensity");
-        root.removeProperty("--accent");
+        root.removeProperty('--atmosphere-tint-h');
+        root.removeProperty('--atmosphere-intensity');
+        root.removeProperty('--accent');
         if (lastUrlRef.current !== null) {
           lastUrlRef.current = null;
           setLayers({ bottom: null, top: null });
@@ -238,16 +235,16 @@ export function AtmosphereLayer({ claims, live = null }: Props) {
       // Publish to consumers (orb-mark halo, future band chrome). Written to
       // `documentElement` so any descendant can `var(--atmosphere-tint-h)` —
       // no need for each consumer to drill a ref through context.
-      root.setProperty("--atmosphere-tint-h", resolved.tintH.toFixed(2));
-      root.setProperty("--atmosphere-intensity", resolved.intensity.toFixed(3));
+      root.setProperty('--atmosphere-tint-h', resolved.tintH.toFixed(2));
+      root.setProperty('--atmosphere-intensity', resolved.intensity.toFixed(3));
       // `--accent` cascades from the dominant claim's asset color when
       // present, falling back to the static neutral token in index.css.
       // Tailwind's `--color-accent` chain (`bg-accent`, `text-accent`,
       // scrollbar / focus-ring tokens) inherits from this.
       if (resolved.accentHex) {
-        root.setProperty("--accent", resolved.accentHex);
+        root.setProperty('--accent', resolved.accentHex);
       } else {
-        root.removeProperty("--accent");
+        root.removeProperty('--accent');
       }
       // Crossfade-driven URL update — diff against a ref so we only setState
       // when the URL actually changes (skin rotation, claim handoff), not
@@ -291,8 +288,8 @@ export function AtmosphereLayer({ claims, live = null }: Props) {
     const container = mainScrollRef.current ?? window;
     const onScroll = () => apply();
     const onResize = () => apply();
-    container.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onResize, { passive: true });
+    container.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onResize, { passive: true });
     // Subscribe to per-claim bloom MotionValue changes so the image filter
     // follows the bloom curve frame-by-frame even when the user isn't
     // scrolling. Without this, `apply()` only fires on scroll events — the
@@ -301,19 +298,19 @@ export function AtmosphereLayer({ claims, live = null }: Props) {
     const unsubscribes: Array<() => void> = [];
     for (const entry of entries) {
       const mv = entry.claim.bloomBlurPx;
-      if (mv) unsubscribes.push(mv.on("change", apply));
+      if (mv) unsubscribes.push(mv.on('change', apply));
     }
     return () => {
-      container.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onResize);
+      container.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onResize);
       for (const u of unsubscribes) u();
       // Drop the published CSS vars when the layer unmounts so leaving `/`
       // doesn't leave a stale tint hue on documentElement for routes that
       // never claimed an atmosphere.
       const root = document.documentElement.style;
-      root.removeProperty("--atmosphere-tint-h");
-      root.removeProperty("--atmosphere-intensity");
-      root.removeProperty("--accent");
+      root.removeProperty('--atmosphere-tint-h');
+      root.removeProperty('--atmosphere-intensity');
+      root.removeProperty('--accent');
     };
   }, [apply, entries]);
 
@@ -325,23 +322,19 @@ export function AtmosphereLayer({ claims, live = null }: Props) {
           className="absolute inset-0"
           style={{
             backgroundImage,
-            backgroundBlendMode: "screen",
+            backgroundBlendMode: 'screen',
             maskImage: VIGNETTE_MASK,
             WebkitMaskImage: VIGNETTE_MASK,
           }}
         />
-        <m.div
-          data-atmosphere-image
-          className="absolute inset-0"
-          style={{ opacity: imageOpacity }}
-        >
+        <m.div data-atmosphere-image className="absolute inset-0" style={{ opacity: imageOpacity }}>
           {layers.bottom && (
             <m.div
               data-atmosphere-image-bottom
               className="absolute inset-0"
               style={{
                 backgroundImage: `url("${layers.bottom.url}")`,
-                backgroundSize: "cover",
+                backgroundSize: 'cover',
                 backgroundPosition: layers.bottom.position,
                 filter: imageFilter,
               }}
@@ -357,21 +350,19 @@ export function AtmosphereLayer({ claims, live = null }: Props) {
               className="absolute inset-0"
               style={{
                 backgroundImage: `url("${layers.top.url}")`,
-                backgroundSize: "cover",
+                backgroundSize: 'cover',
                 backgroundPosition: layers.top.position,
                 filter: imageFilter,
               }}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              transition={{ duration: 0.6, ease: "easeInOut" }}
+              transition={{ duration: 0.6, ease: 'easeInOut' }}
               onAnimationComplete={() => {
                 // Commit incoming → bottom. If a newer URL has already
                 // arrived (rare), `prev.top` will differ and we leave it
                 // alone — the next entrance complete will do this swap.
                 setLayers((prev) =>
-                  prev.top?.url === layers.top?.url
-                    ? { bottom: prev.top, top: null }
-                    : prev
+                  prev.top?.url === layers.top?.url ? { bottom: prev.top, top: null } : prev,
                 );
               }}
             />

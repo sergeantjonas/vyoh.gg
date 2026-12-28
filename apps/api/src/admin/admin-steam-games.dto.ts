@@ -1,4 +1,4 @@
-import { IsBoolean, IsOptional, IsString, MaxLength } from "class-validator";
+import { IsBoolean, IsOptional, IsString, MaxLength } from 'class-validator';
 
 /**
  * Booleans here against nullable timestamp columns, for the reason

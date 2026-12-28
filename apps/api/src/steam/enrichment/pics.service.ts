@@ -1,5 +1,5 @@
-import { Injectable, Logger } from "@nestjs/common";
-import SteamUser from "steam-user";
+import { Injectable, Logger } from '@nestjs/common';
+import SteamUser from 'steam-user';
 
 export type SteamPicsLogoAsset = {
   appid: number;
@@ -30,11 +30,9 @@ export class SteamPicsService {
       const response = await withTimeout(
         client.getProductInfo(appids, [], false),
         PICS_PRODUCT_INFO_TIMEOUT_MS,
-        "PICS getProductInfo"
+        'PICS getProductInfo',
       );
-      return appids.map((appid) =>
-        this.extractLogoAsset(appid, response.apps[String(appid)])
-      );
+      return appids.map((appid) => this.extractLogoAsset(appid, response.apps[String(appid)]));
     } finally {
       try {
         client.logOff();
@@ -56,11 +54,7 @@ export class SteamPicsService {
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => {
         cleanup();
-        reject(
-          new Error(
-            `Steam PICS anonymous logon timed out after ${PICS_LOGON_TIMEOUT_MS}ms`
-          )
-        );
+        reject(new Error(`Steam PICS anonymous logon timed out after ${PICS_LOGON_TIMEOUT_MS}ms`));
       }, PICS_LOGON_TIMEOUT_MS);
 
       const onLoggedOn = () => {
@@ -73,19 +67,19 @@ export class SteamPicsService {
       };
       const cleanup = () => {
         clearTimeout(timer);
-        client.removeListener("loggedOn", onLoggedOn);
-        client.removeListener("error", onError);
+        client.removeListener('loggedOn', onLoggedOn);
+        client.removeListener('error', onError);
       };
 
-      client.once("loggedOn", onLoggedOn);
-      client.once("error", onError);
+      client.once('loggedOn', onLoggedOn);
+      client.once('error', onError);
       client.logOn({ anonymous: true });
     });
   }
 
   private extractLogoAsset(
     appid: number,
-    entry: { changenumber: number; appinfo: unknown } | undefined
+    entry: { changenumber: number; appinfo: unknown } | undefined,
   ): SteamPicsLogoAsset {
     if (!entry) return { appid, logoPath: null, changeNumber: null };
     const logoPath = extractLogoPath(entry.appinfo);
@@ -120,24 +114,20 @@ function extractLogoPath(appinfo: unknown): string | null {
   const image = logo.image;
   if (!isRecord(image)) {
     // Defensive fallback for an older shape where `image` is a bare string.
-    return typeof image === "string" ? image : null;
+    return typeof image === 'string' ? image : null;
   }
-  if (typeof image.english === "string") return image.english;
+  if (typeof image.english === 'string') return image.english;
   for (const value of Object.values(image)) {
-    if (typeof value === "string") return value;
+    if (typeof value === 'string') return value;
   }
   return null;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-async function withTimeout<T>(
-  promise: Promise<T>,
-  ms: number,
-  label: string
-): Promise<T> {
+async function withTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise<T> {
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => {
       reject(new Error(`${label} timed out after ${ms}ms`));
@@ -150,13 +140,13 @@ async function withTimeout<T>(
       (err) => {
         clearTimeout(timer);
         reject(err);
-      }
+      },
     );
   });
 }
 
 function describeError(err: unknown): string {
   if (err instanceof Error) return err.message;
-  if (typeof err === "string") return err;
+  if (typeof err === 'string') return err;
   return JSON.stringify(err);
 }

@@ -1,13 +1,13 @@
-import { cn } from "@/lib/utils";
-import { ChevronLeft, ChevronRight } from "lucide-react";
-import { useMemo, useState } from "react";
+import { cn } from '@/lib/utils';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { useMemo, useState } from 'react';
 import {
   type CivilDate,
   type DayRelease,
   brusselsCivilDate,
   pickCalendarAnchor,
-} from "./bucketing";
-import { ReleaseCapsule, dayCountdownLabel } from "./release-capsule";
+} from './bucketing';
+import { ReleaseCapsule, dayCountdownLabel } from './release-capsule';
 
 // Invisible-grid calendar (§ Art direction): empty cells are a faint numeral on
 // the page background — no borders, no boxes. Occupied days are art-forward
@@ -17,20 +17,20 @@ import { ReleaseCapsule, dayCountdownLabel } from "./release-capsule";
 
 const MONTHS_VISIBLE = 2;
 // European week start (owner is in Brussels): Monday-first columns.
-const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const MONTH_NAMES = [
-  "January",
-  "February",
-  "March",
-  "April",
-  "May",
-  "June",
-  "July",
-  "August",
-  "September",
-  "October",
-  "November",
-  "December",
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
 ];
 
 function dayKey(d: CivilDate): string {
@@ -49,10 +49,7 @@ interface ReleaseCalendarProps {
 
 export function ReleaseCalendar({ dayReleases, now }: ReleaseCalendarProps) {
   const today = useMemo(() => brusselsCivilDate(now), [now]);
-  const initialAnchor = useMemo(
-    () => pickCalendarAnchor(dayReleases, today),
-    [dayReleases, today]
-  );
+  const initialAnchor = useMemo(() => pickCalendarAnchor(dayReleases, today), [dayReleases, today]);
   const [offset, setOffset] = useState(0);
 
   const byDay = useMemo(() => {
@@ -67,7 +64,7 @@ export function ReleaseCalendar({ dayReleases, now }: ReleaseCalendarProps) {
   }, [dayReleases]);
 
   const months = Array.from({ length: MONTHS_VISIBLE }, (_, i) =>
-    addMonths(initialAnchor, offset + i)
+    addMonths(initialAnchor, offset + i),
   );
 
   return (
@@ -82,12 +79,7 @@ export function ReleaseCalendar({ dayReleases, now }: ReleaseCalendarProps) {
       </div>
 
       {months.map((month) => (
-        <MonthGrid
-          key={`${month.year}-${month.month}`}
-          month={month}
-          today={today}
-          byDay={byDay}
-        />
+        <MonthGrid key={`${month.year}-${month.month}`} month={month} today={today} byDay={byDay} />
       ))}
     </section>
   );
@@ -137,18 +129,14 @@ function MonthGrid({ month, today, byDay }: MonthGridProps) {
   const releasesOn = (day: number | null): DayRelease[] =>
     day === null ? [] : (byDay.get(dayKey({ year, month: month0, day })) ?? []);
 
-  const monthCount = weeks
-    .flat()
-    .reduce((sum: number, day) => sum + releasesOn(day).length, 0);
+  const monthCount = weeks.flat().reduce((sum: number, day) => sum + releasesOn(day).length, 0);
 
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-baseline gap-3">
-        <h3 className="font-bold text-2xl tracking-tight text-foreground">
-          {MONTH_NAMES[month0]}
-        </h3>
+        <h3 className="font-bold text-2xl tracking-tight text-foreground">{MONTH_NAMES[month0]}</h3>
         <span className="text-xs uppercase tracking-[0.2em] text-muted-foreground">
-          {year} · {monthCount} {monthCount === 1 ? "launch" : "launches"}
+          {year} · {monthCount} {monthCount === 1 ? 'launch' : 'launches'}
         </span>
       </div>
 
@@ -170,10 +158,7 @@ function MonthGrid({ month, today, byDay }: MonthGridProps) {
 
       <div className="flex flex-col gap-1.5">
         {weeks.map((week, wi) => {
-          const weekCount = week.reduce(
-            (sum: number, day) => sum + releasesOn(day).length,
-            0
-          );
+          const weekCount = week.reduce((sum: number, day) => sum + releasesOn(day).length, 0);
           return (
             // biome-ignore lint/suspicious/noArrayIndexKey: weeks are positional rows
             <div key={wi} className="flex gap-2">
@@ -224,19 +209,16 @@ function DayCell({ day, releases, isToday }: DayCellProps) {
 
   return (
     <div
-      data-today={isToday ? "" : undefined}
-      data-busy={busy ? "" : undefined}
-      className={cn(
-        "flex min-h-16 flex-col gap-1 rounded-md p-1",
-        busy && "bg-foreground/5"
-      )}
+      data-today={isToday ? '' : undefined}
+      data-busy={busy ? '' : undefined}
+      className={cn('flex min-h-16 flex-col gap-1 rounded-md p-1', busy && 'bg-foreground/5')}
     >
       <span
         className={cn(
-          "text-xs leading-none",
-          hasReleases ? "font-medium text-foreground/70" : "text-muted-foreground/40",
+          'text-xs leading-none',
+          hasReleases ? 'font-medium text-foreground/70' : 'text-muted-foreground/40',
           isToday &&
-            "font-semibold text-foreground underline decoration-2 decoration-primary underline-offset-4"
+            'font-semibold text-foreground underline decoration-2 decoration-primary underline-offset-4',
         )}
       >
         {day}

@@ -1,17 +1,17 @@
-import { MIN_CALIBRATION_SAMPLE, emptyBySignal } from "@vyoh/shared";
-import { describe, expect, it } from "vitest";
-import { buildComposite } from "./pregame-composite";
-import { calibrateConfidence } from "./pregame-replay";
+import { MIN_CALIBRATION_SAMPLE, emptyBySignal } from '@vyoh/shared';
+import { describe, expect, it } from 'vitest';
+import { buildComposite } from './pregame-composite';
+import { calibrateConfidence } from './pregame-replay';
 
-describe("calibrateConfidence", () => {
+describe('calibrateConfidence', () => {
   const fired = buildComposite([
-    { id: "form", label: "Form", verdict: "x", tone: "positive" },
-    { id: "tilt", label: "Tilt", verdict: "x", tone: "positive" },
-    { id: "slot", label: "Slot", verdict: "x", tone: "neutral" },
-    { id: "champ", label: "Champ", verdict: "x", tone: "neutral" },
+    { id: 'form', label: 'Form', verdict: 'x', tone: 'positive' },
+    { id: 'tilt', label: 'Tilt', verdict: 'x', tone: 'positive' },
+    { id: 'slot', label: 'Slot', verdict: 'x', tone: 'neutral' },
+    { id: 'champ', label: 'Champ', verdict: 'x', tone: 'neutral' },
   ]);
 
-  it("uses calibration text once the sample crosses MIN_CALIBRATION_SAMPLE", () => {
+  it('uses calibration text once the sample crosses MIN_CALIBRATION_SAMPLE', () => {
     const cal = calibrateConfidence(fired, {
       n: MIN_CALIBRATION_SAMPLE,
       directionalHits: 22,
@@ -21,12 +21,12 @@ describe("calibrateConfidence", () => {
       meanLpForNeutral: 0,
       bySignal: emptyBySignal(),
     });
-    expect(cal.source).toBe("calibration");
+    expect(cal.source).toBe('calibration');
     expect(cal.text).toMatch(/Directionally right/);
     expect(cal.text).toMatch(new RegExp(`${MIN_CALIBRATION_SAMPLE}`));
   });
 
-  it("falls back to the heuristic string when the sample is too small", () => {
+  it('falls back to the heuristic string when the sample is too small', () => {
     const cal = calibrateConfidence(fired, {
       n: 5,
       directionalHits: 3,
@@ -36,15 +36,13 @@ describe("calibrateConfidence", () => {
       meanLpForNeutral: null,
       bySignal: emptyBySignal(),
     });
-    expect(cal.source).toBe("heuristic");
+    expect(cal.source).toBe('heuristic');
     // The composite above is "directional only" (2 firing), so the LP1 string flows through.
     expect(cal.text).toBe(fired.confidence);
   });
 
-  it("returns empty text for the empty-read composite", () => {
-    const empty = buildComposite([
-      { id: "form", label: "Form", verdict: "x", tone: "neutral" },
-    ]);
+  it('returns empty text for the empty-read composite', () => {
+    const empty = buildComposite([{ id: 'form', label: 'Form', verdict: 'x', tone: 'neutral' }]);
     const cal = calibrateConfidence(empty, {
       n: 100,
       directionalHits: 80,
@@ -54,6 +52,6 @@ describe("calibrateConfidence", () => {
       meanLpForNeutral: null,
       bySignal: emptyBySignal(),
     });
-    expect(cal.text).toBe("");
+    expect(cal.text).toBe('');
   });
 });

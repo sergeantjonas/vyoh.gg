@@ -1,8 +1,8 @@
-import { HttpError } from "@/lib/http-error";
-import { queryOptions, useQuery } from "@tanstack/react-query";
-import type { PatchListEntry } from "@vyoh/shared";
+import { HttpError } from '@/lib/http-error';
+import { queryOptions, useQuery } from '@tanstack/react-query';
+import type { PatchListEntry } from '@vyoh/shared';
 
-import { API_URL } from "@/lib/api-url";
+import { API_URL } from '@/lib/api-url';
 
 async function fetchPatchList(): Promise<PatchListEntry[]> {
   const res = await fetch(`${API_URL}/lol/patches`);
@@ -10,7 +10,7 @@ async function fetchPatchList(): Promise<PatchListEntry[]> {
     let message = `HTTP ${res.status}`;
     try {
       const body = (await res.json()) as { message?: string };
-      if (typeof body?.message === "string") message = body.message;
+      if (typeof body?.message === 'string') message = body.message;
     } catch {
       // not JSON — keep fallback
     }
@@ -26,7 +26,7 @@ const STALE_TIME_MS = 60_000;
 
 export function patchListQueryOptions() {
   return queryOptions({
-    queryKey: ["lol", "patches", "list"],
+    queryKey: ['lol', 'patches', 'list'],
     queryFn: fetchPatchList,
     staleTime: STALE_TIME_MS,
   });

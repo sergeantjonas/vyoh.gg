@@ -11,25 +11,25 @@
  * routes the web's route tree knows.
  */
 
-export const WEB_VITAL_NAMES = ["CLS", "FCP", "INP", "LCP", "TTFB"] as const;
+export const WEB_VITAL_NAMES = ['CLS', 'FCP', 'INP', 'LCP', 'TTFB'] as const;
 export type WebVitalName = (typeof WEB_VITAL_NAMES)[number];
 
-export const WEB_VITAL_RATINGS = ["good", "needs-improvement", "poor"] as const;
+export const WEB_VITAL_RATINGS = ['good', 'needs-improvement', 'poor'] as const;
 export type WebVitalRating = (typeof WEB_VITAL_RATINGS)[number];
 
 // Mirrors web-vitals' own union, so a value the library reports always passes.
 export const WEB_VITAL_NAVIGATION_TYPES = [
-  "navigate",
-  "reload",
-  "back-forward",
-  "back-forward-cache",
-  "prerender",
-  "restore",
-  "soft-navigation",
+  'navigate',
+  'reload',
+  'back-forward',
+  'back-forward-cache',
+  'prerender',
+  'restore',
+  'soft-navigation',
 ] as const;
 export type WebVitalNavigationType = (typeof WEB_VITAL_NAVIGATION_TYPES)[number];
 
-export const RUM_FORM_FACTORS = ["mobile", "desktop"] as const;
+export const RUM_FORM_FACTORS = ['mobile', 'desktop'] as const;
 export type RumFormFactor = (typeof RUM_FORM_FACTORS)[number];
 
 // One entry per metric is all a page load produces, so anything longer is not

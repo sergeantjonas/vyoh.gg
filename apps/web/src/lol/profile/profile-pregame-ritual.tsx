@@ -1,22 +1,16 @@
-import { EMPTY_FRAME_CLASS } from "@/components/empty-state";
-import { SectionTitle } from "@/components/ui/section-title";
-import { useAccountFromSlug } from "@/lol/_shared/account/use-account-from-slug";
-import { ChampionSquareIcon } from "@/lol/_shared/assets/champion-square-icon";
-import {
-  useSeriousMatches,
-  useSeriousQueues,
-} from "@/lol/_shared/serious-queues/serious-queues";
-import { useChampionName } from "@/lol/champions/use-champions";
-import { type CompositeRead, buildComposite } from "@/lol/profile/pregame-composite";
-import {
-  MIN_CALIBRATION_SAMPLE,
-  calibrateConfidence,
-} from "@/lol/profile/pregame-replay";
-import { type RitualSignal, SignalTile } from "@/lol/profile/ritual-tile";
-import { computeHourDayStats, computeTiltStats } from "@/lol/profile/use-habits-stats";
-import { usePregameCalibration } from "@/lol/profile/use-pregame-calibration";
-import { computeStreak } from "@/lol/trends/trend-stats";
-import { Link } from "@tanstack/react-router";
+import { EMPTY_FRAME_CLASS } from '@/components/empty-state';
+import { SectionTitle } from '@/components/ui/section-title';
+import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
+import { ChampionSquareIcon } from '@/lol/_shared/assets/champion-square-icon';
+import { useSeriousMatches, useSeriousQueues } from '@/lol/_shared/serious-queues/serious-queues';
+import { useChampionName } from '@/lol/champions/use-champions';
+import { type CompositeRead, buildComposite } from '@/lol/profile/pregame-composite';
+import { MIN_CALIBRATION_SAMPLE, calibrateConfidence } from '@/lol/profile/pregame-replay';
+import { type RitualSignal, SignalTile } from '@/lol/profile/ritual-tile';
+import { computeHourDayStats, computeTiltStats } from '@/lol/profile/use-habits-stats';
+import { usePregameCalibration } from '@/lol/profile/use-pregame-calibration';
+import { computeStreak } from '@/lol/trends/trend-stats';
+import { Link } from '@tanstack/react-router';
 import {
   type CalibrationStats,
   type MatchSummary,
@@ -25,9 +19,9 @@ import {
   excludeRemakes,
   formatPercent,
   queueLabel,
-} from "@vyoh/shared";
-import { m, useReducedMotion } from "motion/react";
-import { useMemo } from "react";
+} from '@vyoh/shared';
+import { m, useReducedMotion } from 'motion/react';
+import { useMemo } from 'react';
 
 const SUGGEST_DAYS = 14;
 // Keep the thresholds in lockstep with @vyoh/shared's pregame-signals.ts —
@@ -55,7 +49,7 @@ const EMPTY_CALIBRATION: CalibrationStats = {
 // directional read while the active queue accumulates LP snapshots.
 function pickActiveCalibration(
   byQueue: PregameCalibrationByQueue,
-  activeQueueId: number | null
+  activeQueueId: number | null,
 ): CalibrationStats {
   if (activeQueueId !== null && byQueue[activeQueueId]) {
     return byQueue[activeQueueId];
@@ -77,31 +71,31 @@ export function buildFormSignal(matches: MatchSummary[]): RitualSignal {
   const played = excludeRemakes(matches);
   if (played.length === 0) {
     return {
-      id: "form",
-      label: "Form",
-      verdict: "No recent games.",
-      tone: "neutral",
+      id: 'form',
+      label: 'Form',
+      verdict: 'No recent games.',
+      tone: 'neutral',
     };
   }
   const streak = computeStreak(played);
   const last = [...played].sort((a, b) => b.playedAt.localeCompare(a.playedAt))[0];
   if (streak) {
-    const word = streak.type === "win" ? "win" : "loss";
+    const word = streak.type === 'win' ? 'win' : 'loss';
     return {
-      id: "form",
-      label: "Form",
+      id: 'form',
+      label: 'Form',
       verdict: `On a ${streak.count}-game ${word} streak.`,
-      tone: streak.type === "win" ? "positive" : "warning",
+      tone: streak.type === 'win' ? 'positive' : 'warning',
     };
   }
   if (!last) {
-    return { id: "form", label: "Form", verdict: "No recent games.", tone: "neutral" };
+    return { id: 'form', label: 'Form', verdict: 'No recent games.', tone: 'neutral' };
   }
   return {
-    id: "form",
-    label: "Form",
-    verdict: last.win ? "Last game was a win." : "Last game was a loss.",
-    tone: last.win ? "positive" : "warning",
+    id: 'form',
+    label: 'Form',
+    verdict: last.win ? 'Last game was a win.' : 'Last game was a loss.',
+    tone: last.win ? 'positive' : 'warning',
   };
 }
 
@@ -109,29 +103,29 @@ export function buildTiltSignal(matches: MatchSummary[]): RitualSignal {
   const played = excludeRemakes(matches);
   if (played.length < 5) {
     return {
-      id: "tilt",
-      label: "After last game",
-      verdict: "Need a few more games to read.",
-      tone: "neutral",
+      id: 'tilt',
+      label: 'After last game',
+      verdict: 'Need a few more games to read.',
+      tone: 'neutral',
     };
   }
   const last = [...played].sort((a, b) => b.playedAt.localeCompare(a.playedAt))[0];
   if (!last) {
     return {
-      id: "tilt",
-      label: "After last game",
-      verdict: "No recent games.",
-      tone: "neutral",
+      id: 'tilt',
+      label: 'After last game',
+      verdict: 'No recent games.',
+      tone: 'neutral',
     };
   }
   const tilt = computeTiltStats(played);
   const bucket = last.win ? tilt.afterWin : tilt.afterLoss;
   if (bucket.games < 3) {
     return {
-      id: "tilt",
-      label: "After last game",
-      verdict: `Not enough games after a ${last.win ? "win" : "loss"} yet.`,
-      tone: "neutral",
+      id: 'tilt',
+      label: 'After last game',
+      verdict: `Not enough games after a ${last.win ? 'win' : 'loss'} yet.`,
+      tone: 'neutral',
     };
   }
   const wr = bucket.wins / bucket.games;
@@ -139,45 +133,42 @@ export function buildTiltSignal(matches: MatchSummary[]): RitualSignal {
   const delta = wr - overallWr;
   const pct = formatPercent(wr);
   const overallPct = formatPercent(overallWr);
-  const result = last.win ? "win" : "loss";
+  const result = last.win ? 'win' : 'loss';
   if (delta >= SIGNAL_WR_DELTA) {
     return {
-      id: "tilt",
-      label: "After last game",
+      id: 'tilt',
+      label: 'After last game',
       verdict: `After a ${result} your WR climbs to ${pct} (vs. ${overallPct} overall).`,
       detail: `${bucket.games} games tracked`,
-      tone: "positive",
+      tone: 'positive',
     };
   }
   if (delta <= -SIGNAL_WR_DELTA) {
     return {
-      id: "tilt",
-      label: "After last game",
+      id: 'tilt',
+      label: 'After last game',
       verdict: `After a ${result} your WR drops to ${pct} (vs. ${overallPct} overall).`,
       detail: `${bucket.games} games tracked`,
-      tone: "warning",
+      tone: 'warning',
     };
   }
   return {
-    id: "tilt",
-    label: "After last game",
+    id: 'tilt',
+    label: 'After last game',
     verdict: `After a ${result} you hold ${pct} — close to your ${overallPct} baseline.`,
     detail: `${bucket.games} games tracked`,
-    tone: "neutral",
+    tone: 'neutral',
   };
 }
 
-export function buildTimeSlotSignal(
-  matches: MatchSummary[],
-  now: Date = new Date()
-): RitualSignal {
+export function buildTimeSlotSignal(matches: MatchSummary[], now: Date = new Date()): RitualSignal {
   const played = excludeRemakes(matches);
   if (played.length < 10) {
     return {
-      id: "slot",
-      label: "Time slot",
-      verdict: "Need more games to read your hours.",
-      tone: "neutral",
+      id: 'slot',
+      label: 'Time slot',
+      verdict: 'Need more games to read your hours.',
+      tone: 'neutral',
     };
   }
   const overallWr = played.filter((m) => m.win).length / played.length;
@@ -185,13 +176,13 @@ export function buildTimeSlotSignal(
   const day = nowMonFirstDay(now);
   const hour = now.getHours();
   const slot = hourDay.find((s) => s.day === day && s.hour === hour);
-  const slotLabel = `${["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][day]} ${hour}:00`;
+  const slotLabel = `${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][day]} ${hour}:00`;
   if (!slot || slot.games < MIN_HOUR_SAMPLE) {
     return {
-      id: "slot",
-      label: "Time slot",
+      id: 'slot',
+      label: 'Time slot',
       verdict: `Untested hour for you (${slotLabel}).`,
-      tone: "neutral",
+      tone: 'neutral',
     };
   }
   const wr = slot.wins / slot.games;
@@ -199,22 +190,22 @@ export function buildTimeSlotSignal(
   const wrPct = formatPercent(wr);
   if (delta >= TIME_SLOT_DELTA) {
     return {
-      id: "slot",
-      label: "Time slot",
+      id: 'slot',
+      label: 'Time slot',
       verdict: `${slotLabel} is one of your stronger slots — ${wrPct} WR.`,
       detail: `${slot.games} games at this hour`,
-      tone: "positive",
+      tone: 'positive',
     };
   }
   // See packages/shared/src/lol/pregame-signals.ts buildTimeSlotTone — the
   // warning polarity is suppressed until calibration data on a second
   // account either replicates the inversion or shows the signal works.
   return {
-    id: "slot",
-    label: "Time slot",
+    id: 'slot',
+    label: 'Time slot',
     verdict: `${slotLabel} is on-par — ${wrPct}% WR.`,
     detail: `${slot.games} games at this hour`,
-    tone: "neutral",
+    tone: 'neutral',
   };
 }
 
@@ -222,18 +213,16 @@ export function buildChampionSignal(
   matches: MatchSummary[],
   accountSlug: string,
   nameFor: (alias: string) => string,
-  now: Date = new Date()
+  now: Date = new Date(),
 ): RitualSignal {
   const cutoff = now.getTime() - SUGGEST_DAYS * 24 * 60 * 60 * 1000;
-  const recent = excludeRemakes(matches).filter(
-    (m) => new Date(m.playedAt).getTime() >= cutoff
-  );
+  const recent = excludeRemakes(matches).filter((m) => new Date(m.playedAt).getTime() >= cutoff);
   if (recent.length === 0) {
     return {
-      id: "champ",
-      label: "Champion",
+      id: 'champ',
+      label: 'Champion',
       verdict: `No games in the last ${SUGGEST_DAYS} days.`,
-      tone: "neutral",
+      tone: 'neutral',
     };
   }
   const counts = new Map<string, { games: number; wins: number }>();
@@ -247,10 +236,10 @@ export function buildChampionSignal(
   const top = [...counts.entries()].sort((a, b) => b[1].games - a[1].games)[0];
   if (!top) {
     return {
-      id: "champ",
-      label: "Champion",
-      verdict: "No champion data yet.",
-      tone: "neutral",
+      id: 'champ',
+      label: 'Champion',
+      verdict: 'No champion data yet.',
+      tone: 'neutral',
     };
   }
   const [name, stat] = top;
@@ -258,12 +247,12 @@ export function buildChampionSignal(
   const wr = formatPercent(wrFloat);
   const overallWr = recent.filter((m) => m.win).length / recent.length;
   const delta = wrFloat - overallWr;
-  let tone: RitualSignal["tone"] = "neutral";
-  if (delta >= SIGNAL_WR_DELTA) tone = "positive";
-  else if (delta <= -SIGNAL_WR_DELTA) tone = "warning";
+  let tone: RitualSignal['tone'] = 'neutral';
+  if (delta >= SIGNAL_WR_DELTA) tone = 'positive';
+  else if (delta <= -SIGNAL_WR_DELTA) tone = 'warning';
   return {
-    id: "champ",
-    label: "Most played",
+    id: 'champ',
+    label: 'Most played',
     verdict: (
       <span className="flex items-center gap-2">
         <Link
@@ -287,10 +276,10 @@ export function buildChampionSignal(
   };
 }
 
-const VERDICT_TONE: Record<RitualSignal["tone"], string> = {
-  neutral: "border-border bg-card/60 backdrop-blur-sm",
-  positive: "border-emerald-500/40 bg-emerald-500/10",
-  warning: "border-rose-500/40 bg-rose-500/10",
+const VERDICT_TONE: Record<RitualSignal['tone'], string> = {
+  neutral: 'border-border bg-card/60 backdrop-blur-sm',
+  positive: 'border-emerald-500/40 bg-emerald-500/10',
+  warning: 'border-rose-500/40 bg-rose-500/10',
 };
 
 function CompositeVerdict({
@@ -314,7 +303,7 @@ function CompositeVerdict({
         layout
         initial={reduced ? false : { opacity: 0, y: 6 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.35, ease: "easeOut" }}
+        transition={{ duration: 0.35, ease: 'easeOut' }}
         className={`${EMPTY_FRAME_CLASS} px-3 py-2.5 text-sm text-muted-foreground/80`}
       >
         {composite.band}
@@ -326,12 +315,12 @@ function CompositeVerdict({
       layout
       initial={reduced ? false : { opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.35, ease: "easeOut" }}
+      transition={{ duration: 0.35, ease: 'easeOut' }}
       className={`flex flex-col gap-1 rounded-lg border px-3 py-2.5 ${VERDICT_TONE[composite.tone]}`}
     >
       <div className="flex items-center justify-between gap-2">
         <div className="text-[10px] uppercase tracking-wide text-muted-foreground/70">
-          Composite read · next {headlineQueueType ?? "ranked"}
+          Composite read · next {headlineQueueType ?? 'ranked'}
         </div>
         <CompositeDisclosure
           composite={composite}
@@ -344,9 +333,7 @@ function CompositeVerdict({
       </div>
       <div className="text-sm leading-snug text-foreground/90">
         {composite.band}
-        {confidence.text && (
-          <span className="text-muted-foreground/70"> — {confidence.text}</span>
-        )}
+        {confidence.text && <span className="text-muted-foreground/70"> — {confidence.text}</span>}
       </div>
     </m.div>
   );
@@ -363,15 +350,14 @@ function CompositeDisclosure({
   composite: CompositeRead;
   signals: RitualSignal[];
   calibration: CalibrationStats;
-  confidenceSource: "calibration" | "heuristic";
+  confidenceSource: 'calibration' | 'heuristic';
   headlineQueueType: string | null;
   byQueue: PregameCalibrationByQueue;
 }) {
   // Prefer a contributor aligned with the composite tone so the "dominant"
   // signal reads as evidence for the verdict, not against it.
   const aligned = signals.filter((s) => s.tone === composite.tone);
-  const firing =
-    aligned.length > 0 ? aligned : signals.filter((s) => s.tone !== "neutral");
+  const firing = aligned.length > 0 ? aligned : signals.filter((s) => s.tone !== 'neutral');
   const queueRows = Object.entries(byQueue).sort((a, b) => b[1].n - a[1].n);
   return (
     <details className="group text-[10px]">
@@ -380,8 +366,8 @@ function CompositeDisclosure({
       </summary>
       <div className="mt-2 flex flex-col gap-1.5 rounded border border-border/60 bg-background/40 p-2 text-muted-foreground/80">
         <div>
-          Each signal maps to <span className="text-foreground/80">+1, 0, or −1</span>.
-          The LP band is the mean × 20, ± 5.
+          Each signal maps to <span className="text-foreground/80">+1, 0, or −1</span>. The LP band
+          is the mean × 20, ± 5.
         </div>
         <ul className="flex flex-col gap-0.5">
           {signals.map((s) => (
@@ -389,27 +375,25 @@ function CompositeDisclosure({
               <span className="w-14 text-foreground/70">{s.id}</span>
               <span
                 className={
-                  s.tone === "positive"
-                    ? "text-emerald-400/90"
-                    : s.tone === "warning"
-                      ? "text-rose-400/90"
-                      : "text-muted-foreground/60"
+                  s.tone === 'positive'
+                    ? 'text-emerald-400/90'
+                    : s.tone === 'warning'
+                      ? 'text-rose-400/90'
+                      : 'text-muted-foreground/60'
                 }
               >
-                {s.tone === "positive" ? "+1" : s.tone === "warning" ? "−1" : "0"}
+                {s.tone === 'positive' ? '+1' : s.tone === 'warning' ? '−1' : '0'}
               </span>
             </li>
           ))}
         </ul>
         <div>
-          {composite.firing} of {signals.length} signals fired ·{" "}
-          {firing.length > 0
-            ? `dominant: ${firing[0]?.id}`
-            : "no signal had a non-neutral read"}
+          {composite.firing} of {signals.length} signals fired ·{' '}
+          {firing.length > 0 ? `dominant: ${firing[0]?.id}` : 'no signal had a non-neutral read'}
         </div>
         <div>
-          {confidenceSource === "calibration"
-            ? `Headline confidence is calibrated from your last ${calibration.n} ${headlineQueueType ?? "ranked"} games (directional hits ${calibration.directionalHits}/${calibration.n}).`
+          {confidenceSource === 'calibration'
+            ? `Headline confidence is calibrated from your last ${calibration.n} ${headlineQueueType ?? 'ranked'} games (directional hits ${calibration.directionalHits}/${calibration.n}).`
             : `Confidence is heuristic until enough ranked games accrue for a backtest (best queue has ${calibration.n}, need 30).`}
         </div>
         {queueRows.length > 0 && (
@@ -478,7 +462,7 @@ export function ProfilePregameRitual({ accountSlug }: { accountSlug: string }) {
 
   const composite = useMemo(
     () => (signals ? buildComposite(signals, activeCalibration) : null),
-    [signals, activeCalibration]
+    [signals, activeCalibration],
   );
 
   if (!matches || matches.length === 0 || !signals || !composite) return null;

@@ -1,10 +1,10 @@
-import { useAudio } from "@/lib/use-audio";
-import { cn } from "@/lib/utils";
-import { type PersonalRecordDirection, isPersonalRecord } from "@vyoh/shared";
-import type { ReactNode } from "react";
-import { useEffect, useState } from "react";
+import { useAudio } from '@/lib/use-audio';
+import { cn } from '@/lib/utils';
+import { type PersonalRecordDirection, isPersonalRecord } from '@vyoh/shared';
+import type { ReactNode } from 'react';
+import { useEffect, useState } from 'react';
 
-const STORAGE_PREFIX = "vyoh:pr:";
+const STORAGE_PREFIX = 'vyoh:pr:';
 const FLARE_HOLD_MS = 1800;
 const BADGE_HOLD_MS = 5000;
 
@@ -17,7 +17,7 @@ const BADGE_HOLD_MS = 5000;
 const detectedThisPageLoad = new Set<string>();
 
 function readPriorValue(storageKey: string): number | undefined {
-  if (typeof localStorage === "undefined") return undefined;
+  if (typeof localStorage === 'undefined') return undefined;
   try {
     const raw = localStorage.getItem(STORAGE_PREFIX + storageKey);
     if (raw == null) return undefined;
@@ -29,7 +29,7 @@ function readPriorValue(storageKey: string): number | undefined {
 }
 
 function writePriorValue(storageKey: string, value: number): void {
-  if (typeof localStorage === "undefined") return;
+  if (typeof localStorage === 'undefined') return;
   try {
     localStorage.setItem(STORAGE_PREFIX + storageKey, String(value));
   } catch {
@@ -81,7 +81,7 @@ export function PersonalRecord({
     if (!shouldFire) return;
     setFire(true);
     setShowBadge(true);
-    play("record.fire");
+    play('record.fire');
     const fireTimer = setTimeout(() => setFire(false), FLARE_HOLD_MS);
     const badgeTimer = setTimeout(() => setShowBadge(false), BADGE_HOLD_MS);
     return () => {
@@ -92,8 +92,8 @@ export function PersonalRecord({
 
   return (
     <span
-      className={cn("pr-flare relative inline-block", className)}
-      data-record-fire={fire ? "true" : "false"}
+      className={cn('pr-flare relative inline-block', className)}
+      data-record-fire={fire ? 'true' : 'false'}
     >
       {children}
       {showBadge && (

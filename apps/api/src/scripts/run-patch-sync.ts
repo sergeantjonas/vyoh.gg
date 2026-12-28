@@ -15,19 +15,19 @@
 // pattern in refresh-steam-achievement-schemas.ts). Build first (nest
 // build) before running.
 
-import "dotenv/config";
-import { Logger } from "@nestjs/common";
-import { NestFactory } from "@nestjs/core";
-import { AppModule } from "../app.module";
-import { PatchService, truncateVersion } from "../lol/patch.service";
-import { PrismaService } from "../prisma/prisma.service";
+import 'dotenv/config';
+import { Logger } from '@nestjs/common';
+import { NestFactory } from '@nestjs/core';
+import { AppModule } from '../app.module';
+import { PatchService, truncateVersion } from '../lol/patch.service';
+import { PrismaService } from '../prisma/prisma.service';
 
 const WIKI_THROTTLE_MS = 1000;
 
 async function main() {
-  const logger = new Logger("RunPatchSync");
+  const logger = new Logger('RunPatchSync');
   const app = await NestFactory.createApplicationContext(AppModule, {
-    logger: ["log", "warn", "error"],
+    logger: ['log', 'warn', 'error'],
   });
 
   try {
@@ -35,7 +35,7 @@ async function main() {
     const prisma = app.get(PrismaService);
     const args = process.argv.slice(2);
     const lastCount = parseLastFlag(args);
-    const force = args.includes("--force");
+    const force = args.includes('--force');
 
     if (lastCount !== null) {
       await runBackfill(logger, patch, prisma, lastCount, force);
@@ -48,7 +48,7 @@ async function main() {
 }
 
 function parseLastFlag(args: string[]): number | null {
-  const idx = args.indexOf("--last");
+  const idx = args.indexOf('--last');
   if (idx === -1) return null;
   const raw = args[idx + 1];
   const n = raw === undefined ? Number.NaN : Number(raw);
@@ -61,7 +61,7 @@ function parseLastFlag(args: string[]): number | null {
 async function runHeadSync(
   logger: Logger,
   patch: PatchService,
-  prisma: PrismaService
+  prisma: PrismaService,
 ): Promise<void> {
   const synced = await patch.syncIfNewPatch();
   if (synced) {
@@ -76,7 +76,7 @@ async function runBackfill(
   patch: PatchService,
   prisma: PrismaService,
   count: number,
-  force: boolean
+  force: boolean,
 ): Promise<void> {
   const ddragon = await patch.fetchVersionList();
   // Build truncated → first matching full version for slot-lookup pass-through.
@@ -90,7 +90,7 @@ async function runBackfill(
   if (force) {
     missing = candidates;
     logger.log(
-      `Backfill scope — top ${count} ddragon entries → ${candidates.length} unique versions (--force: skipping existence check, re-syncing all).`
+      `Backfill scope — top ${count} ddragon entries → ${candidates.length} unique versions (--force: skipping existence check, re-syncing all).`,
     );
   } else {
     const existing = await prisma.patchVersion.findMany({
@@ -101,7 +101,7 @@ async function runBackfill(
     missing = candidates.filter((v) => !already.has(v));
     logger.log(
       `Backfill scope — top ${count} ddragon entries → ${candidates.length} unique versions ` +
-        `(${already.size} already synced, ${missing.length} to fetch).`
+        `(${already.size} already synced, ${missing.length} to fetch).`,
     );
   }
 
@@ -114,7 +114,7 @@ async function runBackfill(
       await logSyncedVersion(logger, prisma, version);
     } catch (err) {
       logger.error(
-        `Failed to sync ${version}: ${err instanceof Error ? err.message : String(err)}`
+        `Failed to sync ${version}: ${err instanceof Error ? err.message : String(err)}`,
       );
     }
   }
@@ -123,10 +123,10 @@ async function runBackfill(
 async function logSyncedVersion(
   logger: Logger,
   prisma: PrismaService,
-  version: string
+  version: string,
 ): Promise<void> {
   const counts = await prisma.patchChange.groupBy({
-    by: ["section"],
+    by: ['section'],
     where: { patchVersion: version },
     _count: { _all: true },
   });
@@ -134,21 +134,21 @@ async function logSyncedVersion(
   const bySection = new Map(counts.map((c) => [c.section, c._count._all]));
   logger.log(
     `Synced patch ${version} — ${total} change rows ` +
-      `(c:${bySection.get("champion") ?? 0} ` +
-      `i:${bySection.get("item") ?? 0} ` +
-      `r:${bySection.get("rune") ?? 0}).`
+      `(c:${bySection.get('champion') ?? 0} ` +
+      `i:${bySection.get('item') ?? 0} ` +
+      `r:${bySection.get('rune') ?? 0}).`,
   );
 }
 
 async function logRecentVersions(logger: Logger, prisma: PrismaService): Promise<void> {
   const versions = await prisma.patchVersion.findMany({
-    orderBy: { version: "desc" },
+    orderBy: { version: 'desc' },
     take: 5,
   });
-  logger.log("No new patch — current head already recorded. Recent versions:");
+  logger.log('No new patch — current head already recorded. Recent versions:');
   for (const v of versions) {
     const counts = await prisma.patchChange.groupBy({
-      by: ["section"],
+      by: ['section'],
       where: { patchVersion: v.version },
       _count: { _all: true },
     });
@@ -156,9 +156,9 @@ async function logRecentVersions(logger: Logger, prisma: PrismaService): Promise
     const bySection = new Map(counts.map((c) => [c.section, c._count._all]));
     logger.log(
       `  ${v.version} — ${total} rows ` +
-        `(c:${bySection.get("champion") ?? 0} ` +
-        `i:${bySection.get("item") ?? 0} ` +
-        `r:${bySection.get("rune") ?? 0})`
+        `(c:${bySection.get('champion') ?? 0} ` +
+        `i:${bySection.get('item') ?? 0} ` +
+        `r:${bySection.get('rune') ?? 0})`,
     );
   }
 }

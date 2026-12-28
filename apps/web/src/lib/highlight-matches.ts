@@ -5,16 +5,16 @@
 // prefer this over span-wrapping. See
 // docs/working-notes/cross-cutting/css-platform-2026.md § C2.
 
-const HIGHLIGHT_NAME = "palette-match";
+const HIGHLIGHT_NAME = 'palette-match';
 
 // happy-dom (test env) and pre-2023 engines lack the API. Callers feature-gate
 // through this so the palette degrades to plain (unhighlighted) rows.
 export function supportsHighlightApi(): boolean {
   return (
-    typeof CSS !== "undefined" &&
-    typeof CSS.highlights !== "undefined" &&
-    typeof Highlight !== "undefined" &&
-    typeof Range !== "undefined"
+    typeof CSS !== 'undefined' &&
+    typeof CSS.highlights !== 'undefined' &&
+    typeof Highlight !== 'undefined' &&
+    typeof Range !== 'undefined'
   );
 }
 
@@ -31,11 +31,11 @@ export function paintMatchHighlights(root: HTMLElement, needle: string): void {
   }
 
   const ranges: Range[] = [];
-  for (const item of root.querySelectorAll<HTMLElement>("[cmdk-item]")) {
+  for (const item of root.querySelectorAll<HTMLElement>('[cmdk-item]')) {
     const walker = document.createTreeWalker(item, NodeFilter.SHOW_TEXT);
     let node = walker.nextNode();
     while (node) {
-      const text = node.nodeValue ?? "";
+      const text = node.nodeValue ?? '';
       const lower = text.toLowerCase();
       let from = lower.indexOf(trimmed);
       while (from !== -1) {

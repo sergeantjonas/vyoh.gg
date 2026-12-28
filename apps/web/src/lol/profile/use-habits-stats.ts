@@ -1,4 +1,4 @@
-import { useMatchWindow } from "@/lol/matches/match-window-context";
+import { useMatchWindow } from '@/lol/matches/match-window-context';
 import {
   type HourDayStat,
   type MatchSummary,
@@ -6,8 +6,8 @@ import {
   computeHourDayStats,
   computeTiltStats,
   excludeRemakes,
-} from "@vyoh/shared";
-import { useMemo } from "react";
+} from '@vyoh/shared';
+import { useMemo } from 'react';
 
 export type { HourDayStat, TiltStats };
 export { computeHourDayStats, computeTiltStats };
@@ -33,9 +33,9 @@ export interface HabitsStats {
 }
 
 const GAME_LENGTH_BUCKETS: Array<{ label: string; maxSec: number }> = [
-  { label: "Under 25m", maxSec: 25 * 60 },
-  { label: "25–35m", maxSec: 35 * 60 },
-  { label: "Over 35m", maxSec: Number.POSITIVE_INFINITY },
+  { label: 'Under 25m', maxSec: 25 * 60 },
+  { label: '25–35m', maxSec: 35 * 60 },
+  { label: 'Over 35m', maxSec: Number.POSITIVE_INFINITY },
 ];
 
 export function computeGameLengthStats(matches: MatchSummary[]): GameLengthBucket[] {
@@ -59,9 +59,7 @@ const POOL_DAYS = 30;
 
 export function computePoolStats(matches: MatchSummary[]): PoolStats {
   const cutoff = Date.now() - POOL_DAYS * 24 * 60 * 60 * 1000;
-  const recent = excludeRemakes(matches).filter(
-    (m) => new Date(m.playedAt).getTime() >= cutoff
-  );
+  const recent = excludeRemakes(matches).filter((m) => new Date(m.playedAt).getTime() >= cutoff);
   return {
     uniqueChampions: new Set(recent.map((m) => m.champion)).size,
     totalGames: recent.length,

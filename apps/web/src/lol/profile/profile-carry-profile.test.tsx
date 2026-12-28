@@ -1,24 +1,24 @@
-import { useAccountFromSlug } from "@/lol/_shared/account/use-account-from-slug";
-import { useCarryProfile } from "@/lol/profile/use-carry-profile";
-import { render, screen } from "@testing-library/react";
-import type { CarryProfile, LolAccount } from "@vyoh/shared";
-import { configureAxe } from "jest-axe";
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { ProfileCarryProfile } from "./profile-carry-profile";
+import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
+import { useCarryProfile } from '@/lol/profile/use-carry-profile';
+import { render, screen } from '@testing-library/react';
+import type { CarryProfile, LolAccount } from '@vyoh/shared';
+import { configureAxe } from 'jest-axe';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { ProfileCarryProfile } from './profile-carry-profile';
 
-vi.mock("@/lol/_shared/account/use-account-from-slug", () => ({
+vi.mock('@/lol/_shared/account/use-account-from-slug', () => ({
   useAccountFromSlug: vi.fn(),
 }));
 
-vi.mock("@/lol/profile/use-carry-profile", () => ({
+vi.mock('@/lol/profile/use-carry-profile', () => ({
   useCarryProfile: vi.fn(),
 }));
 
 const account: LolAccount = {
-  region: "euw1",
-  gameName: "Jonas",
-  tagLine: "EUW",
-  slug: "jonas-euw",
+  region: 'euw1',
+  gameName: 'Jonas',
+  tagLine: 'EUW',
+  slug: 'jonas-euw',
 };
 
 function setData(opts: { data?: CarryProfile | undefined; isPending?: boolean }) {
@@ -38,14 +38,14 @@ afterEach(() => {
   vi.mocked(useCarryProfile).mockReset();
 });
 
-describe("ProfileCarryProfile", () => {
-  it("renders null while pending", () => {
+describe('ProfileCarryProfile', () => {
+  it('renders null while pending', () => {
     setData({ isPending: true, data: undefined });
     const { container } = renderShell();
     expect(container.firstChild).toBeNull();
   });
 
-  it("renders null below the MIN_GAMES floor", () => {
+  it('renders null below the MIN_GAMES floor', () => {
     setData({
       data: {
         games: 6,
@@ -57,7 +57,7 @@ describe("ProfileCarryProfile", () => {
     expect(container.firstChild).toBeNull();
   });
 
-  it("renders the comparison verdict and per-tier win rates", () => {
+  it('renders the comparison verdict and per-tier win rates', () => {
     setData({
       data: {
         games: 20,
@@ -68,16 +68,16 @@ describe("ProfileCarryProfile", () => {
     renderShell();
     expect(
       screen.getByText(
-        /You win 75% of games when you're top-3 in your team's damage, and 38% when you're not\./
-      )
+        /You win 75% of games when you're top-3 in your team's damage, and 38% when you're not\./,
+      ),
     ).toBeTruthy();
-    expect(screen.getByText("Top-3 Damage")).toBeTruthy();
-    expect(screen.getByText("Bottom-2 Damage")).toBeTruthy();
-    expect(screen.getByText("75")).toBeTruthy();
-    expect(screen.getByText("38")).toBeTruthy();
+    expect(screen.getByText('Top-3 Damage')).toBeTruthy();
+    expect(screen.getByText('Bottom-2 Damage')).toBeTruthy();
+    expect(screen.getByText('75')).toBeTruthy();
+    expect(screen.getByText('38')).toBeTruthy();
   });
 
-  it("reframes when the owner is always top-3 in team damage", () => {
+  it('reframes when the owner is always top-3 in team damage', () => {
     setData({
       data: {
         games: 14,
@@ -87,15 +87,13 @@ describe("ProfileCarryProfile", () => {
     });
     renderShell();
     expect(
-      screen.getByText(
-        /You're top-3 in your team's damage in every one of these 14 games/
-      )
+      screen.getByText(/You're top-3 in your team's damage in every one of these 14 games/),
     ).toBeTruthy();
     // Empty tier shows an em dash rather than a fake 0% win rate.
-    expect(screen.getByText("—")).toBeTruthy();
+    expect(screen.getByText('—')).toBeTruthy();
   });
 
-  it("has no axe violations", async () => {
+  it('has no axe violations', async () => {
     setData({
       data: {
         games: 20,
@@ -105,8 +103,8 @@ describe("ProfileCarryProfile", () => {
     });
     const axe = configureAxe({
       rules: {
-        "color-contrast": { enabled: false },
-        "aria-hidden-focus": { enabled: false },
+        'color-contrast': { enabled: false },
+        'aria-hidden-focus': { enabled: false },
       },
     });
     const { container } = renderShell();

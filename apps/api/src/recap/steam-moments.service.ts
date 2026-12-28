@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { Injectable } from '@nestjs/common';
 import {
   type LaunchDriftObservation,
   type LaunchDriftUnlockRow,
@@ -10,11 +10,11 @@ import {
   launchDriftBaseSignal,
   launchDriftDaysSince,
   recapScore,
-} from "@vyoh/shared";
+} from '@vyoh/shared';
 
-import { PrismaService } from "../prisma/prisma.service";
-import { LAUNCH_WINDOW_MS } from "../steam/achievements/global-rarity.poller";
-import { SteamSessionsService } from "../steam/presence/sessions.service";
+import { PrismaService } from '../prisma/prisma.service';
+import { LAUNCH_WINDOW_MS } from '../steam/achievements/global-rarity.poller';
+import { SteamSessionsService } from '../steam/presence/sessions.service';
 
 /** Recency window for the FIRST_TIME_GAME detector. A new addition to the
  *  library that the owner has actually started playing within the last 30d
@@ -129,7 +129,7 @@ const LAUNCH_DRIFT_ENRICHMENT_TAIL_MS = 120 * 24 * 60 * 60 * 1000;
 export class SteamMomentsService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly sessions: SteamSessionsService
+    private readonly sessions: SteamSessionsService,
   ) {}
 
   async detectAll(now: Date, curation: SteamCurationSets): Promise<RecapCandidate[]> {
@@ -155,35 +155,31 @@ export class SteamMomentsService {
    * chapter list is cached upstream, so the shared verdict is worth the
    * spare bands; a digests-only read is the lever if that ever changes.
    */
-  async detectNotableSessions(
-    now: Date,
-    curation: SteamCurationSets
-  ): Promise<RecapCandidate[]> {
+  async detectNotableSessions(now: Date, curation: SteamCurationSets): Promise<RecapCandidate[]> {
     const page = await this.sessions.getSessions(SESSION_WINDOW_WEEKS, curation, now);
     const rows = excludeUnfeaturedGames(
       page.sessions.map((s) => ({ appid: s.game.appid, s })),
-      curation
+      curation,
     );
     const bestByAppid = new Map<number, RecapCandidate>();
     for (const { s } of rows) {
       const lead = s.beats[0];
-      if (!lead || lead.kind === "shape" || lead.strength < SESSION_MIN_LEAD_STRENGTH)
-        continue;
+      if (!lead || lead.kind === 'shape' || lead.strength < SESSION_MIN_LEAD_STRENGTH) continue;
       if (s.durationMinutes < SESSION_MIN_MINUTES) continue;
       const endedAt = new Date(s.endedAt);
       const daysSince = Math.max(
         0,
-        Math.floor((now.getTime() - endedAt.getTime()) / (24 * 60 * 60 * 1000))
+        Math.floor((now.getTime() - endedAt.getTime()) / (24 * 60 * 60 * 1000)),
       );
       const baseSignal = Math.min(
         SESSION_SIGNAL_CAP,
         (s.durationMinutes / 60 + s.unlocks.length * SESSION_UNLOCK_WEIGHT_HOURS) *
-          SESSION_SIGNAL_FACTOR
+          SESSION_SIGNAL_FACTOR,
       );
       const candidate: RecapCandidate = {
-        kind: "steam-moment",
+        kind: 'steam-moment',
         slug: `steam-moment-session-${s.id}`,
-        momentType: "STEAM_SESSION",
+        momentType: 'STEAM_SESSION',
         appid: s.game.appid,
         name: s.game.name,
         baseSignal,
@@ -225,10 +221,7 @@ export class SteamMomentsService {
    *      all surviving candidates — `selectChapters` caps per-kind, so
    *      cap policy lives in the selector, not here.
    */
-  async detectFirstTimeGames(
-    now: Date,
-    curation: SteamCurationSets
-  ): Promise<RecapCandidate[]> {
+  async detectFirstTimeGames(now: Date, curation: SteamCurationSets): Promise<RecapCandidate[]> {
     const cutoff = new Date(now.getTime() - FIRST_TIME_WINDOW_DAYS * 24 * 60 * 60 * 1000);
 
     // Bootstrap-day guard. The owned-games sync stamps every previously-
@@ -262,15 +255,13 @@ export class SteamMomentsService {
     });
     const appTypeByAppid = new Map(enrichments.map((e) => [e.appid, e.appType]));
 
-    const candidatePool = excludeUnfeaturedGames(eligibleGames, curation).filter(
-      (game) => {
-        const appType = appTypeByAppid.get(game.appid);
-        if (appType !== undefined && appType !== null && appType !== 0) return false;
-        const firstSeenDay = startOfUtcDay(game.firstSeenAt).getTime();
-        if (bootstrapDays.has(firstSeenDay)) return false;
-        return true;
-      }
-    );
+    const candidatePool = excludeUnfeaturedGames(eligibleGames, curation).filter((game) => {
+      const appType = appTypeByAppid.get(game.appid);
+      if (appType !== undefined && appType !== null && appType !== 0) return false;
+      const firstSeenDay = startOfUtcDay(game.firstSeenAt).getTime();
+      if (bootstrapDays.has(firstSeenDay)) return false;
+      return true;
+    });
 
     if (candidatePool.length === 0) return [];
 
@@ -305,14 +296,8 @@ export class SteamMomentsService {
       const firstSeen = firstSeenByAppid.get(session.appid);
       if (!firstSeen || session.startedAt < firstSeen) continue;
       const minutes = (session.endedAt.getTime() - session.startedAt.getTime()) / 60000;
-      playMinutesByAppid.set(
-        session.appid,
-        (playMinutesByAppid.get(session.appid) ?? 0) + minutes
-      );
-      sessionCountByAppid.set(
-        session.appid,
-        (sessionCountByAppid.get(session.appid) ?? 0) + 1
-      );
+      playMinutesByAppid.set(session.appid, (playMinutesByAppid.get(session.appid) ?? 0) + minutes);
+      sessionCountByAppid.set(session.appid, (sessionCountByAppid.get(session.appid) ?? 0) + 1);
       const earliest = firstSessionByAppid.get(session.appid);
       if (!earliest || session.startedAt < earliest.startedAt) {
         firstSessionByAppid.set(session.appid, { startedAt: session.startedAt, minutes });
@@ -331,14 +316,14 @@ export class SteamMomentsService {
 
       const daysSince = Math.max(
         0,
-        Math.floor((now.getTime() - game.firstSeenAt.getTime()) / (1000 * 60 * 60 * 24))
+        Math.floor((now.getTime() - game.firstSeenAt.getTime()) / (1000 * 60 * 60 * 24)),
       );
       const baseSignal = minutes / FIRST_TIME_SIGNAL_DIVISOR;
 
       candidates.push({
-        kind: "steam-moment",
+        kind: 'steam-moment',
         slug: `steam-moment-first-${game.appid}`,
-        momentType: "FIRST_TIME_GAME",
+        momentType: 'FIRST_TIME_GAME',
         appid: game.appid,
         name: game.name,
         baseSignal,
@@ -377,7 +362,7 @@ export class SteamMomentsService {
    */
   async detectAchievementClusters(
     now: Date,
-    curation: SteamCurationSets
+    curation: SteamCurationSets,
   ): Promise<RecapCandidate[]> {
     const cutoff = new Date(now.getTime() - CLUSTER_WINDOW_DAYS * 24 * 60 * 60 * 1000);
 
@@ -398,7 +383,7 @@ export class SteamMomentsService {
           },
         },
       },
-      orderBy: { unlockedAt: "asc" },
+      orderBy: { unlockedAt: 'asc' },
     });
 
     if (unlocks.length === 0) return [];
@@ -485,18 +470,15 @@ export class SteamMomentsService {
       const spanHours = Math.round((spanMs / (60 * 60 * 1000)) * 10) / 10;
       const daysSince = Math.max(
         0,
-        Math.floor((now.getTime() - endRow.unlockedAt.getTime()) / (1000 * 60 * 60 * 24))
+        Math.floor((now.getTime() - endRow.unlockedAt.getTime()) / (1000 * 60 * 60 * 24)),
       );
-      const baseSignal =
-        Math.min(unlockCount, CLUSTER_UNLOCK_CAP) * CLUSTER_SIGNAL_FACTOR;
-      const unlockNames = clusterRows
-        .slice(0, CLUSTER_NAME_RECEIPT_CAP)
-        .map((r) => r.displayName);
+      const baseSignal = Math.min(unlockCount, CLUSTER_UNLOCK_CAP) * CLUSTER_SIGNAL_FACTOR;
+      const unlockNames = clusterRows.slice(0, CLUSTER_NAME_RECEIPT_CAP).map((r) => r.displayName);
 
       candidates.push({
-        kind: "steam-moment",
+        kind: 'steam-moment',
         slug: `steam-moment-cluster-${appid}`,
-        momentType: "ACHIEVEMENT_CLUSTER",
+        momentType: 'ACHIEVEMENT_CLUSTER',
         appid,
         name: startRow.gameName,
         baseSignal,
@@ -534,12 +516,9 @@ export class SteamMomentsService {
    * The percentage maths lives in `deriveLaunchDrift` in `@vyoh/shared`; this
    * method only queries and groups.
    */
-  async detectLaunchRarityDrift(
-    now: Date,
-    curation: SteamCurationSets
-  ): Promise<RecapCandidate[]> {
+  async detectLaunchRarityDrift(now: Date, curation: SteamCurationSets): Promise<RecapCandidate[]> {
     const releasedSince = new Date(
-      now.getTime() - LAUNCH_WINDOW_MS - LAUNCH_DRIFT_ENRICHMENT_TAIL_MS
+      now.getTime() - LAUNCH_WINDOW_MS - LAUNCH_DRIFT_ENRICHMENT_TAIL_MS,
     );
     const enrichments = await this.prisma.steamGameEnrichment.findMany({
       where: { releaseDate: { not: null, gte: releasedSince } },
@@ -551,7 +530,7 @@ export class SteamMomentsService {
     const [history, unlocks] = await Promise.all([
       this.prisma.steamAchievementRarityHistory.findMany({
         where: { appid: { in: appids } },
-        orderBy: { observedAt: "asc" },
+        orderBy: { observedAt: 'asc' },
         select: { appid: true, apiName: true, percent: true, observedAt: true },
       }),
       this.prisma.steamPlayerUnlock.findMany({
@@ -584,10 +563,7 @@ export class SteamMomentsService {
 
     // The game name rides along with the unlocks because enrichment covers
     // wishlist titles too and carries no name of its own.
-    const unlocksByAppid = new Map<
-      number,
-      { name: string; rows: LaunchDriftUnlockRow[] }
-    >();
+    const unlocksByAppid = new Map<number, { name: string; rows: LaunchDriftUnlockRow[] }>();
     for (const unlock of excludeUnfeaturedGames(unlocks, curation)) {
       if (unlock.achievement.game.removedAt !== null) continue;
       const entry = unlocksByAppid.get(unlock.appid) ?? {
@@ -623,9 +599,9 @@ export class SteamMomentsService {
       if (!stats) continue;
 
       candidates.push({
-        kind: "steam-moment",
+        kind: 'steam-moment',
         slug: `steam-moment-launch-drift-${appid}`,
-        momentType: "LAUNCH_RARITY_DRIFT",
+        momentType: 'LAUNCH_RARITY_DRIFT',
         appid,
         name: owned.name,
         baseSignal: launchDriftBaseSignal(stats),

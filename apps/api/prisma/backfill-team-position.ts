@@ -4,9 +4,9 @@
 // teamPosition. Rows where the cache is in the old projected shape (no
 // info block) skip silently, same posture as backfill-game-version.
 
-import "dotenv/config";
-import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient } from "@prisma/client";
+import 'dotenv/config';
+import { PrismaPg } from '@prisma/adapter-pg';
+import { PrismaClient } from '@prisma/client';
 
 async function main() {
   const prisma = new PrismaClient({

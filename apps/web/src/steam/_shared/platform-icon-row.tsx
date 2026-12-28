@@ -1,7 +1,7 @@
-import { TOOLTIP_CONTENT_COMPACT } from "@/lib/tooltip";
-import { cn } from "@/lib/utils";
-import * as TooltipPrimitive from "@radix-ui/react-tooltip";
-import { Glasses } from "lucide-react";
+import { TOOLTIP_CONTENT_COMPACT } from '@/lib/tooltip';
+import { cn } from '@/lib/utils';
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import { Glasses } from 'lucide-react';
 
 // The Steam storefront's "Available on" row, scaled down. Each glyph is
 // rendered for every platform the upstream resolved (windows / mac / linux
@@ -56,12 +56,12 @@ function PlatformBadge({
       <TooltipPrimitive.Trigger asChild>
         <button
           type="button"
-          aria-label={`${label}: ${supported ? "supported" : "not supported"}`}
+          aria-label={`${label}: ${supported ? 'supported' : 'not supported'}`}
           className={cn(
-            "inline-flex size-6 cursor-help items-center justify-center rounded-md border focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none",
+            'inline-flex size-6 cursor-help items-center justify-center rounded-md border focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none',
             supported
-              ? "border-foreground/20 bg-foreground/5 text-foreground/80"
-              : "border-foreground/10 bg-transparent text-foreground/25"
+              ? 'border-foreground/20 bg-foreground/5 text-foreground/80'
+              : 'border-foreground/10 bg-transparent text-foreground/25',
           )}
         >
           {children}
@@ -71,9 +71,9 @@ function PlatformBadge({
         <TooltipPrimitive.Content
           side="bottom"
           sideOffset={6}
-          className={cn(TOOLTIP_CONTENT_COMPACT, "bg-popover/90")}
+          className={cn(TOOLTIP_CONTENT_COMPACT, 'bg-popover/90')}
         >
-          {label}: {supported ? "supported" : "not supported"}
+          {label}: {supported ? 'supported' : 'not supported'}
         </TooltipPrimitive.Content>
       </TooltipPrimitive.Portal>
     </TooltipPrimitive.Root>
@@ -99,7 +99,7 @@ export function PlatformIconRow({
     return null;
   }
   return (
-    <div className={cn("inline-flex items-center gap-1.5", className)}>
+    <div className={cn('inline-flex items-center gap-1.5', className)}>
       {windows !== null && (
         <PlatformBadge label="Windows" supported={windows}>
           <WindowsGlyph className="size-3.5" />

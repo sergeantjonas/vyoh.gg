@@ -6,8 +6,8 @@
 // achievements. And completion on a game with two hours in it describes the
 // two hours, not the player: everyone is at 8% early on.
 
-import { COMPLETIONIST_PLAYTIME_MINUTES } from "./engagement.ts";
-import { medianOfSorted } from "./stats.ts";
+import { COMPLETIONIST_PLAYTIME_MINUTES } from './engagement.ts';
+import { medianOfSorted } from './stats.ts';
 
 /** At or above this, a game reads as finished rather than sampled. */
 export const FINISHED_COMPLETION_SHARE = 0.8;
@@ -53,12 +53,9 @@ export function completionShare(game: CompletionInput): number {
 }
 
 /** The only games a completion claim may be computed over. */
-export function selectCompletionCohort<T extends CompletionInput>(
-  games: Iterable<T>
-): T[] {
+export function selectCompletionCohort<T extends CompletionInput>(games: Iterable<T>): T[] {
   return [...games].filter(
-    (game) =>
-      game.total > 0 && game.playtimeForeverMinutes >= COMPLETIONIST_PLAYTIME_MINUTES
+    (game) => game.total > 0 && game.playtimeForeverMinutes >= COMPLETIONIST_PLAYTIME_MINUTES,
   );
 }
 
@@ -82,9 +79,7 @@ function selectFinishedExamples(cohort: readonly CompletionInput[]): FinishedGam
   return cohort
     .filter((game) => completionShare(game) >= FINISHED_COMPLETION_SHARE)
     .sort(
-      (a, b) =>
-        b.playtimeForeverMinutes - a.playtimeForeverMinutes ||
-        a.name.localeCompare(b.name)
+      (a, b) => b.playtimeForeverMinutes - a.playtimeForeverMinutes || a.name.localeCompare(b.name),
     )
     .slice(0, FINISHED_EXAMPLE_LIMIT)
     .map((game) => ({

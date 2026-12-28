@@ -1,8 +1,8 @@
-import { HttpError } from "@/lib/http-error";
-import { queryOptions, useQuery } from "@tanstack/react-query";
-import type { SteamPlatformMix } from "@vyoh/shared";
+import { HttpError } from '@/lib/http-error';
+import { queryOptions, useQuery } from '@tanstack/react-query';
+import type { SteamPlatformMix } from '@vyoh/shared';
 
-import { API_URL } from "@/lib/api-url";
+import { API_URL } from '@/lib/api-url';
 
 async function fetchPlatformMix(): Promise<SteamPlatformMix> {
   const res = await fetch(`${API_URL}/steam/platform-mix`);
@@ -10,7 +10,7 @@ async function fetchPlatformMix(): Promise<SteamPlatformMix> {
     let message = `HTTP ${res.status}`;
     try {
       const body = (await res.json()) as { message?: string };
-      if (typeof body?.message === "string") message = body.message;
+      if (typeof body?.message === 'string') message = body.message;
     } catch {
       // not JSON — keep fallback
     }
@@ -27,7 +27,7 @@ async function fetchPlatformMix(): Promise<SteamPlatformMix> {
 // aligned keeps cache invalidation simple.
 export function platformMixQueryOptions() {
   return queryOptions({
-    queryKey: ["steam", "platform-mix"],
+    queryKey: ['steam', 'platform-mix'],
     queryFn: fetchPlatformMix,
     staleTime: 30 * 60 * 1_000,
   });

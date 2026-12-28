@@ -1,13 +1,13 @@
-import { Button } from "@/components/ui/button";
-import { TOOLTIP_CONTENT_COMPACT } from "@/lib/tooltip";
+import { Button } from '@/components/ui/button';
+import { TOOLTIP_CONTENT_COMPACT } from '@/lib/tooltip';
 import {
   CONFIGURABLE_SERIOUS_QUEUES,
   useSeriousQueues,
-} from "@/lol/_shared/serious-queues/serious-queues";
-import * as TooltipPrimitive from "@radix-ui/react-tooltip";
-import { SlidersHorizontal } from "lucide-react";
-import { AnimatePresence, m, useReducedMotion } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+} from '@/lol/_shared/serious-queues/serious-queues';
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import { SlidersHorizontal } from 'lucide-react';
+import { AnimatePresence, m, useReducedMotion } from 'motion/react';
+import { useEffect, useRef, useState } from 'react';
 
 export function SeriousQueuesSettings() {
   const { ids, set } = useSeriousQueues();
@@ -23,13 +23,13 @@ export function SeriousQueuesSettings() {
       }
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key === 'Escape') setOpen(false);
     };
-    document.addEventListener("pointerdown", onPointerDown);
-    document.addEventListener("keydown", onKey);
+    document.addEventListener('pointerdown', onPointerDown);
+    document.addEventListener('keydown', onKey);
     return () => {
-      document.removeEventListener("pointerdown", onPointerDown);
-      document.removeEventListener("keydown", onKey);
+      document.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('keydown', onKey);
     };
   }, [open]);
 
@@ -75,13 +75,13 @@ export function SeriousQueuesSettings() {
             initial={reduced ? false : { opacity: 0, y: -4 }}
             animate={{ opacity: 1, y: 0 }}
             {...(!reduced ? { exit: { opacity: 0, y: -4 } } : {})}
-            transition={{ duration: 0.15, ease: "easeOut" }}
+            transition={{ duration: 0.15, ease: 'easeOut' }}
             className="absolute right-0 top-full z-50 mt-2 w-72 rounded-lg border bg-popover/95 p-3 shadow-xl backdrop-blur-md"
           >
             <div className="text-xs font-medium text-foreground">Serious queues</div>
             <p className="mt-1 text-[11px] leading-snug text-muted-foreground/80">
-              Performance metrics (Trends, ritual, recap, champion stats) aggregate
-              matches in these queues.
+              Performance metrics (Trends, ritual, recap, champion stats) aggregate matches in these
+              queues.
             </p>
             <div className="mt-3 flex flex-col">
               {CONFIGURABLE_SERIOUS_QUEUES.map((q) => {

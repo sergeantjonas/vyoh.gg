@@ -1,9 +1,9 @@
-import { TOOLTIP_CONTENT_COMPACT } from "@/lib/tooltip";
-import { cn } from "@/lib/utils";
-import * as TooltipPrimitive from "@radix-ui/react-tooltip";
-import type * as React from "react";
+import { TOOLTIP_CONTENT_COMPACT } from '@/lib/tooltip';
+import { cn } from '@/lib/utils';
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import type * as React from 'react';
 
-interface SparklineProps extends Omit<React.ComponentProps<"svg">, "stroke"> {
+interface SparklineProps extends Omit<React.ComponentProps<'svg'>, 'stroke'> {
   data: readonly number[];
   width?: number;
   height?: number;
@@ -24,16 +24,13 @@ interface SparklineProps extends Omit<React.ComponentProps<"svg">, "stroke"> {
  *  stroke without thickening the line's apparent weight. */
 const OUTLINE_EXTRA_WIDTH = 3;
 
-const SPARKLINE_TOOLTIP_CONTENT_CLASS = cn(
-  TOOLTIP_CONTENT_COMPACT,
-  "w-max max-w-64 px-3 py-2"
-);
+const SPARKLINE_TOOLTIP_CONTENT_CLASS = cn(TOOLTIP_CONTENT_COMPACT, 'w-max max-w-64 px-3 py-2');
 
 function Sparkline({
   data,
   width = 48,
   height = 12,
-  stroke = "var(--theme-strong)",
+  stroke = 'var(--theme-strong)',
   strokeWidth = 1,
   outline,
   tooltip,
@@ -46,21 +43,18 @@ function Sparkline({
   const span = max - min || 1;
   const step = width / (data.length - 1);
   const points = data
-    .map(
-      (v, i) =>
-        `${(i * step).toFixed(1)},${(height - ((v - min) / span) * height).toFixed(1)}`
-    )
-    .join(" ");
-  const label = rest["aria-label"];
+    .map((v, i) => `${(i * step).toFixed(1)},${(height - ((v - min) / span) * height).toFixed(1)}`)
+    .join(' ');
+  const label = rest['aria-label'];
   const svg = (
     <svg
       data-slot="sparkline"
       viewBox={`0 0 ${width} ${height}`}
       width={width}
       height={height}
-      className={cn("inline-block align-middle", className)}
+      className={cn('inline-block align-middle', className)}
       aria-hidden={label ? undefined : true}
-      role={label ? "img" : undefined}
+      role={label ? 'img' : undefined}
       {...rest}
     >
       {label ? <title>{label}</title> : null}

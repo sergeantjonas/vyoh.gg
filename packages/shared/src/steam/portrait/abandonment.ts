@@ -7,7 +7,7 @@
 // The cohort itself comes from `selectEngagementCohort(games, "tasted")` in
 // engagement.ts; nothing here re-derives the floor.
 
-import { medianOfSorted } from "./stats.ts";
+import { medianOfSorted } from './stats.ts';
 
 /** How many abandons the card names — enough to read as a pattern, few enough to read. */
 export const QUICKEST_ABANDON_LIMIT = 5;
@@ -31,9 +31,7 @@ export type TastedSummary = {
 };
 
 export function summariseTasted(games: Iterable<AbandonInput>): TastedSummary {
-  const minutes = [...games]
-    .map((game) => game.playtimeForeverMinutes)
-    .sort((a, b) => a - b);
+  const minutes = [...games].map((game) => game.playtimeForeverMinutes).sort((a, b) => a - b);
 
   return {
     count: minutes.length,
@@ -45,7 +43,7 @@ export function summariseTasted(games: Iterable<AbandonInput>): TastedSummary {
 /** Shortest first. Expects the tasted cohort — passing a whole library ranks ghosts. */
 export function selectQuickestAbandons<T extends AbandonInput>(
   games: Iterable<T>,
-  limit: number = QUICKEST_ABANDON_LIMIT
+  limit: number = QUICKEST_ABANDON_LIMIT,
 ): T[] {
   return [...games]
     .sort((a, b) => a.playtimeForeverMinutes - b.playtimeForeverMinutes)

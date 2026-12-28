@@ -1,5 +1,5 @@
-import { Link } from "@tanstack/react-router";
-import type { MouseEvent, ReactNode } from "react";
+import { Link } from '@tanstack/react-router';
+import type { MouseEvent, ReactNode } from 'react';
 
 // The avatar and name in a section strip, as the link to that section's
 // profile. Neither strip carries a Profile tab — a seventh Steam tab pushed
@@ -31,9 +31,7 @@ export function IdentityLink({
     <Link
       to={to as never}
       params={params as never}
-      search={
-        (preserveSearch ? (prev: Record<string, unknown>) => prev : undefined) as never
-      }
+      search={(preserveSearch ? (prev: Record<string, unknown>) => prev : undefined) as never}
       aria-label={label}
       onClick={onClick}
       className="flex items-center gap-3 rounded-md [&_[data-identity-avatar]]:transition-[box-shadow,width,height] [&_[data-identity-name]]:text-foreground/85 [&_[data-identity-name]]:transition-colors hover:[&_[data-identity-avatar]]:ring-foreground/45 hover:[&_[data-identity-name]]:text-foreground"

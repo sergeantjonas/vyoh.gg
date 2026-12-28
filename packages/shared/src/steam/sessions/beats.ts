@@ -21,7 +21,7 @@ import {
   hourMatrixFilledCells,
   hourMatrixTotalMinutes,
   localSlot,
-} from "./hour-matrix.ts";
+} from './hour-matrix.ts';
 
 const MINUTE_MS = 60 * 1000;
 const HOUR_MS = 60 * MINUTE_MS;
@@ -64,42 +64,42 @@ export const BEAT_RARE_UNLOCK_PERCENT = 5;
 
 export type SteamSessionBeat =
   | {
-      kind: "longest-in-game";
+      kind: 'longest-in-game';
       strength: number;
       /** 1 = the longest session of this game on record. */
       rank: number;
       /** Sessions of the game the rank is out of, this one included. */
       of: number;
     }
-  | { kind: "longest-in-window"; strength: number; of: number }
-  | { kind: "late-finish"; strength: number; endHour: number }
-  | { kind: "early-start"; strength: number; startHour: number }
-  | { kind: "return"; strength: number; daysSince: number }
-  | { kind: "streak"; strength: number; days: number }
-  | { kind: "milestone"; strength: number; hours: number }
-  | { kind: "first-session"; strength: number; shareOfLifetime: number }
+  | { kind: 'longest-in-window'; strength: number; of: number }
+  | { kind: 'late-finish'; strength: number; endHour: number }
+  | { kind: 'early-start'; strength: number; startHour: number }
+  | { kind: 'return'; strength: number; daysSince: number }
+  | { kind: 'streak'; strength: number; days: number }
+  | { kind: 'milestone'; strength: number; hours: number }
+  | { kind: 'first-session'; strength: number; shareOfLifetime: number }
   | {
-      kind: "bounced-from";
+      kind: 'bounced-from';
       strength: number;
       appid: number;
       name: string;
       minutes: number;
     }
-  | { kind: "moved-on-to"; strength: number; appid: number; name: string }
-  | { kind: "completed-and-back"; strength: number; total: number }
-  | { kind: "nearly-complete"; strength: number; remaining: number; total: number }
+  | { kind: 'moved-on-to'; strength: number; appid: number; name: string }
+  | { kind: 'completed-and-back'; strength: number; total: number }
+  | { kind: 'nearly-complete'; strength: number; remaining: number; total: number }
   | {
-      kind: "unlocks";
+      kind: 'unlocks';
       strength: number;
       count: number;
       /** Lowest global percent among them, or null when none is polled. */
       rarestPercent: number | null;
     }
-  | { kind: "usual-slot"; strength: number; slot: LocalSlot; rank: number }
-  | { kind: "unusual-slot"; strength: number; slot: LocalSlot }
-  | { kind: "shape"; strength: number; slot: LocalSlot; durationMinutes: number };
+  | { kind: 'usual-slot'; strength: number; slot: LocalSlot; rank: number }
+  | { kind: 'unusual-slot'; strength: number; slot: LocalSlot }
+  | { kind: 'shape'; strength: number; slot: LocalSlot; durationMinutes: number };
 
-export type SteamSessionBeatKind = SteamSessionBeat["kind"];
+export type SteamSessionBeatKind = SteamSessionBeat['kind'];
 
 export interface BeatSession {
   appid: number;
@@ -163,8 +163,7 @@ export function isBlipSession(s: SessionSpan): boolean {
   // An open row is a sitting still in progress, not a flicker that closed.
   if (s.endedAt === null) return false;
   return (
-    sessionDurationMinutes({ startedAt: s.startedAt, endedAt: s.endedAt }) <
-    SESSION_MIN_MINUTES
+    sessionDurationMinutes({ startedAt: s.startedAt, endedAt: s.endedAt }) < SESSION_MIN_MINUTES
   );
 }
 
@@ -173,13 +172,8 @@ export function excludeBlipSessions<T extends SessionSpan>(rows: readonly T[]): 
   return rows.filter((r) => !isBlipSession(r));
 }
 
-export function sessionDurationMinutes(
-  s: Pick<BeatSession, "startedAt" | "endedAt">
-): number {
-  return Math.max(
-    0,
-    Math.round((s.endedAt.getTime() - s.startedAt.getTime()) / MINUTE_MS)
-  );
+export function sessionDurationMinutes(s: Pick<BeatSession, 'startedAt' | 'endedAt'>): number {
+  return Math.max(0, Math.round((s.endedAt.getTime() - s.startedAt.getTime()) / MINUTE_MS));
 }
 
 function clamp01(n: number): number {
@@ -205,19 +199,19 @@ function isSame(a: BeatSession, b: BeatSession): boolean {
 
 /** Owner-local calendar day as a UTC day index, for counting distinct days. */
 function localDayIndex(at: Date, timeZone: string): number {
-  const parts = new Intl.DateTimeFormat("en-CA", {
+  const parts = new Intl.DateTimeFormat('en-CA', {
     timeZone,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
   }).formatToParts(at);
   let y = 0;
   let m = 1;
   let d = 1;
   for (const p of parts) {
-    if (p.type === "year") y = Number(p.value);
-    else if (p.type === "month") m = Number(p.value);
-    else if (p.type === "day") d = Number(p.value);
+    if (p.type === 'year') y = Number(p.value);
+    else if (p.type === 'month') m = Number(p.value);
+    else if (p.type === 'day') d = Number(p.value);
   }
   return Math.floor(Date.UTC(y, m - 1, d) / DAY_MS);
 }
@@ -232,14 +226,14 @@ function longestInGame(ctx: SessionBeatContext): SteamSessionBeat | null {
     // Longest ever, scaled by how far above the game's median it sits.
     const ratio = mid > 0 ? mine / mid : 2;
     return {
-      kind: "longest-in-game",
+      kind: 'longest-in-game',
       strength: clamp01(0.7 + 0.1 * Math.min(3, Math.log2(Math.max(1, ratio)))),
       rank,
       of: durations.length,
     };
   }
   if (rank <= BEAT_USUAL_SLOT_MAX_RANK && durations.length >= BEAT_WINDOW_MIN_SESSIONS) {
-    return { kind: "longest-in-game", strength: 0.5, rank, of: durations.length };
+    return { kind: 'longest-in-game', strength: 0.5, rank, of: durations.length };
   }
   return null;
 }
@@ -256,7 +250,7 @@ function longestInWindow(ctx: SessionBeatContext): SteamSessionBeat | null {
     return d > mine || (d === mine && s.startedAt.getTime() > myStart);
   });
   if (longer) return null;
-  return { kind: "longest-in-window", strength: 0.85, of: ctx.windowSessions.length };
+  return { kind: 'longest-in-window', strength: 0.85, of: ctx.windowSessions.length };
 }
 
 function clockBeats(ctx: SessionBeatContext): SteamSessionBeat[] {
@@ -274,16 +268,13 @@ function clockBeats(ctx: SessionBeatContext): SteamSessionBeat[] {
     sessionDurationMinutes(ctx.session) >= BEAT_LATE_FINISH_MIN_MINUTES
   ) {
     out.push({
-      kind: "late-finish",
+      kind: 'late-finish',
       strength: 0.55 + 0.05 * end.hour,
       endHour: end.hour,
     });
   }
-  if (
-    start.hour < BEAT_EARLY_START_BEFORE_HOUR &&
-    start.hour >= BEAT_LATE_FINISH_BEFORE_HOUR
-  ) {
-    out.push({ kind: "early-start", strength: 0.4, startHour: start.hour });
+  if (start.hour < BEAT_EARLY_START_BEFORE_HOUR && start.hour >= BEAT_LATE_FINISH_BEFORE_HOUR) {
+    out.push({ kind: 'early-start', strength: 0.4, startHour: start.hour });
   }
   return out;
 }
@@ -300,7 +291,7 @@ function returnBeat(ctx: SessionBeatContext): SteamSessionBeat | null {
   if (daysSince < BEAT_RETURN_MIN_DAYS) return null;
   // log10(14) ≈ 1.15 → 0.55; a year → 0.83.
   return {
-    kind: "return",
+    kind: 'return',
     strength: clamp01(0.4 + 0.2 * (Math.log10(daysSince) - 0.4)),
     daysSince,
   };
@@ -317,7 +308,7 @@ function streakBeat(ctx: SessionBeatContext): SteamSessionBeat | null {
   for (let d = today; days.has(d); d -= 1) run += 1;
   if (run < BEAT_STREAK_MIN_DAYS) return null;
   return {
-    kind: "streak",
+    kind: 'streak',
     strength: clamp01(0.5 + 0.08 * (run - BEAT_STREAK_MIN_DAYS)),
     days: run,
   };
@@ -334,7 +325,7 @@ function milestoneBeat(ctx: SessionBeatContext): SteamSessionBeat | null {
   if (crossed === null) return null;
   // Rounder marks weigh more: 10 h → 0.55, 100 h → 0.75, 1000 h → 0.95.
   return {
-    kind: "milestone",
+    kind: 'milestone',
     strength: clamp01(0.35 + 0.2 * Math.log10(crossed)),
     hours: crossed,
   };
@@ -345,7 +336,7 @@ function firstSessionBeat(ctx: SessionBeatContext): SteamSessionBeat | null {
   if (ctx.playtimeForeverMinutes <= 0) return null;
   const share = sessionDurationMinutes(ctx.session) / ctx.playtimeForeverMinutes;
   if (share < BEAT_FIRST_SESSION_MIN_SHARE) return null;
-  return { kind: "first-session", strength: 0.8, shareOfLifetime: Math.min(1, share) };
+  return { kind: 'first-session', strength: 0.8, shareOfLifetime: Math.min(1, share) };
 }
 
 function neighbourBeats(ctx: SessionBeatContext): SteamSessionBeat[] {
@@ -354,7 +345,7 @@ function neighbourBeats(ctx: SessionBeatContext): SteamSessionBeat[] {
     const minutes = sessionDurationMinutes(ctx.before);
     if (minutes <= BEAT_BOUNCE_MAX_MINUTES) {
       out.push({
-        kind: "bounced-from",
+        kind: 'bounced-from',
         strength: 0.35,
         appid: ctx.before.appid,
         name: ctx.before.name,
@@ -364,7 +355,7 @@ function neighbourBeats(ctx: SessionBeatContext): SteamSessionBeat[] {
   }
   if (ctx.after && ctx.after.appid !== ctx.session.appid) {
     out.push({
-      kind: "moved-on-to",
+      kind: 'moved-on-to',
       strength: 0.3,
       appid: ctx.after.appid,
       name: ctx.after.name,
@@ -380,11 +371,11 @@ function completionBeat(ctx: SessionBeatContext): SteamSessionBeat | null {
     // Every achievement earned and the owner is still here — the game has
     // outlived its checklist. Chip strength, not hero: it is true of every
     // session of the game from then on, so it cannot be the headline each time.
-    return { kind: "completed-and-back", strength: 0.45, total: c.total };
+    return { kind: 'completed-and-back', strength: 0.45, total: c.total };
   }
   const remaining = c.total - c.unlocked;
   if (remaining <= 3) {
-    return { kind: "nearly-complete", strength: 0.45, remaining, total: c.total };
+    return { kind: 'nearly-complete', strength: 0.45, remaining, total: c.total };
   }
   return null;
 }
@@ -402,7 +393,7 @@ function unlockBeat(ctx: SessionBeatContext): SteamSessionBeat | null {
   if (rarest !== null && rarest < BEAT_RARE_UNLOCK_PERCENT) {
     strength += rarest < 1 ? 0.3 : 0.2;
   }
-  return { kind: "unlocks", strength: clamp01(strength), count, rarestPercent: rarest };
+  return { kind: 'unlocks', strength: clamp01(strength), count, rarestPercent: rarest };
 }
 
 function slotBeats(ctx: SessionBeatContext): SteamSessionBeat[] {
@@ -411,7 +402,7 @@ function slotBeats(ctx: SessionBeatContext): SteamSessionBeat[] {
   const slot = localSlot(ctx.session.startedAt, ctx.timeZone);
   const rank = hourMatrixCellRank(ctx.hourMatrix, slot);
   if (rank <= BEAT_USUAL_SLOT_MAX_RANK) {
-    return [{ kind: "usual-slot", strength: 0.25, slot, rank }];
+    return [{ kind: 'usual-slot', strength: 0.25, slot, rank }];
   }
   if (hourMatrixFilledCells(ctx.hourMatrix) < BEAT_UNUSUAL_SLOT_MIN_CELLS) return [];
   // The matrix includes this session, so the start cell was empty before it
@@ -419,11 +410,10 @@ function slotBeats(ctx: SessionBeatContext): SteamSessionBeat[] {
   // hour — the minutes from the start up to the next hour boundary, or the
   // whole session if it ends sooner.
   const startMs = ctx.session.startedAt.getTime();
-  const toBoundary =
-    (Math.floor(startMs / HOUR_MS) * HOUR_MS + HOUR_MS - startMs) / MINUTE_MS;
+  const toBoundary = (Math.floor(startMs / HOUR_MS) * HOUR_MS + HOUR_MS - startMs) / MINUTE_MS;
   const own = Math.round(Math.min(sessionDurationMinutes(ctx.session), toBoundary));
   const cell = ctx.hourMatrix[slot.weekday]?.[slot.hour] ?? 0;
-  if (cell - own <= 0) return [{ kind: "unusual-slot", strength: 0.35, slot }];
+  if (cell - own <= 0) return [{ kind: 'unusual-slot', strength: 0.35, slot }];
   return [];
 }
 
@@ -433,13 +423,13 @@ function slotBeats(ctx: SessionBeatContext): SteamSessionBeat[] {
  * share — waits for the row to close; these are known the moment it opens.
  */
 export const LIVE_SESSION_BEAT_KINDS: ReadonlySet<SteamSessionBeatKind> = new Set([
-  "return",
-  "streak",
-  "bounced-from",
-  "completed-and-back",
-  "nearly-complete",
-  "usual-slot",
-  "unusual-slot",
+  'return',
+  'streak',
+  'bounced-from',
+  'completed-and-back',
+  'nearly-complete',
+  'usual-slot',
+  'unusual-slot',
 ]);
 
 /**
@@ -475,7 +465,7 @@ export function selectSessionBeats(ctx: SessionBeatContext): SteamSessionBeat[] 
   for (const b of slotBeats(ctx)) push(b);
   beats.sort((a, b) => b.strength - a.strength);
   beats.push({
-    kind: "shape",
+    kind: 'shape',
     strength: 0.1,
     slot: localSlot(ctx.session.startedAt, ctx.timeZone),
     durationMinutes: sessionDurationMinutes(ctx.session),

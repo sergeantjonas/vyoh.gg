@@ -13,7 +13,7 @@
 // instead of bouncing Steam → LoL → Steam. The Ahri chapter sits above
 // this list as a structural anchor, hardcoded in `routes/index.tsx`.
 
-import { ageBucketFromDaysSince } from "./age-bucket.ts";
+import { ageBucketFromDaysSince } from './age-bucket.ts';
 import type {
   LolFavoriteChampionStats,
   LolHiatusReturnStats,
@@ -31,7 +31,7 @@ import type {
   SteamLaunchDriftStats,
   SteamMomentChapterDescriptor,
   SteamSessionMomentStats,
-} from "./recap-chapter.ts";
+} from './recap-chapter.ts';
 
 /** Recency half-life for the exp-decay weight. Calibrated to the arc note —
  *  a 14d window means anything inside the chronotype "this season" bucket
@@ -85,7 +85,7 @@ const DEFAULT_OPTIONS: Required<RecapSelectionOptions> = {
 export function recapScore(baseSignal: number, daysSince: number): number {
   if (!Number.isFinite(baseSignal) || !Number.isFinite(daysSince)) {
     throw new Error(
-      `recapScore: non-finite input (baseSignal=${baseSignal}, daysSince=${daysSince})`
+      `recapScore: non-finite input (baseSignal=${baseSignal}, daysSince=${daysSince})`,
     );
   }
   const effectiveDays = Math.max(0, daysSince);
@@ -98,7 +98,7 @@ export function recapScore(baseSignal: number, daysSince: number): number {
  *  off-meta boost, floor, and cap uniformly. */
 export type RecapCandidate =
   | {
-      kind: "steam-subject";
+      kind: 'steam-subject';
       slug: string;
       appid: number;
       name: string;
@@ -108,9 +108,9 @@ export type RecapCandidate =
       framing?: RecapChapterFraming | null;
     }
   | {
-      kind: "lol-moment";
+      kind: 'lol-moment';
       slug: string;
-      momentType: LolMomentChapterDescriptor["momentType"];
+      momentType: LolMomentChapterDescriptor['momentType'];
       baseSignal: number;
       daysSince: number;
       matchId?: string | null;
@@ -127,9 +127,9 @@ export type RecapCandidate =
       framing?: RecapChapterFraming | null;
     }
   | {
-      kind: "steam-moment";
+      kind: 'steam-moment';
       slug: string;
-      momentType: SteamMomentChapterDescriptor["momentType"];
+      momentType: SteamMomentChapterDescriptor['momentType'];
       appid: number;
       name: string;
       baseSignal: number;
@@ -156,9 +156,9 @@ function scoreCandidate(c: RecapCandidate, offMetaBoost: number): ScoredCandidat
 function toDescriptor({ candidate, score }: ScoredCandidate): RecapChapterDescriptor {
   const ageBucket = ageBucketFromDaysSince(Math.max(0, candidate.daysSince));
   const framing = candidate.framing ?? null;
-  if (candidate.kind === "steam-subject") {
+  if (candidate.kind === 'steam-subject') {
     return {
-      kind: "steam-subject",
+      kind: 'steam-subject',
       slug: candidate.slug,
       appid: candidate.appid,
       name: candidate.name,
@@ -168,9 +168,9 @@ function toDescriptor({ candidate, score }: ScoredCandidate): RecapChapterDescri
       framing,
     };
   }
-  if (candidate.kind === "lol-moment") {
+  if (candidate.kind === 'lol-moment') {
     return {
-      kind: "lol-moment",
+      kind: 'lol-moment',
       slug: candidate.slug,
       momentType: candidate.momentType,
       score,
@@ -190,7 +190,7 @@ function toDescriptor({ candidate, score }: ScoredCandidate): RecapChapterDescri
     };
   }
   return {
-    kind: "steam-moment",
+    kind: 'steam-moment',
     slug: candidate.slug,
     momentType: candidate.momentType,
     score,
@@ -218,7 +218,7 @@ function toDescriptor({ candidate, score }: ScoredCandidate): RecapChapterDescri
  */
 export function selectChapters(
   candidates: RecapCandidate[],
-  options: RecapSelectionOptions = {}
+  options: RecapSelectionOptions = {},
 ): RecapChapterDescriptor[] {
   const opts = { ...DEFAULT_OPTIONS, ...options };
   const scored = candidates
@@ -229,12 +229,12 @@ export function selectChapters(
       return a.candidate.daysSince - b.candidate.daysSince;
     });
 
-  const keep = (kind: RecapCandidate["kind"], cap: number) =>
+  const keep = (kind: RecapCandidate['kind'], cap: number) =>
     scored.filter((s) => s.candidate.kind === kind).slice(0, cap);
 
   return [
-    ...keep("lol-moment", opts.lolMomentCap),
-    ...keep("steam-subject", opts.steamSubjectCap),
-    ...keep("steam-moment", opts.steamMomentCap),
+    ...keep('lol-moment', opts.lolMomentCap),
+    ...keep('steam-subject', opts.steamSubjectCap),
+    ...keep('steam-moment', opts.steamMomentCap),
   ].map(toDescriptor);
 }

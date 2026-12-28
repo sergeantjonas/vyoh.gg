@@ -1,13 +1,13 @@
-import { Link } from "@tanstack/react-router";
-import { FactCard } from "./_shared/fact-card";
-import { FactCardData } from "./_shared/fact-card-data";
-import { RecentSessionRows } from "./sessions/recent-session-rows";
-import { headlineFor, liveHeadlineFor } from "./sessions/session-copy";
-import { SessionDayStrip } from "./sessions/session-day-strip";
-import { useElapsedMinutes } from "./sessions/use-elapsed-minutes";
-import { useSteamSessions } from "./sessions/use-sessions";
+import { Link } from '@tanstack/react-router';
+import { FactCard } from './_shared/fact-card';
+import { FactCardData } from './_shared/fact-card-data';
+import { RecentSessionRows } from './sessions/recent-session-rows';
+import { headlineFor, liveHeadlineFor } from './sessions/session-copy';
+import { SessionDayStrip } from './sessions/session-day-strip';
+import { useElapsedMinutes } from './sessions/use-elapsed-minutes';
+import { useSteamSessions } from './sessions/use-sessions';
 
-const TITLE = "Last session";
+const TITLE = 'Last session';
 /** Enough weeks for a quiet month to still produce a session, cheap enough to fetch for a chip. */
 const CHIP_WEEKS = 4;
 const CHIP_DAYS = CHIP_WEEKS * 7;
@@ -21,10 +21,7 @@ const ROW_LIMIT = 5;
 export function LastSessionChip() {
   const query = useSteamSessions(CHIP_WEEKS);
   const live = query.data?.live ?? null;
-  const elapsed = useElapsedMinutes(
-    live?.startedAt ?? null,
-    query.data?.window.to ?? null
-  );
+  const elapsed = useElapsedMinutes(live?.startedAt ?? null, query.data?.window.to ?? null);
 
   return (
     <FactCardData
@@ -39,7 +36,7 @@ export function LastSessionChip() {
       {(data) => {
         const latest = data.sessions[0];
         const headline = data.live
-          ? liveHeadlineFor(data.live, elapsed, "named", data.sessions, CHIP_WEEKS)
+          ? liveHeadlineFor(data.live, elapsed, 'named', data.sessions, CHIP_WEEKS)
           : latest
             ? headlineFor(latest)
             : null;
@@ -47,11 +44,11 @@ export function LastSessionChip() {
         if (!headline || !game) return null;
         return (
           <FactCard
-            title={data.live ? "Now playing" : TITLE}
+            title={data.live ? 'Now playing' : TITLE}
             metric={data.window.sessionCount}
-            metricLabel={{ singular: "session", plural: "sessions" }}
+            metricLabel={{ singular: 'session', plural: 'sessions' }}
             verdict={headline.sentence}
-            prescription={headline.chips.join(" · ") || undefined}
+            prescription={headline.chips.join(' · ') || undefined}
             evidenceFills
             evidence={
               <div className="flex flex-1 flex-col gap-3 text-xs">

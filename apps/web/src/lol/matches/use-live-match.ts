@@ -1,9 +1,9 @@
-import { queryOptions, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { LiveGameEvent, LiveMatch, LolAccount } from "@vyoh/shared";
-import { useEffect, useRef } from "react";
+import { queryOptions, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { LiveGameEvent, LiveMatch, LolAccount } from '@vyoh/shared';
+import { useEffect, useRef } from 'react';
 
-import { API_URL } from "@/lib/api-url";
-import { HttpError } from "@/lib/http-error";
+import { API_URL } from '@/lib/api-url';
+import { HttpError } from '@/lib/http-error';
 
 type LiveGameEventCallbacks = {
   onGameStarted?: (event: LiveGameEvent) => void;
@@ -24,7 +24,7 @@ async function fetchLiveGame(account: LolAccount): Promise<LiveMatch | null> {
 }
 
 export function liveGameQueryKey(account: LolAccount | undefined) {
-  return ["lol", "live", account?.region, account?.gameName, account?.tagLine] as const;
+  return ['lol', 'live', account?.region, account?.gameName, account?.tagLine] as const;
 }
 
 /**
@@ -42,7 +42,7 @@ export function liveGameQueryOptions(account: LolAccount | undefined) {
   return queryOptions({
     queryKey: liveGameQueryKey(account),
     queryFn: (): Promise<LiveMatch | null> => {
-      if (!account) throw new Error("No account");
+      if (!account) throw new Error('No account');
       return fetchLiveGame(account);
     },
     enabled: account !== undefined,
@@ -52,7 +52,7 @@ export function liveGameQueryOptions(account: LolAccount | undefined) {
 
 export function useLiveGame(
   account: LolAccount | undefined,
-  options?: { refetchIntervalMs?: number }
+  options?: { refetchIntervalMs?: number },
 ) {
   return useQuery({
     ...liveGameQueryOptions(account),
@@ -66,7 +66,7 @@ export function useLiveGame(
 // through a ref so changing their identity doesn't tear down the EventSource.
 export function useLiveGameEvents(
   account: LolAccount | undefined,
-  callbacks?: LiveGameEventCallbacks
+  callbacks?: LiveGameEventCallbacks,
 ): void {
   const queryClient = useQueryClient();
   const callbacksRef = useRef(callbacks);
@@ -77,7 +77,7 @@ export function useLiveGameEvents(
 
   useEffect(() => {
     if (!region || !gameName || !tagLine) return;
-    const acc: LolAccount = { region, gameName, tagLine, slug: "" };
+    const acc: LolAccount = { region, gameName, tagLine, slug: '' };
 
     const url = `${summonerBase(acc)}/live/events`;
     const source = new EventSource(url);
@@ -87,22 +87,22 @@ export function useLiveGameEvents(
       try {
         const payload = JSON.parse(e.data) as LiveGameEvent;
         if (import.meta.env.DEV) {
-          console.debug("[live] event", payload.type, payload.puuid);
+          console.debug('[live] event', payload.type, payload.puuid);
         }
-        if (payload.type === "game-started") {
+        if (payload.type === 'game-started') {
           callbacksRef.current?.onGameStarted?.(payload);
-        } else if (payload.type === "game-ended") {
+        } else if (payload.type === 'game-ended') {
           callbacksRef.current?.onGameEnded?.(payload);
         }
       } catch (err) {
-        console.warn("[live] failed to parse event payload", err);
+        console.warn('[live] failed to parse event payload', err);
       }
     };
 
-    source.addEventListener("live-game-updated", onEvent);
+    source.addEventListener('live-game-updated', onEvent);
 
     return () => {
-      source.removeEventListener("live-game-updated", onEvent);
+      source.removeEventListener('live-game-updated', onEvent);
       source.close();
     };
   }, [region, gameName, tagLine, queryClient]);

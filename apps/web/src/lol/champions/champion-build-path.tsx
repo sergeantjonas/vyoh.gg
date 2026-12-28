@@ -1,13 +1,13 @@
-import { TOOLTIP_CONTENT_COMPACT } from "@/lib/tooltip";
-import { cn } from "@/lib/utils";
-import { useAccountFromSlug } from "@/lol/_shared/account/use-account-from-slug";
-import { ItemIcon } from "@/lol/_shared/assets/item-icon";
-import { ConclusionCard } from "@/lol/_shared/ui/conclusion-card";
-import { useChampionBuildFlow } from "@/lol/champions/use-champion-build-flow";
-import { useItems } from "@/lol/matches/use-items";
-import * as TooltipPrimitive from "@radix-ui/react-tooltip";
-import type { ChampionBuildFlowEntry } from "@vyoh/shared";
-import { useMemo } from "react";
+import { TOOLTIP_CONTENT_COMPACT } from '@/lib/tooltip';
+import { cn } from '@/lib/utils';
+import { useAccountFromSlug } from '@/lol/_shared/account/use-account-from-slug';
+import { ItemIcon } from '@/lol/_shared/assets/item-icon';
+import { ConclusionCard } from '@/lol/_shared/ui/conclusion-card';
+import { useChampionBuildFlow } from '@/lol/champions/use-champion-build-flow';
+import { useItems } from '@/lol/matches/use-items';
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import type { ChampionBuildFlowEntry } from '@vyoh/shared';
+import { useMemo } from 'react';
 
 const MIN_ENTRIES = 5;
 const MAX_STEPS = 3;
@@ -15,11 +15,11 @@ const MAX_PATHS = 5;
 const MIN_PATH_GAMES = 2;
 const LIFT_THRESHOLD = 0.05;
 
-const WIN_COLOR = "rgb(52, 211, 153)";
-const LOSS_COLOR = "rgb(244, 63, 94)";
-const NEUTRAL_COLOR = "rgb(161, 161, 170)";
+const WIN_COLOR = 'rgb(52, 211, 153)';
+const LOSS_COLOR = 'rgb(244, 63, 94)';
+const NEUTRAL_COLOR = 'rgb(161, 161, 170)';
 
-const TOOLTIP_CLASS = cn(TOOLTIP_CONTENT_COMPACT, "max-w-xs px-3 py-2");
+const TOOLTIP_CLASS = cn(TOOLTIP_CONTENT_COMPACT, 'max-w-xs px-3 py-2');
 
 interface BuildPath {
   items: number[];
@@ -42,7 +42,7 @@ function groupPaths(entries: ChampionBuildFlowEntry[]): PathGroups {
     if (items.length === 0) continue;
     totalGames += 1;
     if (entry.win) totalWins += 1;
-    const key = items.join(">");
+    const key = items.join('>');
     const existing = map.get(key);
     if (existing) {
       existing.games += 1;
@@ -88,13 +88,10 @@ function PathRow({
   const showDelta = hasSignal && Math.abs(delta) >= LIFT_THRESHOLD;
   const barWidth = topGames === 0 ? 0 : (path.games / topGames) * 100;
 
-  const slots: Array<{ itemId: number | null }> = Array.from(
-    { length: MAX_STEPS },
-    (_, i) => ({
-      itemId: path.items[i] ?? null,
-    })
-  );
-  const labelText = path.items.map((id) => nameForItem(id)).join(" → ");
+  const slots: Array<{ itemId: number | null }> = Array.from({ length: MAX_STEPS }, (_, i) => ({
+    itemId: path.items[i] ?? null,
+  }));
+  const labelText = path.items.map((id) => nameForItem(id)).join(' → ');
 
   return (
     <TooltipPrimitive.Root delayDuration={120}>
@@ -123,8 +120,8 @@ function PathRow({
                     aria-hidden="true"
                     className={
                       slot.itemId !== null
-                        ? "text-muted-foreground/40 text-[10px]"
-                        : "text-transparent text-[10px]"
+                        ? 'text-muted-foreground/40 text-[10px]'
+                        : 'text-transparent text-[10px]'
                     }
                   >
                     →
@@ -132,7 +129,7 @@ function PathRow({
                 ) : null}
                 {slot.itemId !== null ? (
                   <ItemIcon
-                    iconUrl={iconForItem(slot.itemId) ?? ""}
+                    iconUrl={iconForItem(slot.itemId) ?? ''}
                     alt={nameForItem(slot.itemId)}
                     className="size-8 rounded-sm"
                   />
@@ -148,14 +145,14 @@ function PathRow({
           <div className="relative z-10 flex shrink-0 items-baseline gap-2 font-mono text-[11px] tabular-nums">
             <span className="text-muted-foreground">
               {path.games}
-              {path.games === 1 ? " game" : " games"}
+              {path.games === 1 ? ' game' : ' games'}
             </span>
             {hasSignal ? (
               <>
                 <span style={{ color }}>{Math.round(wr * 100)}%</span>
                 {showDelta ? (
                   <span style={{ color }} className="text-[10px]">
-                    {delta > 0 ? "+" : ""}
+                    {delta > 0 ? '+' : ''}
                     {Math.round(delta * 100)}%
                   </span>
                 ) : null}
@@ -168,8 +165,8 @@ function PathRow({
         <TooltipPrimitive.Content side="top" sideOffset={6} className={TOOLTIP_CLASS}>
           <span className="font-semibold">{labelText}</span>
           <div className="mt-0.5 text-muted-foreground">
-            {path.games} {path.games === 1 ? "game" : "games"} · {path.wins}W{" "}
-            {path.games - path.wins}L{hasSignal ? ` · ${Math.round(wr * 100)}% WR` : ""}
+            {path.games} {path.games === 1 ? 'game' : 'games'} · {path.wins}W{' '}
+            {path.games - path.wins}L{hasSignal ? ` · ${Math.round(wr * 100)}% WR` : ''}
           </div>
         </TooltipPrimitive.Content>
       </TooltipPrimitive.Portal>
@@ -222,11 +219,11 @@ export function ChampionBuildPath({
   if (top && top.games >= MIN_PATH_GAMES) {
     const path = top.items.map((id) => nameForItem(id));
     verdict = `Most-built path on ${path.length} ${
-      path.length === 1 ? "item" : "items"
-    }: ${path.join(" → ")} (${top.games} ${top.games === 1 ? "game" : "games"}).`;
+      path.length === 1 ? 'item' : 'items'
+    }: ${path.join(' → ')} (${top.games} ${top.games === 1 ? 'game' : 'games'}).`;
   } else {
     verdict = `Builds vary — no item sequence has repeated across ${groups.totalGames} ${
-      groups.totalGames === 1 ? "game" : "games"
+      groups.totalGames === 1 ? 'game' : 'games'
     }.`;
   }
 
@@ -241,7 +238,7 @@ export function ChampionBuildPath({
         <div className="flex flex-col gap-1.5">
           {topPaths.map((p) => (
             <PathRow
-              key={p.items.join(">")}
+              key={p.items.join('>')}
               path={p}
               topGames={topGames}
               baselineWR={groups.baselineWR}
@@ -251,8 +248,8 @@ export function ChampionBuildPath({
           ))}
           {remaining.length > 0 ? (
             <div className="pt-1 text-[10px] text-muted-foreground/60">
-              {remainingGames} {remainingGames === 1 ? "game" : "games"} across{" "}
-              {remaining.length} other {remaining.length === 1 ? "build" : "builds"}.
+              {remainingGames} {remainingGames === 1 ? 'game' : 'games'} across {remaining.length}{' '}
+              other {remaining.length === 1 ? 'build' : 'builds'}.
             </div>
           ) : null}
         </div>

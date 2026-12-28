@@ -1,9 +1,9 @@
-import { SectionTitle } from "@/components/ui/section-title";
+import { SectionTitle } from '@/components/ui/section-title';
 
-import { ChipBand } from "./chip-band";
-import { PickUpNextCard } from "./pick-up-next-card";
-import { SleepingGenreCard } from "./sleeping-genre-card";
-import { WorthReopeningCard } from "./worth-reopening-card";
+import { ChipBand } from './chip-band';
+import { PickUpNextCard } from './pick-up-next-card';
+import { SleepingGenreCard } from './sleeping-genre-card';
+import { WorthReopeningCard } from './worth-reopening-card';
 
 // The turn between the two halves, and the only part of the page that asks for
 // something back. Position does the bridging — the Portrait establishes what

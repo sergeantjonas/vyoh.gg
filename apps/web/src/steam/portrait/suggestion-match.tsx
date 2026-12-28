@@ -1,7 +1,7 @@
-import { Link } from "@tanstack/react-router";
-import type { SteamPortraitSuggestion } from "@vyoh/shared";
+import { Link } from '@tanstack/react-router';
+import type { SteamPortraitSuggestion } from '@vyoh/shared';
 
-import { genreSentence } from "./genre-sentence";
+import { genreSentence } from './genre-sentence';
 
 /**
  * The genres behind a suggestion and what they're worth: `"Souls-like, Action
@@ -24,7 +24,7 @@ export function describeGenres(suggestion: SteamPortraitSuggestion): string {
 export function describeCoverage(suggestion: SteamPortraitSuggestion): string {
   const { matched, genreCount } = suggestion;
   return matched.length === genreCount
-    ? "Every genre it carries is one you play"
+    ? 'Every genre it carries is one you play'
     : `${matched.length} of its ${genreCount} genres are ones you play`;
 }
 

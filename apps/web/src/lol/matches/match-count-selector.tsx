@@ -1,5 +1,5 @@
-import { cn } from "@/lib/utils";
-import { m } from "motion/react";
+import { cn } from '@/lib/utils';
+import { m } from 'motion/react';
 
 export const MAX_COUNT = 100;
 const PRESETS = [20, 50, MAX_COUNT] as const;
@@ -44,8 +44,8 @@ export function MatchCountSelector({
             key={opt}
             onClick={() => onChange(opt)}
             className={cn(
-              "relative cursor-pointer rounded px-2.5 py-1 text-xs font-medium transition-colors",
-              active ? "text-foreground" : "text-muted-foreground hover:text-foreground"
+              'relative cursor-pointer rounded px-2.5 py-1 text-xs font-medium transition-colors',
+              active ? 'text-foreground' : 'text-muted-foreground hover:text-foreground',
             )}
           >
             <span className="relative z-10">{label}</span>
@@ -53,7 +53,7 @@ export function MatchCountSelector({
               <m.div
                 layoutId={layoutId}
                 className="absolute inset-0 rounded bg-gradient-to-br from-foreground/10 to-foreground/5 ring-1 ring-foreground/10"
-                transition={{ type: "spring", stiffness: 500, damping: 35 }}
+                transition={{ type: 'spring', stiffness: 500, damping: 35 }}
               />
             )}
           </button>

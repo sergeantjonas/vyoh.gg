@@ -1,15 +1,15 @@
-import { cn } from "@/lib/utils";
+import { cn } from '@/lib/utils';
 import {
   makeHeroFallbackHandlers,
   steamLibraryHeroUrl,
   steamLibraryLogoUrl,
-} from "@/steam/_shared/steam-image";
-import { GameHeroTrailerPill } from "@/steam/game/game-hero-trailer-pill";
-import type { GameOrigin } from "@/steam/library/active-game-context";
-import { useActiveGame } from "@/steam/library/active-game-context";
-import type { SteamOwnedGame } from "@vyoh/shared";
-import { useReducedMotion } from "motion/react";
-import { type SyntheticEvent, useLayoutEffect, useRef, useState } from "react";
+} from '@/steam/_shared/steam-image';
+import { GameHeroTrailerPill } from '@/steam/game/game-hero-trailer-pill';
+import type { GameOrigin } from '@/steam/library/active-game-context';
+import { useActiveGame } from '@/steam/library/active-game-context';
+import type { SteamOwnedGame } from '@vyoh/shared';
+import { useReducedMotion } from 'motion/react';
+import { type SyntheticEvent, useLayoutEffect, useRef, useState } from 'react';
 
 // Panel hero block for `/steam/library/$appid`. Carries the hero img
 // (1920×620), dark gradient, logo wordmark (or text fallback), and the
@@ -77,7 +77,7 @@ export function GamePanelHero({
   useLayoutEffect(() => {
     if (!savedOrigin.current) {
       const o = originRectRef.current;
-      if (!o || o.appid !== appid || o.direction !== "forward") return;
+      if (!o || o.appid !== appid || o.direction !== 'forward') return;
       savedOrigin.current = o;
     }
     const origin = savedOrigin.current;
@@ -86,12 +86,12 @@ export function GamePanelHero({
     const el = heroRef.current;
     // Hide until the RAF fires so React's first paint at the destination
     // position doesn't flash before the animation starts.
-    el.style.visibility = "hidden";
+    el.style.visibility = 'hidden';
     let cancelled = false;
     const rafId = requestAnimationFrame(() => {
       if (cancelled) return;
       setOriginRect(null);
-      el.style.visibility = "";
+      el.style.visibility = '';
       const dr = el.getBoundingClientRect();
       const dx = origin.heroRect.left - dr.left;
       const dy = origin.heroRect.top - dr.top;
@@ -101,17 +101,17 @@ export function GamePanelHero({
         [
           {
             transform: `translate(${dx}px, ${dy}px) scaleX(${sx}) scaleY(${sy})`,
-            transformOrigin: "0 0",
+            transformOrigin: '0 0',
           },
-          { transform: "none", transformOrigin: "0 0" },
+          { transform: 'none', transformOrigin: '0 0' },
         ],
-        { duration: 550, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "none" }
+        { duration: 550, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'none' },
       );
     });
     return () => {
       cancelled = true;
       cancelAnimationFrame(rafId);
-      el.style.visibility = "";
+      el.style.visibility = '';
     };
   }, []);
 
@@ -141,8 +141,8 @@ export function GamePanelHero({
             // CSS-only `transform: scaleX(-1)` survives in the static DOM
             // but is stripped from view-transition snapshot pixels, so
             // the morph would animate between un-flipped frames.
-            "absolute inset-0 size-full object-cover transition-opacity duration-500 ease-out",
-            heroLoaded ? "opacity-100" : "opacity-0"
+            'absolute inset-0 size-full object-cover transition-opacity duration-500 ease-out',
+            heroLoaded ? 'opacity-100' : 'opacity-0',
           )}
         />
       )}
@@ -161,8 +161,8 @@ export function GamePanelHero({
           data-steam-game-logo={appid}
           style={{ viewTransitionName: `steam-game-${appid}-logo` }}
           className={cn(
-            "absolute bottom-4 left-4 h-1/3 max-w-[55%] object-contain object-bottom-left drop-shadow-lg transition-opacity duration-500 ease-out sm:bottom-6 sm:left-6",
-            logoLoaded ? "opacity-100" : "opacity-0"
+            'absolute bottom-4 left-4 h-1/3 max-w-[55%] object-contain object-bottom-left drop-shadow-lg transition-opacity duration-500 ease-out sm:bottom-6 sm:left-6',
+            logoLoaded ? 'opacity-100' : 'opacity-0',
           )}
         />
       )}

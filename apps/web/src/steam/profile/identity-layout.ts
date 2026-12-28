@@ -10,5 +10,5 @@
 // in both call sites, gated on `compact` (scroll state) + `isProfileIndex`.
 // The ids are namespaced (`steam-*`) so a future cross-section morph never
 // collides with the LoL keys (`lol-*`) in the DOM at the same instant.
-export const STEAM_IDENTITY_AVATAR_MORPH_ID = "steam-identity-avatar";
-export const STEAM_IDENTITY_NAME_MORPH_ID = "steam-identity-name";
+export const STEAM_IDENTITY_AVATAR_MORPH_ID = 'steam-identity-avatar';
+export const STEAM_IDENTITY_NAME_MORPH_ID = 'steam-identity-name';

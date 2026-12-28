@@ -1,13 +1,13 @@
-import { Injectable, Logger } from "@nestjs/common";
-import { Cron } from "@nestjs/schedule";
-import { OWNER_TIME_ZONE } from "@vyoh/shared";
-import type { OnListening } from "../../background/background-work.service";
-import { PrismaService } from "../../prisma/prisma.service";
-import { SyncJobRegistry } from "../../sync-jobs/sync-job-registry.service";
-import { SYNC_JOBS } from "../../sync-jobs/sync-jobs.catalog";
-import { SteamAchievementSchemaService } from "./achievement-schema.service";
+import { Injectable, Logger } from '@nestjs/common';
+import { Cron } from '@nestjs/schedule';
+import { OWNER_TIME_ZONE } from '@vyoh/shared';
+import type { OnListening } from '../../background/background-work.service';
+import { PrismaService } from '../../prisma/prisma.service';
+import { SyncJobRegistry } from '../../sync-jobs/sync-job-registry.service';
+import { SYNC_JOBS } from '../../sync-jobs/sync-jobs.catalog';
+import { SteamAchievementSchemaService } from './achievement-schema.service';
 
-const JOB = "steam-achievement-schema";
+const JOB = 'steam-achievement-schema';
 
 // Per-game achievement schemas rarely change, so each row wants refreshing
 // about weekly. That is expressed as an age rather than a weekly wall-clock
@@ -35,21 +35,21 @@ export class SteamAchievementSchemaPoller implements OnListening {
   constructor(
     private readonly prisma: PrismaService,
     private readonly service: SteamAchievementSchemaService,
-    private readonly jobs: SyncJobRegistry
+    private readonly jobs: SyncJobRegistry,
   ) {}
 
   async onListening(): Promise<void> {
     // Routed through the registry like the tick: the boot pass does the same
     // reconciliation, and it is the pass that actually runs on a machine that
     // is not alive at the cron's wall-clock hour.
-    await this.jobs.run(JOB, () => this.refreshDue("boot"));
+    await this.jobs.run(JOB, () => this.refreshDue('boot'));
   }
 
   // Daily at 05:00 Europe/Brussels, 30 min before the rarity tick so the two
   // never overlap. Was Sunday-only until 2026-08-06.
   @Cron(SYNC_JOBS[JOB].cron, { name: JOB, timeZone: OWNER_TIME_ZONE })
   async tick(): Promise<void> {
-    await this.jobs.run(JOB, () => this.refreshDue("tick"));
+    await this.jobs.run(JOB, () => this.refreshDue('tick'));
   }
 
   private async refreshDue(source: string): Promise<void> {
@@ -83,7 +83,7 @@ export class SteamAchievementSchemaPoller implements OnListening {
           { lastSchemaCheckedAt: { lt: new Date(Date.now() - SCHEMA_MAX_AGE_MS) } },
         ],
       },
-      orderBy: { lastSchemaCheckedAt: { sort: "asc", nulls: "first" } },
+      orderBy: { lastSchemaCheckedAt: { sort: 'asc', nulls: 'first' } },
       select: { appid: true },
       take: remaining,
     });

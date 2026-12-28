@@ -1,10 +1,10 @@
 export type MatchBaselineState =
   // 5+ games on this champion in this role — primary baseline
-  | "full"
+  | 'full'
   // Fewer than 5 role-specific games; baseline uses all roles for this champion
-  | "champion-only"
+  | 'champion-only'
   // No games on this champion at all
-  | "first-game";
+  | 'first-game';
 
 export interface MatchBaseline {
   state: MatchBaselineState;

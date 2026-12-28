@@ -1,21 +1,21 @@
-import { AppErrorFallback, ErrorBoundary } from "@/components/error-boundary";
-import { Loader } from "@/components/loader";
-import { RouteErrorFallback } from "@/components/route-error";
-import { HttpError } from "@/lib/http-error";
-import { reportError } from "@/lib/report-error";
-import { toastError } from "@/lib/toast";
-import { MutationCache, QueryCache, QueryClient } from "@tanstack/react-query";
-import { QueryClientProvider } from "@tanstack/react-query";
-import { createRouter } from "@tanstack/react-router";
-import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query";
-import { LazyMotion, MotionConfig, domMax } from "motion/react";
-import { StrictMode, Suspense, lazy } from "react";
-import { getNavigationType } from "./lib/navigation-type";
-import { emitRouteTransitionStart } from "./lib/route-transition-bus";
-import { mainScrollRef } from "./lib/scroll-container";
-import { routeTree } from "./routeTree.gen";
+import { AppErrorFallback, ErrorBoundary } from '@/components/error-boundary';
+import { Loader } from '@/components/loader';
+import { RouteErrorFallback } from '@/components/route-error';
+import { HttpError } from '@/lib/http-error';
+import { reportError } from '@/lib/report-error';
+import { toastError } from '@/lib/toast';
+import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { createRouter } from '@tanstack/react-router';
+import { setupRouterSsrQueryIntegration } from '@tanstack/react-router-ssr-query';
+import { LazyMotion, MotionConfig, domMax } from 'motion/react';
+import { StrictMode, Suspense, lazy } from 'react';
+import { getNavigationType } from './lib/navigation-type';
+import { emitRouteTransitionStart } from './lib/route-transition-bus';
+import { mainScrollRef } from './lib/scroll-container';
+import { routeTree } from './routeTree.gen';
 
-const Toaster = lazy(() => import("sonner").then((m) => ({ default: m.Toaster })));
+const Toaster = lazy(() => import('sonner').then((m) => ({ default: m.Toaster })));
 
 // Shown only when a loader is still running `defaultPendingMs` (1s) after a
 // navigation starts, so it is the slow path, not the normal one. Deliberately
@@ -95,10 +95,10 @@ export function getRouter() {
       // failure is usually filed under `query` rather than `route`.
       onError: (error, query) => {
         if (query.state.data !== undefined) {
-          void toastError(errorMessage(error, "Background refresh failed"));
+          void toastError(errorMessage(error, 'Background refresh failed'));
           return;
         }
-        if (isBrowserOnlyFailure(error)) reportError(error, "query");
+        if (isBrowserOnlyFailure(error)) reportError(error, 'query');
       },
     }),
     mutationCache: new MutationCache({
@@ -107,8 +107,8 @@ export function getRouter() {
       // by construction, and silence here means the owner believes they changed
       // something they did not.
       onError: (error) => {
-        reportError(error, "mutation");
-        void toastError(errorMessage(error, "Something went wrong"));
+        reportError(error, 'mutation');
+        void toastError(errorMessage(error, 'Something went wrong'));
       },
     }),
   });
@@ -147,7 +147,7 @@ export function getRouter() {
         </QueryClientProvider>
       </StrictMode>
     ),
-    defaultPreload: "intent",
+    defaultPreload: 'intent',
     defaultPreloadStaleTime: 0,
     // Every route gets the route-tier fallback, rather than each route file
     // opting in. Router escalates a rejected loader to the nearest
@@ -168,13 +168,12 @@ export function getRouter() {
         // intra-section (per-element morphs run alone — no parent group
         // size-morph competing for the eye).
         const isSlide =
-          Array.isArray(types) &&
-          (types.includes("slide-left") || types.includes("slide-right"));
+          Array.isArray(types) && (types.includes('slide-left') || types.includes('slide-right'));
         const needsShellAnim =
           isSlide ||
           (Array.isArray(types) &&
-            (types.includes("cross-section") || types.includes("account-swap")));
-        document.body.dataset.vtShell = needsShellAnim ? "on" : "off";
+            (types.includes('cross-section') || types.includes('account-swap')));
+        document.body.dataset.vtShell = needsShellAnim ? 'on' : 'off';
         // For slide types, reset `<main>` scrollTop BEFORE the OLD snapshot is
         // captured. If we don't, the new route's useScrollResetOnNav effect
         // fires AFTER OLD but BEFORE NEW snapshot — flipping the
@@ -212,7 +211,7 @@ export function getRouter() {
   return router;
 }
 
-declare module "@tanstack/react-router" {
+declare module '@tanstack/react-router' {
   interface Register {
     router: ReturnType<typeof getRouter>;
   }

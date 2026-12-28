@@ -2,8 +2,8 @@ import {
   type ReleasePrecision,
   type SteamUpcomingItem,
   classifyReleasePrecision,
-} from "@vyoh/shared";
-import { OWNER_TIME_ZONE } from "@vyoh/shared";
+} from '@vyoh/shared';
+import { OWNER_TIME_ZONE } from '@vyoh/shared';
 
 // Date-bucketing for the Upcoming view. Pure functions of
 // `(items, now)` — no network, no DB — so they're cheap to recompute on every
@@ -31,11 +31,11 @@ export interface CivilDate {
   day: number;
 }
 
-const BRUSSELS_PARTS = new Intl.DateTimeFormat("en-US", {
+const BRUSSELS_PARTS = new Intl.DateTimeFormat('en-US', {
   timeZone: OWNER_TIME_ZONE,
-  year: "numeric",
-  month: "numeric",
-  day: "numeric",
+  year: 'numeric',
+  month: 'numeric',
+  day: 'numeric',
 });
 
 /**
@@ -45,8 +45,8 @@ const BRUSSELS_PARTS = new Intl.DateTimeFormat("en-US", {
 export function brusselsCivilDate(now: Date): CivilDate {
   const parts = BRUSSELS_PARTS.formatToParts(now);
   const get = (type: string) =>
-    Number.parseInt(parts.find((p) => p.type === type)?.value ?? "", 10);
-  return { year: get("year"), month: get("month") - 1, day: get("day") };
+    Number.parseInt(parts.find((p) => p.type === type)?.value ?? '', 10);
+  return { year: get('year'), month: get('month') - 1, day: get('day') };
 }
 
 /**
@@ -130,7 +130,7 @@ export interface UpcomingBuckets {
 
 /** True when the title is already bought — a pre-order awaiting its launch. */
 export function isPreOrdered(item: SteamUpcomingItem): boolean {
-  return item.source === "owned";
+  return item.source === 'owned';
 }
 
 const RELEASE_SORT = (a: SteamUpcomingItem, b: SteamUpcomingItem) =>
@@ -152,12 +152,12 @@ export function groupUpcoming(items: SteamUpcomingItem[], now: Date): UpcomingBu
     const precision: ReleasePrecision | null = classifyReleasePrecision(item);
     if (precision === null) continue; // already released — out of scope
 
-    if (precision === "tba" || item.releaseDate === null) {
+    if (precision === 'tba' || item.releaseDate === null) {
       tba.push(item);
       continue;
     }
 
-    if (precision === "day") {
+    if (precision === 'day') {
       const daysUntil = daysUntilRelease(item.releaseDate, now);
       dayReleases.push({
         item,
@@ -168,7 +168,7 @@ export function groupUpcoming(items: SteamUpcomingItem[], now: Date): UpcomingBu
       continue;
     }
 
-    if (precision === "month" || precision === "quarter") {
+    if (precision === 'month' || precision === 'quarter') {
       const civil = utcCivilDate(item.releaseDate);
       const quarter = quarterOfMonth(civil.month);
       const key = monthOrdinal(civil.year, (quarter - 1) * 3);
@@ -188,7 +188,7 @@ export function groupUpcoming(items: SteamUpcomingItem[], now: Date): UpcomingBu
   dayReleases.sort((a, b) => (a.item.releaseDate ?? 0) - (b.item.releaseDate ?? 0));
 
   const quarterBands = [...quarterMap.values()].sort(
-    (a, b) => monthOrdinal(a.year, a.quarter) - monthOrdinal(b.year, b.quarter)
+    (a, b) => monthOrdinal(a.year, a.quarter) - monthOrdinal(b.year, b.quarter),
   );
   for (const band of quarterBands) band.items.sort(RELEASE_SORT);
 
@@ -212,7 +212,7 @@ export function pickCalendarAnchor(
   dayReleases: DayRelease[],
   today: CivilDate,
   monthsVisible = 2,
-  minItems = 2
+  minItems = 2,
 ): CivilDate {
   const todayOrdinal = monthOrdinal(today.year, today.month);
   const windowEnd = todayOrdinal + monthsVisible - 1;
@@ -222,7 +222,7 @@ export function pickCalendarAnchor(
     .map((r) => monthOrdinal(r.date.year, r.date.month));
 
   const inDefaultWindow = futureMonthOrdinals.filter(
-    (ord) => ord >= todayOrdinal && ord <= windowEnd
+    (ord) => ord >= todayOrdinal && ord <= windowEnd,
   ).length;
 
   if (inDefaultWindow >= minItems) {
@@ -250,7 +250,7 @@ export const IMMINENT_HORIZON_DAYS = 60;
 
 export function pickImminentRelease(
   dayReleases: DayRelease[],
-  horizonDays = IMMINENT_HORIZON_DAYS
+  horizonDays = IMMINENT_HORIZON_DAYS,
 ): DayRelease | null {
   let best: DayRelease | null = null;
   for (const release of dayReleases) {

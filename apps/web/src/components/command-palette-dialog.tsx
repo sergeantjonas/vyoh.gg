@@ -1,15 +1,15 @@
-import { useIsOwner } from "@/auth/use-viewer";
-import { LeagueOfLegendsIcon, SteamIcon } from "@/components/brand-icons";
-import { buildChips, buildSteamChips } from "@/components/command-palette-chips";
-import { matchesQuery } from "@/components/command-palette-matcher";
-import { CommandPalettePreview } from "@/components/command-palette-preview";
+import { useIsOwner } from '@/auth/use-viewer';
+import { LeagueOfLegendsIcon, SteamIcon } from '@/components/brand-icons';
+import { buildChips, buildSteamChips } from '@/components/command-palette-chips';
+import { matchesQuery } from '@/components/command-palette-matcher';
+import { CommandPalettePreview } from '@/components/command-palette-preview';
 import {
   type RecentItem,
   type RecentKind,
   deriveRecentsScope,
   loadRecents,
   recordRecent,
-} from "@/components/command-palette-recents";
+} from '@/components/command-palette-recents';
 import {
   CommandDialog,
   CommandEmpty,
@@ -18,24 +18,24 @@ import {
   CommandItem,
   CommandList,
   CommandShortcut,
-} from "@/components/ui/command";
-import { DialogTitle } from "@/components/ui/dialog";
-import { type ShareableChapter, shareChapterCard } from "@/home/recap/share-chapter-card";
-import { useMe } from "@/identity/use-me";
-import { clearMatchHighlights, paintMatchHighlights } from "@/lib/highlight-matches";
-import { RelativeTime } from "@/lib/relative-time";
-import { useAudio } from "@/lib/use-audio";
-import { cn } from "@/lib/utils";
-import { ChampionSquareIcon } from "@/lol/_shared/assets/champion-square-icon";
-import { useChampionName, useChampions } from "@/lol/champions/use-champions";
-import { prefetchCachedMatches } from "@/lol/matches/use-matches";
-import { joinNearestEntries } from "@/steam/_shared/nearest-entries";
-import { completionCandidatesQueryOptions } from "@/steam/use-completion-candidates";
-import { steamOwnedGamesQueryOptions } from "@/steam/use-owned-games";
-import { steamWishlistQueryOptions } from "@/steam/use-wishlist";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import type { InfiniteData } from "@tanstack/react-query";
-import { useNavigate, useRouterState } from "@tanstack/react-router";
+} from '@/components/ui/command';
+import { DialogTitle } from '@/components/ui/dialog';
+import { type ShareableChapter, shareChapterCard } from '@/home/recap/share-chapter-card';
+import { useMe } from '@/identity/use-me';
+import { clearMatchHighlights, paintMatchHighlights } from '@/lib/highlight-matches';
+import { RelativeTime } from '@/lib/relative-time';
+import { useAudio } from '@/lib/use-audio';
+import { cn } from '@/lib/utils';
+import { ChampionSquareIcon } from '@/lol/_shared/assets/champion-square-icon';
+import { useChampionName, useChampions } from '@/lol/champions/use-champions';
+import { prefetchCachedMatches } from '@/lol/matches/use-matches';
+import { joinNearestEntries } from '@/steam/_shared/nearest-entries';
+import { completionCandidatesQueryOptions } from '@/steam/use-completion-candidates';
+import { steamOwnedGamesQueryOptions } from '@/steam/use-owned-games';
+import { steamWishlistQueryOptions } from '@/steam/use-wishlist';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import type { InfiniteData } from '@tanstack/react-query';
+import { useNavigate, useRouterState } from '@tanstack/react-router';
 import {
   type CachedMatchesResult,
   type MatchSummary,
@@ -49,7 +49,7 @@ import {
   parseSteamLibraryQuery,
   parseWishlistQuery,
   queueLabel,
-} from "@vyoh/shared";
+} from '@vyoh/shared';
 import {
   CalendarClock,
   Clock,
@@ -71,7 +71,7 @@ import {
   Volume2,
   VolumeX,
   X,
-} from "lucide-react";
+} from 'lucide-react';
 import {
   type KeyboardEvent,
   type ReactNode,
@@ -80,7 +80,7 @@ import {
   useMemo,
   useRef,
   useState,
-} from "react";
+} from 'react';
 
 type Props = {
   open: boolean;
@@ -89,8 +89,8 @@ type Props = {
 
 // `⌘↵` on macOS, `Ctrl ↵` elsewhere. Module scope is safe here and not in the
 // nav: this dialog loads on first open, so the server never renders it.
-const isMac = typeof navigator !== "undefined" && /Mac/i.test(navigator.platform);
-const chordHint = isMac ? "⌘↵" : "Ctrl ↵";
+const isMac = typeof navigator !== 'undefined' && /Mac/i.test(navigator.platform);
+const chordHint = isMac ? '⌘↵' : 'Ctrl ↵';
 
 // Sentinel prefix on Account row `value` strings — lets the chord handler
 // distinguish a highlighted Account row from any other group's row without
@@ -98,7 +98,7 @@ const chordHint = isMac ? "⌘↵" : "Ctrl ↵";
 // shape is used by champion/match/steam-game rows so
 // `parsePaletteValue` (see command-palette-preview-value.ts) can dispatch
 // the focused row to the matching preview content component.
-const ACCOUNT_VALUE_PREFIX = "account:";
+const ACCOUNT_VALUE_PREFIX = 'account:';
 
 // The two destinations `parseWishlistQuery` resolves. Keyed by its `target` so a
 // keyword and the bare-head "offer both" case read the same descriptor, and the
@@ -106,15 +106,15 @@ const ACCOUNT_VALUE_PREFIX = "account:";
 // upcoming`) even though it now routes elsewhere.
 const WISHLIST_DESTINATIONS = {
   wishlist: {
-    value: "wishlist all",
-    label: "Wishlist",
-    path: "/steam/wishlist",
+    value: 'wishlist all',
+    label: 'Wishlist',
+    path: '/steam/wishlist',
     icon: <ListChecks className="size-4" />,
   },
   upcoming: {
-    value: "wishlist upcoming",
-    label: "Upcoming releases",
-    path: "/steam/upcoming",
+    value: 'wishlist upcoming',
+    label: 'Upcoming releases',
+    path: '/steam/upcoming',
     icon: <CalendarClock className="size-4" />,
   },
 } as const satisfies Record<
@@ -124,15 +124,15 @@ const WISHLIST_DESTINATIONS = {
 
 function recentIcon(kind: RecentKind) {
   switch (kind) {
-    case "page":
+    case 'page':
       return <Home className="size-4" />;
-    case "account":
+    case 'account':
       return <User className="size-4" />;
-    case "tab":
+    case 'tab':
       return <History className="size-4" />;
-    case "champion":
+    case 'champion':
       return <Crown className="size-4" />;
-    case "match":
+    case 'match':
       return <Swords className="size-4" />;
   }
 }
@@ -145,11 +145,11 @@ export default function CommandPaletteDialog({ open, onOpenChange }: Props) {
   // Steam grammar is only meaningful under the Steam subtree. The dialog
   // dispatches by route scope (per the F-chunk pattern) — outside `/steam`
   // the Steam parser short-circuits to an empty result.
-  const isSteamScope = pathname.startsWith("/steam");
+  const isSteamScope = pathname.startsWith('/steam');
   const queryClient = useQueryClient();
 
   const currentAccount = me.data?.lol.find(
-    (a) => a.slug.toLowerCase() === currentSlug?.toLowerCase()
+    (a) => a.slug.toLowerCase() === currentSlug?.toLowerCase(),
   );
 
   const championName = useChampionName();
@@ -157,14 +157,14 @@ export default function CommandPaletteDialog({ open, onOpenChange }: Props) {
   const audio = useAudio();
   const [allMatches, setAllMatches] = useState<MatchSummary[] | null>(null);
   const [loadingMatches, setLoadingMatches] = useState(false);
-  const [input, setInput] = useState("");
+  const [input, setInput] = useState('');
   const [recents, setRecents] = useState<RecentItem[]>([]);
   const listRef = useRef<HTMLDivElement>(null);
   // Highlighted item value, lifted out of cmdk so the chord handler on the
   // input can branch on which row Enter would have selected. cmdk normalises
   // this to the first existing item when the prior value disappears, so we
   // never need to clear it manually as the filtered list shifts.
-  const [highlighted, setHighlighted] = useState("");
+  const [highlighted, setHighlighted] = useState('');
 
   const recentsScope = deriveRecentsScope(pathname);
 
@@ -183,10 +183,8 @@ export default function CommandPaletteDialog({ open, onOpenChange }: Props) {
   useLayoutEffect(() => {
     if (!open || !highlighted) return;
     const id = requestAnimationFrame(() => {
-      const list = document.querySelector<HTMLElement>("[cmdk-list]");
-      const row = document.querySelector<HTMLElement>(
-        '[cmdk-item][aria-selected="true"]'
-      );
+      const list = document.querySelector<HTMLElement>('[cmdk-list]');
+      const row = document.querySelector<HTMLElement>('[cmdk-item][aria-selected="true"]');
       if (!list || !row) return;
       const listRect = list.getBoundingClientRect();
       const rowRect = row.getBoundingClientRect();
@@ -203,11 +201,8 @@ export default function CommandPaletteDialog({ open, onOpenChange }: Props) {
   const parsed = useMemo(() => parseMatchQuery(input), [input]);
   const steamParsed = useMemo(() => parseSteamLibraryQuery(input), [input]);
   const chips = useMemo(
-    () => [
-      ...buildChips(input, parsed),
-      ...(isSteamScope ? buildSteamChips(steamParsed) : []),
-    ],
-    [input, parsed, steamParsed, isSteamScope]
+    () => [...buildChips(input, parsed), ...(isSteamScope ? buildSteamChips(steamParsed) : [])],
+    [input, parsed, steamParsed, isSteamScope],
   );
   // Navigation verbs (`/patches …`) are a separate grammar from the
   // match-filter verbs above — they drive cross-page routing, not match
@@ -221,7 +216,7 @@ export default function CommandPaletteDialog({ open, onOpenChange }: Props) {
 
   const filteredMatches = useMemo(
     () => (allMatches ? allMatches.filter((m) => matchesQuery(m, parsed)) : null),
-    [allMatches, parsed]
+    [allMatches, parsed],
   );
 
   // C2 — tint matched substrings in result rows via the CSS Custom Highlight
@@ -233,7 +228,7 @@ export default function CommandPaletteDialog({ open, onOpenChange }: Props) {
   useEffect(() => {
     const list = listRef.current;
     if (!open || !list) return;
-    const needle = parsed.freeText ?? "";
+    const needle = parsed.freeText ?? '';
     paintMatchHighlights(list, needle);
     const observer = new MutationObserver(() => paintMatchHighlights(list, needle));
     observer.observe(list, { childList: true, subtree: true, characterData: true });
@@ -268,7 +263,7 @@ export default function CommandPaletteDialog({ open, onOpenChange }: Props) {
   }
 
   function handleOpenChange(next: boolean) {
-    if (!next) setInput("");
+    if (!next) setInput('');
     onOpenChange(next);
   }
 
@@ -278,8 +273,8 @@ export default function CommandPaletteDialog({ open, onOpenChange }: Props) {
       return;
     }
     const data = queryClient.getQueryData<InfiniteData<CachedMatchesResult>>([
-      "lol",
-      "matches-cached-infinite",
+      'lol',
+      'matches-cached-infinite',
       currentAccount.region,
       currentAccount.gameName,
       currentAccount.tagLine,
@@ -293,8 +288,8 @@ export default function CommandPaletteDialog({ open, onOpenChange }: Props) {
     setLoadingMatches(true);
     await prefetchCachedMatches(queryClient, currentAccount);
     const data = queryClient.getQueryData<InfiniteData<CachedMatchesResult>>([
-      "lol",
-      "matches-cached-infinite",
+      'lol',
+      'matches-cached-infinite',
       currentAccount.region,
       currentAccount.gameName,
       currentAccount.tagLine,
@@ -306,7 +301,7 @@ export default function CommandPaletteDialog({ open, onOpenChange }: Props) {
 
   function go(item: RecentItem) {
     recordRecent(recentsScope, item);
-    audio.play("palette.select");
+    audio.play('palette.select');
     onOpenChange(false);
     // No cast needed: `to` widens to string for a non-literal argument, and
     // no route-union type could apply here anyway. Palette paths arrive
@@ -319,17 +314,17 @@ export default function CommandPaletteDialog({ open, onOpenChange }: Props) {
   // matches. cmdk's `onSelect` doesn't expose the original event, so the
   // chord has to ride the input's keydown.
   function handleInputKeyDown(event: KeyboardEvent<HTMLInputElement>) {
-    if (event.key !== "Enter") return;
+    if (event.key !== 'Enter') return;
     if (!event.metaKey && !event.ctrlKey) return;
     if (!highlighted.startsWith(ACCOUNT_VALUE_PREFIX)) return;
-    const slug = highlighted.slice(ACCOUNT_VALUE_PREFIX.length).split(" ")[0];
+    const slug = highlighted.slice(ACCOUNT_VALUE_PREFIX.length).split(' ')[0];
     const acc = (me.data?.lol ?? []).find((a) => a.slug === slug);
     if (!acc) return;
     event.preventDefault();
     go({
       path: `/lol/${acc.slug}/matches`,
       label: `${acc.gameName}#${acc.tagLine} — matches`,
-      kind: "account",
+      kind: 'account',
     });
   }
 
@@ -351,21 +346,20 @@ export default function CommandPaletteDialog({ open, onOpenChange }: Props) {
   // the palette and the dropdown agree on "my default account."
   const defaultAccountSlug = me.data?.lol?.[0]?.slug ?? null;
   const patchesAsSlug =
-    (paletteVerb?.kind === "patches" ? paletteVerb.asSlug : null) ?? defaultAccountSlug;
+    (paletteVerb?.kind === 'patches' ? paletteVerb.asSlug : null) ?? defaultAccountSlug;
   const patchesBase =
-    paletteVerb?.kind === "patches" && paletteVerb.version
+    paletteVerb?.kind === 'patches' && paletteVerb.version
       ? `/lol/patches/${paletteVerb.version}`
-      : "/lol/patches";
+      : '/lol/patches';
   const patchesPath = patchesAsSlug ? `${patchesBase}?as=${patchesAsSlug}` : patchesBase;
   const patchesLabel =
-    paletteVerb?.kind === "patches" && paletteVerb.version
+    paletteVerb?.kind === 'patches' && paletteVerb.version
       ? `Patches · ${paletteVerb.version}`
-      : "Patches";
+      : 'Patches';
   // Scoped to the patches verb specifically — the wishlist verb and the
   // `/share` kind below must not surface the Patches entry.
   const showGlobalLol =
-    paletteVerb?.kind === "patches" ||
-    (showNonMatchGroups && passesFreeText("patches global lol"));
+    paletteVerb?.kind === 'patches' || (showNonMatchGroups && passesFreeText('patches global lol'));
 
   // `/share …` is an action verb, not a navigation one: selecting an entry
   // hands the chapter's OG card to the share ladder instead of routing. The
@@ -378,33 +372,30 @@ export default function CommandPaletteDialog({ open, onOpenChange }: Props) {
     title: string;
   }[] = [
     {
-      chapter: "champion",
-      value: "share ahri chapter card",
-      label: "Ahri chapter card",
-      title: ownerGameName ? `${ownerGameName}'s Ahri` : "Ahri chapter",
+      chapter: 'champion',
+      value: 'share ahri chapter card',
+      label: 'Ahri chapter card',
+      title: ownerGameName ? `${ownerGameName}'s Ahri` : 'Ahri chapter',
     },
     {
-      chapter: "conclusion",
-      value: "share player portrait card",
-      label: "Player portrait card",
-      title: ownerGameName ? `${ownerGameName}'s portrait` : "Player portrait",
+      chapter: 'conclusion',
+      value: 'share player portrait card',
+      label: 'Player portrait card',
+      title: ownerGameName ? `${ownerGameName}'s portrait` : 'Player portrait',
     },
   ];
-  const shareVerb = paletteVerb?.kind === "share" ? paletteVerb : null;
+  const shareVerb = paletteVerb?.kind === 'share' ? paletteVerb : null;
   const visibleShareTargets = shareVerb
-    ? shareTargets.filter(
-        (t) => shareVerb.chapter === null || t.chapter === shareVerb.chapter
-      )
+    ? shareTargets.filter((t) => shareVerb.chapter === null || t.chapter === shareVerb.chapter)
     : shareTargets.filter((t) => passesFreeText(t.value));
-  const showShare =
-    shareVerb !== null || (showNonMatchGroups && visibleShareTargets.length > 0);
+  const showShare = shareVerb !== null || (showNonMatchGroups && visibleShareTargets.length > 0);
 
   // `/hunt` lists the games nearest 100% achievements as destinations. Unlike
   // the Steam library group this fetches rather than reading the cache: the
   // ranking lives on a page most visits never open, so a cache-only read would
   // answer with nothing exactly when the verb is typed cold. Both queries stay
   // disabled until the verb is in play so opening the palette costs nothing.
-  const huntVerb = paletteVerb?.kind === "hunt";
+  const huntVerb = paletteVerb?.kind === 'hunt';
   const isOwner = useIsOwner();
   const huntCandidates = useQuery({
     ...completionCandidatesQueryOptions(isOwner),
@@ -418,32 +409,30 @@ export default function CommandPaletteDialog({ open, onOpenChange }: Props) {
     if (!huntVerb || !huntCandidates.data || !huntGames.data) return [];
     return joinNearestEntries(huntCandidates.data.candidates, huntGames.data.games);
   }, [huntVerb, huntCandidates.data, huntGames.data]);
-  const huntPrivateCount = huntVerb
-    ? (huntCandidates.data?.privateAppids.length ?? 0)
-    : 0;
+  const huntPrivateCount = huntVerb ? (huntCandidates.data?.privateAppids.length ?? 0) : 0;
   const huntLoading = huntVerb && (huntCandidates.isPending || huntGames.isPending);
   const huntFailed = huntVerb && (huntCandidates.isError || huntGames.isError);
   const showHunt =
-    huntVerb || (showNonMatchGroups && passesFreeText("hunt nearest 100% achievements"));
+    huntVerb || (showNonMatchGroups && passesFreeText('hunt nearest 100% achievements'));
 
   const pages = [
-    { value: "home", icon: <Home />, label: "Home", path: "/" },
+    { value: 'home', icon: <Home />, label: 'Home', path: '/' },
     {
-      value: "lol league",
+      value: 'lol league',
       icon: <LeagueOfLegendsIcon className="size-4" />,
-      label: "League of Legends",
-      path: "/lol",
+      label: 'League of Legends',
+      path: '/lol',
     },
     {
-      value: "steam",
+      value: 'steam',
       icon: <SteamIcon className="size-4" />,
-      label: "Steam",
-      path: "/steam",
+      label: 'Steam',
+      path: '/steam',
     },
   ].filter((p) => passesFreeText(p.value));
 
   const accounts = (me.data?.lol ?? []).filter((acc) =>
-    passesFreeText(`${acc.gameName} ${acc.tagLine} ${acc.slug}`)
+    passesFreeText(`${acc.gameName} ${acc.tagLine} ${acc.slug}`),
   );
 
   const championList =
@@ -474,7 +463,7 @@ export default function CommandPaletteDialog({ open, onOpenChange }: Props) {
   const steamGames = useMemo(() => {
     if (!isSteamScope) return [];
     const cached = queryClient.getQueryData<SteamOwnedGames>(
-      steamOwnedGamesQueryOptions(isOwner).queryKey
+      steamOwnedGamesQueryOptions(isOwner).queryKey,
     );
     if (!cached) return [];
     const filtered = cached.games.filter((g) => {
@@ -489,7 +478,7 @@ export default function CommandPaletteDialog({ open, onOpenChange }: Props) {
       }
       if (steamParsed.freeText) {
         const hay =
-          `${g.name} ${g.developerNames.join(" ")} ${g.publisherNames.join(" ")} ${g.franchiseNames.join(" ")}`.toLowerCase();
+          `${g.name} ${g.developerNames.join(' ')} ${g.publisherNames.join(' ')} ${g.franchiseNames.join(' ')}`.toLowerCase();
         if (!hay.includes(steamParsed.freeText)) return false;
       }
       return true;
@@ -507,10 +496,9 @@ export default function CommandPaletteDialog({ open, onOpenChange }: Props) {
   // like `/patches`) — no cache needed.
   const wishlistNavEntries =
     wishlistQuery && !wishlistQuery.query
-      ? (wishlistQuery.target
-          ? [wishlistQuery.target]
-          : (["upcoming", "wishlist"] as const)
-        ).map((target) => WISHLIST_DESTINATIONS[target])
+      ? (wishlistQuery.target ? [wishlistQuery.target] : (['upcoming', 'wishlist'] as const)).map(
+          (target) => WISHLIST_DESTINATIONS[target],
+        )
       : [];
 
   // Wishlist name search: read the wishlist query cache directly per the
@@ -521,18 +509,15 @@ export default function CommandPaletteDialog({ open, onOpenChange }: Props) {
   const wishlistMatches = useMemo(() => {
     if (!wishlistQuery || !wishlistQuery.query) return [];
     const cached = queryClient.getQueryData<SteamWishlist>(
-      steamWishlistQueryOptions(isOwner).queryKey
+      steamWishlistQueryOptions(isOwner).queryKey,
     );
     if (!cached) return [];
     const needle = wishlistQuery.query;
-    return cached.items
-      .filter((it) => (it.name ?? "").toLowerCase().includes(needle))
-      .slice(0, 8);
+    return cached.items.filter((it) => (it.name ?? '').toLowerCase().includes(needle)).slice(0, 8);
   }, [wishlistQuery, isOwner, queryClient]);
 
   const showWishlist =
-    wishlistQuery !== null &&
-    (wishlistNavEntries.length > 0 || wishlistMatches.length > 0);
+    wishlistQuery !== null && (wishlistNavEntries.length > 0 || wishlistMatches.length > 0);
 
   const steamAppid = isSteamScope
     ? (pathname.match(/^\/steam\/library\/([^/]+)/)?.[1] ?? null)
@@ -548,25 +533,25 @@ export default function CommandPaletteDialog({ open, onOpenChange }: Props) {
         {
           value: `${currentSlug} profile overview`,
           icon: <User />,
-          label: "Profile",
+          label: 'Profile',
           path: `/lol/${currentSlug}`,
         },
         {
           value: `${currentSlug} matches history`,
           icon: <History />,
-          label: "Matches",
+          label: 'Matches',
           path: `/lol/${currentSlug}/matches`,
         },
         {
           value: `${currentSlug} trends stats`,
           icon: <TrendingUp />,
-          label: "Trends",
+          label: 'Trends',
           path: `/lol/${currentSlug}/trends`,
         },
         {
           value: `${currentSlug} champions mastery`,
           icon: <Crown />,
-          label: "Champions",
+          label: 'Champions',
           path: `/lol/${currentSlug}/champions`,
         },
       ].filter((t) => passesFreeText(t.value))
@@ -575,51 +560,51 @@ export default function CommandPaletteDialog({ open, onOpenChange }: Props) {
           {
             // "genres" and "backlog" because the page is more often looked for
             // by what it says than by its name.
-            value: "steam portrait genres backlog anti-portrait",
+            value: 'steam portrait genres backlog anti-portrait',
             icon: <Fingerprint />,
-            label: "Portrait",
-            path: "/steam/portrait",
+            label: 'Portrait',
+            path: '/steam/portrait',
           },
           {
             // "playtime" and "last played" because a session is looked for by
             // what happened in it, not by the page's name.
-            value: "steam sessions playtime last played sittings",
+            value: 'steam sessions playtime last played sittings',
             icon: <Clock />,
-            label: "Sessions",
-            path: "/steam/sessions",
+            label: 'Sessions',
+            path: '/steam/sessions',
           },
           {
-            value: "steam library games",
+            value: 'steam library games',
             icon: <Library />,
-            label: "Library",
-            path: "/steam/library",
+            label: 'Library',
+            path: '/steam/library',
           },
           {
-            value: "steam wishlist",
+            value: 'steam wishlist',
             icon: <ListChecks />,
-            label: "Wishlist",
-            path: "/steam/wishlist",
+            label: 'Wishlist',
+            path: '/steam/wishlist',
           },
           {
             // "releases" and "calendar" because the page is looked for by what
             // it shows at least as often as by its name.
-            value: "steam upcoming releases calendar pre-orders",
+            value: 'steam upcoming releases calendar pre-orders',
             icon: <CalendarClock />,
-            label: "Upcoming",
-            path: "/steam/upcoming",
+            label: 'Upcoming',
+            path: '/steam/upcoming',
           },
           {
-            value: "steam achievements trophies",
+            value: 'steam achievements trophies',
             icon: <Trophy />,
-            label: "Achievements",
-            path: "/steam/achievements",
+            label: 'Achievements',
+            path: '/steam/achievements',
           },
           ...(steamAppid
             ? [
                 {
-                  value: `steam game ${steamAppid} ${steamGameTitle ?? ""}`.trim(),
+                  value: `steam game ${steamAppid} ${steamGameTitle ?? ''}`.trim(),
                   icon: <Gamepad2 />,
-                  label: steamGameTitle ? `Game: ${steamGameTitle}` : "Game",
+                  label: steamGameTitle ? `Game: ${steamGameTitle}` : 'Game',
                   path: `/steam/library/${steamAppid}`,
                 },
               ]
@@ -643,10 +628,7 @@ export default function CommandPaletteDialog({ open, onOpenChange }: Props) {
         onKeyDown={handleInputKeyDown}
       />
       {chips.length > 0 && (
-        <div
-          className="flex flex-wrap gap-1.5 border-b px-3 py-2"
-          aria-label="Active filters"
-        >
+        <div className="flex flex-wrap gap-1.5 border-b px-3 py-2" aria-label="Active filters">
           {chips.map((chip) => (
             <button
               key={chip.key}
@@ -667,11 +649,7 @@ export default function CommandPaletteDialog({ open, onOpenChange }: Props) {
         {!input.trim() && recents.length > 0 && (
           <CommandGroup heading="Recent">
             {recents.map((r) => (
-              <CommandItem
-                key={r.path}
-                value={`${r.kind} ${r.path}`}
-                onSelect={() => go(r)}
-              >
+              <CommandItem key={r.path} value={`${r.kind} ${r.path}`} onSelect={() => go(r)}>
                 {recentIcon(r.kind)}
                 <span>{r.label}</span>
               </CommandItem>
@@ -680,12 +658,12 @@ export default function CommandPaletteDialog({ open, onOpenChange }: Props) {
         )}
 
         {showNonMatchGroups && currentTabs.length > 0 && (
-          <CommandGroup heading={currentSlug ? "Current account" : "Current section"}>
+          <CommandGroup heading={currentSlug ? 'Current account' : 'Current section'}>
             {currentTabs.map((t) => (
               <CommandItem
                 key={t.value}
                 value={t.value}
-                onSelect={() => go({ path: t.path, label: t.label, kind: "tab" })}
+                onSelect={() => go({ path: t.path, label: t.label, kind: 'tab' })}
               >
                 {t.icon} {t.label}
               </CommandItem>
@@ -699,7 +677,7 @@ export default function CommandPaletteDialog({ open, onOpenChange }: Props) {
               <CommandItem
                 key={p.value}
                 value={p.value}
-                onSelect={() => go({ path: p.path, label: p.label, kind: "page" })}
+                onSelect={() => go({ path: p.path, label: p.label, kind: 'page' })}
               >
                 {p.icon} {p.label}
               </CommandItem>
@@ -707,23 +685,19 @@ export default function CommandPaletteDialog({ open, onOpenChange }: Props) {
           </CommandGroup>
         )}
 
-        {showNonMatchGroups && passesFreeText("toggle sound audio mute") && (
+        {showNonMatchGroups && passesFreeText('toggle sound audio mute') && (
           <CommandGroup heading="Actions">
             <CommandItem
               value="toggle sound audio mute"
               onSelect={() => {
                 const next = !audio.enabled;
                 audio.setEnabled(next);
-                if (next) audio.play("palette.select");
+                if (next) audio.play('palette.select');
                 onOpenChange(false);
               }}
             >
-              {audio.enabled ? (
-                <Volume2 className="size-4" />
-              ) : (
-                <VolumeX className="size-4" />
-              )}
-              <span>{audio.enabled ? "Disable sound" : "Enable sound"}</span>
+              {audio.enabled ? <Volume2 className="size-4" /> : <VolumeX className="size-4" />}
+              <span>{audio.enabled ? 'Disable sound' : 'Enable sound'}</span>
               <CommandShortcut>⇧ M</CommandShortcut>
             </CommandItem>
           </CommandGroup>
@@ -740,7 +714,7 @@ export default function CommandPaletteDialog({ open, onOpenChange }: Props) {
                     go({
                       path: `/lol/${acc.slug}`,
                       label: `${acc.gameName}#${acc.tagLine}`,
-                      kind: "account",
+                      kind: 'account',
                     })
                   }
                 >
@@ -766,7 +740,7 @@ export default function CommandPaletteDialog({ open, onOpenChange }: Props) {
                       go({
                         path: `/lol/${acc.slug}/matches`,
                         label: `Search matches in ${acc.gameName}#${acc.tagLine}`,
-                        kind: "tab",
+                        kind: 'tab',
                       })
                     }
                   >
@@ -776,7 +750,7 @@ export default function CommandPaletteDialog({ open, onOpenChange }: Props) {
                       {acc.gameName}
                       <span className="text-muted-foreground">#{acc.tagLine}</span>
                     </span>
-                  </CommandItem>
+                  </CommandItem>,
                 );
               }
               return items;
@@ -784,32 +758,26 @@ export default function CommandPaletteDialog({ open, onOpenChange }: Props) {
           </CommandGroup>
         )}
 
-        {showNonMatchGroups &&
-          currentSlug &&
-          parsed.freeText &&
-          championList.length > 0 && (
-            <CommandGroup heading="Champions">
-              {championList.map((c) => (
-                <CommandItem
-                  key={c.alias}
-                  value={`champion:${c.alias} ${c.alias} ${c.name.toLowerCase()}`}
-                  onSelect={() =>
-                    go({
-                      path: `/lol/${currentSlug}/champions/${c.alias}`,
-                      label: c.name,
-                      kind: "champion",
-                    })
-                  }
-                >
-                  <ChampionSquareIcon
-                    championName={c.alias}
-                    className="size-5 rounded-sm"
-                  />
-                  <span>{c.name}</span>
-                </CommandItem>
-              ))}
-            </CommandGroup>
-          )}
+        {showNonMatchGroups && currentSlug && parsed.freeText && championList.length > 0 && (
+          <CommandGroup heading="Champions">
+            {championList.map((c) => (
+              <CommandItem
+                key={c.alias}
+                value={`champion:${c.alias} ${c.alias} ${c.name.toLowerCase()}`}
+                onSelect={() =>
+                  go({
+                    path: `/lol/${currentSlug}/champions/${c.alias}`,
+                    label: c.name,
+                    kind: 'champion',
+                  })
+                }
+              >
+                <ChampionSquareIcon championName={c.alias} className="size-5 rounded-sm" />
+                <span>{c.name}</span>
+              </CommandItem>
+            ))}
+          </CommandGroup>
+        )}
 
         {showSteamGames && steamGames.length > 0 && (
           <CommandGroup heading="Steam library">
@@ -821,7 +789,7 @@ export default function CommandPaletteDialog({ open, onOpenChange }: Props) {
                   go({
                     path: `/steam/library/${g.appid}`,
                     label: g.name,
-                    kind: "page",
+                    kind: 'page',
                   })
                 }
               >
@@ -843,7 +811,7 @@ export default function CommandPaletteDialog({ open, onOpenChange }: Props) {
               <CommandItem
                 key={e.path}
                 value={e.value}
-                onSelect={() => go({ path: e.path, label: e.label, kind: "tab" })}
+                onSelect={() => go({ path: e.path, label: e.label, kind: 'tab' })}
               >
                 {e.icon}
                 <span>{e.label}</span>
@@ -852,12 +820,12 @@ export default function CommandPaletteDialog({ open, onOpenChange }: Props) {
             {wishlistMatches.map((it) => (
               <CommandItem
                 key={it.appid}
-                value={`wishlist-game:${it.appid} ${(it.name ?? "").toLowerCase()} ${it.appid}`}
+                value={`wishlist-game:${it.appid} ${(it.name ?? '').toLowerCase()} ${it.appid}`}
                 onSelect={() =>
                   go({
                     path: `/steam/wishlist?appid=${it.appid}`,
                     label: it.name ?? `Wishlisted app ${it.appid}`,
-                    kind: "page",
+                    kind: 'page',
                   })
                 }
               >
@@ -874,9 +842,7 @@ export default function CommandPaletteDialog({ open, onOpenChange }: Props) {
           <CommandGroup heading="Global LoL">
             <CommandItem
               value={`patches global lol ${patchesLabel.toLowerCase()}`}
-              onSelect={() =>
-                go({ path: patchesPath, label: patchesLabel, kind: "page" })
-              }
+              onSelect={() => go({ path: patchesPath, label: patchesLabel, kind: 'page' })}
             >
               <ScrollText className="size-4" />
               <span>{patchesLabel}</span>
@@ -891,7 +857,7 @@ export default function CommandPaletteDialog({ open, onOpenChange }: Props) {
                 key={t.chapter}
                 value={t.value}
                 onSelect={() => {
-                  audio.play("palette.select");
+                  audio.play('palette.select');
                   onOpenChange(false);
                   // The outcome surfaces in OS chrome (share sheet, download
                   // bar); nothing to await from the palette's side.
@@ -911,9 +877,9 @@ export default function CommandPaletteDialog({ open, onOpenChange }: Props) {
               value="hunt nearest 100% achievements"
               onSelect={() =>
                 go({
-                  path: "/steam/achievements/signature",
-                  label: "Nearest 100%",
-                  kind: "page",
+                  path: '/steam/achievements/signature',
+                  label: 'Nearest 100%',
+                  kind: 'page',
                 })
               }
             >
@@ -928,9 +894,7 @@ export default function CommandPaletteDialog({ open, onOpenChange }: Props) {
             )}
             {huntFailed && (
               <CommandItem value="hunt failed" disabled>
-                <span className="text-muted-foreground">
-                  Couldn't rank the library right now.
-                </span>
+                <span className="text-muted-foreground">Couldn't rank the library right now.</span>
               </CommandItem>
             )}
             {huntEntries.map((e) => (
@@ -938,7 +902,7 @@ export default function CommandPaletteDialog({ open, onOpenChange }: Props) {
                 key={e.appid}
                 value={`hunt-game:${e.appid} ${e.name.toLowerCase()}`}
                 onSelect={() =>
-                  go({ path: `/steam/library/${e.appid}`, label: e.name, kind: "page" })
+                  go({ path: `/steam/library/${e.appid}`, label: e.name, kind: 'page' })
                 }
               >
                 <SteamIcon className="size-4 shrink-0" />
@@ -961,17 +925,13 @@ export default function CommandPaletteDialog({ open, onOpenChange }: Props) {
         {currentAccount &&
           !showVerbDestinationsOnly &&
           !hasSteamStructuredVerbs &&
-          (parsed.freeText ||
-            hasStructuredVerbs ||
-            (allMatches && allMatches.length > 0)) && (
+          (parsed.freeText || hasStructuredVerbs || (allMatches && allMatches.length > 0)) && (
             <CommandGroup heading="Matches">
               {filteredMatches === null ? (
                 <>
                   <CommandItem disabled value="matches-not-loaded">
                     <Swords className="size-4" />
-                    <span className="text-muted-foreground">
-                      Match history not loaded yet
-                    </span>
+                    <span className="text-muted-foreground">Match history not loaded yet</span>
                   </CommandItem>
                   <CommandItem
                     value="load matches history"
@@ -990,26 +950,24 @@ export default function CommandPaletteDialog({ open, onOpenChange }: Props) {
                 filteredMatches.slice(0, 8).map((match) => (
                   <CommandItem
                     key={match.matchId}
-                    value={`match:${match.matchId} ${match.champion.toLowerCase()} ${match.win ? "wins" : "losses"} ${queueLabel(match.queueId).toLowerCase()} ${match.matchId}`}
+                    value={`match:${match.matchId} ${match.champion.toLowerCase()} ${match.win ? 'wins' : 'losses'} ${queueLabel(match.queueId).toLowerCase()} ${match.matchId}`}
                     onSelect={() =>
                       go({
                         path: `/lol/${currentSlug}/matches/${match.matchId}`,
                         label: `${championName(match.champion)} ${match.kills}/${match.deaths}/${match.assists} ${queueLabel(match.queueId)}`,
-                        kind: "match",
+                        kind: 'match',
                       })
                     }
                   >
                     <span
                       className={cn(
-                        "size-2 shrink-0 rounded-full",
-                        match.win ? "bg-emerald-400" : "bg-rose-400"
+                        'size-2 shrink-0 rounded-full',
+                        match.win ? 'bg-emerald-400' : 'bg-rose-400',
                       )}
                       aria-hidden
                     />
                     <Swords className="size-4 shrink-0" />
-                    <span className="min-w-0 flex-1 truncate">
-                      {championName(match.champion)}
-                    </span>
+                    <span className="min-w-0 flex-1 truncate">{championName(match.champion)}</span>
                     <span className="ml-2 flex shrink-0 gap-3 text-xs text-muted-foreground">
                       <span>
                         {match.kills}/{match.deaths}/{match.assists}
@@ -1028,10 +986,10 @@ export default function CommandPaletteDialog({ open, onOpenChange }: Props) {
       <CommandPalettePreview value={highlighted} matches={allMatches} />
       <div className="flex items-center justify-end border-t px-3 py-2 text-xs text-muted-foreground">
         <span>
-          Press{" "}
+          Press{' '}
           <CommandShortcut className="ml-1 rounded border bg-muted/50 px-1.5 py-0.5">
             ⌘K
-          </CommandShortcut>{" "}
+          </CommandShortcut>{' '}
           anywhere
         </span>
       </div>

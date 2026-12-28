@@ -1,6 +1,6 @@
-import { act, renderHook } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
-import { registerOpenDetailPanel, useDetailPanelOpen } from "./scroll-container-context";
+import { act, renderHook } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import { registerOpenDetailPanel, useDetailPanelOpen } from './scroll-container-context';
 
 // `openPanelCount` and `listeners` are module-level singletons shared with
 // scroll-to-top.tsx, and the module exports no reset. Vitest runs a file's
@@ -9,13 +9,13 @@ import { registerOpenDetailPanel, useDetailPanelOpen } from "./scroll-container-
 // reach for vi.resetModules() to avoid that: it would hand this file a
 // different module instance than the component under test in the sibling
 // integration case, which is the bug this contract exists to prevent.
-describe("useDetailPanelOpen", () => {
-  it("reports closed when nothing has registered", () => {
+describe('useDetailPanelOpen', () => {
+  it('reports closed when nothing has registered', () => {
     const { result } = renderHook(() => useDetailPanelOpen());
     expect(result.current).toBe(false);
   });
 
-  it("flips open on register and closed again on dispose", () => {
+  it('flips open on register and closed again on dispose', () => {
     const { result } = renderHook(() => useDetailPanelOpen());
 
     let dispose!: () => void;
@@ -30,7 +30,7 @@ describe("useDetailPanelOpen", () => {
     expect(result.current).toBe(false);
   });
 
-  it("stays open while a second panel is still registered", () => {
+  it('stays open while a second panel is still registered', () => {
     const { result } = renderHook(() => useDetailPanelOpen());
 
     let disposeA!: () => void;
@@ -57,7 +57,7 @@ describe("useDetailPanelOpen", () => {
   // `openPanelCount > 0`, so the next register only brings it back to 0 and
   // the hook stays false for the rest of the page session. Without the
   // `released` flag this case fails on the final assertion, not the first.
-  it("ignores a repeated dispose so the counter cannot go negative", () => {
+  it('ignores a repeated dispose so the counter cannot go negative', () => {
     const { result } = renderHook(() => useDetailPanelOpen());
 
     let dispose!: () => void;
@@ -85,7 +85,7 @@ describe("useDetailPanelOpen", () => {
   // Covers the useState initializer rather than the subscription: a consumer
   // that mounts while a panel is already open must not paint one frame in the
   // "closed" state waiting for a notify that will never come.
-  it("reports open on first render when a panel registered before mount", () => {
+  it('reports open on first render when a panel registered before mount', () => {
     const dispose = registerOpenDetailPanel();
 
     const { result, unmount } = renderHook(() => useDetailPanelOpen());
@@ -95,7 +95,7 @@ describe("useDetailPanelOpen", () => {
     dispose();
   });
 
-  it("does not throw when a panel registers and disposes after every consumer unmounted", () => {
+  it('does not throw when a panel registers and disposes after every consumer unmounted', () => {
     const { unmount } = renderHook(() => useDetailPanelOpen());
     unmount();
 

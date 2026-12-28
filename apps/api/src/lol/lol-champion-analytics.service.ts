@@ -1,4 +1,4 @@
-import { ForbiddenException, Injectable } from "@nestjs/common";
+import { ForbiddenException, Injectable } from '@nestjs/common';
 import {
   CHAMPION_DETAIL_WINDOW,
   type ChampionBuildFlowEntry,
@@ -11,13 +11,13 @@ import {
   computeTrendSummary,
   deriveChampionRecap,
   excludeRemakes,
-} from "@vyoh/shared";
-import { IdentityService } from "../identity/identity.service";
-import { PrismaService } from "../prisma/prisma.service";
-import type { RiotMatchTimeline } from "../riot/types";
-import { LolService } from "./lol.service";
-import { ownerParticipant, storedMatchOf } from "./match-projection";
-import { frameAtMinute, resolveParticipantId } from "./timeline-summary-mapper";
+} from '@vyoh/shared';
+import { IdentityService } from '../identity/identity.service';
+import { PrismaService } from '../prisma/prisma.service';
+import type { RiotMatchTimeline } from '../riot/types';
+import { LolService } from './lol.service';
+import { ownerParticipant, storedMatchOf } from './match-projection';
+import { frameAtMinute, resolveParticipantId } from './timeline-summary-mapper';
 
 // Trailing window for the per-champion landing-chapter recap. 365 days
 // dodges the moving season-split boundary while staying "yearly at least"
@@ -51,7 +51,7 @@ export class LolChampionAnalyticsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly identity: IdentityService,
-    private readonly lol: LolService
+    private readonly lol: LolService,
   ) {}
 
   async getChampionExtras(
@@ -59,17 +59,17 @@ export class LolChampionAnalyticsService {
     gameName: string,
     tagLine: string,
     championKey: string,
-    queues?: readonly number[]
+    queues?: readonly number[],
   ): Promise<ChampionExtras> {
     if (!this.identity.isLolAccountAllowed(gameName, tagLine, region)) {
-      throw new ForbiddenException("Account not in whitelist");
+      throw new ForbiddenException('Account not in whitelist');
     }
     const summoner = await this.lol.resolveSummoner(region, gameName, tagLine);
 
     const rows = await this.prisma.match.findMany({
       where: {
         puuid: summoner.puuid,
-        champion: { equals: championKey, mode: "insensitive" },
+        champion: { equals: championKey, mode: 'insensitive' },
         items: { isEmpty: false },
         ...(queues && queues.length > 0 && { queueId: { in: [...queues] } }),
       },
@@ -114,7 +114,7 @@ export class LolChampionAnalyticsService {
       gameName,
       tagLine,
       0,
-      CHAMPION_DETAIL_WINDOW
+      CHAMPION_DETAIL_WINDOW,
     );
     const scoped =
       queues && queues.length > 0
@@ -142,10 +142,10 @@ export class LolChampionAnalyticsService {
     region: string,
     gameName: string,
     tagLine: string,
-    championKey: string
+    championKey: string,
   ): Promise<ChampionRecap> {
     if (!this.identity.isLolAccountAllowed(gameName, tagLine, region)) {
-      throw new ForbiddenException("Account not in whitelist");
+      throw new ForbiddenException('Account not in whitelist');
     }
     const summoner = await this.lol.resolveSummoner(region, gameName, tagLine);
 
@@ -154,10 +154,10 @@ export class LolChampionAnalyticsService {
     const rows = await this.prisma.match.findMany({
       where: {
         puuid: summoner.puuid,
-        champion: { equals: championKey, mode: "insensitive" },
+        champion: { equals: championKey, mode: 'insensitive' },
         playedAt: { gte: cutoff },
       },
-      orderBy: { playedAt: "desc" },
+      orderBy: { playedAt: 'desc' },
       select: {
         matchId: true,
         queueId: true,
@@ -194,7 +194,7 @@ export class LolChampionAnalyticsService {
     const matches: MatchSummary[] = rows.map(({ playedAt, laneOpponent, ...rest }) => ({
       ...rest,
       playedAt: playedAt.toISOString(),
-      laneOpponent: laneOpponent as MatchSummary["laneOpponent"],
+      laneOpponent: laneOpponent as MatchSummary['laneOpponent'],
     }));
 
     return deriveChampionRecap(championKey, matches);
@@ -210,10 +210,10 @@ export class LolChampionAnalyticsService {
     gameName: string,
     tagLine: string,
     championKey: string,
-    count = 100
+    count = 100,
   ): Promise<ChampionBuildFlowEntry[]> {
     if (!this.identity.isLolAccountAllowed(gameName, tagLine, region)) {
-      throw new ForbiddenException("Account not in whitelist");
+      throw new ForbiddenException('Account not in whitelist');
     }
     const summoner = await this.prisma.summoner.findUnique({
       where: { gameName_tagLine_region: { gameName, tagLine, region } },
@@ -223,9 +223,9 @@ export class LolChampionAnalyticsService {
     const matches = await this.prisma.match.findMany({
       where: {
         puuid: summoner.puuid,
-        champion: { equals: championKey, mode: "insensitive" },
+        champion: { equals: championKey, mode: 'insensitive' },
       },
-      orderBy: { playedAt: "desc" },
+      orderBy: { playedAt: 'desc' },
       take: count,
       select: { matchId: true, items: true, win: true, remake: true },
     });
@@ -244,7 +244,7 @@ export class LolChampionAnalyticsService {
       const timeline = timelineRaw as unknown as RiotMatchTimeline;
 
       const participantIdFromInfo = timeline.info.participants?.find(
-        (p) => p.puuid === summoner.puuid
+        (p) => p.puuid === summoner.puuid,
       )?.participantId;
       const participantId =
         participantIdFromInfo ??
@@ -261,9 +261,9 @@ export class LolChampionAnalyticsService {
       const usedSlots = new Set<number>();
       for (const frame of timeline.info.frames) {
         for (const ev of frame.events) {
-          if (ev.type !== "ITEM_PURCHASED") continue;
+          if (ev.type !== 'ITEM_PURCHASED') continue;
           if (ev.participantId !== participantId) continue;
-          if (typeof ev.itemId !== "number") continue;
+          if (typeof ev.itemId !== 'number') continue;
           if (!finalItems.has(ev.itemId)) continue;
           // The same itemId may be purchased multiple times when the user
           // restocks a slot — keep each purchase event as a separate step so
@@ -294,10 +294,10 @@ export class LolChampionAnalyticsService {
     gameName: string,
     tagLine: string,
     championKey: string,
-    count = 100
+    count = 100,
   ): Promise<ChampionRuneDiversityEntry[]> {
     if (!this.identity.isLolAccountAllowed(gameName, tagLine, region)) {
-      throw new ForbiddenException("Account not in whitelist");
+      throw new ForbiddenException('Account not in whitelist');
     }
     const summoner = await this.prisma.summoner.findUnique({
       where: { gameName_tagLine_region: { gameName, tagLine, region } },
@@ -307,9 +307,9 @@ export class LolChampionAnalyticsService {
     const matches = await this.prisma.match.findMany({
       where: {
         puuid: summoner.puuid,
-        champion: { equals: championKey, mode: "insensitive" },
+        champion: { equals: championKey, mode: 'insensitive' },
       },
-      orderBy: { playedAt: "desc" },
+      orderBy: { playedAt: 'desc' },
       take: count,
       select: { matchId: true, remake: true },
     });
@@ -351,7 +351,7 @@ export class LolChampionAnalyticsService {
     gameName: string,
     tagLine: string,
     championKey: string,
-    count = 100
+    count = 100,
   ): Promise<ChampionLanePhase> {
     const empty: ChampionLanePhase = {
       sampleSize: 0,
@@ -360,7 +360,7 @@ export class LolChampionAnalyticsService {
       goldAt10: { diff: 0, aheadRate: 0 },
     };
     if (!this.identity.isLolAccountAllowed(gameName, tagLine, region)) {
-      throw new ForbiddenException("Account not in whitelist");
+      throw new ForbiddenException('Account not in whitelist');
     }
     const summoner = await this.prisma.summoner.findUnique({
       where: { gameName_tagLine_region: { gameName, tagLine, region } },
@@ -370,16 +370,15 @@ export class LolChampionAnalyticsService {
     const matches = await this.prisma.match.findMany({
       where: {
         puuid: summoner.puuid,
-        champion: { equals: championKey, mode: "insensitive" },
+        champion: { equals: championKey, mode: 'insensitive' },
       },
-      orderBy: { playedAt: "desc" },
+      orderBy: { playedAt: 'desc' },
       take: count,
       select: { matchId: true, remake: true, laneOpponent: true },
     });
     const playable = excludeRemakes(matches).filter(
       (m): m is typeof m & { laneOpponent: { puuid: string } } =>
-        !!m.laneOpponent &&
-        typeof (m.laneOpponent as { puuid?: unknown }).puuid === "string"
+        !!m.laneOpponent && typeof (m.laneOpponent as { puuid?: unknown }).puuid === 'string',
     );
     if (playable.length === 0) return empty;
 
@@ -388,9 +387,8 @@ export class LolChampionAnalyticsService {
     });
     const timelineByMatchId = new Map(timelineRows.map((t) => [t.matchId, t.timeline]));
 
-    const csOf = (
-      pf: { minionsKilled?: number; jungleMinionsKilled?: number } | undefined
-    ) => (pf ? (pf.minionsKilled ?? 0) + (pf.jungleMinionsKilled ?? 0) : 0);
+    const csOf = (pf: { minionsKilled?: number; jungleMinionsKilled?: number } | undefined) =>
+      pf ? (pf.minionsKilled ?? 0) + (pf.jungleMinionsKilled ?? 0) : 0;
 
     // Independent accumulators per metric — a game can reach 10 min without
     // reaching 15, so each metric's average uses only the games that had its
