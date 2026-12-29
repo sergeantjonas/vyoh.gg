@@ -29,6 +29,7 @@
 
 # Docs and working notes: large, and read by people rather than by the build.
 docs
+portfolio
 *.md
 !README.md
 
