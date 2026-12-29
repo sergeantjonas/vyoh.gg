@@ -213,6 +213,16 @@ The `merge-request-description` skill is `glab`-specific and does not apply —
 this repo is GitHub, and `--fill` taking the commit message as the PR body is
 the right shape for the single-commit PRs that dominate here.
 
+### `portfolio/` is public on another site
+
+`portfolio/` is what Prism, the owner's portfolio, shows of this app. All of it is public after the merge, with its history.
+
+**How to apply:**
+
+- Before a merge that changes it, `pnpm --dir ../prism check-entry "$PWD"` passes, and the owner looks at the pictures and says yes, every time.
+- The pictures are taken by hand from the live site, signed out, because the server draws the pages and made-up answers in the browser do not reach it. They show only the owner's own accounts, and no other player's name, picture or rank. A match, and the lower part of a League profile or recap, names others.
+- The League and Steam logos in the menu are hidden in the browser before a picture is taken, and on a phone, where they stand alone, the two menu items go as a whole. Riot allows its logos on no website without a [written licence](https://www.riotgames.com/en/legal), and Valve licenses its own only for [pages with its data](https://steamcommunity.com/dev/apiterms).
+
 ### vyoh.gg is one tenant on a shared box — load the `shared-vps` skill
 
 Production is a VPS the owner also hosts other projects on. The conventions that

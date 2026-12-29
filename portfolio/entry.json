@@ -1,0 +1,19 @@
+{
+  "form": 1,
+  "id": "vyoh",
+  "name": "vyoh.gg",
+  "sentence": "A self-portrait, forged in League of Legends, Steam, and whatever I plug in next.",
+  "runsOn": "first",
+  "code": "https://github.com/sergeantjonas/vyoh.gg",
+  "room": {
+    "order": 1,
+    "ground": "#0d1024",
+    "text": "#eef0fa",
+    "open": "https://vyoh.gg/",
+    "note": "vyoh.gg isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.",
+    "pictures": {
+      "laptop": "The chapter about Ahri on the home page: her picture over the whole page, with my best game, my last five matches and how often I win.",
+      "phone": "My Steam library on a phone: a wide picture for each game, with the hours that I played it."
+    }
+  }
+}

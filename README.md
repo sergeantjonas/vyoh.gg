@@ -45,6 +45,7 @@ vyoh.gg/
 ├── packages/
 │   └── shared/          # cross-cutting types and DTOs imported by both apps
 ├── deploy/nginx/        # vhosts for vyoh.gg + api.vyoh.gg, and the /img proxy cache
+├── portfolio/           # what the owner's portfolio site shows of this app
 └── tools/
     ├── champion-assets/ # build-time precompute: vibrant palette + blurhash per champion
     └── perf-probe/      # Playwright compositor/paint probe behind the per-route budgets
