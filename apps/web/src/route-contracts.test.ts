@@ -35,6 +35,7 @@ import { Route as TrendsRoute } from './routes/lol/$accountSlug/trends';
 import { Route as LolIndexRoute } from './routes/lol/index';
 import { Route as PatchVersionRoute } from './routes/lol/patches/$version';
 import { Route as PatchesIndexRoute } from './routes/lol/patches/index';
+import { Route as PrivacyRoute } from './routes/privacy';
 import { Route as SitemapRoute } from './routes/sitemap[.]xml';
 import { Route as StatusRoute } from './routes/status';
 import { Route as SteamSectionRoute } from './routes/steam';
@@ -46,6 +47,7 @@ import { Route as GamePanelRoute } from './routes/steam/library/$appid';
 import { Route as PortraitRoute } from './routes/steam/portrait';
 import { Route as UpcomingRoute } from './routes/steam/upcoming';
 import { Route as WishlistRoute } from './routes/steam/wishlist';
+import { Route as TermsRoute } from './routes/terms';
 
 type HeadTags = Record<string, string | undefined>;
 type AnyRoute = {
@@ -74,7 +76,9 @@ describe('head()', () => {
   const HEADED: Array<[string, AnyRoute, Record<string, string>]> = [
     ['/', HomeRoute, {}],
     ['/login', LoginRoute, {}],
+    ['/privacy', PrivacyRoute, {}],
     ['/status', StatusRoute, {}],
+    ['/terms', TermsRoute, {}],
     ['/steam (section)', SteamSectionRoute, {}],
     ['/steam/', SteamIndexRoute, {}],
     ['/steam/achievements', AchievementsRoute, {}],

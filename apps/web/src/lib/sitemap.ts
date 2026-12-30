@@ -41,6 +41,8 @@ export const SITEMAP_STATIC_PATHS = [
   '/steam/library',
   '/steam/sessions',
   '/status',
+  '/privacy',
+  '/terms',
 ] as const;
 
 /** Per-account section routes, appended to `/lol/$slug`. */

@@ -1,8 +1,11 @@
+import { Link } from '@tanstack/react-router';
 import { useEffect, useRef } from 'react';
 import { StatusCard } from './status-primitives';
 
 // Long enough for the slowest card on the page on an ordinary connection.
 const SETTLE_MS = 5000;
+
+const LINK_CLASS = 'underline underline-offset-4 transition-colors hover:text-foreground';
 
 /**
  * Riot's developer policy asks every API product to show this notice where
@@ -43,6 +46,14 @@ export function DisclaimersCard() {
           Games or anyone officially involved in producing or managing Riot Games properties. Riot
           Games, and all associated properties are trademarks or registered trademarks of Riot
           Games, Inc.
+        </p>
+        <p className="flex gap-4 text-sm text-muted-foreground">
+          <Link to="/privacy" className={LINK_CLASS}>
+            Privacy
+          </Link>
+          <Link to="/terms" className={LINK_CLASS}>
+            Terms of service
+          </Link>
         </p>
       </StatusCard>
     </div>
