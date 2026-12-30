@@ -429,7 +429,7 @@ describe('AdminAccountsService', () => {
         matchRows: 1153,
       });
 
-      await expect(service.deleteLolAccount('twix', false)).rejects.toThrow(/1153/);
+      await expect(service.deleteLolAccount('twix', false)).rejects.toThrow(/1153.*Purge it/);
       expect(prisma.lolAccount.delete).not.toHaveBeenCalled();
     });
 

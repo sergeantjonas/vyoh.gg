@@ -181,7 +181,7 @@ export function LolAccountsTable({ rows }: { rows: AdminLolAccount[] }) {
                         still has match rows, and re-adding the same Riot ID
                         re-attaches its history — the tuple is the join key — so
                         the reachable case is cheap to undo. */}
-                    <ControlHint label="Remove from the roster — history stays">
+                    <ControlHint label="Remove an account without matches">
                       <Button
                         variant="ghost"
                         size="icon-xs"
