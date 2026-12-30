@@ -21,7 +21,7 @@ import { SegmentedDamageBar } from './segmented-damage-bar';
 import { StatBar } from './stat-bar';
 
 // Restraint on purpose: only the top three tiers get a hue, the rest fade
-// with the grade so a scoreboard never reads as ten coloured medals.
+// with the grade.
 const GRADE_CLASS: Record<ScoreGrade, string> = {
   'S+': 'text-amber-300',
   S: 'text-amber-200/90',

@@ -71,7 +71,9 @@ export function TeamBlock({
             maxDamage={maxDamage}
             maxGold={maxGold}
             badge={badges.get(p.puuid)}
-            grade={grades.get(p.puuid)}
+            // Only the account's own: Riot's policies forbid shaming other
+            // players, and a D beside a stranger's name can read as that.
+            grade={p.puuid === myPuuid ? grades.get(p.puuid) : undefined}
             accountSlug={accountSlug}
             skipAnimation={skipAnimation}
             matchQueueId={matchQueueId}
