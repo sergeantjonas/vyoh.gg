@@ -1,6 +1,6 @@
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { GithubIcon, LeagueOfLegendsIcon, SteamIcon } from './brand-icons';
+import { GithubIcon, SteamIcon } from './brand-icons';
 
 describe('brand-icons', () => {
   it('renders SteamIcon as an svg with role=img', () => {
@@ -9,13 +9,6 @@ describe('brand-icons', () => {
     expect(svg).toBeTruthy();
     expect(svg?.getAttribute('role')).toBe('img');
     expect(svg?.getAttribute('aria-hidden')).toBe('true');
-  });
-
-  it('renders LeagueOfLegendsIcon as an svg with role=img', () => {
-    const { container } = render(<LeagueOfLegendsIcon />);
-    const svg = container.querySelector('svg');
-    expect(svg).toBeTruthy();
-    expect(svg?.getAttribute('role')).toBe('img');
   });
 
   it('renders GithubIcon as an svg with role=img', () => {
