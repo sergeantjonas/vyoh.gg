@@ -254,7 +254,7 @@ export class AdminAccountsService {
     const matchRows = await this.countMatchRows(current);
     if (matchRows > 0 && !force) {
       throw new ConflictException(
-        `"${current.slug}" still has ${matchRows} match row(s). Removing the roster row strands them — the Riot ID is the only handle on that history. Hide the account to drop it from the nav, pause it to stop syncing, or re-send with ?force=true to remove the row anyway.`,
+        `"${current.slug}" still has ${matchRows} match row(s), which removing only the account would leave behind. Purge it (the flame) to delete it with its matches, or hide and pause it to keep them.`,
       );
     }
 
