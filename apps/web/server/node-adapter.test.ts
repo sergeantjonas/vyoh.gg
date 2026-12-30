@@ -3,7 +3,7 @@
 // Node, not happy-dom: the adapter builds a `Request` with `duplex: "half"` over
 // a Node stream, which only the runtime's own fetch primitives accept.
 
-import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { request as httpRequest, type IncomingHttpHeaders } from 'node:http';
 import type { AddressInfo, Server } from 'node:net';
 import { tmpdir } from 'node:os';
@@ -38,6 +38,7 @@ interface Reply {
   body: string;
 }
 
+let clientDir: string;
 let server: Server;
 let port: number;
 
@@ -82,7 +83,7 @@ function send(
 const AS_A_PAGE = { 'sec-fetch-dest': 'script' };
 
 beforeAll(async () => {
-  const clientDir = await mkdtemp(join(tmpdir(), 'vyoh-client-'));
+  clientDir = await mkdtemp(join(tmpdir(), 'vyoh-client-'));
   await mkdir(join(clientDir, 'assets'));
   await mkdir(join(clientDir, '.vite'));
   await writeFile(join(clientDir, 'assets', 'app-abc123.js'), ASSET_BODY);
@@ -98,6 +99,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await new Promise((done) => server.close(done));
+  await rm(clientDir, { recursive: true });
 });
 
 describe('/health', () => {
