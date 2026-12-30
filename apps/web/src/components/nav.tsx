@@ -8,7 +8,7 @@ import {
   type RankedQueueKey,
 } from '@vyoh/shared';
 import { formatRank } from '@vyoh/shared/lol/rank-history';
-import { Activity, Home, ScrollText, Search } from 'lucide-react';
+import { Activity, Home, ScrollText, Search, User } from 'lucide-react';
 import { m } from 'motion/react';
 import {
   type ComponentType,
@@ -21,8 +21,9 @@ import {
 import { OwnerBadge } from '@/auth/owner-badge';
 import { useIsOwner } from '@/auth/use-viewer';
 import { AudioToggle } from '@/components/audio-toggle';
-import { LeagueOfLegendsIcon, SteamIcon } from '@/components/brand-icons';
+import { SteamIcon } from '@/components/brand-icons';
 import { useCommandPalette } from '@/components/command-palette-context';
+import { LanesIcon } from '@/components/lanes-icon';
 import { OrbGlyph } from '@/components/orb-glyph';
 import { ShortcutLabel } from '@/components/shortcut-label';
 import {
@@ -189,7 +190,7 @@ export function Nav() {
                   lolActive ? 'text-foreground' : 'text-muted-foreground hover:text-foreground',
                 )}
               >
-                <LeagueOfLegendsIcon
+                <LanesIcon
                   className={cn('size-4 transition-transform', lolActive && 'scale-110')}
                   aria-hidden
                 />
@@ -522,7 +523,7 @@ function AccountRow({
               imgClassName="object-cover"
             />
           ) : (
-            <LeagueOfLegendsIcon className="size-6 text-muted-foreground" aria-hidden />
+            <User className="size-6 text-muted-foreground" aria-hidden />
           )}
         </span>
         <span className="flex min-w-0 flex-1 flex-col">

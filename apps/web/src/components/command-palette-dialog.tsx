@@ -47,7 +47,7 @@ import {
   useState,
 } from 'react';
 import { useIsOwner } from '@/auth/use-viewer';
-import { LeagueOfLegendsIcon, SteamIcon } from '@/components/brand-icons';
+import { SteamIcon } from '@/components/brand-icons';
 import { buildChips, buildSteamChips } from '@/components/command-palette-chips';
 import { matchesQuery } from '@/components/command-palette-matcher';
 import { CommandPalettePreview } from '@/components/command-palette-preview';
@@ -58,6 +58,7 @@ import {
   type RecentKind,
   recordRecent,
 } from '@/components/command-palette-recents';
+import { LanesIcon } from '@/components/lanes-icon';
 import {
   CommandDialog,
   CommandEmpty,
@@ -419,7 +420,7 @@ export default function CommandPaletteDialog({ open, onOpenChange }: Props) {
     { value: 'home', icon: <Home />, label: 'Home', path: '/' },
     {
       value: 'lol league',
-      icon: <LeagueOfLegendsIcon className="size-4" />,
+      icon: <LanesIcon className="size-4" />,
       label: 'League of Legends',
       path: '/lol',
     },
