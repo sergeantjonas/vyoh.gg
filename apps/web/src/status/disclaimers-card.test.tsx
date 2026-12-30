@@ -1,6 +1,13 @@
 import { act, cleanup, render, screen } from '@testing-library/react';
+import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DisclaimersCard } from './disclaimers-card';
+
+vi.mock('@tanstack/react-router', () => ({
+  Link: ({ to, ...rest }: { to: string; className?: string; children: ReactNode }) => (
+    <a href={to} {...rest} />
+  ),
+}));
 
 let resize: () => void = () => {};
 const disconnect = vi.fn();

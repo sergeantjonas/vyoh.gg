@@ -156,10 +156,11 @@ the ping key on the box lets them do.
 reports success. The drills are what judge the content.
 
 **The archives on the box are unencrypted**, deliberately. They hold this
-project's own data, the owner's GitHub id, and `Session` rows whose tokens are
-already hashed — no third-party PII. On storage the owner controls, a
-passphrase is mostly one more thing that can be lost, and losing it turns a
-recoverable incident into an unrecoverable one. That trade changes the moment
-this database holds anyone else's data. B2 is not storage the owner controls,
-which is why the copy sent there is sealed, and why the age private key stays
-with the owner, off every machine this repo deploys to.
+project's own data, the owner's GitHub id, `Session` rows whose tokens are
+already hashed, and the Riot IDs and statistics of the other players in each
+match, which come from Riot's API. On storage the owner controls, a passphrase
+is mostly one more thing that can be lost, and losing it turns a recoverable
+incident into an unrecoverable one. That trade changes the moment this database
+holds something about others that is not public already. B2 is not storage the
+owner controls, which is why the copy sent there is sealed, and why the age
+private key stays with the owner, off every machine this repo deploys to.

@@ -11,9 +11,11 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as StatusRouteImport } from './routes/status'
 import { Route as SteamRouteImport } from './routes/steam'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as LolIndexRouteImport } from './routes/lol/index'
 import { Route as LolAccountSlugRouteImport } from './routes/lol/$accountSlug'
 import { Route as SteamIndexRouteImport } from './routes/steam/index'
@@ -53,6 +55,11 @@ const LoginRoute = LoginRouteImport.update({
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
@@ -66,6 +73,11 @@ const StatusRoute = StatusRouteImport.update({
 const SteamRoute = SteamRouteImport.update({
   id: '/steam',
   path: '/steam',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LolIndexRoute = LolIndexRouteImport.update({
@@ -222,9 +234,11 @@ const LolAccountSlugMatchesMatchIdYourGameRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
+  '/privacy': typeof PrivacyRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/status': typeof StatusRoute
   '/steam': typeof SteamRouteWithChildren
+  '/terms': typeof TermsRoute
   '/lol/$accountSlug': typeof LolAccountSlugRouteWithChildren
   '/steam/achievements': typeof SteamAchievementsRoute
   '/steam/library': typeof SteamLibraryRouteWithChildren
@@ -257,8 +271,10 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
+  '/privacy': typeof PrivacyRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/status': typeof StatusRoute
+  '/terms': typeof TermsRoute
   '/steam/achievements': typeof SteamAchievementsRoute
   '/steam/library': typeof SteamLibraryRouteWithChildren
   '/steam/portrait': typeof SteamPortraitRoute
@@ -288,9 +304,11 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
+  '/privacy': typeof PrivacyRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/status': typeof StatusRoute
   '/steam': typeof SteamRouteWithChildren
+  '/terms': typeof TermsRoute
   '/lol/$accountSlug': typeof LolAccountSlugRouteWithChildren
   '/steam/achievements': typeof SteamAchievementsRoute
   '/steam/library': typeof SteamLibraryRouteWithChildren
@@ -325,9 +343,11 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/login'
+    | '/privacy'
     | '/sitemap.xml'
     | '/status'
     | '/steam'
+    | '/terms'
     | '/lol/$accountSlug'
     | '/steam/achievements'
     | '/steam/library'
@@ -360,8 +380,10 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/login'
+    | '/privacy'
     | '/sitemap.xml'
     | '/status'
+    | '/terms'
     | '/steam/achievements'
     | '/steam/library'
     | '/steam/portrait'
@@ -390,9 +412,11 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/login'
+    | '/privacy'
     | '/sitemap.xml'
     | '/status'
     | '/steam'
+    | '/terms'
     | '/lol/$accountSlug'
     | '/steam/achievements'
     | '/steam/library'
@@ -426,9 +450,11 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   LoginRoute: typeof LoginRoute
+  PrivacyRoute: typeof PrivacyRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   StatusRoute: typeof StatusRoute
   SteamRoute: typeof SteamRouteWithChildren
+  TermsRoute: typeof TermsRoute
   LolAccountSlugRoute: typeof LolAccountSlugRouteWithChildren
   LolIndexRoute: typeof LolIndexRoute
   LolPatchesVersionRoute: typeof LolPatchesVersionRoute
@@ -451,6 +477,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sitemap.xml': {
       id: '/sitemap.xml'
       path: '/sitemap.xml'
@@ -470,6 +503,13 @@ declare module '@tanstack/react-router' {
       path: '/steam'
       fullPath: '/steam'
       preLoaderRoute: typeof SteamRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/lol/': {
@@ -792,9 +832,11 @@ const LolAccountSlugRouteWithChildren = LolAccountSlugRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   LoginRoute: LoginRoute,
+  PrivacyRoute: PrivacyRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   StatusRoute: StatusRoute,
   SteamRoute: SteamRouteWithChildren,
+  TermsRoute: TermsRoute,
   LolAccountSlugRoute: LolAccountSlugRouteWithChildren,
   LolIndexRoute: LolIndexRoute,
   LolPatchesVersionRoute: LolPatchesVersionRoute,

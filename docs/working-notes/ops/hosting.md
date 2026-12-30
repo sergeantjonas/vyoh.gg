@@ -316,9 +316,11 @@ Minimum shape before the site is public:
 
 The archives are unencrypted, decided 2026-08-15. They hold this project's own
 data, the owner's GitHub id, and `Session` rows whose tokens are already hashed
-— no third-party PII. On storage the owner controls, a passphrase is mostly one
-more thing to lose, and losing it converts a recoverable incident into an
-unrecoverable one. Revisit if this database ever holds anyone else's data, and
+— and the Riot IDs and statistics of the other players in each match, which come
+from Riot's API (corrected 2026-12-30, this said "no third-party PII"). On
+storage the owner controls, a passphrase is mostly one more thing to lose, and
+losing it converts a recoverable incident into an unrecoverable one. Revisit if
+this database ever holds something about others that is not public already, and
 revisit alongside the off-box target if that target is not owner-controlled.
 
 `backup.sh` writes `vyoh-<UTC stamp>.dump` to `/var/backups/vyoh`, verifies it,

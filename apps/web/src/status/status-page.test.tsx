@@ -52,11 +52,11 @@ vi.mock('@/auth/use-viewer', () => ({ useIsOwner: vi.fn() }));
 // Its own query and its own test (field-vitals-card.test.tsx).
 vi.mock('./field-vitals-card', () => ({ FieldVitalsCard: () => null }));
 
-// The page renders no router-aware component beyond the sign-in link, so a
-// plain anchor is enough to assert where it points.
+// The page's only router-aware components are links, so a plain anchor is
+// enough to assert where they point.
 vi.mock('@tanstack/react-router', () => ({
   Link: ({ to, search, children, ...rest }: LinkProps) => (
-    <a href={`${to}?next=${search.next}`} {...rest}>
+    <a href={search ? `${to}?next=${search.next}` : to} {...rest}>
       {children}
     </a>
   ),
@@ -64,7 +64,7 @@ vi.mock('@tanstack/react-router', () => ({
 
 type LinkProps = {
   to: string;
-  search: { next?: string };
+  search?: { next?: string };
   children: ReactNode;
 };
 
