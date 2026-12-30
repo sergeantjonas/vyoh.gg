@@ -51,7 +51,7 @@ This explicitly does **not** introduce a fourth sticky chrome layer. The prior s
 | Multikill badge strip | owner | new |
 | All-10 damage dealt stacked bar | all | new |
 | Full rune page panel | owner | Shipped 2026-09-08 (Your Game tab) |
-| Composite S+/S/A score-of-game grade | all | Shipped 2026-09-08 (Recap rows, beside the badges) |
+| Composite S+/S/A score-of-game grade | all | Shipped 2026-09-08 (Recap rows, beside the badges). Since 2026-12-30 on the account's own row only |
 
 Future additions (spell-cast aggregations on Champion detail, etc.) don't land here — this list is match-detail page only.
 

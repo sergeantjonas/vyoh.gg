@@ -255,10 +255,10 @@ describe('MatchRecapTab badges', () => {
     expect(screen.getByText('Low Deaths')).toBeTruthy();
   });
 
-  it('grades every participant and names the standing in the chip label', async () => {
+  it('grades only the account itself and names the standing in the chip label', async () => {
     const detail = buildDetail();
-    // One row leads every metric it can, the other three stay identical, so
-    // a mis-keyed lookup would put the wrong letter on the wrong champion.
+    // Someone else leads every metric, so a chip on the best row instead of the
+    // account's own would show.
     detail.participants[0] = participant({
       puuid: 'PA',
       teamId: 100,
@@ -269,15 +269,13 @@ describe('MatchRecapTab badges', () => {
       kp: 0.95,
       csTotal: 300,
     }) as MatchDetail['participants'][number];
-    const { container } = renderShell(<MatchRecapTab detail={detail} accountSlug="me" />);
+    const { container } = renderShell(
+      <MatchRecapTab detail={detail} myPuuid="PB" accountSlug="me" />,
+    );
     const chips = screen.getAllByRole('img', { name: /^Score of game / });
-    expect(chips).toHaveLength(4);
-    const leader = chips.find((c) => c.closest('li')?.textContent?.includes('Ahri'));
-    expect(leader?.getAttribute('aria-label')).toBe('Score of game S+, 1 of 4');
-    const rest = chips.filter((c) => c !== leader);
-    for (const chip of rest) {
-      expect(chip.getAttribute('aria-label')).toMatch(/, 2 of 4$/);
-    }
+    expect(chips).toHaveLength(1);
+    expect(chips[0]?.closest('li')?.textContent).toContain('Lux');
+    expect(chips[0]?.getAttribute('aria-label')).toMatch(/, 2 of 4$/);
 
     const axe = configureAxe({
       rules: {
@@ -291,7 +289,7 @@ describe('MatchRecapTab badges', () => {
 
   it('grades nothing in a remake-length game', () => {
     const detail = { ...buildDetail(), durationSec: 120 } as MatchDetail;
-    renderShell(<MatchRecapTab detail={detail} accountSlug="me" />);
+    renderShell(<MatchRecapTab detail={detail} myPuuid="PA" accountSlug="me" />);
     expect(screen.queryAllByRole('img', { name: /^Score of game / })).toHaveLength(0);
   });
 
