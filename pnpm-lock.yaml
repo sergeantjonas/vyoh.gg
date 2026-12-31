@@ -193,8 +193,8 @@ importers:
         specifier: 2.6.12
         version: 2.6.12
       '@vyoh/platform':
-        specifier: 0.6.0
-        version: 0.6.0(@biomejs/biome@2.6.12)(@playwright/test@1.66.1)(@vyoh/server@0.6.0(fastify@5.12.10)(pg@8.23.1))(supports-color@11.0.0)(typescript@7.1.2)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))(vitest@5.1.2)
+        specifier: 0.14.0
+        version: 0.14.0(@biomejs/biome@2.6.12)(@playwright/test@1.66.1)(@vyoh/server@0.14.0(@tanstack/react-query@5.108.9(@types/react@19.3.4)(react@19.3.1))(fastify@5.12.10)(pg@8.23.1))(supports-color@11.0.0)(typescript@7.1.2)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))(vitest@5.1.2)
       concurrently:
         specifier: 10.1.0
         version: 10.1.0
@@ -577,6 +577,12 @@ importers:
         version: 7.1.2
 
 packages:
+
+  '@apidevtools/json-schema-ref-parser@16.1.12':
+    resolution: {integrity: sha512-Y+H3dDL5qLQLn3PGRXANVfqPb8d/T270HqWZ+sROy6yhfFlUCaCLyO8Mx4uJiTxCgc0JX4src9Q/1vMu4JI56A==}
+    engines: {node: '>=22.19.0'}
+    peerDependencies:
+      '@types/json-schema': ^7.0.15
 
   '@babel/code-frame@7.29.20':
     resolution: {integrity: sha512-ftjFDL2cqMzvvK/x59SijatQjZM4E3T3bPdE7SyLerjEKvoVwQ6KZHGNqadPM75GWCIWNf6oH5HhF+0zP1bVIA==}
@@ -3194,6 +3200,9 @@ packages:
   '@types/jest@30.0.0':
     resolution: {integrity: sha512-XTYugzhuwqWjws0CVz8QpM36+T+Dz5mTEBKhNs/esGLnCIlGdRy+Dq78NRjd7ls7r8BC8ZRMOrKlkO1hU0JOwA==}
 
+  '@types/json-schema@7.0.15':
+    resolution: {integrity: sha512-5+fP8P8MFNC+AyZCDxrB2pkZFPGzqQWUzpSeuuVLvm8VMcorNYavBqoFcxK8bQz4Qsbn4oUEEem4wDLfcysGHA==}
+
   '@types/lodash@4.17.28':
     resolution: {integrity: sha512-2iP9dTMtHQOGZq086o7CyIVz5h3hCS7xqG1dZg3hfbxqcB5/ZaFD+vOp9ebR8YlbCQr84OQjBiv/qgITjHSrYA==}
 
@@ -3563,24 +3572,27 @@ packages:
   '@vitest/spy@5.1.2':
     resolution: {integrity: sha512-PQl0/3+p9GaY71+MHywN6oyHfLhVDD5kcbm7oNRldA2F0ExMU3S8RQdnpteJ9gFAdK5P6KCgE6LqCpUgy57KzA==}
 
-  '@vyoh/platform@0.6.0':
-    resolution: {integrity: sha512-ZJ1fWHcDqFsCIjMUwbZoSpNaN5Sn37IiNpDrHoc81Mz8TwPzI3OQgQXxurhlDkR9djKzP6JT4FamzWOkUm/e4w==}
+  '@vyoh/platform@0.14.0':
+    resolution: {integrity: sha512-fFsU2i6nmPtPmq9GTj9xbwq4oN2vWJ9J4EkKu/REwHbLPSJSy3yjLoh/gRCL5YTe+yU/NtoZPy0M2C3KV/r7/Q==}
     hasBin: true
     peerDependencies:
       '@biomejs/biome': ^2.6.12
       '@playwright/test': ^1.66.1
-      '@vyoh/server': 0.6.0
+      '@vyoh/server': 0.14.0
       typescript: ^7.1.2
       vite: ^8.4.5
       vitest: ^5.1.2
 
-  '@vyoh/server@0.6.0':
-    resolution: {integrity: sha512-8MuQrP4HgxnsNxBQNSaNLmZz9VVEM1Dx2UKl1kbtofrmXmCcKh2N8yCzLL/060k2hvlCOSLL8oOlC1KNQ/tedw==}
+  '@vyoh/server@0.14.0':
+    resolution: {integrity: sha512-ZleXsJIh1Tmc6k9FbcoQYMxeX37tDDRJGxMMOWdImfeg6d4lp35qybW8vEUXoTkb0jziq82kOaodQtnx7z29Rg==}
     peerDependencies:
+      '@tanstack/react-query': ^5.108.9
       drizzle-orm: 1.0.0-rc.6
       fastify: ^5.12.10
       pg: ^8.23.1
     peerDependenciesMeta:
+      '@tanstack/react-query':
+        optional: true
       drizzle-orm:
         optional: true
       pg:
@@ -3700,6 +3712,9 @@ packages:
 
   argparse@2.0.1:
     resolution: {integrity: sha512-8+9WqebbFzpX9OR+Wa6O29asIogeRMzcGtAINdpMHHyAg10f05aSFVBbcEqGf/PXw1EjAZ+q2/bEBg3DvurK3Q==}
+
+  argparse@3.0.5:
+    resolution: {integrity: sha512-U1dXhyJkpza1NJXMyVfCTWtELao3TFxb8BW060AdsHFNCOtfRxPCCB9vQTthvAJJv7WdSX1wFBc6r4/y/zeiyw==}
 
   aria-query@5.3.0:
     resolution: {integrity: sha512-b0P0sZPKtyu8HkeRAfCq0IfURZK+SuwMjY1UXGBU27wpAiTwQAIlq56IbIO+ytk/JjS1fMR14ee5WBBfKi5J6A==}
@@ -4940,6 +4955,10 @@ packages:
     resolution: {integrity: sha512-Ba8qCsNXxvfnGJyExbqwstn5IFwq8XC2HkzWmJasttDy0B+wDPhZ6CfwcSpSUcgjChic8VBPQG0yumFhofT0rQ==}
     hasBin: true
 
+  js-yaml@5.6.2:
+    resolution: {integrity: sha512-sdRI1lX9CcF2TGbGBgpzy7A4+IBwOKVtasPmXuU/L/vrW2IJABgSUpsZu0+N1OoSSsIgarWLaFCR7VvqQv2/5w==}
+    hasBin: true
+
   jsesc@3.1.0:
     resolution: {integrity: sha512-/sM3dO2FOzXjKQhJuo0Q173wf2KOo8t4I8vHy6lF9poUp7bKT0/NHE8fPX23PwfhnykfqnC2xRxOnVw5XuGIaA==}
     engines: {node: '>=6'}
@@ -4951,6 +4970,11 @@ packages:
   json-schema-resolver@3.0.0:
     resolution: {integrity: sha512-HqMnbz0tz2DaEJ3ntsqtx3ezzZyDE7G56A/pPY/NGmrPu76UzsWquOpHFRAf5beTNXoH2LU5cQePVvRli1nchA==}
     engines: {node: '>=20'}
+
+  json-schema-to-typescript@17.0.2:
+    resolution: {integrity: sha512-qFGDQBaOLB+/gcCrtG4NkNHRYlbSZxtQFE80wDQMuqhRn/wI/B7oXGvKAFSbdRdQM3hIlRRiCzXj1wJz4ZHRWg==}
+    engines: {node: '>=22.19.0'}
+    hasBin: true
 
   json-schema-traverse@1.0.0:
     resolution: {integrity: sha512-NM8/P9n3XjXhIZn1lLhkFaACTOURQXjWhV4BA/RnOv8xvgqtqpAX9IO4mRQxSx1Rlo4tqzeqb0sOlruaOy3dug==}
@@ -6864,6 +6888,11 @@ packages:
     resolution: {integrity: sha512-w2NTI8+3l3eeltKAdK8QpiLo/flRAr2p8AGeakfMZOXBxOg9HIu4LVDxBi81sYgVhFhdJjv1OrB5ssI8uFPoLg==}
 
 snapshots:
+
+  '@apidevtools/json-schema-ref-parser@16.1.12(@types/json-schema@7.0.15)':
+    dependencies:
+      '@types/json-schema': 7.0.15
+      js-yaml: 5.6.2
 
   '@babel/code-frame@7.29.20':
     dependencies:
@@ -9335,6 +9364,8 @@ snapshots:
       expect: 30.5.2
       pretty-format: 30.5.1
 
+  '@types/json-schema@7.0.15': {}
+
   '@types/lodash@4.17.28': {}
 
   '@types/luxon@3.7.6': {}
@@ -9717,13 +9748,14 @@ snapshots:
 
   '@vitest/spy@5.1.2': {}
 
-  '@vyoh/platform@0.6.0(@biomejs/biome@2.6.12)(@playwright/test@1.66.1)(@vyoh/server@0.6.0(fastify@5.12.10)(pg@8.23.1))(supports-color@11.0.0)(typescript@7.1.2)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))(vitest@5.1.2)':
+  '@vyoh/platform@0.14.0(@biomejs/biome@2.6.12)(@playwright/test@1.66.1)(@vyoh/server@0.14.0(@tanstack/react-query@5.108.9(@types/react@19.3.4)(react@19.3.1))(fastify@5.12.10)(pg@8.23.1))(supports-color@11.0.0)(typescript@7.1.2)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))(vitest@5.1.2)':
     dependencies:
       '@biomejs/biome': 2.6.12
       '@fastify/swagger': 9.10.0(supports-color@11.0.0)
       '@oasdiff/oasdiff': 1.46.0
       '@playwright/test': 1.66.1
-      '@vyoh/server': 0.6.0(fastify@5.12.10)(pg@8.23.1)
+      '@vyoh/server': 0.14.0(@tanstack/react-query@5.108.9(@types/react@19.3.4)(react@19.3.1))(fastify@5.12.10)(pg@8.23.1)
+      json-schema-to-typescript: 17.0.2
       jsonc-parser: 3.3.1
       typescript: 7.1.2
       vite: 8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)
@@ -9732,13 +9764,14 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@vyoh/server@0.6.0(fastify@5.12.10)(pg@8.23.1)':
+  '@vyoh/server@0.14.0(@tanstack/react-query@5.108.9(@types/react@19.3.4)(react@19.3.1))(fastify@5.12.10)(pg@8.23.1)':
     dependencies:
       '@fastify/static': 11.0.0
       '@standard-schema/spec': 1.1.0
       fastify: 5.12.10
       fastify-plugin: 6.0.1
     optionalDependencies:
+      '@tanstack/react-query': 5.108.9(@types/react@19.3.4)(react@19.3.1)
       pg: 8.23.1
 
   '@xhmikosr/archive-type@8.1.0(supports-color@11.0.0)':
@@ -9889,6 +9922,8 @@ snapshots:
   append-field@1.0.0: {}
 
   argparse@2.0.1: {}
+
+  argparse@3.0.5: {}
 
   aria-query@5.3.0:
     dependencies:
@@ -11122,6 +11157,10 @@ snapshots:
     dependencies:
       argparse: 2.0.1
 
+  js-yaml@5.6.2:
+    dependencies:
+      argparse: 3.0.5
+
   jsesc@3.1.0: {}
 
   json-schema-ref-resolver@3.0.1:
@@ -11135,6 +11174,17 @@ snapshots:
       rfdc: 1.4.1
     transitivePeerDependencies:
       - supports-color
+
+  json-schema-to-typescript@17.0.2:
+    dependencies:
+      '@apidevtools/json-schema-ref-parser': 16.1.12(@types/json-schema@7.0.15)
+      '@types/json-schema': 7.0.15
+      '@types/lodash': 4.17.28
+      js-yaml: 5.6.2
+      lodash: 4.18.1
+      minimist: 1.2.8
+      prettier: 3.10.3
+      tinyglobby: 0.2.17
 
   json-schema-traverse@1.0.0: {}
 
