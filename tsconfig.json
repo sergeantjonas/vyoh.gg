@@ -1,0 +1,10 @@
+{
+  // Only the files of the root. Every package has its own.
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "types": ["node"]
+  },
+  "include": ["playwright.config.ts", "src/server", "tests"]
+}

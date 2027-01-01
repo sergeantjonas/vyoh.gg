@@ -102,7 +102,7 @@ It also leaves alone what the code before it reads and writes, because that code
 
 ### swc builds the api, without the Nest CLI
 
-The scripts in `apps/api/package.json` call `swc` with the settings that the Nest CLI gave it (`apps/api/swc.build.json`). It copies every file under `src` that is not code beside the compiled one, and it does not look at types: only `pnpm typecheck` does.
+The scripts in `apps/api/package.json` call `swc` with the settings that the Nest CLI gave it (`apps/api/swc.build.json`). It copies every file under `src` that is not code beside the compiled one, and it does not look at types: only `pnpm -r typecheck` does.
 
 **How to apply:** in `start:dev` the first build ends with `;` and not `&&`, so that a syntax error at the start is only waited for. `chokidar` is a dependency because `swc --watch` needs it and only names it as optional. It names version 5, and 6 works too (tried with 0.8.2 on 2026-12-28), so `pnpm peers check` shows it. The flags are written out three times, for a faster start. Change them together.
 

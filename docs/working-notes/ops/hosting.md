@@ -654,7 +654,8 @@ tree, at which point the client is an ordinary build artifact. The installed
 `@prisma/client`, so the churn is small. The Dockerfile's second reason — the
 prisma CLI is a devDependency needed for `migrate deploy` — is a
 misclassification rather than a constraint: something the runtime needs at every
-start belongs in `dependencies`, and `--prod` would then keep it.
+start belongs in `dependencies`, and `--prod` would then keep it. It is there
+since 2027-01-01, and the `Dockerfile` in the root installs with `--prod`.
 
 Still not the first move. A is 240 MB for one build-stage `RUN`; C is a
 generator migration whose real unknown is what an ESM-first client does to the

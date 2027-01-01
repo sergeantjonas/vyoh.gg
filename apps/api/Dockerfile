@@ -180,14 +180,11 @@ ENV NODE_ENV=production \
     TZ=Europe/Brussels
 WORKDIR /app
 
-# `node_modules` comes across whole rather than through `pnpm deploy --prod`,
-# and both halves of that are deliberate:
-#   - Prisma's generated client is written into the virtual store at install
-#     time. `pnpm deploy` re-materialises packages from the content-addressable
-#     store, i.e. the pristine `@prisma/client` without the generated output.
-#   - The prisma CLI is a devDependency, and the entrypoint needs it for
-#     `migrate deploy`. Pruning would take it out and put it straight back.
-# The web image does prune, because neither applies there.
+# `node_modules` comes across whole rather than through `pnpm deploy --prod`:
+# Prisma's generated client is written into the virtual store at install time, and
+# `pnpm deploy` re-materialises packages from the content-addressable store, i.e.
+# the pristine `@prisma/client` without the generated output. The web image does
+# prune, because nothing there is generated.
 COPY --from=prod-deps --chown=node:node /repo/node_modules ./node_modules
 COPY --from=prod-deps --chown=node:node /repo/apps/api/node_modules ./apps/api/node_modules
 COPY --from=prod-deps --chown=node:node /repo/package.json /repo/pnpm-workspace.yaml ./

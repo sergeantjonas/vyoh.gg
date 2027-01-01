@@ -77,13 +77,14 @@ pnpm --filter @vyoh/api db:deploy          # run the migrations that are waiting
 pnpm --filter @vyoh/api db:check           # can the version on main live with them? (docker)
 pnpm --filter @vyoh/api db:seed            # re-seed
 pnpm check                                 # Biome format + lint (auto-fixes)
-pnpm typecheck                             # tsc --noEmit across all packages
+pnpm -r --include-workspace-root typecheck # tsc --noEmit across all packages, and the root's own files
 pnpm -r test                               # vitest in every workspace package (docker)
 pnpm --filter @vyoh/api test --project unit  # the api's tests that need no postgres
 pnpm --filter @vyoh/web build              # production build with bundle report
+pnpm verify build page                     # build the one image for the platform and test it (docker)
 ```
 
-CI runs `pnpm ci:check` (Biome in non-writing CI mode), `pnpm typecheck`, the tests, the migrations against a real Postgres, a production `pnpm audit`, and a web-bundle size budget on every PR and every push to `main`. After a merge, `coverage.yml` measures the coverage for Codecov and is red below a package's minimum. It blocks nothing.
+CI runs `pnpm ci:check` (Biome in non-writing CI mode), the types, the tests, the migrations against a real Postgres, a production `pnpm audit`, and a web-bundle size budget on every PR and every push to `main`. After a merge, `coverage.yml` measures the coverage for Codecov and is red below a package's minimum. It blocks nothing.
 
 ## Deployment
 
@@ -94,6 +95,8 @@ VYOH_DEPLOY_HOST=vyoh scripts/deploy.sh             # from a local checkout
 ```
 
 CI builds both images on every push to `main`. `deploy.sh` copies the compose file and the nginx and backup files, pulls the images of the current commit, restarts the stack, and then smoke-checks the endpoints over ssh, exiting non-zero if they do not answer. Nginx install and TLS: [`deploy/nginx/README.md`](deploy/nginx/README.md).
+
+The `Dockerfile` in the root makes one image of both programs, for the move to the platform. CI builds and tests it, and nothing deploys it yet: [image-pipeline.md](docs/working-notes/ops/image-pipeline.md#one-image-for-the-platform).
 
 Two things are worth knowing about the build, both learned by getting them wrong:
 
