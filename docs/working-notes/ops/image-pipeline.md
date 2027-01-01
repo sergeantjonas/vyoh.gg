@@ -101,7 +101,7 @@ The `images` job was ~7 min of a ~14 min `main` run, and only ~1.7 min of it was
 
 ## One image for the platform
 
-Since 2027-01-01 the `Dockerfile` in the root makes one image of the page server and the api, and `platform.jsonc` says how the platform starts both from it. The job `image` builds it and runs `tests/image.spec.ts` against it. Nothing uploads or deploys it. The two images above stay the live ones until the shared pipeline comes.
+Since 2027-01-01 the `Dockerfile` in the root makes one image of the page server and the api, and `platform.jsonc` says how the platform starts both from it. After a merge, the job `image` builds it and runs `tests/image.spec.ts` against it. In a pull request it would take 174 seconds, longer than any other job, so before a change of the image run `pnpm verify build page`. Nothing uploads or deploys it. The two images above stay the live ones until the shared pipeline comes.
 
 - **The install takes only what runs live,** so there is no list of development tools to remove. `prisma` is a normal dependency of the api for that, because the migration runs it. What TanStack Start and Prisma bring along to build with is removed by name.
 - **The audit ignores two reports by name** (`pnpm-workspace.yaml`), on libraries that Prisma 7 pins. They were in the live image before, where the audit did not look.

@@ -96,7 +96,7 @@ VYOH_DEPLOY_HOST=vyoh scripts/deploy.sh             # from a local checkout
 
 CI builds both images on every push to `main`. `deploy.sh` copies the compose file and the nginx and backup files, pulls the images of the current commit, restarts the stack, and then smoke-checks the endpoints over ssh, exiting non-zero if they do not answer. Nginx install and TLS: [`deploy/nginx/README.md`](deploy/nginx/README.md).
 
-The `Dockerfile` in the root makes one image of both programs, for the move to the platform. CI builds and tests it, and nothing deploys it yet: [image-pipeline.md](docs/working-notes/ops/image-pipeline.md#one-image-for-the-platform).
+The `Dockerfile` in the root makes one image of both programs, for the move to the platform. CI builds and tests it after a merge, and nothing brings it live yet: [image-pipeline.md](docs/working-notes/ops/image-pipeline.md#one-image-for-the-platform).
 
 Two things are worth knowing about the build, both learned by getting them wrong:
 
