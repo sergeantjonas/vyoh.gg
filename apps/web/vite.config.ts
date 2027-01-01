@@ -4,6 +4,7 @@ import babel from '@rolldown/plugin-babel';
 import tailwindcss from '@tailwindcss/vite';
 import { tanstackStart } from '@tanstack/react-start/plugin/vite';
 import react, { reactCompilerPreset } from '@vitejs/plugin-react';
+import { readRelease } from '@vyoh/shared';
 import { Features, transform as transformCss } from 'lightningcss';
 import { visualizer } from 'rollup-plugin-visualizer';
 import type { Plugin } from 'vite';
@@ -91,7 +92,8 @@ const buildCommit = (() => {
   // Docker builds have no repository to ask: `.git` is in .dockerignore, and
   // shipping it would be a large layer to buy one string. deploy.sh passes the
   // SHA it is deploying instead.
-  if (process.env.BUILD_COMMIT) return process.env.BUILD_COMMIT;
+  const given = readRelease(process.env);
+  if (given) return given;
   try {
     return execSync('git rev-parse --short HEAD', { stdio: ['ignore', 'pipe', 'ignore'] })
       .toString()

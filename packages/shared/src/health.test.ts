@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { readDeployment } from './health.ts';
+import { readDeployment, readRelease } from './health.ts';
+
+describe('readRelease', () => {
+  it('is the short commit, or nothing when nobody gave one', () => {
+    expect(readRelease({ COMMIT: 'f0295ceeb167174713c0e7984ca4c06ec0000000' })).toBe('f0295ce');
+    expect(readRelease({ COMMIT: '', BUILD_COMMIT: '8184b5c' })).toBe('8184b5c');
+    expect(readRelease({ BUILD_COMMIT: '' })).toBeUndefined();
+    expect(readRelease({})).toBeUndefined();
+  });
+});
 
 describe('readDeployment', () => {
   it('takes the commit from the image, or else from the deploy script', () => {

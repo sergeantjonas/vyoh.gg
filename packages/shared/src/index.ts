@@ -34,7 +34,7 @@ export {
   formatTimeAgo,
   relativeTimeAgo,
 } from './format.ts';
-export { type Deployment, type HealthResponse, readDeployment } from './health.ts';
+export { type Deployment, type HealthResponse, readDeployment, readRelease } from './health.ts';
 export type { HomeActivityIntensity } from './home/activity-intensity.ts';
 export { ageBucketFromDaysSince, daysSinceIso } from './home/age-bucket.ts';
 export type { HomeChronotype, HomeChronotypeHour } from './home/chronotype.ts';

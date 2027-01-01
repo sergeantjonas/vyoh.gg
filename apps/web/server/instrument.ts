@@ -1,6 +1,6 @@
 import { setSourceMapsSupport } from 'node:module';
 import * as Sentry from '@sentry/node';
-import { DATA_COLLECTION, pageServerDsn, scrubPayload } from '@vyoh/shared';
+import { DATA_COLLECTION, pageServerDsn, readRelease, scrubPayload } from '@vyoh/shared';
 import { isClientDisconnect } from './client-disconnect.ts';
 
 /**
@@ -20,7 +20,7 @@ setSourceMapsSupport(true, { nodeModules: false });
 Sentry.init({
   dsn: pageServerDsn(process.env),
   environment: process.env.NODE_ENV ?? 'development',
-  release: process.env.BUILD_COMMIT || undefined,
+  release: readRelease(process.env),
   dataCollection: DATA_COLLECTION satisfies Sentry.ExhaustiveDataCollection,
   // Repeats are sent too, for the reason in the api's `instrument.ts`.
   integrations: (defaults) => defaults.filter(({ name }) => name !== 'Dedupe'),

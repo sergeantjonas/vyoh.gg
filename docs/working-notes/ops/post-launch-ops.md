@@ -213,7 +213,7 @@ Three things to keep:
 
 `prisma migrate deploy` puts no transaction around a file. When the second of two statements failed, the first one stayed, and Prisma refused every later migration until someone repaired it by hand. It also waited for a table without end. None of the 72 files has a transaction, and it has not gone wrong on the box so far.
 
-**Fix:** `apps/api/prisma/migrate.mts` runs Prisma's migrations, waits two seconds for a table and tries five times, and clears a failed migration when its file is one transaction. After a run that was killed it clears nothing and says what to do. New files have to be, and have to fit the version before them ([repo-conventions.md](../../repo-conventions.md#a-migration-is-one-transaction-and-fits-the-version-before-it)). The tests run against a real Postgres (`pnpm --filter @vyoh/api test:database`).
+**Fix:** `apps/api/prisma/migrate.mts` runs Prisma's migrations, waits two seconds for a table and tries five times, and clears a failed migration when its file is one transaction. After a run that was killed it clears nothing and says what to do. New files have to be, and have to fit the version before them ([repo-conventions.md](../../repo-conventions.md#a-migration-is-one-transaction-and-fits-the-version-before-it)). The tests run against a real Postgres (`pnpm --filter @vyoh/api test --project database`).
 
 Two things to keep:
 

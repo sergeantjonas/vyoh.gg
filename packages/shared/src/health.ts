@@ -11,6 +11,14 @@ export interface HealthResponse extends Deployment {
   status: 'ok' | 'the database does not answer';
 }
 
+/**
+ * What Sentry files an error under. As short as the one in the page's bundle, or the
+ * errors of one version end up under two names.
+ */
+export function readRelease(env: Record<string, string | undefined>): string | undefined {
+  return (env.COMMIT || env.BUILD_COMMIT)?.slice(0, 7) || undefined;
+}
+
 export function readDeployment(env: Record<string, string | undefined>): Deployment {
   const deployNumber = Number(env.DEPLOY_NUMBER);
   return {

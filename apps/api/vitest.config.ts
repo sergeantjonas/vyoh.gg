@@ -9,8 +9,30 @@ export default defineConfig({
   ],
   oxc: false,
   test: {
-    include: ['src/**/*.{test,spec}.ts', 'prisma/**/*.spec.ts'],
-    setupFiles: ['test/setup.ts'],
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: 'unit',
+          include: ['src/**/*.{test,spec}.ts', 'prisma/**/*.spec.ts'],
+          setupFiles: ['test/setup.ts'],
+        },
+      },
+      {
+        // These start a Postgres in Docker. `--project unit` leaves them out.
+        extends: true,
+        test: {
+          name: 'database',
+          include: ['test/database/**/*.spec.ts'],
+          testTimeout: 120_000,
+          hookTimeout: 120_000,
+          maxConcurrency: 10,
+          // Every test starts processes of its own. With all files at once, some took 76
+          // of their 120 seconds on GitHub's machine.
+          fileParallelism: false,
+        },
+      },
+    ],
     coverage: {
       provider: 'v8',
       reporter: ['text-summary', 'lcov'],
