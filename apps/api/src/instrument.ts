@@ -2,7 +2,7 @@
 // libraries it instruments as they are loaded, so anything required ahead of
 // this runs uninstrumented.
 import * as Sentry from '@sentry/nestjs';
-import { DATA_COLLECTION, scrubPayload } from '@vyoh/shared';
+import { DATA_COLLECTION, readRelease, scrubPayload } from '@vyoh/shared';
 import { dropQueryValues } from './prisma/drop-query-values';
 
 Sentry.init({
@@ -14,7 +14,7 @@ Sentry.init({
   environment: process.env.NODE_ENV ?? 'development',
   // The same deploy SHA the web image already carries, so an event names the
   // build it came from rather than "production".
-  release: process.env.BUILD_COMMIT || undefined,
+  release: readRelease(process.env),
   // This app's errors quote summoner names and Steam ids, and none of that needs
   // attaching to a person.
   dataCollection: DATA_COLLECTION satisfies Sentry.ExhaustiveDataCollection,

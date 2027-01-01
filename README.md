@@ -78,8 +78,8 @@ pnpm --filter @vyoh/api db:check           # can the version on main live with t
 pnpm --filter @vyoh/api db:seed            # re-seed
 pnpm check                                 # Biome format + lint (auto-fixes)
 pnpm typecheck                             # tsc --noEmit across all packages
-pnpm -r test                               # vitest in every workspace package
-pnpm --filter @vyoh/api test:database      # tests against a real postgres (docker)
+pnpm -r test                               # vitest in every workspace package (docker)
+pnpm --filter @vyoh/api test --project unit  # the api's tests that need no postgres
 pnpm --filter @vyoh/web build              # production build with bundle report
 ```
 

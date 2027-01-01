@@ -66,4 +66,4 @@ node ~/.claude/tools/vyoh/live-check.mjs pages   # at minute 13, 28, 43 or 58, o
 
 ## Tests
 
-`pnpm --filter @vyoh/api test:database` starts the built api as a process of its own, against a real Postgres in Docker, with every way out closed and its clock just before a moment at which crons are due. It has to call nobody and write nothing as a check and with example secrets, and stop with code 0 while its jobs run.
+`pnpm --filter @vyoh/api test --project database` starts the built api as a process of its own, against a real Postgres in Docker, with every way out closed and its clock just before a moment at which crons are due. It has to call nobody and write nothing as a check and with example secrets, and stop with code 0 while its jobs run.

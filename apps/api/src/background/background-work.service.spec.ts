@@ -1,10 +1,12 @@
 import type { DiscoveryService } from '@nestjs/core';
 import * as Sentry from '@sentry/nestjs';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BackgroundWork, mayStartWork } from './background-work.service';
 
 vi.mock('@sentry/nestjs', () => ({ captureException: vi.fn() }));
 
+// `platform verify` sets it for every test.
+beforeEach(() => vi.stubEnv('EXAMPLE_SECRETS', ''));
 afterEach(() => vi.unstubAllEnvs());
 
 function start(...instances: unknown[]) {

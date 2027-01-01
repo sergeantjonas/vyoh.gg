@@ -1,7 +1,8 @@
 // Asks whether the version before this change can live with its migrations. The
 // old version has to run on the new tables whenever someone goes back to it.
 //
-//   pnpm --filter @vyoh/api db:check            since this branch left main
+//   pnpm --filter @vyoh/api db:check            since this branch left main, and on
+//                                               GitHub since the commit before
 //   pnpm --filter @vyoh/api db:check <commit>   since that commit, such as the live one
 //
 // Dropping a column takes two merges: first the schema and the code go without
@@ -94,11 +95,31 @@ function run(command: string, args: string[], env: NodeJS.ProcessEnv = {}): stri
 }
 
 function git(...args: string[]): string {
-  return execFileSync('git', args, { cwd: REPO_ROOT, encoding: 'utf8' }).trim();
+  return execFileSync('git', args, { cwd: REPO_ROOT, encoding: 'utf8', stdio: 'pipe' }).trim();
 }
 
-async function main(): Promise<void> {
-  const commit = process.argv[2] || git('merge-base', 'HEAD', 'origin/main');
+/** The version that has to go on with the migrations of this checkout. */
+export function commitBefore(): string {
+  const event = process.env.GITHUB_EVENT_PATH;
+  if (event === undefined) return git('merge-base', 'HEAD', 'origin/main');
+  // A push can bring several commits, so GitHub says what was before all of them. The
+  // event of a pull request has that field too, with its own previous commit. There the
+  // first parent of the merge commit is its base branch.
+  const isPush = process.env.GITHUB_EVENT_NAME === 'push';
+  const commit = isPush
+    ? JSON.parse(readFileSync(event, 'utf8')).before
+    : git('rev-parse', 'HEAD^1');
+  try {
+    git('cat-file', '-e', `${commit}^{commit}`);
+  } catch {
+    // The checkout on GitHub has only the newest commits.
+    git('fetch', '--depth=1', 'origin', commit);
+  }
+  return commit;
+}
+
+/** What the version at a commit cannot live with, in this checkout. */
+export async function checkSince(commit: string): Promise<string[]> {
   const before = mkdtempSync(join(tmpdir(), 'vyoh-before-'));
   try {
     const archive = execFileSync(
@@ -107,17 +128,22 @@ async function main(): Promise<void> {
       { cwd: REPO_ROOT, maxBuffer: 64 * 1024 * 1024 },
     );
     execFileSync('tar', ['-x', '-C', before], { input: archive });
-    const found = await checkMigrations(before, join(API_ROOT, 'prisma'));
-    if (found.length === 0) {
-      console.log(`The migrations fit ${commit.slice(0, 7)}.`);
-      return;
-    }
-    console.error(`The version at ${commit.slice(0, 7)} cannot live with this:`);
-    for (const sentence of found) console.error(`- ${sentence}`);
-    process.exitCode = 1;
+    return await checkMigrations(before, join(API_ROOT, 'prisma'));
   } finally {
     rmSync(before, { recursive: true });
   }
+}
+
+async function main(): Promise<void> {
+  const commit = process.argv[2] || commitBefore();
+  const found = await checkSince(commit);
+  if (found.length === 0) {
+    console.log(`The migrations fit ${commit.slice(0, 7)}.`);
+    return;
+  }
+  console.error(`The version at ${commit.slice(0, 7)} cannot live with this:`);
+  for (const sentence of found) console.error(`- ${sentence}`);
+  process.exitCode = 1;
 }
 
 if (import.meta.main) await main();

@@ -1,8 +1,9 @@
+import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { afterAll, describe, test } from 'vitest';
-import { checkMigrations } from './check-migrations.mts';
+import { afterAll, describe, test, vi } from 'vitest';
+import { checkMigrations, checkSince, commitBefore } from './check-migrations.mts';
 
 const SCHEMA = `
 datasource db {
@@ -137,5 +138,32 @@ CREATE INDEX "Note_at_idx" ON "Note"("at");`);
     const sentence = '20270101000000_first is on main already, and was changed or removed';
     expect(await checkMigrations(folderWith(FIRST), folderWith(changed))).toEqual([sentence]);
     expect(await checkMigrations(folderWith(FIRST), folderWith({}))).toEqual([sentence]);
+  });
+});
+
+describe('this checkout', () => {
+  // Alone and with more time, because one new migration runs all that came before it.
+  test('has migrations that the version before it can live with', { timeout: 300_000 }, async ({
+    expect,
+  }) => {
+    expect(await checkSince(commitBefore())).toEqual([]);
+  });
+
+  test('is compared with what was there before the change', ({ expect, onTestFinished }) => {
+    const folder = mkdtempSync(path.join(tmpdir(), 'vyoh-event-'));
+    onTestFinished(() => {
+      vi.unstubAllEnvs();
+      rmSync(folder, { recursive: true });
+    });
+    const commit = (name: string) =>
+      execFileSync('git', ['rev-parse', name], { encoding: 'utf8' }).trim();
+    const event = path.join(folder, 'event.json');
+    writeFileSync(event, JSON.stringify({ before: commit('HEAD') }));
+    vi.stubEnv('GITHUB_EVENT_PATH', event);
+
+    vi.stubEnv('GITHUB_EVENT_NAME', 'push');
+    expect(commitBefore()).toBe(commit('HEAD'));
+    vi.stubEnv('GITHUB_EVENT_NAME', 'pull_request');
+    expect(commitBefore()).toBe(commit('HEAD^1'));
   });
 });

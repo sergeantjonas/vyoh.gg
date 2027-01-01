@@ -28,8 +28,9 @@ jobs:
 
       # One package at a time, because the web tests alone use every core. Without
       # `--no-bail` a package below its minimum would keep the next from running.
+      # The tests with a database run the built api, which coverage does not see.
       - name: Test with coverage
-        run: pnpm -r --no-bail --workspace-concurrency=1 test --coverage
+        run: pnpm -r --no-bail --workspace-concurrency=1 test --project='!database' --coverage
 
       # Also below a minimum, so that the badge shows it.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
