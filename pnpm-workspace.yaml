@@ -21,6 +21,13 @@ overrides:
   # only in its install script, which `allowBuilds` declines. It can go once
   # steam-user asks for `^0.6.0`. GHSA-vwc7-r8mq-g2x9, GHSA-7q85-xj36-vmfc.
   adm-zip@<=0.6.0: ^0.6.1
+# Two reports about what Prisma 7 pins, and it has no newer version. Both run live with
+# the migration, where nothing from outside reaches them. This goes when the job `audit`
+# goes, or with Prisma 7.
+audit:
+  ignore:
+    - GHSA-7589-6fvf-x4pw # effect: a slow regex, for a text from outside
+    - GHSA-f763-mv98-7rv9 # mysql2: an injection, and this is a Postgres
 allowBuilds:
   "@biomejs/biome": true
   "@nestjs/core": true

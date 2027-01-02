@@ -26,7 +26,7 @@ jobs:
 
       - run: pnpm ci:check
 
-      - run: pnpm typecheck
+      - run: pnpm -r --include-workspace-root typecheck
 
       # `bundle-size` builds only @vyoh/web, and typecheck and the unit tests
       # never write a build of the api. swc does not look at types, so a wrong
@@ -117,6 +117,24 @@ jobs:
       - run: pnpm --filter @vyoh/web build
 
       - run: pnpm --filter @vyoh/web size
+
+  # The one image that the platform will run, in the place of the two below. Nothing
+  # uploads it yet. `platform verify` starts both programs from it with a database.
+  # Only after a merge, because it takes 174 seconds, longer than any other job of a
+  # pull request. Before a change of the image, run `pnpm verify build page`.
+  image:
+    name: One image for the platform
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm verify build page
 
   images:
     name: Build and push container images

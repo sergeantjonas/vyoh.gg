@@ -1,6 +1,7 @@
 {
   "name": "vyoh-gg",
   "private": true,
+  "type": "module",
   "packageManager": "pnpm@12.31.0+sha512.90cdfee8c65ef9820815252693b0ca14d16bb15283fb5729d82b37dc33c46f69a0dc2539c0cca8a7f737a5a1e20a351d630611ce0809504f824daa7e36f4b9d0",
   "devEngines": {
     "runtime": {
@@ -18,16 +19,19 @@
     "format": "biome format --write .",
     "check": "biome check --write .",
     "ci:check": "biome ci .",
-    "typecheck": "pnpm -r typecheck",
+    "typecheck": "tsc --noEmit",
+    "verify": "platform verify",
     "check:cc": "biome ci . --colors=off --max-diagnostics=30",
     "check:fix:cc": "biome check --write . --colors=off --max-diagnostics=30",
-    "typecheck:cc": "bash -o pipefail -c 'pnpm -r typecheck 2>&1 | head -300'",
+    "typecheck:cc": "bash -o pipefail -c 'pnpm -r --include-workspace-root typecheck 2>&1 | head -300'",
     "test:cc": "bash -o pipefail -c 'pnpm -r test --project=!database 2>&1 | head -400'",
     "coverage:cc": "pnpm -r --no-bail test --project=!database --coverage",
     "verify:cc": "pnpm run check:cc && pnpm run typecheck:cc && pnpm run test:cc"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.12",
+    "@playwright/test": "1.66.1",
+    "@types/node": "26.6.12",
     "@vyoh/platform": "0.17.0",
     "concurrently": "10.1.0",
     "playwright": "1.66.1",
